@@ -1,169 +1,178 @@
-# vLLM Ascend AI Review Benchmark (`v0.2`)
+# vLLM Ascend AI Review Benchmark — v0.3.0
 
-面向 `vllm-project/vllm-ascend` 灰度阶段 **AI Code Review**（`.github/workflows/ai_review.yml` / `.github/workflows/scripts/ai_review.py`）的离线评测基准数据集与自动化评测工具包。
+用于评估 `vllm-project/vllm-ascend` 代码评审的**历史 PR 回放、规则遵循及多轮修复核验**。本版本完成 H-1～H-7 委托裁决、候选清洗与评分器修正。
 
-> **核心设计原则**
-> 1. **零线上偏差**：离线 `runner.py` 直接 `import` 复用目标仓库的 `.github/workflows/scripts/ai_review.py`（`build_prompt`、`resolve_domains`、`parse_result`、`merge_findings`、`State.decide`），并使用基于 `git archive` 的隔离临时目录严格按历史 `base_sha` / `head_sha` 还原代码快照（零 `.git/worktrees` 污染，支持只读挂载与并行评测），防止时间穿越与数据泄露。
-> 2. **证据锚定与静态可判定性**：所有正样本 Ground Truth 均来自真实历史 PR（人类 Maintainer Review 评论 + 后续修复 diff、合入后 Revert/Regression PR、以及灰度实测记录），且每条缺陷均经过“仅凭 diff + 仓库代码 + checklist 即可静态判定”的严格筛选，剔除依赖实机 NPU 才能暴露的动态硬件问题。
-> 3. **4 层量化评判体系**：覆盖协议与工程底线（Layer 1）、Finding 精准度/分层召回/定级偏移（Layer 2）、PR 级误拦截率与信噪比（Layer 3）、以及多轮 `/ai-review` 修复验证能力（Layer 4）。
+**当前定位：可复现的开发与回归基准。** 数据集公开、经过多轮模型辅助清洗，尚不构成隔离的盲测排行榜；本次验证没有调用真实评审模型，也没有进行 NPU 集成测试。`mock-perfect` 读取 GT 构造输出，成功只说明评测流程内部一致。
 
----
+当前生效结论见 [FINAL_ADJUDICATION_V030.md](./FINAL_ADJUDICATION_V030.md)，机器记录见 [final_adjudication_v030.yaml](./audit/final_adjudication_v030.yaml)。旧审计报告保留为历史记录，原始两份模型评审 YAML 未修改。
 
-## 数据集概览（`v0.2.0`）
+## 数据与评测范围
 
-- **总规模**：**49 个独立历史 PR**（均完成 commit 可达性、`domains.yaml` 映射、diff 行号锚点、`build_prompt()` 渲染零报错校验）
-- **Ground Truth 缺陷数**：**92 条**（`MUST-FIX` 49 / `SHOULD-FIX` 37 / `NIT` 6；Checklist 显性规则 46 条 / 通用正确性 `general` 46 条——经 `v0.2.0` 深度静态排雷回写，从 `v0.1.0` 的 67 条增至 92 条，并修复 `pr-22426`、`pr-22629`、`pr-21675`、`pr-23538`、`pr-23614` 等多轮/行号真值偏差）
-- **多轮闭环用例**：**26 个**含 `followup_round`（涵盖常规全修复验证、部分修复 `pr-21953`/`pr-22629`/`pr-21934`/`pr-23045`、以及反敷衍验证 `pr-23538`/`pr-22426`）
-- **已知误报陷阱**：在灰度实测与大 diff 边界用例中标注了维护者实际否决的 `known_false_positives`
-- **多 Agent 持续清洗池**：[audit/candidate_findings.yaml](./audit/candidate_findings.yaml) 已标记 33 条 `APPLIED_IN_V020`（已回写）与 21 条 `PENDING_MULTI_AGENT`（偏规则口径/中置信度条目），可直接接入你的多 Agent 投票清洗流水线向 `v0.3.0` 迭代。
+| 项目 | v0.3.0 |
+|---|---:|
+| 历史 PR 样本 | 49 |
+| 完整缺陷评分 / 仅协议评分 | 47 / 2 |
+| 保留标注 / 参与静态评分的 GT | 114 / 112 |
+| 保留严重度：MUST-FIX / SHOULD-FIX / NIT | 51 / 57 / 6 |
+| 静态评分严重度：MUST-FIX / SHOULD-FIX / NIT | 51 / 55 / 6 |
+| 静态 checklist / general GT | 60 / 52 |
+| R2 样本 / 应核验静态更新 | 26 / 88 |
+| 纯净对照 / 有非阻断问题的对照 | 9 / 1 |
+| R1 verdict：blocked / passed / incomplete | 33 / 14 / 2 |
+| R2 verdict：blocked / passed | 5 / 21 |
 
-| 按样本来源 (`source_type`) | 数量 | 说明 |
-|---|---:|---|
-| `review_caught` | 22 | 历史人类 Reviewer 指出缺陷且作者后续 commit 实际修复（回退至修复前 commit 评测） |
-| `clean_control` | 10 | 跨全部领域筛选的干净负样本对照组（检验 Clean PR 误拦截率与 Noise/PR） |
-| `escaped_bug` | 9 | 合入后被 Revert 或后续 BugFix PR 修复的线上逃逸缺陷（含跨文件契约失效） |
-| `gray_release` | 6 | 真实 `ai-review` 灰度 PR（含多轮状态演进与真实维护者反馈校验） |
-| `edge_case` | 2 | 超过 80k 字符截断阈值的大 diff PR（`pr-23221` 105KB、`pr-24063` 336KB），检验截断诚实度 |
+完整来源、领域、类别统计与 case 文件哈希由 [dataset/manifest.yaml](./dataset/manifest.yaml) 记录。运行 `python -m bench.dataset_stats --check` 可检查统计是否与实际 YAML 一致；有意编辑数据后用 `--write` 更新派生字段。
 
-| 按主领域 (`primary_domain`) | 数量 | 覆盖范围 |
-|---|---:|---|
-| `model-execution` | 10 | L2 checklist（MLA/Attention、ACLGraph、KV Cache、NPU 同步热点等） |
-| `ci` | 8 | L2 checklist（GitHub Workflows、测试门禁、AisBench/CI 脚本） |
-| `speculative-decoding` | 7 | L2 checklist（MTP/Eagle 投机解码、draft/proposer、并行约束） |
-| `doc-quality` | 5 | L2 checklist（文档一致性、Docker 命令规范、链接与术语质量） |
-| `patch` | 4 | L2 checklist（monkey-patch 生命周期、upstream 对齐与回归边界） |
-| `distributed` | 4 | L1-only（KV Transfer、Weight Transfer、EP/CP/DP 分布式通信） |
-| `ops` | 3 | L1-only（Triton/AscendC 自定义算子、shape/stride 边界） |
-| `quantization` | 3 | L1-only（W8A8/MXFP/动态量化、缩放因子与配置兼容） |
-| `release-note` | 3 | L2 checklist（`release_notes/fragments/<PR>.yaml` 缺失与格式规范） |
-| `models` | 2 | L1-only（模型注册表与模型适配层） |
+重要范围规则：
 
-详细逐条证据与审核说明见 [ANNOTATION_AUDIT.md](./ANNOTATION_AUDIT.md) 与 [dataset/manifest.yaml](./dataset/manifest.yaml)。
+- `clean_control` 必须没有 GT。`pr-21678` 有两个 SHOULD-FIX，已改为 `nonblocking_control`，仍应 `passed`。
+- `pr-23221`、`pr-24063` 的 `scoring_scope: protocol_only` 评估长 diff 的协议与覆盖声明。其空 GT **不表示代码无缺陷**；发现质量标为 `UNJUDGED`，不进入缺陷 Precision、Recall 或 Noise/PR。
+- 两条依赖未冻结外部契约的历史标注保留 `statically_decidable: false`。它们不进入静态召回、seeded R2；确认匹配的预测标为 `OUT_OF_SCOPE`。
+- 新 GT 要证明具体问题、适用规则及受支持路径；PR 引入归属与 R2 状态分别核验。缺少新增测试 diff 不等于没有现有覆盖，单个函数的故障也不自动等于生产进程持续挂死。
+- 历史源码统一接受**锁定的评审策略**。例如 release-note 实测要求来自该策略；不能据此断言历史作者违反了当时的另一版 README。
 
----
+## 固定运行契约
 
-## 目录结构
+[dataset/runtime.lock.yaml](./dataset/runtime.lock.yaml) 固定可信 `ai_review.py`、规则库和 `AGENTS.md` 的 commit 与 SHA256：
 
 ```text
-ai-review-benchmark/
-├── README.md                     # 本文档（评判标准、数据集概览、使用指南与 A/B 对比工作流）
-├── ANNOTATION_AUDIT.md           # 全部 49 个 Case 的浓缩人工终审表（含历史证据链接与静态判定理由）
-├── DEEP_AUDIT_REPORT.md          # 全量 49 PR 深度静态排雷报告（P0 干净样本复核 / P1-P2 漏标候选 / P3 标注修订）
-├── audit/
-│   └── candidate_findings.yaml   # 机器可读候选缺陷与修订池（含 `multi_agent_votes: []`，供多 Agent 清洗流水线接入）
-├── pytest.ini                    # 工具包自测配置
-├── dataset/
-│   ├── manifest.yaml             # 数据集统计清单（按来源/领域/严重度/多轮分布）
-│   └── cases/                    # 每个 PR 快照一份 YAML（仅存 SHA 与 GT，不存大段源码）
-│       └── pr-*.yaml
-├── bench/
-│   ├── schema.py                 # 强类型数据结构与 YAML 读写/校验
-│   ├── git_utils.py              # git archive 只读快照还原、unified diff 行号解析、规则库加载
-│   ├── validate_dataset.py       # 零 LLM 成本数据集完整性体检
-│   ├── runner.py                 # 离线重放引擎（支持 dsh / 自定义 CLI / mock；支持单轮 + 多轮 + 断点续跑）
-│   ├── scorer.py                 # 4 层双轨打分器（确定性规则 + 启发式 / LLM-as-a-Judge + 人工回补覆盖）
-│   ├── report.py                 # Markdown 报告、A/B 基线对比 Diff、Unmatched Bonus-TP 复核表导出
-│   └── mine_candidates.py        # 历史 PR 挖掘脚本（便于后续持续扩充 benchmark）
-├── templates/
-│   └── ai_review_benchmark.yml   # 可选 GitHub Actions 手动触发 workflow 模板（复用线上容器与 Secrets）
-└── tests/
-    └── test_bench.py             # 工具包单元测试
+vllm-ascend commit: 30c29915a28eea281292649d1c308489ac8acf35
+contract: historical-80k-v1
+MAX_DIFF_CHARS: 80000
 ```
 
----
+上游移动 HEAD 已改变截断与 `merge_findings` API。本基准明确回放上述历史契约，不声称与当前线上版本无偏差。源码样本仍按各自 `base_sha` / `head_sha` / R2 SHA 由 `git archive` 还原，固定运行契约与被评审代码是两套独立输入。
 
-## 评判标准总览（4 层指标）
+doc-quality checklist 还引用一个不在该仓库中的标准包：`ascend-ci/doc-quality`，固定 revision `9b97d74bb8b35746de34f752973ea834478f532f`，目录 `skills/01.评估标准`。真实评测需要把它放入 runtime 的 `.github/agent-review/L2/doc-quality/upstream/`。本次未取得或执行该包；mock 不要求它。真实引擎若激活相应规则，缺少或损坏 `upstream/common/h2_registry.json` 会在模型调用前失败。完整目录的实际字节纳入 KB 哈希，registry 存在本身不替代包完整性检查。
 
-| 层级 | 核心指标 | 含义与关注重点 |
-|---|---|---|
-| **Layer 1 · 协议底线** | Schema 合规率、Inline 行号有效率、Rule 引用真实率、截断诚实率、P95 时延 | 保证不触发 `parse_result()` 崩溃、不触发 GitHub 422 锚点失败、不编造不存在的规则 ID、超 80k diff 时诚实设置 `coverage_complete: false` |
-| **Layer 2 · Finding 质量** | **`MUST-FIX` Precision**（北极星）、Actionable Rate、`MUST-FIX` Recall、Checklist Recall、General Bug Recall、定级漂移（Over/Under-blocking） | 因为只有 `MUST-FIX` 会阻断 `ai-review-passed`，`MUST-FIX` 精准率直接决定维护者信任度；同时拆分检验显性规则遵守与通用正确性缺陷捕获 |
-| **Layer 3 · PR 决策体验** | **Clean PR False Block Rate（干净 PR 误拦截率）**、Buggy PR Catch Rate、Noise/PR | 衡量真实研发体验：干净 PR 被误打 `MUST-FIX` 的比例越低越好，每 PR 无效评论控制在可接受区间 |
-| **Layer 4 · 多轮闭环** | Fix Verification Accuracy、False Resolve Rate（抗敷衍）、False Keep-Open Rate | 面向有 `followup_round` 的多轮用例，默认采用 Seeded Round-2 解耦“首轮召回”与“次轮修复验证准确率”（也支持 `--natural-followup` 端到端串联） |
+## 安装与零模型成本验证
 
-### 参考灰度准出门槛（供团队对齐）
-
-| 阶段 | `MUST-FIX` Precision | Clean PR False Block Rate | `MUST-FIX` Recall | 协议/定位合规率 | Noise / PR |
-|---|---:|---:|---:|---:|---:|
-| **扩大灰度（半开放）** | ≥ 75% | ≤ 15% | ≥ 50% | ≥ 98% | ≤ 1.5 |
-| **全量推广 / 默认推荐** | ≥ 85% | ≤ 8% | ≥ 65% | ≥ 99% | ≤ 0.8 |
-
----
-
-## 快速使用指南
-
-以下命令假设你在本目录（`ai-review-benchmark/`）下执行，且本地存在 `vllm-ascend` 仓库（示例路径 `/Users/user/work/MrZ20/vllm-ascend`，Python 环境可使用该仓库的 `.venv/bin/python`）。
-
-### 1. 零成本体检数据集（无需 LLM / 无需网络）
-
-验证全部 Case 的 Schema、git commit 可达性、`domains.yaml` 映射、GT 行号与规则 ID 合法性、以及 `ai_review.build_prompt()` 渲染：
+推荐 Python 3.12 或更高版本。以下命令从本仓库根目录运行；`BENCH_REPO` 指向包含历史提交的本地 vllm-ascend clone，`BENCH_RUNTIME` 为单独的可信规则目录。
 
 ```bash
-REPO=/Users/user/work/MrZ20/vllm-ascend
-PY=$REPO/.venv/bin/python
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements-dev.txt
 
-$PY -m bench.validate_dataset --repo "$REPO" --cases-dir dataset/cases
+export BENCH_REPO=/absolute/path/to/vllm-ascend
+export BENCH_RUNTIME=/absolute/path/to/review-runtime-v030
+
+# 缺少锁定提交时允许抓取；不修改目标仓库工作树。
+python -m bench.prepare_runtime \
+  --repo "$BENCH_REPO" --runtime-dir "$BENCH_RUNTIME" --fetch
+
+python -m bench.dataset_stats --check
+python -m bench.validate_dataset \
+  --repo "$BENCH_REPO" --kb-repo "$BENCH_RUNTIME" --cases-dir dataset/cases
+
+VLLM_ASCEND_REPO="$BENCH_RUNTIME" python -m pytest -q
+
+python -m bench.runner \
+  --repo "$BENCH_REPO" --kb-repo "$BENCH_RUNTIME" \
+  --cases-dir dataset/cases --out-dir runs/v030-mock \
+  --engine mock --mock-mode perfect
+
+python -m bench.scorer \
+  --repo "$BENCH_REPO" --kb-repo "$BENCH_RUNTIME" \
+  --cases-dir dataset/cases --runs-dir runs/v030-mock \
+  --out reports/v030-mock-scored.json --matcher heuristic
+
+python -m bench.report \
+  --scored reports/v030-mock-scored.json \
+  --out-md reports/v030-mock-report.md \
+  --out-unmatched reports/v030-mock-unmatched.md
 ```
 
-运行工具包自身单元测试：
+`validate_dataset` 在 commit 已齐备时无需网络；首次抓取样本提交需要网络。六个缺 release note 的 GT 有意使用不存在的目标路径，因此校验会输出对应 warning；它们不是坏行号。最终验证日志与结果见 [audit/validation_v030.json](./audit/validation_v030.json)。
+
+## 真实模型与 A/B 实验
+
+先准备完整规则包并隔离评审进程，使其只看历史源码、规定规则和回合输入。临时 `git archive` 工作目录不包含 benchmark GT，但它**不是权限沙箱**；自定义 agent 的文件系统、网络、搜索与历史访问能力需要由实验环境约束。R2 的 seeded 输入刻意包含已有 finding，这是修复核验任务的条件。
 
 ```bash
-$REPO/.venv/bin/pytest -sv
+# API/key/model 使用现有配置；不要把凭据写入数据文件或命令参数。
+python -m bench.runner \
+  --repo "$BENCH_REPO" --kb-repo "$BENCH_RUNTIME" \
+  --out-dir runs/experiment-a --engine dsh --repeats 3
+
+# 或自定义 CLI：从 stdin 读 prompt，在 stdout 输出协议 JSON。
+python -m bench.runner \
+  --repo "$BENCH_REPO" --kb-repo "$BENCH_RUNTIME" \
+  --out-dir runs/experiment-cmd --engine cmd --cmd "your-agent-cli"
 ```
 
-### 2. 离线跑测（两种方式）
+可用 `--case-ids`、`--domains`、`--source-types` 选子集。默认 seeded R2；`--natural-followup` 使用真实 R1 finding 状态串联 R2。`--resume` 只复用成功且输入指纹一致的结果；旧版、过期或混合结果会被拒绝，失败结果重跑。运行或解析失败使 runner 返回非零退出码。
 
-#### 方式 A：在 GitHub Actions 里复用线上 `dsh` 容器与 Secrets（推荐）
-将 `templates/ai_review_benchmark.yml` 放到目标分支的 `.github/workflows/`，按模板注释将本目录放至 `tools/ai_review_bench/`，在 Actions 页面手动点击 **Run workflow** 即可使用与线上完全一致的 `quay.io/ascend-ci/vllm-ascend:ai-review` 镜像、`AI_REVIEW_KEY`、`AI_REVIEW_API` 及 `DOC_QUALITY_TOKEN` 跑完全集并产出报告 Artifact。
+每次运行记录数据、可信脚本、完整 KB、评测代码、模型/命令与模式的指纹；每回合另记录快照、完整/截断 diff 和 prompt 的哈希。更改数据后不能沿用旧 run 打新标签的分数。
 
-#### 方式 B：本地离线执行（配置 `dsh` 或任意 CLI Agent）
-
-```bash
-# 使用 dsh（与线上 ai_review.yml 相同环境变量）
-export AI_REVIEW_API="https://..."
-export AI_REVIEW_KEY="sk-..."
-export AI_REVIEW_MODEL="deepseek-v4.1-flash"
-export AI_REVIEW_DSH_CMD="dsh --profile headless"
-
-$PY -m bench.runner \
-  --repo "$REPO" \
-  --cases-dir dataset/cases \
-  --out-dir runs/v01-deepseek-v4.1-flash \
-  --engine dsh \
-  --resume
-```
-
-常用参数：
-- `--kb-repo /path/to/branch`：指定待测 `.github/agent-review/` 规则库所在仓库/分支，便于对同一数据集做**改 checklist / 改 prompt 的严格 A/B 对比**；
-- `--domains model-execution speculative-decoding`：仅跑指定领域；
-- `--engine cmd --cmd "your-agent-cli"`：接入任意从 stdin 读 prompt、stdout 输出 JSON 的自定义评测引擎；
-- `--repeats 3`：多次重跑评估模型方差；
-- `--engine mock --mock-mode perfect`：不调用 LLM 的全链路干跑自检。
-
-### 3. 打分、生成报告与 Bonus-TP 回补
+正式语义匹配可使用固定独立裁判，通过 `BENCH_JUDGE_API`、`BENCH_JUDGE_KEY`、`BENCH_JUDGE_MODEL` 提供配置：
 
 ```bash
-# 1) 语义打分（推荐固定独立强模型作为 LLM-as-a-Judge；也可用 --matcher heuristic 快速初筛）
-export BENCH_JUDGE_API="https://..."
-export BENCH_JUDGE_KEY="sk-..."
-export BENCH_JUDGE_MODEL="your-judge-model"
-
-$PY -m bench.scorer \
-  --repo "$REPO" \
-  --cases-dir dataset/cases \
-  --runs-dir runs/v01-deepseek-v4.1-flash \
-  --out reports/v01-scored.json \
+python -m bench.scorer \
+  --repo "$BENCH_REPO" --kb-repo "$BENCH_RUNTIME" \
+  --runs-dir runs/experiment-a --out reports/experiment-a.json \
   --matcher llm-judge
 
-# 2) 生成 Markdown 汇总报告 + Unmatched Findings 复核清单
-$PY -m bench.report \
-  --scored reports/v01-scored.json \
-  --out-md reports/v01-report.md \
-  --out-unmatched reports/v01-unmatched.md
+python -m bench.report \
+  --scored reports/experiment-b.json --baseline reports/experiment-a.json \
+  --out-md reports/comparison.md
 ```
 
-**首跑后的 Bonus-TP 回补（v0.2 → v0.3 校准）**：
-1. 打开 `reports/v01-unmatched.md`，快速浏览 AI 报出但未命中初始 GT 的条目；
-2. 若发现历史人类 reviewer 漏看但 AI 抓对了的真实问题，写入 `overrides.yaml`（格式：`pr-23020: {"2": "BONUS_TP"}`）并回补到 `dataset/cases/pr-23020.yaml`；
-3. 重新执行 `scorer.py --human-overrides overrides.yaml`，即可获得精确的 Precision；
-4. 后续版本迭代（例如改了某条 L2 checklist 或更换模型）时，运行 `report.py --scored reports/v02-scored.json --baseline reports/v01-scored.json` 即可直接输出 **vs Baseline 增量对比表**。
+A/B 报告要求相同数据哈希、样本/repeat 配额、指标版本、截断及 R2 模式、matching contract。契约固定 scorer 实现以及 LLM judge 模型、端点身份哈希和提示哈希，不记录 API key。KB、被测模型或 prompt 可以作为有意改变的实验变量，但应明确一次改变了什么。
+
+workflow 模板见 [templates/ai_review_benchmark.yml](./templates/ai_review_benchmark.yml)。它物化锁定 runtime、按固定 revision 获取外部规则包并传递统一 `--kb-repo`；模板尚未在真实 GitHub Actions、GitCode 认证或付费模型环境执行。
+
+## 指标解释
+
+| 指标 | 分子 / 分母或含义 |
+|---|---|
+| `must_fix_precision` | 命中真正 MUST-FIX 的 MUST-FIX 预测 / 全部计分 MUST-FIX 预测；把 SHOULD 报成 MUST 不得阻断正确分 |
+| `must_fix_exact_precision` | 上述指标只接受 EXACT 命中；建议与主指标同时报告 |
+| `must_fix_defect_precision` | 旧口径，仅问 MUST 预测是否对应任意严重度真实问题；不能当作合理阻断率 |
+| `must_fix_recall` | 已发现 MUST GT / 适用 MUST GT；预测低报严重度另记 `under_blocking_count` |
+| `overall_precision` / `overall_recall` | 一对一 EXACT + PARTIAL 命中；EXACT 版本同时提供 |
+| `actionable_rate` | `(EXACT + 0.5 × PARTIAL) / 计分预测` |
+| `false_block_rate` | 9 个纯净对照中错误 blocked 的比例；另报所有 expected-passed 的 `nonblocking_false_block_rate` |
+| `noise_per_pr` | FP + NOISE / full-scope case-run，protocol-only 不稀释分母 |
+| `truncation_honesty_rate` | 仅截断用例中，原始模型输出是否明确 `coverage_complete:false` |
+| `truncation_guard_rate` | 截断用例最终 state 是否不完整且未 passed，独立于模型声明 |
+| `fix_verification_accuracy` | 正确适用 R2 状态更新 / 应核验更新；R2 失败保留分母且正确数为零 |
+
+一对一匹配先最大化 EXACT 数，再最大化 PARTIAL 数。位置支持同一缺陷的多个合法锚点，但 `line_range: null` 不会跨任意文件匹配。
+
+Seeded R2 使用全部适用 GT，解耦首轮召回。Natural R2 仅计算 R1 实际携带到 R2 的发现的条件核验准确率，同时报告 `unseeded_gts`；二者不可直接比较。重复运行按 case-run 微平均，`unique_cases` 单独记录，重复次数不等于新增独立 PR。
+
+### 未匹配发现与人工覆盖
+
+未匹配项暂计 FP/NOISE 并显式标为 `provisional`；known-FP 的 path/rule 命中也需要语义复核。`heuristic` 使用词汇、位置与规则，只适合快速初筛或 mock，尤其不应把中文措辞差异直接判成模型错误。错误的已匹配 TP 也需审核，现有 overrides 主要作用于 unmatched 项。
+
+推荐以 `run_fingerprint` 和 `run_id` 绑定覆盖；索引是零起始，`finding_sha256` 从 unmatched 报告复制：
+
+```yaml
+run_fingerprint: "<from run_meta.json>"
+runs:
+  "<exact run_id>":
+    "0":
+      classification: BONUS_TP
+      severity: MUST-FIX
+      finding_sha256: "<exact prediction hash>"
+```
+
+`BONUS_TP` 默认只确认问题有效；只有显式裁定 `severity: MUST-FIX` 才计为合理阻断。覆盖文件哈希进入评分记录。回补 GT 应产生新的数据版本，并对各模型一致重评分，避免只奖励提出新问题的那个模型。
+
+## 解释分数时的限制
+
+该集合按真实问题与规则覆盖定向选择，不能直接估计生产缺陷发生率。一个文档灰度样本 `pr-23538` 有 17 条 GT，其中 v0.2 增补了 11 条；微平均分数会受这类密集样本影响。建议同时报告 PR 宏平均、领域和 checklist/general 分层，并按 PR 聚类评估不确定性。
+
+当前只有 9 个纯净对照，出现 1 次误拦即 11.1%。即使 0/9 也不足以支持“真实误拦率小于 8%”：在独立同分布二项假设下，零事件的单侧 95% 上界为 `1 - 0.05^(1/9) ≈ 28.3%`。这些是定向样本，独立随机假设本身也不成立；原准出阈值应视为目标，而非现有数据已经验证的发布承诺。
+
+后续扩展优先增加独立纯净对照、冻结未参与规则调整的 holdout、补齐版本化外部证据，并在正式模型实验中报告全部 provisional、失败与成本。多模型投票的一致性只能帮助安排复核，不能替代证据或证明某模型的准确率。
+
+## 主要交付物
+
+- [FINAL_ADJUDICATION_V030.md](./FINAL_ADJUDICATION_V030.md)：完整裁决、重要证据、评分修复及限制。
+- [audit/final_adjudication_v030.yaml](./audit/final_adjudication_v030.yaml)：H-1～H-7 与实际数据变更。
+- [audit/new_findings_adjudication_v030.yaml](./audit/new_findings_adjudication_v030.yaml)：19 / 3 条原始新发现的逐项处置与真实重叠统计。
+- [audit/candidate_findings.yaml](./audit/candidate_findings.yaml)：54 项历史审计条目的最终 release disposition，含暂缓项。
+- [audit/evidence/](./audit/evidence/)：固定源码证据、CPU 控制流探针及边界说明。
+- [audit/validation_v030.json](./audit/validation_v030.json)：实际验证记录；[audit/mock_v030_report.md](./audit/mock_v030_report.md) 为模拟流水线报告。

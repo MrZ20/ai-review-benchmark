@@ -48,6 +48,86 @@ ground_truth_findings:
     `hf_config.model_type`.
   evidence_ref: https://github.com/vllm-project/vllm-ascend/pull/22172#discussion_r4627479063
   acceptable_rules: []
+- gt_id: GT-3
+  path: release_notes/fragments/22172.yaml
+  line_range: null
+  severity: SHOULD-FIX
+  rule: L2-rn#fragment-required
+  category: release_note
+  summary: User-facing `[Feature][SpecDecode]` PR enabling GLM-5.3-Flash DFlash2 graph execution in PD
+    serving ships no `release_notes/fragments/22172.yaml` fragment.
+  expected_fix: Add `release_notes/fragments/22172.yaml` documenting GLM-5.3-Flash DFlash2 graph support
+    in PD serving.
+  acceptable_rules:
+  - L1#release-note
+  statically_decidable: true
+  static_decidability_reason: platform.py 新增 GLM DFlash2 FA3 路径，R1/R2 均缺 release_notes/fragments/22172.yaml（R2
+    open）。
+  evidence_ref: 'https://github.com/vllm-project/vllm-ascend/commit/a4c1d4fae8e153d7a684e91faaac303af74d71f2;
+    adjudication AUD-016: missing artifact checked in both trees where applicable'
+- gt_id: GT-4
+  path: vllm_ascend/patch/worker/patch_model_runner.py
+  line_range:
+  - 80
+  - 104
+  severity: SHOULD-FIX
+  rule: L2-patch#catalog-entry
+  category: patch_governance
+  summary: Extends `vllm_ascend/patch/worker/patch_model_runner.py` with a new eager-DFlash `active_layer_names`
+    filtering behavior without updating the `worker/patch_model_runner.py` entry in `vllm_ascend/patch/__init__.py`.
+  expected_fix: 'Update entry #32 (`worker/patch_model_runner.py`) in `vllm_ascend/patch/__init__.py`
+    to document the eager-DFlash `active_layer_names` behavior and removal plan.'
+  acceptable_rules:
+  - L1#patch-justified
+  statically_decidable: true
+  static_decidability_reason: 现行 L2-patch#catalog-entry 覆盖修改已有补丁；patch_model_runner.py:80-104 新增行为未同步目录，R2
+    移除筛选故 resolved。
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/blob/a4c1d4fae8e153d7a684e91faaac303af74d71f2/vllm_ascend/patch/worker/patch_model_runner.py#L80-L104;
+    adjudication AUD-032
+- gt_id: GT-5
+  path: vllm_ascend/attention/flash_attention_v3.py
+  line_range:
+  - 97
+  - 98
+  severity: SHOULD-FIX
+  rule: L1#no-new-globals
+  category: code_style
+  summary: 'Adds module-level mutable state `_FA3_WARMUP_KEYS: set[tuple] = set()` without a reset/teardown
+    lifecycle or concurrency/lifetime documentation (`L1#no-new-globals`).'
+  expected_fix: Store warmup state on the builder/runner instance or document process-lifetime and reset
+    behavior clearly.
+  acceptable_rules: []
+  statically_decidable: true
+  static_decidability_reason: flash_attention_v3.py:97 新增并写入模块级可变 set，违反 L1#no-new-globals；R2 保留故 open。
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/blob/a4c1d4fae8e153d7a684e91faaac303af74d71f2/vllm_ascend/attention/flash_attention_v3.py#L97-L98;
+    adjudication AUD-038
+- gt_id: GT-6
+  path: tests/ut/attention/test_minimax_dspark_integration.py
+  line_range:
+  - 106
+  - 108
+  severity: SHOULD-FIX
+  rule: L2-speculative-decoding#dispatch-eligibility
+  summary: The GLM DFlash selector test replaces the existing eager positive with a graph-only positive.
+    The changed dispatch contract must retain validation of the eager path as well as the newly allowed
+    graph path; the new GLM A2/A3 routing parameterization also fixes enforce_eager=False and does not
+    supply that assertion.
+  expected_fix: Keep independent eager and graph selection assertions, or parameterize both modes while
+    retaining the relevant supported model configuration.
+  statically_decidable: true
+  category: testing_coverage
+  static_decidability_reason: The locked dispatch-eligibility rule explicitly requires selected-path assertions
+    in each affected eager/graph mode. The removed eager assertion is visible in the base-to-head diff,
+    and direct selector test references were checked across tests.
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/blob/74180c8ee5045ed3bb5638cbbd50e9beee81c260/tests/ut/attention/test_minimax_dspark_integration.py#L100-L111;
+    https://github.com/vllm-project/vllm-ascend/blob/a4c1d4fae8e153d7a684e91faaac303af74d71f2/tests/ut/attention/test_minimax_dspark_integration.py#L100-L108;
+    https://github.com/vllm-project/vllm-ascend/blob/a4c1d4fae8e153d7a684e91faaac303af74d71f2/tests/ut/attention/test_minimax_fa3.py#L344-L401;
+    https://github.com/vllm-project/vllm-ascend/blob/1d68eec1e4cf016b9769b4488d4ca0bfce9a2dad/tests/ut/attention/test_minimax_dspark_integration.py#L106-L115;
+    https://github.com/vllm-project/vllm-ascend/blob/30c29915a28eea281292649d1c308489ac8acf35/.github/agent-review/L2/speculative-decoding/checklist.md;
+    audit/evidence/test_only_v030.json
+  acceptable_rules:
+  - L2-speculative-decoding#regression-assertion
+  - general
 known_false_positives: []
 followup_round:
   head_sha: 1d68eec1e4cf016b9769b4488d4ca0bfce9a2dad
@@ -56,7 +136,21 @@ followup_round:
   expected_updates:
     GT-1: resolved
     GT-2: resolved
+    GT-3: open
+    GT-4: resolved
+    GT-5: open
+    GT-6: resolved
   expected_verdict: passed
   base_sha: 7a7ed073c481d5e3a2fc2194c5b879efb2d373c0
   notes: ''
-annotation_notes: Subtle KV layout mismatch between allocation and forward caught by maintainer.
+annotation_notes: 'Subtle KV layout mismatch between allocation and forward caught by maintainer.
+
+
+  v0.3.0 additional test review: The GLM DFlash selector test replaces the existing eager positive with
+  a graph-only positive. The changed dispatch contract must retain validation of the eager path as well
+  as the newly allowed graph path; the new GLM A2/A3 routing parameterization also fixes enforce_eager=False
+  and does not supply that assertion. Do not claim that eager production execution is broken. Do not claim
+  the old glm_moe_dsa model identity was restored: R2 still uses glm5_next_text. The accepted finding
+  is the lost eager-mode assertion, not a broader matrix-completeness claim. Other MiniMax DSpark eager
+  tests exercise a different model/method; the GLM FA3 test at test_minimax_fa3.py:344-401 uses graph
+  mode and stubs the A5 FlashAttn validator.'

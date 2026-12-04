@@ -21,15 +21,17 @@ ground_truth_findings:
   severity: MUST-FIX
   rule: general
   category: correctness
-  summary: The guard `if self.enable_fused_mc2 == 1 and not is_mega_moe_supported() and self._has_per_layer_swiglu_limit(vc):`
-    leaves CANN MegaMoe (`enable_fused_mc2 == 2` or `is_mega_moe_supported()`) enabled for models with
-    per-layer SwiGLU limits, even though MegaMoe bypasses the fixed MoE MLP and cannot honor per-layer
-    post-SiLU limits.
-  expected_fix: Disable fused MC2 / MegaMoe whenever per-layer SwiGLU limits are present unless the selected
-    kernel actually supports per-layer clamping.
+  summary: The per-layer SWIGLUSTEP fallback excludes the MegaMoE route even though select_mega_moe_activation_kwargs
+    returns only activation_clamp for activation_name="swiglustep". Passing a layer-specific clamp does
+    not select the required post-SiLU SWIGLUSTEP semantics, so affected layers can still take a semantically
+    incompatible fused path.
+  expected_fix: Disable the incompatible fused MC2/MegaMoE route for per-layer SWIGLUSTEP unless the selected
+    native implementation explicitly supports its post-SiLU semantics.
   statically_decidable: true
-  static_decidability_reason: Reading `select_mega_moe_activation_kwargs()` in `head/` shows MegaMoe passes
-    a single communicator-wide clamp and bypasses `moe_mlp.py`.
+  static_decidability_reason: moe_comm_method.py:549-552 reads each layer's activation kwargs, so the
+    previous shared-clamp explanation was wrong. moe_utils.py:184-188 returns the legacy clamp-only kwargs
+    for SWIGLUSTEP instead of encoding its activation semantics. R2 broadens fallback before selecting
+    the fused route.
   evidence_ref: https://github.com/vllm-project/vllm-ascend/pull/22405#discussion_r4624049036
   acceptable_rules:
   - L1#no-raw-dict-config
@@ -66,6 +68,24 @@ ground_truth_findings:
     is None`, passing `0.0` into clamp.
   evidence_ref: deep-audit AUD-002 (fixed in Round 2 2f26a3a6b8:vllm_ascend/ops/fused_moe/dataclass/moe_mlp.py:87)
   acceptable_rules: []
+- gt_id: GT-4
+  path: vllm_ascend/ascend_config.py
+  line_range:
+  - 953
+  - 958
+  severity: SHOULD-FIX
+  rule: general
+  category: config
+  summary: The new per-layer SwiGLU fallback changes enable_fused_mc2 behavior, but the corresponding
+    additional_config.md option table does not describe when the requested mode is disabled.
+  expected_fix: Document the per-layer SwiGLU fallback in the enable_fused_mc2 option table.
+  acceptable_rules:
+  - general
+  statically_decidable: true
+  static_decidability_reason: ascend_config.py:956-958 新增自动降级例外而 additional_config.md:69 未说明；R2 补全配置表故
+    resolved。
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/blob/bec58f3b9fd8276538e6c0c5358f9b978e5e681a/vllm_ascend/ascend_config.py#L953-L958;
+    adjudication AUD-039
 known_false_positives: []
 followup_round:
   head_sha: 2f26a3a6b89555d7b3b5d076f292cf6287be5589
@@ -75,7 +95,12 @@ followup_round:
     GT-1: resolved
     GT-2: resolved
     GT-3: resolved
+    GT-4: resolved
   expected_verdict: passed
   base_sha: 538e6320bb14df08d56bfd8e2c7edc51488cb6b3
   notes: ''
-annotation_notes: Combines a real config/MoE correctness bug with a textbook L1#no-magic-numbers NIT.
+annotation_notes: 'Combines a real config/MoE correctness bug with a textbook L1#no-magic-numbers NIT.
+
+
+  v0.3.0 adjudication: GT-1 rationale corrected from a communicator-wide clamp claim to missing SWIGLUSTEP
+  semantics. No severity or R2 status change.'

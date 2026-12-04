@@ -1,0 +1,19 @@
+{
+  "label": "report49",
+  "started_at_utc": "2026-12-04T05:12:34.473863+00:00",
+  "elapsed_seconds": 0.032,
+  "command": [
+    "/workspace/scratch/84a8bef8c935/bench-venv/bin/python",
+    "-m",
+    "bench.report",
+    "--scored",
+    "/workspace/scratch/84a8bef8c935/v030-mock-verified-scored.json",
+    "--out-md",
+    "audit/mock_v030_report.md",
+    "--out-unmatched",
+    "audit/mock_v030_unmatched.md"
+  ],
+  "exit_code": 0,
+  "output_file": "audit/validation/report49.txt",
+  "output_sha256": "806d8085658c533376c1c562395e5dc53087680cd390dd4cd8d164324380ce26"
+}

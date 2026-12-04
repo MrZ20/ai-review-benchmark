@@ -1,0 +1,8 @@
+[WARN] pr-16012: GT-3: file-level missing path 'release_notes/fragments/16012.yaml' (expected if missing artifact)
+[WARN] pr-22172: GT-3: file-level missing path 'release_notes/fragments/22172.yaml' (expected if missing artifact)
+[WARN] pr-22493: GT-3: file-level missing path 'release_notes/fragments/22493.yaml' (expected if missing artifact)
+[WARN] pr-22517: GT-5: file-level missing path 'release_notes/fragments/22517.yaml' (expected if missing artifact)
+[WARN] pr-22742: GT-2: file-level missing path 'release_notes/fragments/22742.yaml' (expected if missing artifact)
+[WARN] pr-23045: GT-4: file-level missing path 'release_notes/fragments/23045.yaml' (expected if missing artifact)
+
+Validated 49 cases: 0 error(s), 6 warning(s), 62 valid KB rules.

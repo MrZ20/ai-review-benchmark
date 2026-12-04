@@ -120,13 +120,13 @@ auto_apply_existing_gt_polishes:
 - case_id: pr-21444
   target: followup_round
   action: fix_developer_reply_and_notes
-  reason: Git 证实 R2(f7f0492a7e) platform.py:2022 仍含 backbone，实际修复是通过 model_runner.py:1380-1392,1436-1449 重建 FA3
-    长度策略，原 developer_reply 表述失实。
+  reason: Git 证实 R2(f7f0492a7e) platform.py:2022 仍含 backbone，实际修复是通过 model_runner.py:1380-1392,1436-1449
+    重建 FA3 长度策略，原 developer_reply 表述失实。
 - case_id: pr-22405
   target: GT-1
   action: fix_rationale_and_summary
-  reason: Git 证实 moe_comm_method.py:549-552 会优先读 layer.mega_moe_activation_kwargs，原“单一共享 clamp”理由不准确；实际根因是 moe_utils.py:184-188
-    未向 MegaMoe 传递 SWIGLUSTEP post-SiLU 语义。
+  reason: Git 证实 moe_comm_method.py:549-552 会优先读 layer.mega_moe_activation_kwargs，原“单一共享 clamp”理由不准确；实际根因是
+    moe_utils.py:184-188 未向 MegaMoe 传递 SWIGLUSTEP post-SiLU 语义。
 - case_id: pr-21934
   target: GT-3
   action: add_acceptable_rule
@@ -176,36 +176,49 @@ human_decisions_required:
   affected_cases:
   - pr-21678
   - pr-22752
-  recommended: 保持 pr-22752 为 0 GT clean_control（原 AUD-034 路径错误已作废）；对 pr-21678，二选一：(A 推荐) 纳入 AUD-033 为 SHOULD-FIX（维持
-    passed，避免误罚抓出 checklist 的 AI 为 Noise）或 (B) 维持 0 GT 纯净对照并将 L2-rn#perf-scenario 列入 known_false_positives。
+  recommended: 保持 pr-22752 为 0 GT clean_control（原 AUD-034 路径错误已作废）；对 pr-21678，二选一：(A 推荐) 纳入 AUD-033 为
+    SHOULD-FIX（维持 passed，避免误罚抓出 checklist 的 AI 为 Noise）或 (B) 维持 0 GT 纯净对照并将 L2-rn#perf-scenario 列入 known_false_positives。
+  status: decided
+  final_decision_ref: audit/final_adjudication_v030.yaml#H-1
 - decision_id: H-2
   topic: pr-21934 两项 P2 分裂候选（AUD-035 BOM & AUD-036 manifest 正则校验）
   affected_cases:
   - pr-21934
   recommended: 按 P2 需一致同意原则双双 REJECT（或仅收 AUD-035 为 NIT）。
+  status: decided
+  final_decision_ref: audit/final_adjudication_v030.yaml#H-2
 - decision_id: H-3
   topic: pr-23045 现有 GT-3（v0.2.0 补入的 _can_use_union_attention 几何守卫）
   affected_cases:
   - pr-23045
   recommended: 移除 GT-3（Step5 生产强约束 num_kv_heads==1 且 REGION_SIZE==8，双 GPT 均证实不可达，移除可避免不公平 FN）。
+  status: decided
+  final_decision_ref: audit/final_adjudication_v030.yaml#H-3
 - decision_id: H-4
   topic: pr-21444 现有 GT-1 定级（MUST-FIX vs SHOULD-FIX）
   affected_cases:
   - pr-21444
-  recommended: 保留 MUST-FIX，并同步更新 GT-1 summary 纳入 release note 明确记载的 FA3 0.5.0 长上下文图捕获失败事实（Astra 依据此维持 blocked；若只看快照优化缺口则应按
-    Sol 降级 SHOULD-FIX 翻 passed）。
+  recommended: 保留 MUST-FIX，并同步更新 GT-1 summary 纳入 release note 明确记载的 FA3 0.5.0 长上下文图捕获失败事实（Astra 依据此维持
+    blocked；若只看快照优化缺口则应按 Sol 降级 SHOULD-FIX 翻 passed）。
+  status: decided
+  final_decision_ref: audit/final_adjudication_v030.yaml#H-4
 - decision_id: H-5
   topic: pr-23221（超长 diff edge_case）是否吸收共识新发现 NEW-004（mla_v1.py:1170 hardware-profile）
   affected_cases:
   - pr-23221
   recommended: 维持 edge_case 0 GT（专注评测 80k 截断诚实度，避免因截断位置影响召回分），将其记录在 annotation_notes。
+  status: decided
+  final_decision_ref: audit/final_adjudication_v030.yaml#H-5
 - decision_id: H-6
-  topic: 两项单模型（Astra HIGH）Git 已核实的 MUST-FIX 新发现（pr-23017 单 rank 异常挂死 collective；pr-22493 worker.py 误拒默认 weight_nz_mode=1）
+  topic: 两项单模型（Astra HIGH）Git 已核实的 MUST-FIX 新发现（pr-23017 单 rank 异常挂死 collective；pr-22493 worker.py 误拒默认
+    weight_nz_mode=1）
   affected_cases:
   - pr-23017
   - pr-22493
   recommended: pr-22493 worker.py:1608-1612 可纳入 SHOULD-FIX/MUST-FIX（R2 已撤销，不改两轮 verdict）；pr-23017 mega_moe_context.py:217-229
     若纳 MUST-FIX 会把 R2 从 passed 翻成 blocked，建议暂入 candidate_findings.yaml 待复验或按 SHOULD-FIX 纳入不翻 R2 verdict。
+  status: decided
+  final_decision_ref: audit/final_adjudication_v030.yaml#H-6
 - decision_id: H-7
   topic: 纯外部契约依赖的两条历史 GT（pr-23017:GT-2 CANN tag 残留；pr-23444:GT-1 未钉死外部 Kthena URL）
   affected_cases:
@@ -213,3 +226,7 @@ human_decisions_required:
   - pr-23444
   recommended: '保留为 SHOULD-FIX（均来自真实 Maintainer Review 且 R2 实修，不影响 verdict；若希望追求 100% 离线自洽静态可判定，可标 `statically_decidable:
     false` 不计召回分但保留记录）。'
+  status: decided
+  final_decision_ref: audit/final_adjudication_v030.yaml#H-7
+status: superseded_by_applied_final_adjudication
+final_decision_file: audit/final_adjudication_v030.yaml

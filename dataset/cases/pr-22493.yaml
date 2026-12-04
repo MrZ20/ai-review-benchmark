@@ -54,6 +54,42 @@ ground_truth_findings:
     Round 2 2ae3f71733)
   acceptable_rules:
   - L2-patch#behavior-audit
+- gt_id: GT-3
+  path: release_notes/fragments/22493.yaml
+  line_range: null
+  severity: SHOULD-FIX
+  rule: L2-rn#fragment-required
+  category: release_note
+  summary: User-facing `[Feature]` PR adding direct weight reload support for BF16 Qwen on Ascend ships
+    no `release_notes/fragments/22493.yaml`.
+  expected_fix: Add `release_notes/fragments/22493.yaml` describing direct reload support for BF16 Qwen
+    on Ascend.
+  acceptable_rules:
+  - L1#release-note
+  statically_decidable: true
+  static_decidability_reason: R1 新增直接重载功能且 R2 仍保留 platform.py:1340-1349 用户配置检查，两轮均缺 fragment（R2 open）。
+  evidence_ref: 'https://github.com/vllm-project/vllm-ascend/commit/3299fd5f5639b02586d459f1d694042c6fc97799;
+    adjudication AUD-017: missing artifact checked in both trees where applicable'
+- gt_id: GT-4
+  path: vllm_ascend/worker/worker.py
+  line_range:
+  - 1608
+  - 1612
+  severity: MUST-FIX
+  rule: general
+  category: config
+  summary: In non-RL BF16 deployments on standard config-controlled hardware, the default weight_nz_mode=1
+    leaves BF16 weights in ND, but reload_weights rejects direct reload solely because the config is nonzero,
+    before delegating to the model runner.
+  expected_fix: Validate the effective layout/eligible dtype and hardware, allowing supported ND BF16
+    mode-1 reloads, or remove the overbroad worker guard.
+  statically_decidable: true
+  static_decidability_reason: Default weight_nz_mode=1 at ascend_config.py:750 does not convert BF16 weights
+    on configuration-controlled hardware (utils.py:433-447), yet the direct-reload guard rejects any nonzero
+    mode at worker.py:523-529. R2 removes the guard. The non-RL supported use is documented at rl.md:460-465.
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/blob/3299fd5f5639b02586d459f1d694042c6fc97799/vllm_ascend/worker/worker.py#L1608-L1612;
+    audit/evidence/high_risk_v030.json
+  acceptable_rules: []
 known_false_positives: []
 followup_round:
   head_sha: 2ae3f717337a7732e002c8663a9afacd9cff44a0
@@ -62,9 +98,16 @@ followup_round:
   expected_updates:
     GT-1: resolved
     GT-2: resolved
+    GT-3: open
+    GT-4: resolved
   expected_verdict: passed
   base_sha: 5e4e3a22f1a95bcd6d61d0389bb390067899076a
   notes: 'v0.2.0 clarification (AUD-052): 2ae3f71733 removed the direct-reload implementation from patch/worker/__init__.py,
     routed_experts.py, and weight_reload.py, retaining only `_validate_direct_reload_config` in platform.py
     + docs/tests.'
-annotation_notes: High-impact patch domain compatibility bug affecting every worker process.
+annotation_notes: 'High-impact patch domain compatibility bug affecting every worker process.
+
+
+  v0.3.0 adjudication: Added the independent default BF16 mode-1 direct-reload admission failure as MUST-FIX,
+  limited to supported configuration-controlled hardware and non-RL reload. R2 removes the guard. Severity
+  is based on functionality, not verdict impact.'

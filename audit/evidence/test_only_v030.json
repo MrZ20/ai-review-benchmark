@@ -1,0 +1,120 @@
+{
+  "scope": "Four remaining Astra test-only discoveries; read-only base/R1/R2 source and locked-checklist review",
+  "method": "No NPU run or additional production defect is claimed. Concrete invalid test input and explicitly required lost dispatch assertions are distinguished from requests for broader device-level coverage.",
+  "policy_sha": "30c29915a28eea281292649d1c308489ac8acf35",
+  "decisions": [
+    {
+      "id": "TEST-21678-GATE-SHAPE",
+      "case_id": "pr-21678",
+      "decision": "PROMOTE",
+      "severity": "SHOULD-FIX",
+      "confidence": "HIGH",
+      "rule": "general",
+      "category": "test_correctness",
+      "path": "tests/ut/device/test_fla_gdn_prefill.py",
+      "line_range": [59, 65],
+      "base_sha": "dc4a17472478881fa47590ffa8da6d803fd536e1",
+      "r1_sha": "78093b5811cbbab15149a776d7fa1d9b305c9125",
+      "introduced_by_pr": true,
+      "introduction_evidence": "The 330-line test file is entirely new in R1. Its make_inputs docstring claims contract-shaped tensors but line 64 creates g with an extra HEAD_DIM dimension. The same malformed gate shape is repeated at lines 129, 153, 200 and 229.",
+      "summary": "The new FLA GDN adaptor contract tests construct g as [B,T,HV,HEAD_DIM], while the production fused_gdn_gating producer returns [1,T,HV] and the caller forwards that tensor without adding a dimension. The accepting mock never checks gate rank, so the tests exercise an invalid input contract instead of the real gate layout.",
+      "expected_fix": "Construct g/gate as [B,T,HV] in the shared fixture and all local variants, and assert the rank/shape received by the kernel stub alongside the existing dtype/layout flags.",
+      "statically_decidable": true,
+      "r2_state": null,
+      "direct_evidence": [
+        "fused_gdn_gating.py:67,79-80 creates g and beta_output as [1,batch,num_heads].",
+        "gdn.py:708-724 obtains and optionally slices g along token axis; 871-880 forwards g_non_spec to fla_gdn_prefill.",
+        "device_op.py:1028 and 1042-1047 casts g but preserves rank before handing it to fused_fwd.",
+        "test_fla_gdn_prefill.py:88-90 accepts arbitrary g_in; the test checks kwargs but not the gate shape."
+      ],
+      "limits": "This is a defect in test correctness, not proof of wrong production output. Existing keyword-forwarding and dtype assertions retain value. Do not claim a native FLA failure was executed.",
+      "evidence_urls": [
+        "https://github.com/vllm-project/vllm-ascend/blob/78093b5811cbbab15149a776d7fa1d9b305c9125/tests/ut/device/test_fla_gdn_prefill.py#L59-L65",
+        "https://github.com/vllm-project/vllm-ascend/blob/78093b5811cbbab15149a776d7fa1d9b305c9125/vllm_ascend/ops/triton/fused_gdn_gating.py#L67-L80",
+        "https://github.com/vllm-project/vllm-ascend/blob/78093b5811cbbab15149a776d7fa1d9b305c9125/vllm_ascend/ops/gdn.py#L708-L724",
+        "https://github.com/vllm-project/vllm-ascend/blob/78093b5811cbbab15149a776d7fa1d9b305c9125/vllm_ascend/ops/gdn.py#L871-L880",
+        "https://github.com/vllm-project/vllm-ascend/blob/78093b5811cbbab15149a776d7fa1d9b305c9125/vllm_ascend/device/device_op.py#L1028-L1047"
+      ]
+    },
+    {
+      "id": "TEST-22172-EAGER-ASSERTION",
+      "case_id": "pr-22172",
+      "decision": "PROMOTE",
+      "severity": "SHOULD-FIX",
+      "confidence": "HIGH",
+      "rule": "L2-speculative-decoding#dispatch-eligibility",
+      "acceptable_rules": ["L2-speculative-decoding#regression-assertion", "general"],
+      "category": "testing_coverage",
+      "path": "tests/ut/attention/test_minimax_dspark_integration.py",
+      "line_range": [100, 108],
+      "base_sha": "74180c8ee5045ed3bb5638cbbd50e9beee81c260",
+      "r1_sha": "a4c1d4fae8e153d7a684e91faaac303af74d71f2",
+      "r2_sha": "1d68eec1e4cf016b9769b4488d4ca0bfce9a2dad",
+      "introduced_by_pr": true,
+      "introduction_evidence": "Base test asserts the default eager=True positive and then graph=False rejection. R1 changes model_type, removes the eager assertion, sets eager=False and asserts only the graph positive. The source diff explicitly removes a distinct existing mode assertion while broadening graph eligibility.",
+      "summary": "The GLM DFlash selector test replaces the existing eager positive with a graph-only positive. The changed dispatch contract must retain validation of the eager path as well as the newly allowed graph path; the new GLM A2/A3 routing parameterization also fixes enforce_eager=False and does not supply that assertion.",
+      "expected_fix": "Keep independent eager and graph selection assertions, or parameterize both modes while retaining the relevant supported model configuration.",
+      "statically_decidable": true,
+      "static_decidability_reason": "The locked dispatch-eligibility rule explicitly requires selected-path assertions in each affected eager/graph mode. The removed eager assertion is visible in the base-to-head diff, and direct selector test references were checked across tests.",
+      "r1_state": "open",
+      "r2_state": "resolved",
+      "r2_evidence": "R2 test_minimax_dspark_integration.py:113 asserts selection using fixture eager=True; line 114 then sets False and line 115 asserts the graph path. Thus the narrow missing-eager assertion is restored.",
+      "counterevidence_and_limits": "Do not claim that eager production execution is broken. Do not claim the old glm_moe_dsa model identity was restored: R2 still uses glm5_next_text. The accepted finding is the lost eager-mode assertion, not a broader matrix-completeness claim. Other MiniMax DSpark eager tests exercise a different model/method; the GLM FA3 test at test_minimax_fa3.py:344-401 uses graph mode and stubs the A5 FlashAttn validator.",
+      "evidence_urls": [
+        "https://github.com/vllm-project/vllm-ascend/blob/74180c8ee5045ed3bb5638cbbd50e9beee81c260/tests/ut/attention/test_minimax_dspark_integration.py#L100-L111",
+        "https://github.com/vllm-project/vllm-ascend/blob/a4c1d4fae8e153d7a684e91faaac303af74d71f2/tests/ut/attention/test_minimax_dspark_integration.py#L100-L108",
+        "https://github.com/vllm-project/vllm-ascend/blob/a4c1d4fae8e153d7a684e91faaac303af74d71f2/tests/ut/attention/test_minimax_fa3.py#L344-L401",
+        "https://github.com/vllm-project/vllm-ascend/blob/1d68eec1e4cf016b9769b4488d4ca0bfce9a2dad/tests/ut/attention/test_minimax_dspark_integration.py#L106-L115",
+        "https://github.com/vllm-project/vllm-ascend/blob/30c29915a28eea281292649d1c308489ac8acf35/.github/agent-review/L2/speculative-decoding/checklist.md"
+      ]
+    },
+    {
+      "id": "TEST-22191-ALL-EMPTY-NATIVE",
+      "case_id": "pr-22191",
+      "decision": "DEFER_COVERAGE_BREADTH_NOT_ESTABLISHED",
+      "accepted_severity": null,
+      "proposed_severity": "SHOULD-FIX",
+      "confidence_in_narrow_observation": "HIGH",
+      "path": "tests/e2e/nightly/single_node/ops/singlecard_ops/triton/test_glm5next_int8_kpool_cache.py",
+      "line_range": [105, 108],
+      "r1_sha": "536f084ccb4b336bef7f4c0b8b2ab16d55b6af43",
+      "r2_state": null,
+      "narrow_observation": "The new native INT8 test fixes actual_seq_k=[0,640] and hence verifies mixed empty/nonempty request history, not an all-empty completed-pool batch. The same commit's documentation explicitly requires a CANN build that supports empty completed-pool histories without a dummy request.",
+      "other_coverage_checked": "test_prepare_nonempty_keypool_inputs.py:59-113 does test [0,0] histories in eager and graph modes, but uses BF16 and the nonempty adapter, which injects a dummy request; it is not proof for the new direct INT8 ABI. test_glm5next_kpool_model_backend.py:837-917 covers BF16/FP8 adapter plumbing with mocks. These do not refute the narrow INT8 coverage concern.",
+      "adjudication_reason": "The observed test is valid for its declared managed-page/stride comparison and makes no all-cases claim. This quick static review establishes a useful missing scenario in that test, but not a broken assertion, an explicit pinned checklist requiring this exact native matrix, or a fixed-build counterexample. A broad no-validation/no-coverage claim needs a complete native qualification/CI evidence inventory. Preserve the candidate as a coverage recommendation rather than a positive GT or a false-positive rejection.",
+      "release_condition": "Establish that the required INT8 all-empty native qualification is absent from the declared CI/qualification surface and mandated by the applicable review policy, or demonstrate an actual supported-build failure. Scope a later accepted finding to the proven gap rather than asserting a runtime failure from missing tests.",
+      "evidence_urls": [
+        "https://github.com/vllm-project/vllm-ascend/blob/536f084ccb4b336bef7f4c0b8b2ab16d55b6af43/tests/e2e/nightly/single_node/ops/singlecard_ops/triton/test_glm5next_int8_kpool_cache.py#L80-L130",
+        "https://github.com/vllm-project/vllm-ascend/blob/536f084ccb4b336bef7f4c0b8b2ab16d55b6af43/vllm_ascend/ops/triton/docs/glm5_next_cann_keypool.md#L80-L82",
+        "https://github.com/vllm-project/vllm-ascend/blob/536f084ccb4b336bef7f4c0b8b2ab16d55b6af43/tests/e2e/nightly/single_node/ops/singlecard_ops/triton/test_prepare_nonempty_keypool_inputs.py#L59-L113",
+        "https://github.com/vllm-project/vllm-ascend/blob/536f084ccb4b336bef7f4c0b8b2ab16d55b6af43/vllm_ascend/ops/cann_keypool.py#L50-L64"
+      ]
+    },
+    {
+      "id": "TEST-22493-NATIVE-NZ-RELOAD",
+      "case_id": "pr-22493",
+      "decision": "DEFER_COVERAGE_BREADTH_NOT_ESTABLISHED",
+      "accepted_severity": null,
+      "proposed_severity": "SHOULD-FIX",
+      "confidence_in_narrow_observation": "HIGH",
+      "path": "tests/ut/model_loader/test_weight_reload.py",
+      "line_range": [120, 145],
+      "r1_sha": "3299fd5f5639b02586d459f1d694042c6fc97799",
+      "r2_sha": "2ae3f717337a7732e002c8663a9afacd9cff44a0",
+      "narrow_observation": "The new CPU tests replace npu_format_cast with clone and use CPU tensors. They cannot validate actual NPU NZ descriptors or graph execution. The common RLHF reference/server args set weight_nz_mode=0.",
+      "counterevidence": "The test module explicitly states CPU casts do not validate NPU graphs (line 3), rather than claiming they do. It does repeatedly reload versions (1,3,1) at lines 130-145, asserting values, data_ptr stability, held-view updates and Parameter identity for direct mode. CPU mocks are intentional and permitted by the L1 CPU-unit-test policy. Their existence is useful coverage, not by itself a malformed test.",
+      "adjudication_reason": "No concrete wrong test input/assertion, missing explicitly mandated assertion, or runtime failure is established by the demand for additional physical-NZ validation alone. The located E2E paths are intentionally ND-focused, but proving absence of all NPU qualification or defining the required hardware matrix exceeds this evidence. Defer this broader coverage candidate; do not reject it solely because it came from one model and do not use it as a second positive GT for the separately established mode-1 admission bug.",
+      "r1_state": "deferred_coverage_recommendation",
+      "r2_state": "target_implementation_withdrawn",
+      "r2_evidence": "R2 removes tests/ut/model_loader/test_weight_reload.py and the new weight_reload implementation/patch path. If the original coverage candidate were later substantiated and admitted, removal of its proposed new implementation is the relevant followup outcome, not proof that native NZ tests were added.",
+      "release_condition": "Provide a pinned requirement for actual-NZ repeated-reload qualification of the newly supported production path and establish its missing CI coverage, or prove a concrete contract defect masked by the mock.",
+      "evidence_urls": [
+        "https://github.com/vllm-project/vllm-ascend/blob/3299fd5f5639b02586d459f1d694042c6fc97799/tests/ut/model_loader/test_weight_reload.py#L3-L3",
+        "https://github.com/vllm-project/vllm-ascend/blob/3299fd5f5639b02586d459f1d694042c6fc97799/tests/ut/model_loader/test_weight_reload.py#L120-L145",
+        "https://github.com/vllm-project/vllm-ascend/blob/3299fd5f5639b02586d459f1d694042c6fc97799/tests/e2e/common/rlhf/weight_transfer/reference_check.py#L35-L62",
+        "https://github.com/vllm-project/vllm-ascend/blob/3299fd5f5639b02586d459f1d694042c6fc97799/vllm_ascend/model_loader/weight_reload.py#L41-L109",
+        "https://github.com/vllm-project/vllm-ascend/compare/3299fd5f5639b02586d459f1d694042c6fc97799...2ae3f717337a7732e002c8663a9afacd9cff44a0"
+      ]
+    }
+  ]
+}

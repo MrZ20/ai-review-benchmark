@@ -1,5 +1,7 @@
 # 多 Agent 清洗聚合与仲裁收口报告（`v0.2.0 -> v0.3.0`）
 
+> 历史审计记录：本文保留当时的候选、统计与建议，部分结论已被后续证据修正。当前生效裁决、范围及验证见 [FINAL_ADJUDICATION_V030.md](./FINAL_ADJUDICATION_V030.md) 与 [audit/final_adjudication_v030.yaml](./audit/final_adjudication_v030.yaml)；原始模型投票仍保持原样。
+
 > **参与清洗的三方异构 Agent**：
 > 1. **Gemini 4 Neon**（初轮 49-PR 深度静态排雷基线，产出 `v0.2.0` 与 21 项 `PENDING_MULTI_AGENT` 候选池）
 > 2. **GPT 6.2 Astra**（`audit/multi_agent_reviews/codex-gpt-6.yaml`，完整二段式闭卷+开卷评审 15 PR / 21 候选 / 24 既有 GT）

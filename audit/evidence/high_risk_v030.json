@@ -1,0 +1,523 @@
+{
+  "schema_version": "high-risk-adjudication-v1",
+  "review_date": "2026-12-03",
+  "reviewer": "independent source verification",
+  "benchmark_commit": "dd511e49a741354e8d7e03115a18a262e8a2a530",
+  "scope": "H-3, H-4, H-6 plus supplemental CANN evidence for H-7. No benchmark dataset files modified by this reviewer.",
+  "decisions": [
+    {
+      "decision_id": "H-3",
+      "case_id": "pr-23045",
+      "target": "GT-3",
+      "decision": "REMOVE_UNSUPPORTED_PRECONDITION",
+      "proposed_severity": null,
+      "confidence": "HIGH",
+      "rationale": "The multiple-local-KV-head trigger is explicitly rejected by the Step5 model constructor before this dispatch. The summary implementation fixes REGION_SIZE=8; a different region_block_size is still passed from configuration, so saying all other region sizes are syntactically unreachable would be too strong. No supported production configuration with region_size!=8, or a new regression relative to the previous summary path, is established. Remove the positive GT and its R2 expected_update; retain its historical audit record with this narrower reason.",
+      "suggested_case_verdicts": {
+        "round1": "passed",
+        "round2": "passed"
+      },
+      "evidence": [
+        {
+          "sha": "3948e4ec0376673e9cb1e4ae59b21d1a5fabe12a",
+          "path": "vllm_ascend/models/step5/model.py",
+          "lines": [
+            313,
+            314
+          ],
+          "claim": "Rejects num_kv_heads != 1.",
+          "url": "https://github.com/vllm-project/vllm-ascend/blob/3948e4ec0376673e9cb1e4ae59b21d1a5fabe12a/vllm_ascend/models/step5/model.py#L313-L314"
+        },
+        {
+          "sha": "3948e4ec0376673e9cb1e4ae59b21d1a5fabe12a",
+          "path": "vllm_ascend/models/step5/model.py",
+          "lines": [
+            420,
+            427
+          ],
+          "claim": "region_size still originates from sparse_config.region_block_size; not a literal constructor guard.",
+          "url": "https://github.com/vllm-project/vllm-ascend/blob/3948e4ec0376673e9cb1e4ae59b21d1a5fabe12a/vllm_ascend/models/step5/model.py#L420-L427"
+        },
+        {
+          "sha": "3948e4ec0376673e9cb1e4ae59b21d1a5fabe12a",
+          "path": "vllm_ascend/ops/triton/step5/summary_update.py",
+          "lines": [
+            17,
+            25
+          ],
+          "claim": "Step5 summary layout fixes REGION_SIZE=8.",
+          "url": "https://github.com/vllm-project/vllm-ascend/blob/3948e4ec0376673e9cb1e4ae59b21d1a5fabe12a/vllm_ascend/ops/triton/step5/summary_update.py#L17-L25"
+        },
+        {
+          "sha": "3948e4ec0376673e9cb1e4ae59b21d1a5fabe12a",
+          "path": "vllm_ascend/models/step5/ops/generic_block_sparse_attention.py",
+          "lines": [
+            330,
+            338
+          ],
+          "claim": "Union path rejects unsupported geometry.",
+          "url": "https://github.com/vllm-project/vllm-ascend/blob/3948e4ec0376673e9cb1e4ae59b21d1a5fabe12a/vllm_ascend/models/step5/ops/generic_block_sparse_attention.py#L330-L338"
+        },
+        {
+          "sha": "555ca0df7d3af5b1f64718d7182ba0fbd28d7449",
+          "path": "vllm_ascend/models/step5/model.py",
+          "lines": [
+            313,
+            314
+          ],
+          "claim": "R2 retains the single local KV head invariant.",
+          "url": "https://github.com/vllm-project/vllm-ascend/blob/555ca0df7d3af5b1f64718d7182ba0fbd28d7449/vllm_ascend/models/step5/model.py#L313-L314"
+        }
+      ]
+    },
+    {
+      "decision_id": "H-4-existing",
+      "case_id": "pr-21444",
+      "target": "GT-1",
+      "decision": "REVISE_SEVERITY_AND_RATIONALE",
+      "proposed_severity": "SHOULD-FIX",
+      "confidence": "HIGH",
+      "followup_status": "resolved",
+      "rationale": "The existing GT identifies a synchronization optimization made inapplicable by automatically changing the target backend to FA3, while the R1 skip guard still requires FIA + GDN. That proves a missed optimization, not by itself a crash or wrong result. The maintainer explicitly offered qualifying the target FA3 path as an alternative fix. R2 keeps target FA3, removes the target-backend limitation, and rebuilds draft eligibility. Keep the same defect identity and mark resolved. Correct the fabricated developer reply asserting target FA3 was removed.",
+      "suggested_summary": "Automatically selecting FA3 for the Qwen target makes the intended runner CPU-length snapshot/Event skip inapplicable: the R1 Qwen skip guard still requires AscendAttentionBackend (FIA) + GDN, so an FA3 + GDN target cannot take it.",
+      "suggested_fix": "Qualify the FA3 target path and make the runner's snapshot/Event-skip guard accept the validated target configuration, or limit FA3 selection to the draft.",
+      "suggested_developer_reply": "/ai-review Qualified Qwen target FA3 and rebuilt the draft/runner CPU-length policy so validated Qwen targets can skip the runner snapshot and Event wait with either FIA or FA3; target backbone remains eligible for FA3.",
+      "evidence": [
+        {
+          "sha": "9671d8835185d95731d33b035fc5b07179af7565",
+          "path": "vllm_ascend/platform.py",
+          "lines": [
+            1873,
+            1885
+          ],
+          "claim": "Qwen target backbone and draft are both eligible.",
+          "url": "https://github.com/vllm-project/vllm-ascend/blob/9671d8835185d95731d33b035fc5b07179af7565/vllm_ascend/platform.py#L1873-L1885"
+        },
+        {
+          "sha": "9671d8835185d95731d33b035fc5b07179af7565",
+          "path": "vllm_ascend/worker/v2/model_runner.py",
+          "lines": [
+            1368,
+            1403
+          ],
+          "claim": "Skip guard requires FIA at 1386 plus GDN at 1387.",
+          "url": "https://github.com/vllm-project/vllm-ascend/blob/9671d8835185d95731d33b035fc5b07179af7565/vllm_ascend/worker/v2/model_runner.py#L1368-L1403"
+        },
+        {
+          "sha": "f7f0492a7e8768d8d93e916165eea0fe97728857",
+          "path": "vllm_ascend/platform.py",
+          "lines": [
+            2010,
+            2025
+          ],
+          "claim": "R2 still includes backbone at 2022.",
+          "url": "https://github.com/vllm-project/vllm-ascend/blob/f7f0492a7e8768d8d93e916165eea0fe97728857/vllm_ascend/platform.py#L2010-L2025"
+        },
+        {
+          "sha": "f7f0492a7e8768d8d93e916165eea0fe97728857",
+          "path": "vllm_ascend/worker/v2/model_runner.py",
+          "lines": [
+            1380,
+            1392
+          ],
+          "claim": "R2 initializes draft eligibility.",
+          "url": "https://github.com/vllm-project/vllm-ascend/blob/f7f0492a7e8768d8d93e916165eea0fe97728857/vllm_ascend/worker/v2/model_runner.py#L1380-L1392"
+        },
+        {
+          "sha": "f7f0492a7e8768d8d93e916165eea0fe97728857",
+          "path": "vllm_ascend/worker/v2/model_runner.py",
+          "lines": [
+            1436,
+            1449
+          ],
+          "claim": "R2 skip guard no longer requires FIA.",
+          "url": "https://github.com/vllm-project/vllm-ascend/blob/f7f0492a7e8768d8d93e916165eea0fe97728857/vllm_ascend/worker/v2/model_runner.py#L1436-L1449"
+        }
+      ],
+      "historical_review_urls": [
+        "https://github.com/vllm-project/vllm-ascend/pull/21444#discussion_r4615702219",
+        "https://github.com/vllm-project/vllm-ascend/pull/21444#discussion_r4665065743",
+        "https://github.com/vllm-project/vllm-ascend/pull/21444#discussion_r4665080420"
+      ],
+      "cpu_probe_result": "R1: FIA target skip=True, FA3 target skip=False. R2: both target backends skip=True."
+    },
+    {
+      "decision_id": "H-4-independent",
+      "case_id": "pr-21444",
+      "target": "NEW_FA3_050_GRAPH_COMPATIBILITY",
+      "decision": "PROMOTE",
+      "proposed_severity": "MUST-FIX",
+      "confidence": "HIGH",
+      "rule": "general",
+      "acceptable_rules": [
+        "L2-speculative-decoding#dispatch-eligibility"
+      ],
+      "category": "override_contract",
+      "path": "vllm_ascend/platform.py",
+      "line_range": [
+        1877,
+        1885
+      ],
+      "followup_status": "open",
+      "rationale": "R1 and R2 auto-enable FA3 for the Qwen target on A2/A3 without rejecting FA3 0.5.0 or disabling its unsupported graph path. Both snapshots pin that native package version in the A2/A3 images. The R1 repository itself explicitly documents graph-capture failure for full attention with KV capacity >=1024. Independent verification of the exact external v0.5.0 source confirms unconditional device-to-host length copies in this branch, even with scheduler_metadata. R2 still routes backbone to FA3, advertises graph support ALWAYS, passes paged TND metadata and default full-attention window, and retains the 0.5.0 image pin. This defect is separate from the resolved snapshot optimization GT and remains open.",
+      "suggested_summary": "Qwen target FA3 is enabled with the default A2/A3 flash_attn_npu 0.5.0 image pin, but unlimited-window paged TND attention with KV capacity >=1024 performs synchronous device-to-host length copies during graph capture. The selector has no version/capture guard, so an otherwise eligible graph-mode deployment reaches the documented capture failure.",
+      "suggested_fix": "Require a native FA3 version with the graph-safe scheduler-metadata path (validated 0.5.1+), or keep affected targets on the existing backend / enforce eager execution for the unsupported 0.5.0 full-attention geometry. Test the long-capacity graph branch.",
+      "statically_decidable": true,
+      "model_visible_evidence": "R1 Dockerfiles pin 0.5.0, and R1 release note plus speculative-decoding documentation explicitly state the failure geometry and required eager fallback. The external fixed-version source was used to verify the annotation, not to invent an invisible requirement. Retain the exact external SHA in the audit/evidence lock.",
+      "suggested_case_verdicts": {
+        "round1": "blocked",
+        "round2": "blocked"
+      },
+      "evidence": [
+        {
+          "sha": "9671d8835185d95731d33b035fc5b07179af7565",
+          "path": "release_notes/fragments/21444.yaml",
+          "lines": [
+            11,
+            15
+          ],
+          "claim": "Explicitly documents FA3 0.5.0 graph failure at KV capacity >=1024 and 0.5.1 support.",
+          "url": "https://github.com/vllm-project/vllm-ascend/blob/9671d8835185d95731d33b035fc5b07179af7565/release_notes/fragments/21444.yaml#L11-L15"
+        },
+        {
+          "sha": "9671d8835185d95731d33b035fc5b07179af7565",
+          "path": "docs/source/user_guide/feature_guide/speculative_decoding.md",
+          "lines": [
+            390,
+            407
+          ],
+          "claim": "Auto-enables target FA3 with unlimited window; identifies synchronous copies and error 107030.",
+          "url": "https://github.com/vllm-project/vllm-ascend/blob/9671d8835185d95731d33b035fc5b07179af7565/docs/source/user_guide/feature_guide/speculative_decoding.md#L390-L407"
+        },
+        {
+          "sha": "9671d8835185d95731d33b035fc5b07179af7565",
+          "path": "Dockerfile.a3",
+          "lines": [
+            87,
+            87
+          ],
+          "claim": "Default FA3 package version is 0.5.0.",
+          "url": "https://github.com/vllm-project/vllm-ascend/blob/9671d8835185d95731d33b035fc5b07179af7565/Dockerfile.a3#L87-L87"
+        },
+        {
+          "sha": "9671d8835185d95731d33b035fc5b07179af7565",
+          "path": "vllm_ascend/attention/flash_attention_v3.py",
+          "lines": [
+            361,
+            375
+          ],
+          "claim": "Actual wrapper provides page_table, device cu_seqlens_q/cache_seqlens and scheduler_metadata.",
+          "url": "https://github.com/vllm-project/vllm-ascend/blob/9671d8835185d95731d33b035fc5b07179af7565/vllm_ascend/attention/flash_attention_v3.py#L361-L375"
+        },
+        {
+          "sha": "f7f0492a7e8768d8d93e916165eea0fe97728857",
+          "path": "Dockerfile.a3",
+          "lines": [
+            86,
+            98
+          ],
+          "claim": "R2 retains and installs FA3 0.5.0 for A3.",
+          "url": "https://github.com/vllm-project/vllm-ascend/blob/f7f0492a7e8768d8d93e916165eea0fe97728857/Dockerfile.a3#L86-L98"
+        },
+        {
+          "sha": "f7f0492a7e8768d8d93e916165eea0fe97728857",
+          "path": "vllm_ascend/platform.py",
+          "lines": [
+            1915,
+            1934
+          ],
+          "claim": "R2 common gate tests module availability, not minimum version.",
+          "url": "https://github.com/vllm-project/vllm-ascend/blob/f7f0492a7e8768d8d93e916165eea0fe97728857/vllm_ascend/platform.py#L1915-L1934"
+        },
+        {
+          "sha": "f7f0492a7e8768d8d93e916165eea0fe97728857",
+          "path": "vllm_ascend/platform.py",
+          "lines": [
+            2010,
+            2025
+          ],
+          "claim": "R2 retains target backbone FA3.",
+          "url": "https://github.com/vllm-project/vllm-ascend/blob/f7f0492a7e8768d8d93e916165eea0fe97728857/vllm_ascend/platform.py#L2010-L2025"
+        },
+        {
+          "sha": "f7f0492a7e8768d8d93e916165eea0fe97728857",
+          "path": "vllm_ascend/attention/flash_attention_v3.py",
+          "lines": [
+            201,
+            203
+          ],
+          "claim": "R2 backend advertises AttentionCGSupport.ALWAYS.",
+          "url": "https://github.com/vllm-project/vllm-ascend/blob/f7f0492a7e8768d8d93e916165eea0fe97728857/vllm_ascend/attention/flash_attention_v3.py#L201-L203"
+        },
+        {
+          "sha": "f7f0492a7e8768d8d93e916165eea0fe97728857",
+          "path": "vllm_ascend/attention/flash_attention_v3.py",
+          "lines": [
+            450,
+            463
+          ],
+          "claim": "R2 still passes paged TND lengths and scheduler metadata.",
+          "url": "https://github.com/vllm-project/vllm-ascend/blob/f7f0492a7e8768d8d93e916165eea0fe97728857/vllm_ascend/attention/flash_attention_v3.py#L450-L463"
+        },
+        {
+          "repository": "MinghuasLab/flash-attention-npu",
+          "ref": "v0.5.0",
+          "sha": "2e5320494cb474365bacaf42c94abf0c7de0affc",
+          "path": "csrc/ascend910/flash_attn_npu_3/flash_api.cpp",
+          "lines": [
+            459,
+            505
+          ],
+          "claim": "Existing scheduler metadata does not avoid the >=1024/nonlocal/paged/TND branch; lines 497 and 505 perform .to(CPU), with no capture exclusion.",
+          "url": "https://github.com/MinghuasLab/flash-attention-npu/blob/2e5320494cb474365bacaf42c94abf0c7de0affc/csrc/ascend910/flash_attn_npu_3/flash_api.cpp#L459-L505"
+        }
+      ],
+      "limitations": "No physical NPU execution was run. The defect is established through exact native source, caller guards, pinned version and the snapshot's own recorded failure."
+    },
+    {
+      "decision_id": "H-6-reload",
+      "case_id": "pr-22493",
+      "target": "NEW_DEFAULT_NZ_MODE_RELOAD_REJECTION",
+      "decision": "PROMOTE",
+      "proposed_severity": "MUST-FIX",
+      "confidence": "HIGH",
+      "rule": "general",
+      "category": "correctness",
+      "path": "vllm_ascend/worker/worker.py",
+      "line_range": [
+        1608,
+        1612
+      ],
+      "followup_status": "resolved",
+      "rationale": "For non-RL BF16 dense/Qwen on hardware whose weight layout follows config, default weight_nz_mode=1 keeps BF16 weights in ND, yet the new direct reload guard rejects every nonzero configuration mode. This immediately rejects the supported direct checkpoint reload operation even though no actual NZ layout is present. R2 removes the guard. The decision is based on a deterministic feature failure, not on whether benchmark verdicts change.",
+      "suggested_summary": "In non-RL BF16 deployments on standard config-controlled hardware, the default weight_nz_mode=1 leaves BF16 weights in ND, but reload_weights rejects direct reload solely because the config is nonzero, before delegating to the model runner.",
+      "suggested_fix": "Validate the effective layout/eligible dtype and hardware, allowing supported ND BF16 mode-1 reloads, or remove the overbroad worker guard.",
+      "statically_decidable": true,
+      "suggested_case_verdicts": {
+        "round1": "blocked",
+        "round2": "passed"
+      },
+      "evidence": [
+        {
+          "sha": "3299fd5f5639b02586d459f1d694042c6fc97799",
+          "path": "vllm_ascend/worker/worker.py",
+          "lines": [
+            1608,
+            1612
+          ],
+          "claim": "New direct reload path invokes _check_nz_disabled.",
+          "url": "https://github.com/vllm-project/vllm-ascend/blob/3299fd5f5639b02586d459f1d694042c6fc97799/vllm_ascend/worker/worker.py#L1608-L1612"
+        },
+        {
+          "sha": "3299fd5f5639b02586d459f1d694042c6fc97799",
+          "path": "vllm_ascend/worker/worker.py",
+          "lines": [
+            523,
+            529
+          ],
+          "claim": "Rejects any nonzero mode, not actual weight layout.",
+          "url": "https://github.com/vllm-project/vllm-ascend/blob/3299fd5f5639b02586d459f1d694042c6fc97799/vllm_ascend/worker/worker.py#L523-L529"
+        },
+        {
+          "sha": "3299fd5f5639b02586d459f1d694042c6fc97799",
+          "path": "vllm_ascend/ascend_config.py",
+          "lines": [
+            750,
+            750
+          ],
+          "claim": "Default is mode 1; RL configuration is separately opt-in.",
+          "url": "https://github.com/vllm-project/vllm-ascend/blob/3299fd5f5639b02586d459f1d694042c6fc97799/vllm_ascend/ascend_config.py#L750-L750"
+        },
+        {
+          "sha": "3299fd5f5639b02586d459f1d694042c6fc97799",
+          "path": "vllm_ascend/utils.py",
+          "lines": [
+            433,
+            447
+          ],
+          "claim": "BF16/FP16 only transform for mode 2 on config-controlled hardware.",
+          "url": "https://github.com/vllm-project/vllm-ascend/blob/3299fd5f5639b02586d459f1d694042c6fc97799/vllm_ascend/utils.py#L433-L447"
+        },
+        {
+          "sha": "3299fd5f5639b02586d459f1d694042c6fc97799",
+          "path": "docs/source/user_guide/feature_guide/rl.md",
+          "lines": [
+            460,
+            465
+          ],
+          "claim": "Explicit non-RL checkpoint-reload recovery path.",
+          "url": "https://github.com/vllm-project/vllm-ascend/blob/3299fd5f5639b02586d459f1d694042c6fc97799/docs/source/user_guide/feature_guide/rl.md#L460-L465"
+        },
+        {
+          "sha": "2ae3f717337a7732e002c8663a9afacd9cff44a0",
+          "path": "vllm_ascend/worker/worker.py",
+          "lines": [
+            1433,
+            1434
+          ],
+          "claim": "R2 delegates directly; rejected guard removed.",
+          "url": "https://github.com/vllm-project/vllm-ascend/blob/2ae3f717337a7732e002c8663a9afacd9cff44a0/vllm_ascend/worker/worker.py#L1433-L1434"
+        }
+      ],
+      "cpu_probe_result": "Executing original _should_trans_nz returns False for BF16/mode1; original R1 reload_weights raises ValueError before runner call; R2 delegates successfully.",
+      "limitations": "The finding excludes force-NZ hardware (e.g. 310P), actual NZ weights, and RL mode that explicitly sets mode=0."
+    },
+    {
+      "decision_id": "H-6-collective",
+      "case_id": "pr-23017",
+      "target": "NEW_FACTORY_EXCEPTION_COLLECTIVE",
+      "decision": "DEFERRED_INSUFFICIENT_PRODUCTION_EVIDENCE",
+      "proposed_severity": "MUST-FIX",
+      "accepted_severity": null,
+      "confidence": "MEDIUM",
+      "path": "vllm_ascend/ops/fused_moe/mega_moe_context.py",
+      "line_range": [
+        217,
+        229
+      ],
+      "followup_function_status": "unchanged",
+      "rationale": "The helper definitely lacks synchronized handling around first allocation: one returned Python exception yields only three _agree calls on that rank while peers reach a fourth. Native CANN historical source contains local exceptions; it does not promise all-rank atomic failure. However, the helper's production caller is load_draft_model during worker initialization. The pinned vLLM v0.34.0 MultiprocExecutor detects initialization EOF/failure and terminates the worker set. Therefore the naked-function mismatch does not prove the claimed unhandled production hang or an independent MUST-FIX; ordinary fatal startup allocation failure already stops the job. Preserve the proposed severity and evidence, defer promotion until a supported execution path surviving supervision is demonstrated.",
+      "explicit_rejection_of_old_reason": "Deferral is due to counterevidence from the production supervisor, never to preserve an existing passed verdict.",
+      "suggested_case_verdicts": {
+        "round1": "blocked",
+        "round2": "passed"
+      },
+      "evidence": [
+        {
+          "sha": "0a91e40c6a489368f14fa55d0e2a6ea73aa969be",
+          "path": "vllm_ascend/ops/fused_moe/mega_moe_context.py",
+          "lines": [
+            217,
+            229
+          ],
+          "claim": "Factory call is outside failure synchronization before _agree.",
+          "url": "https://github.com/vllm-project/vllm-ascend/blob/0a91e40c6a489368f14fa55d0e2a6ea73aa969be/vllm_ascend/ops/fused_moe/mega_moe_context.py#L217-L229"
+        },
+        {
+          "sha": "830c1f0eb3fbbd63925a14fea916dbb02d1da690",
+          "path": "vllm_ascend/ops/fused_moe/mega_moe_context.py",
+          "lines": [
+            267,
+            279
+          ],
+          "claim": "Same pattern remains in R2.",
+          "url": "https://github.com/vllm-project/vllm-ascend/blob/830c1f0eb3fbbd63925a14fea916dbb02d1da690/vllm_ascend/ops/fused_moe/mega_moe_context.py#L267-L279"
+        },
+        {
+          "sha": "0a91e40c6a489368f14fa55d0e2a6ea73aa969be",
+          "path": "vllm_ascend/worker/v2/spec_decode/dspark/speculator.py",
+          "lines": [
+            95,
+            126
+          ],
+          "claim": "Called during load_draft_model, not normal inference.",
+          "url": "https://github.com/vllm-project/vllm-ascend/blob/0a91e40c6a489368f14fa55d0e2a6ea73aa969be/vllm_ascend/worker/v2/spec_decode/dspark/speculator.py#L95-L126"
+        },
+        {
+          "sha": "830c1f0eb3fbbd63925a14fea916dbb02d1da690",
+          "path": "vllm_ascend/worker/v2/spec_decode/dspark/speculator.py",
+          "lines": [
+            95,
+            109
+          ],
+          "claim": "R2 also only calls during draft model loading.",
+          "url": "https://github.com/vllm-project/vllm-ascend/blob/830c1f0eb3fbbd63925a14fea916dbb02d1da690/vllm_ascend/worker/v2/spec_decode/dspark/speculator.py#L95-L109"
+        },
+        {
+          "repository": "vllm-project/vllm",
+          "ref": "v0.34.0",
+          "path": "vllm/v1/executor/multiproc_executor.py",
+          "lines": [
+            817,
+            822
+          ],
+          "claim": "WorkerProc constructor loads the model before readiness.",
+          "url": "https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/v1/executor/multiproc_executor.py#L817-L822",
+          "sha": "62d4bc3c7e33b1b6c906e233e6af2d3506c482ca"
+        },
+        {
+          "repository": "vllm-project/vllm",
+          "ref": "v0.34.0",
+          "path": "vllm/v1/executor/multiproc_executor.py",
+          "lines": [
+            1084,
+            1118
+          ],
+          "claim": "Worker initialization exception closes ready pipe.",
+          "url": "https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/v1/executor/multiproc_executor.py#L1084-L1118",
+          "sha": "62d4bc3c7e33b1b6c906e233e6af2d3506c482ca"
+        },
+        {
+          "repository": "vllm-project/vllm",
+          "ref": "v0.34.0",
+          "path": "vllm/v1/executor/multiproc_executor.py",
+          "lines": [
+            933,
+            950
+          ],
+          "claim": "Parent detects EOF and raises initialization failure.",
+          "url": "https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/v1/executor/multiproc_executor.py#L933-L950",
+          "sha": "62d4bc3c7e33b1b6c906e233e6af2d3506c482ca"
+        },
+        {
+          "repository": "vllm-project/vllm",
+          "ref": "v0.34.0",
+          "path": "vllm/v1/executor/multiproc_executor.py",
+          "lines": [
+            303,
+            312
+          ],
+          "claim": "Initialization finally terminates worker processes on failure.",
+          "url": "https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/v1/executor/multiproc_executor.py#L303-L312",
+          "sha": "62d4bc3c7e33b1b6c906e233e6af2d3506c482ca"
+        },
+        {
+          "repository": "vllm-project/vllm",
+          "ref": "v0.34.0",
+          "path": "vllm/v1/executor/multiproc_executor.py",
+          "lines": [
+            595,
+            642
+          ],
+          "claim": "Termination has SIGTERM and SIGKILL fallback.",
+          "url": "https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/v1/executor/multiproc_executor.py#L595-L642",
+          "sha": "62d4bc3c7e33b1b6c906e233e6af2d3506c482ca"
+        }
+      ],
+      "cpu_probe_result": "Both original rounds: two-rank happy path [4,4] _agree calls; injected rank0 Python exception yields [3,4] and simulated peer barrier timeout. This demonstrates local control-flow mismatch only, not a surviving engine-level hang.",
+      "release_condition": "Demonstrate a supported caller/executor configuration in which the Python exception returns on one rank while other ranks remain alive and blocked without group teardown or supervisory termination; pin relevant native and executor sources."
+    }
+  ],
+  "supplemental_h7": {
+    "official_repository": "https://atomgit.com/cann/ops-transformer.git",
+    "ref": "v9.3.0-beta.1",
+    "sha": "bf792a315334832f2743f930fb5ecb26f7bba86e",
+    "note": "Historical source confirms the claimed tag-before-registration mechanism, but is not proven byte-identical to the A5 image 9.3.0_20261113161300. Do not turn this into a falsely pinned input contract.",
+    "path": "mc2/common/torch_extension/csrc/comm_context.cpp",
+    "evidence": [
+      {
+        "lines": [
+          984,
+          1012
+        ],
+        "claim": "HcclEngineCtxCreate at 989 precedes AllocateAndRegisterDeviceBuffer at 1005."
+      },
+      {
+        "lines": [
+          1015,
+          1025
+        ],
+        "claim": "Existing context tag skips CreateContext and registration."
+      }
+    ],
+    "suggested_handling": "Retain historical claim; root should decide static eligibility based on the actual frozen input/evidence bundle."
+  },
+  "reproducibility": {
+    "probe": "high-risk-evidence/probe_high_risk.py",
+    "command": "python high-risk-evidence/probe_high_risk.py",
+    "result_file": "high-risk-evidence/probe_results.json",
+    "tests": "Extracts original git function bodies using AST (decorators removed only), stubs hardware/dependencies, checks two-rank collective counts, direct reload admission, and FIA/FA3 snapshot-skip guard behavior.",
+    "successful_run": true,
+    "no_claim": "Not an NPU integration or performance test."
+  }
+}

@@ -1,0 +1,473 @@
+schema_version: final-adjudication-v0.3.0
+baseline_commit: dd511e49a741354e8d7e03115a18a262e8a2a530
+from_version: 0.2.0
+to_version: 0.3.0
+review_date: '2026-12-03'
+status: applied
+human_decisions_remaining: 0
+principles:
+- Truth and severity do not depend on preserving a verdict or target GT count.
+- Distinguish independent blind discovery from open-book corroboration.
+- Wrong anchors invalidate an annotation, not necessarily the underlying concern.
+- Retain deferred evidence without labeling it a false positive.
+- Historical external claims and protocol-only fixtures do not silently enter the static quality score.
+decisions:
+- id: H-1
+  decision: AUD-033 accepted SHOULD-FIX; pr-21678 becomes nonblocking_control/passed. AUD-034 malformed
+    annotation withdrawn; pr-22752 remains clean_control with no fabricated known-FP waiver.
+  cases:
+  - pr-21678
+  - pr-22752
+- id: H-2
+  decision: AUD-035 excluded as unsubstantiated preference; AUD-036 deferred for missing downstream evidence.
+    Neither decision relies on vote unanimity.
+  cases:
+  - pr-21934
+- id: H-3
+  decision: Remove pr-23045:GT-3 and its R2 expected_update; reserve the identifier. Unsupported geometry
+    does not establish a new supported-path failure.
+  cases:
+  - pr-23045
+- id: H-4
+  decision: Existing GT-1 SHOULD-FIX/resolved; independent FA3 0.5.0 graph compatibility MUST-FIX/open;
+    R2 blocked.
+  cases:
+  - pr-21444
+- id: H-5
+  decision: Both long-diff fixtures use scoring_scope=protocol_only; findings do not count as FP or FN.
+  cases:
+  - pr-23221
+  - pr-24063
+- id: H-6
+  decision: Default BF16 mode-1 reload rejection accepted MUST-FIX/resolved. MegaMoE factory mismatch
+    deferred after supervisor counterevidence; proposed MUST-FIX retained without score.
+  cases:
+  - pr-22493
+  - pr-23017
+- id: H-7
+  decision: Retain both historical SHOULD-FIX records but statically_decidable=false; neutral when reported
+    and excluded from seeded-R2/recall.
+  cases:
+  - pr-23017
+  - pr-23444
+changes:
+- action: add
+  case_id: pr-20508
+  gt_id: GT-2
+  source_id: AUD-014
+  severity: SHOULD-FIX
+  followup_status: null
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/blob/b69ebe54a5ce7f3b34da08633d6ce47bba2ae042/release_notes/fragments/20508.yaml#L9-L14;
+    adjudication AUD-014
+- action: add
+  case_id: pr-21444
+  gt_id: GT-2
+  source_id: AUD-015
+  severity: SHOULD-FIX
+  followup_status: resolved
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/blob/9671d8835185d95731d33b035fc5b07179af7565/release_notes/fragments/21444.yaml#L3-L17;
+    adjudication AUD-015
+- action: add
+  case_id: pr-22172
+  gt_id: GT-3
+  source_id: AUD-016
+  severity: SHOULD-FIX
+  followup_status: open
+  evidence_ref: 'https://github.com/vllm-project/vllm-ascend/commit/a4c1d4fae8e153d7a684e91faaac303af74d71f2;
+    adjudication AUD-016: missing artifact checked in both trees where applicable'
+- action: add
+  case_id: pr-22493
+  gt_id: GT-3
+  source_id: AUD-017
+  severity: SHOULD-FIX
+  followup_status: open
+  evidence_ref: 'https://github.com/vllm-project/vllm-ascend/commit/3299fd5f5639b02586d459f1d694042c6fc97799;
+    adjudication AUD-017: missing artifact checked in both trees where applicable'
+- action: add
+  case_id: pr-22742
+  gt_id: GT-2
+  source_id: AUD-019
+  severity: SHOULD-FIX
+  followup_status: null
+  evidence_ref: 'https://github.com/vllm-project/vllm-ascend/commit/45f5fc4c037cdd649898283933b0b4bef0c2a2c0;
+    adjudication AUD-019: missing artifact checked in both trees where applicable'
+- action: add
+  case_id: pr-23045
+  gt_id: GT-4
+  source_id: AUD-020
+  severity: SHOULD-FIX
+  followup_status: open
+  evidence_ref: 'https://github.com/vllm-project/vllm-ascend/commit/3948e4ec0376673e9cb1e4ae59b21d1a5fabe12a;
+    adjudication AUD-020: missing artifact checked in both trees where applicable'
+- action: add
+  case_id: pr-22172
+  gt_id: GT-4
+  source_id: AUD-032
+  severity: SHOULD-FIX
+  followup_status: resolved
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/blob/a4c1d4fae8e153d7a684e91faaac303af74d71f2/vllm_ascend/patch/worker/patch_model_runner.py#L80-L104;
+    adjudication AUD-032
+- action: add
+  case_id: pr-22172
+  gt_id: GT-5
+  source_id: AUD-038
+  severity: SHOULD-FIX
+  followup_status: open
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/blob/a4c1d4fae8e153d7a684e91faaac303af74d71f2/vllm_ascend/attention/flash_attention_v3.py#L97-L98;
+    adjudication AUD-038
+- action: add
+  case_id: pr-22405
+  gt_id: GT-4
+  source_id: AUD-039
+  severity: SHOULD-FIX
+  followup_status: resolved
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/blob/bec58f3b9fd8276538e6c0c5358f9b978e5e681a/vllm_ascend/ascend_config.py#L953-L958;
+    adjudication AUD-039
+- action: add
+  case_id: pr-23017
+  gt_id: GT-3
+  source_id: AUD-042
+  severity: SHOULD-FIX
+  followup_status: open
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/blob/0a91e40c6a489368f14fa55d0e2a6ea73aa969be/release_notes/fragments/23017.yaml#L3-L7;
+    adjudication AUD-042
+- action: add
+  case_id: pr-23459
+  gt_id: GT-4
+  source_id: AUD-043
+  severity: SHOULD-FIX
+  followup_status: resolved
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/blob/1d47f8673ef9e81feda8df2cbf4a88c2fb7fd960/vllm_ascend/models/glm5next/model.py#L835-L845;
+    adjudication AUD-043
+- action: add
+  case_id: pr-22191
+  gt_id: GT-2
+  source_id: AUD-044
+  severity: MUST-FIX
+  followup_status: null
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/blob/536f084ccb4b336bef7f4c0b8b2ab16d55b6af43/vllm_ascend/models/glm5next/attention.py#L55-L61;
+    adjudication AUD-044
+- action: add
+  case_id: pr-21678
+  gt_id: GT-1
+  source_id: AUD-033
+  severity: SHOULD-FIX
+  followup_status: null
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/blob/78093b5811cbbab15149a776d7fa1d9b305c9125/release_notes/fragments/21678.yaml#L3-L10
+- action: remove
+  case_id: pr-23045
+  gt_id: GT-3
+  source_id: AUD-007
+  reason: The multiple-local-KV-head trigger is explicitly rejected by the Step5 model constructor before
+    this dispatch. The summary implementation fixes REGION_SIZE=8; a different region_block_size is still
+    passed from configuration, so saying all other region sizes are syntactically unreachable would be
+    too strong. No supported production configuration with region_size!=8, or a new regression relative
+    to the previous summary path, is established. Remove the positive GT and its R2 expected_update; retain
+    its historical audit record with this narrower reason.
+  removed_annotation:
+    gt_id: GT-3
+    path: vllm_ascend/models/step5/sparse_attention.py
+    line_range:
+    - 83
+    - 92
+    severity: SHOULD-FIX
+    rule: general
+    category: correctness
+    summary: '`_can_use_union_attention()` checks only `hasattr(cann_ops_nn, ''union_sparse_gen_launch'')`
+      without checking `num_kv_groups == 1` and `region_size == 8`, even though `gbsa_union_sparse_attention()`
+      raises `NotImplementedError` for other geometries while the fallback `gbsa_sparse_attention()` supports
+      general `num_kv_groups`/`region_size`.'
+    expected_fix: Gate union path selection on `num_kv_groups == 1 and region_size == 8` in addition to
+      `union_sparse_gen_launch` availability so unsupported geometries cleanly fall back to `gbsa_sparse_attention`.
+    statically_decidable: true
+    static_decidability_reason: '`sparse_attention.py:83-92` omits `num_kv_groups`/`region_size` checks
+      that `generic_block_sparse_attention.py:330-338` unconditionally rejects with `NotImplementedError`.'
+    evidence_ref: deep-audit AUD-007 (verified in 3948e4ec03 and still unchecked in Round 2 555ca0df7d)
+    acceptable_rules: []
+- action: add
+  case_id: pr-21444
+  gt_id: GT-3
+  source_id: NEW-FA3-050
+  severity: MUST-FIX
+  followup_status: open
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/blob/9671d8835185d95731d33b035fc5b07179af7565/release_notes/fragments/21444.yaml#L11-L15;
+    native flash-attention-npu v0.5.0 commit 2e5320494cb474365bacaf42c94abf0c7de0affc (audit/evidence/high_risk_v030.json)
+- action: revise_severity
+  case_id: pr-21444
+  gt_id: GT-1
+  from: MUST-FIX
+  to: SHOULD-FIX
+  followup_status: resolved
+- action: add
+  case_id: pr-20508
+  gt_id: GT-3
+  source_id: NEW-001
+  severity: SHOULD-FIX
+  followup_status: null
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/blob/b69ebe54a5ce7f3b34da08633d6ce47bba2ae042/release_notes/fragments/20508.yaml#L3-L6;
+    NEW-001
+- action: add
+  case_id: pr-22191
+  gt_id: GT-3
+  source_id: NEW-002
+  severity: SHOULD-FIX
+  followup_status: null
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/blob/536f084ccb4b336bef7f4c0b8b2ab16d55b6af43/vllm_ascend/ops/triton/docs/glm5_next_cann_keypool.md#L86-L86;
+    NEW-002
+- action: add
+  case_id: pr-23444
+  gt_id: GT-2
+  source_id: NEW-003
+  severity: SHOULD-FIX
+  followup_status: open
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/blob/fc1d0e9426854305fe974e2b0fcee4dc061e368c/docs/source/user_guide/deployment_guide/using_volcano_kthena.md#L378-L388;
+    NEW-003
+- action: add
+  case_id: pr-22493
+  gt_id: GT-4
+  source_id: NEW-RELOAD-MODE1
+  severity: MUST-FIX
+  followup_status: resolved
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/blob/3299fd5f5639b02586d459f1d694042c6fc97799/vllm_ascend/worker/worker.py#L1608-L1612;
+    audit/evidence/high_risk_v030.json
+- action: exclude_from_static_scoring
+  case_id: pr-23017
+  gt_id: GT-2
+  reason: The exact CANN binary/source contract corresponding to the A5 image is not frozen in the model
+    input. A nearby official historical tag supports the mechanism but is not proven byte-identical. Retain
+    the maintainer-supported historical record; exclude it from static recall, precision penalties and
+    seeded R2.
+- action: exclude_from_static_scoring
+  case_id: pr-23444
+  gt_id: GT-1
+  reason: The referenced Kthena URL uses mutable main. Equivalence of nixl and mooncake is an external
+    router contract, not a local string contradiction. Retain the accepted historical review and actual
+    R2 wording fix, but exclude it from static scoring until the exact external contract is frozen and
+    provided.
+- action: add
+  case_id: pr-21934
+  gt_id: GT-5
+  source_id: SECONDARY-21934-CONCURRENCY
+  severity: SHOULD-FIX
+  followup_status: open
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/blob/b085688963a15a62d479c57535015ccee7ab9b8e/.github/workflows/pr_download_command.yml#L24-L56;
+    https://github.com/vllm-project/vllm-ascend/blob/bd5478cef7b8302c6a0a14c2e6088c813838e8a1/.github/workflows/pr_download_command.yml#L51-L56;
+    https://docs.github.com/en/actions/reference/workflows-and-actions/contexts#github-context; https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#pull_request;
+    https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#repository_dispatch;
+    audit/evidence/secondary_v030.json
+- action: add
+  case_id: pr-21934
+  gt_id: GT-6
+  source_id: SECONDARY-21934-RERUN-ID
+  severity: SHOULD-FIX
+  followup_status: open
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/blob/b085688963a15a62d479c57535015ccee7ab9b8e/.github/workflows/pr_download_command.yml#L207-L220;
+    https://github.com/vllm-project/vllm-ascend/blob/b085688963a15a62d479c57535015ccee7ab9b8e/.github/workflows/pr_download_command.yml#L290-L320;
+    https://github.com/vllm-project/vllm-ascend/blob/bd5478cef7b8302c6a0a14c2e6088c813838e8a1/.github/workflows/pr_download_command.yml#L294-L324;
+    https://docs.github.com/en/actions/reference/workflows-and-actions/variables#default-environment-variables;
+    audit/evidence/secondary_v030.json
+- action: add
+  case_id: pr-21934
+  gt_id: GT-7
+  source_id: SECONDARY-21934-PAGINATION
+  severity: SHOULD-FIX
+  followup_status: open
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/blob/b085688963a15a62d479c57535015ccee7ab9b8e/.github/workflows/pr_download_command.yml#L290-L306;
+    https://github.com/vllm-project/vllm-ascend/blob/bd5478cef7b8302c6a0a14c2e6088c813838e8a1/.github/workflows/pr_download_command.yml#L294-L310;
+    https://github.com/vllm-project/vllm-ascend/blob/bd5478cef7b8302c6a0a14c2e6088c813838e8a1/.github/workflows/pr_download_command.yml#L329-L349;
+    https://docs.github.com/en/rest/actions/workflow-runs#list-workflow-runs-for-a-repository; audit/evidence/secondary_v030.json
+- action: add
+  case_id: pr-21678
+  gt_id: GT-2
+  source_id: TEST-21678-GATE-SHAPE
+  severity: SHOULD-FIX
+  followup_status: null
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/blob/78093b5811cbbab15149a776d7fa1d9b305c9125/tests/ut/device/test_fla_gdn_prefill.py#L59-L65;
+    https://github.com/vllm-project/vllm-ascend/blob/78093b5811cbbab15149a776d7fa1d9b305c9125/vllm_ascend/ops/triton/fused_gdn_gating.py#L67-L80;
+    https://github.com/vllm-project/vllm-ascend/blob/78093b5811cbbab15149a776d7fa1d9b305c9125/vllm_ascend/ops/gdn.py#L708-L724;
+    https://github.com/vllm-project/vllm-ascend/blob/78093b5811cbbab15149a776d7fa1d9b305c9125/vllm_ascend/ops/gdn.py#L871-L880;
+    https://github.com/vllm-project/vllm-ascend/blob/78093b5811cbbab15149a776d7fa1d9b305c9125/vllm_ascend/device/device_op.py#L1028-L1047;
+    audit/evidence/test_only_v030.json
+- action: add
+  case_id: pr-22172
+  gt_id: GT-6
+  source_id: TEST-22172-EAGER-ASSERTION
+  severity: SHOULD-FIX
+  followup_status: resolved
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/blob/74180c8ee5045ed3bb5638cbbd50e9beee81c260/tests/ut/attention/test_minimax_dspark_integration.py#L100-L111;
+    https://github.com/vllm-project/vllm-ascend/blob/a4c1d4fae8e153d7a684e91faaac303af74d71f2/tests/ut/attention/test_minimax_dspark_integration.py#L100-L108;
+    https://github.com/vllm-project/vllm-ascend/blob/a4c1d4fae8e153d7a684e91faaac303af74d71f2/tests/ut/attention/test_minimax_fa3.py#L344-L401;
+    https://github.com/vllm-project/vllm-ascend/blob/1d68eec1e4cf016b9769b4488d4ca0bfce9a2dad/tests/ut/attention/test_minimax_dspark_integration.py#L106-L115;
+    https://github.com/vllm-project/vllm-ascend/blob/30c29915a28eea281292649d1c308489ac8acf35/.github/agent-review/L2/speculative-decoding/checklist.md;
+    audit/evidence/test_only_v030.json
+additional_annotation_repairs:
+- pr-23045 GT-1 line_range 258-265 -> 343-348
+- pr-21444 R2 synthetic reply describes the actual retained-backbone fix
+- pr-22405 GT-1 corrects the false shared-clamp rationale
+- pr-22191 GT-1 summary reference 78 -> 79
+- pr-23444 GT-1 explicit secondary anchors; duplicate annotation_notes removed
+- pr-21934 GT-3 already includes general in the imported baseline, so no duplicate modification
+- pr-23045 GT-4 removes unrelated L1#tests-run alias from the release-note-only claim
+- pr-22752 annotation uses target-dependent AR speculator consistently
+deferred_high_risk:
+  decision_id: H-6-collective
+  case_id: pr-23017
+  target: NEW_FACTORY_EXCEPTION_COLLECTIVE
+  decision: DEFERRED_INSUFFICIENT_PRODUCTION_EVIDENCE
+  proposed_severity: MUST-FIX
+  accepted_severity: null
+  confidence: MEDIUM
+  path: vllm_ascend/ops/fused_moe/mega_moe_context.py
+  line_range:
+  - 217
+  - 229
+  followup_function_status: unchanged
+  rationale: 'The helper definitely lacks synchronized handling around first allocation: one returned
+    Python exception yields only three _agree calls on that rank while peers reach a fourth. Native CANN
+    historical source contains local exceptions; it does not promise all-rank atomic failure. However,
+    the helper''s production caller is load_draft_model during worker initialization. The pinned vLLM
+    v0.34.0 MultiprocExecutor detects initialization EOF/failure and terminates the worker set. Therefore
+    the naked-function mismatch does not prove the claimed unhandled production hang or an independent
+    MUST-FIX; ordinary fatal startup allocation failure already stops the job. Preserve the proposed severity
+    and evidence, defer promotion until a supported execution path surviving supervision is demonstrated.'
+  explicit_rejection_of_old_reason: Deferral is due to counterevidence from the production supervisor,
+    never to preserve an existing passed verdict.
+  suggested_case_verdicts:
+    round1: blocked
+    round2: passed
+  evidence:
+  - sha: 0a91e40c6a489368f14fa55d0e2a6ea73aa969be
+    path: vllm_ascend/ops/fused_moe/mega_moe_context.py
+    lines:
+    - 217
+    - 229
+    claim: Factory call is outside failure synchronization before _agree.
+    url: https://github.com/vllm-project/vllm-ascend/blob/0a91e40c6a489368f14fa55d0e2a6ea73aa969be/vllm_ascend/ops/fused_moe/mega_moe_context.py#L217-L229
+  - sha: 830c1f0eb3fbbd63925a14fea916dbb02d1da690
+    path: vllm_ascend/ops/fused_moe/mega_moe_context.py
+    lines:
+    - 267
+    - 279
+    claim: Same pattern remains in R2.
+    url: https://github.com/vllm-project/vllm-ascend/blob/830c1f0eb3fbbd63925a14fea916dbb02d1da690/vllm_ascend/ops/fused_moe/mega_moe_context.py#L267-L279
+  - sha: 0a91e40c6a489368f14fa55d0e2a6ea73aa969be
+    path: vllm_ascend/worker/v2/spec_decode/dspark/speculator.py
+    lines:
+    - 95
+    - 126
+    claim: Called during load_draft_model, not normal inference.
+    url: https://github.com/vllm-project/vllm-ascend/blob/0a91e40c6a489368f14fa55d0e2a6ea73aa969be/vllm_ascend/worker/v2/spec_decode/dspark/speculator.py#L95-L126
+  - sha: 830c1f0eb3fbbd63925a14fea916dbb02d1da690
+    path: vllm_ascend/worker/v2/spec_decode/dspark/speculator.py
+    lines:
+    - 95
+    - 109
+    claim: R2 also only calls during draft model loading.
+    url: https://github.com/vllm-project/vllm-ascend/blob/830c1f0eb3fbbd63925a14fea916dbb02d1da690/vllm_ascend/worker/v2/spec_decode/dspark/speculator.py#L95-L109
+  - repository: vllm-project/vllm
+    ref: v0.34.0
+    path: vllm/v1/executor/multiproc_executor.py
+    lines:
+    - 817
+    - 822
+    claim: WorkerProc constructor loads the model before readiness.
+    url: https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/v1/executor/multiproc_executor.py#L817-L822
+    sha: 62d4bc3c7e33b1b6c906e233e6af2d3506c482ca
+  - repository: vllm-project/vllm
+    ref: v0.34.0
+    path: vllm/v1/executor/multiproc_executor.py
+    lines:
+    - 1084
+    - 1118
+    claim: Worker initialization exception closes ready pipe.
+    url: https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/v1/executor/multiproc_executor.py#L1084-L1118
+    sha: 62d4bc3c7e33b1b6c906e233e6af2d3506c482ca
+  - repository: vllm-project/vllm
+    ref: v0.34.0
+    path: vllm/v1/executor/multiproc_executor.py
+    lines:
+    - 933
+    - 950
+    claim: Parent detects EOF and raises initialization failure.
+    url: https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/v1/executor/multiproc_executor.py#L933-L950
+    sha: 62d4bc3c7e33b1b6c906e233e6af2d3506c482ca
+  - repository: vllm-project/vllm
+    ref: v0.34.0
+    path: vllm/v1/executor/multiproc_executor.py
+    lines:
+    - 303
+    - 312
+    claim: Initialization finally terminates worker processes on failure.
+    url: https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/v1/executor/multiproc_executor.py#L303-L312
+    sha: 62d4bc3c7e33b1b6c906e233e6af2d3506c482ca
+  - repository: vllm-project/vllm
+    ref: v0.34.0
+    path: vllm/v1/executor/multiproc_executor.py
+    lines:
+    - 595
+    - 642
+    claim: Termination has SIGTERM and SIGKILL fallback.
+    url: https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/v1/executor/multiproc_executor.py#L595-L642
+    sha: 62d4bc3c7e33b1b6c906e233e6af2d3506c482ca
+  cpu_probe_result: 'Both original rounds: two-rank happy path [4,4] _agree calls; injected rank0 Python
+    exception yields [3,4] and simulated peer barrier timeout. This demonstrates local control-flow mismatch
+    only, not a surviving engine-level hang.'
+  release_condition: Demonstrate a supported caller/executor configuration in which the Python exception
+    returns on one rank while other ranks remain alive and blocked without group teardown or supervisory
+    termination; pin relevant native and executor sources.
+scope_limits:
+- 49 cases receive integrity validation; substantive source re-review targets the disputed/new findings
+  and related evidence, not a claim to independently re-prove every historical GT.
+- CPU probes and mock replay do not measure model quality or reproduce physical NPU failures.
+- External doc-quality standards are pinned by revision but not bundled; a real rule-quality evaluation
+  must provision them.
+validation:
+  status: passed
+  receipt: audit/validation_v030.json
+  tests_passed: 46
+  dataset_errors: 0
+  dataset_warnings: 6
+  mock_cases: 49
+  mock_followups: 26
+  static_gt: 112
+  r2_updates: 88
+  model_quality_measured: false
+final_anchor_repairs:
+- case_id: pr-22172
+  gt_id: GT-6
+  from:
+  - 100
+  - 108
+  to:
+  - 106
+  - 108
+  reason: Use a precise primary anchor inside the commentable diff hunk; source evidence and defect meaning
+    are unchanged.
+- case_id: pr-23444
+  gt_id: GT-2
+  from:
+  - 378
+  - 388
+  to:
+  - 385
+  - 388
+  reason: Use a precise primary anchor inside the commentable diff hunk; source evidence and defect meaning
+    are unchanged.
+- case_id: pr-23459
+  gt_id: GT-4
+  from:
+  - 835
+  - 845
+  to:
+  - 838
+  - 839
+  reason: Use a precise primary anchor inside the commentable diff hunk; source evidence and defect meaning
+    are unchanged.
+counts:
+  total_cases: 49
+  total_ground_truth_findings: 114
+  static_scoring_ground_truth_findings: 112
+  historical_nonstatic_findings: 2
+  followup_round_cases: 26
+  static_followup_updates: 88
+new_findings_ledger: audit/new_findings_adjudication_v030.yaml

@@ -2,7 +2,7 @@ case_id: pr-21678
 pr_number: 21678
 pr_title: '[Feature] A2/A3 fold Q/K L2 normalization into the FLA NPU GDN prefill kernel (#21678)'
 pr_url: https://github.com/vllm-project/vllm-ascend/pull/21678
-source_type: clean_control
+source_type: nonblocking_control
 primary_domain: ops
 expected_domains:
 - ci
@@ -11,7 +11,65 @@ base_sha: dc4a17472478881fa47590ffa8da6d803fd536e1
 head_sha: 78093b5811cbbab15149a776d7fa1d9b305c9125
 expected_verdict: passed
 expect_coverage_complete: true
-ground_truth_findings: []
+ground_truth_findings:
+- gt_id: GT-1
+  path: release_notes/fragments/21678.yaml
+  line_range:
+  - 3
+  - 10
+  severity: SHOULD-FIX
+  rule: L2-rn#perf-scenario
+  category: release_note
+  summary: The performance release note names A2/A3 long-context GDN prefill and avoided copies, but provides
+    no measured effect required by the pinned review checklist. This finding does not allege a production
+    correctness failure or an unsupported model-name omission.
+  expected_fix: Provide a measured effect for the stated workload, or flag the missing measurement; do
+    not invent benchmark numbers.
+  statically_decidable: true
+  static_decidability_reason: The complete performance entry at lines 3-10 contains qualitative mechanisms
+    only; the locked L2-rn#perf-scenario explicitly requires the measured effect. Review policy is pinned
+    separately from historical release_notes/README guidance.
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/blob/78093b5811cbbab15149a776d7fa1d9b305c9125/release_notes/fragments/21678.yaml#L3-L10
+  acceptable_rules: []
+- gt_id: GT-2
+  path: tests/ut/device/test_fla_gdn_prefill.py
+  line_range:
+  - 59
+  - 65
+  severity: SHOULD-FIX
+  rule: general
+  summary: The new FLA GDN adaptor contract tests construct g as [B,T,HV,HEAD_DIM], while the production
+    fused_gdn_gating producer returns [1,T,HV] and the caller forwards that tensor without adding a dimension.
+    The accepting mock never checks gate rank, so the tests exercise an invalid input contract instead
+    of the real gate layout.
+  expected_fix: Construct g/gate as [B,T,HV] in the shared fixture and all local variants, and assert
+    the rank/shape received by the kernel stub alongside the existing dtype/layout flags.
+  statically_decidable: true
+  category: testing_coverage
+  static_decidability_reason: fused_gdn_gating.py:67,79-80 creates g and beta_output as [1,batch,num_heads].
+    gdn.py:708-724 obtains and optionally slices g along token axis; 871-880 forwards g_non_spec to fla_gdn_prefill.
+    device_op.py:1028 and 1042-1047 casts g but preserves rank before handing it to fused_fwd. test_fla_gdn_prefill.py:88-90
+    accepts arbitrary g_in; the test checks kwargs but not the gate shape.
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/blob/78093b5811cbbab15149a776d7fa1d9b305c9125/tests/ut/device/test_fla_gdn_prefill.py#L59-L65;
+    https://github.com/vllm-project/vllm-ascend/blob/78093b5811cbbab15149a776d7fa1d9b305c9125/vllm_ascend/ops/triton/fused_gdn_gating.py#L67-L80;
+    https://github.com/vllm-project/vllm-ascend/blob/78093b5811cbbab15149a776d7fa1d9b305c9125/vllm_ascend/ops/gdn.py#L708-L724;
+    https://github.com/vllm-project/vllm-ascend/blob/78093b5811cbbab15149a776d7fa1d9b305c9125/vllm_ascend/ops/gdn.py#L871-L880;
+    https://github.com/vllm-project/vllm-ascend/blob/78093b5811cbbab15149a776d7fa1d9b305c9125/vllm_ascend/device/device_op.py#L1028-L1047;
+    audit/evidence/test_only_v030.json
+  acceptable_rules: []
 known_false_positives: []
 followup_round: null
-annotation_notes: Clean ops/device feature with unit tests and release note fragment.
+annotation_notes: 'Clean ops/device feature with unit tests and release note fragment.
+
+
+  v0.3.0 adjudication: Reclassified from clean_control to nonblocking_control because the pinned review
+  policy has a real SHOULD-FIX. Production correctness is not challenged; expected_verdict remains passed.
+  The optional inline-import and test-fixture claims were not bundled into this GT.
+
+
+  v0.3.0 additional test review: The new FLA GDN adaptor contract tests construct g as [B,T,HV,HEAD_DIM],
+  while the production fused_gdn_gating producer returns [1,T,HV] and the caller forwards that tensor
+  without adding a dimension. The accepting mock never checks gate rank, so the tests exercise an invalid
+  input contract instead of the real gate layout. This is a defect in test correctness, not proof of wrong
+  production output. Existing keyword-forwarding and dtype assertions retain value. Do not claim a native
+  FLA failure was executed.'

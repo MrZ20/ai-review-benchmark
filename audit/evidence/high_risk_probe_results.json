@@ -1,0 +1,70 @@
+{
+  "scope": "CPU Python-control-flow probes; NPU and native CANN failure incidence not tested",
+  "mega": [
+    {
+      "sha": "0a91e40c6a489368f14fa55d0e2a6ea73aa969be",
+      "fault": false,
+      "collective_calls_by_rank": [
+        4,
+        4
+      ],
+      "outcomes": [
+        true,
+        true
+      ]
+    },
+    {
+      "sha": "0a91e40c6a489368f14fa55d0e2a6ea73aa969be",
+      "fault": true,
+      "collective_calls_by_rank": [
+        3,
+        4
+      ],
+      "outcomes": [
+        "RuntimeError: injected rank-local factory exception",
+        "BrokenBarrierError: "
+      ]
+    },
+    {
+      "sha": "830c1f0eb3fbbd63925a14fea916dbb02d1da690",
+      "fault": false,
+      "collective_calls_by_rank": [
+        4,
+        4
+      ],
+      "outcomes": [
+        true,
+        true
+      ]
+    },
+    {
+      "sha": "830c1f0eb3fbbd63925a14fea916dbb02d1da690",
+      "fault": true,
+      "collective_calls_by_rank": [
+        3,
+        4
+      ],
+      "outcomes": [
+        "RuntimeError: injected rank-local factory exception",
+        "BrokenBarrierError: "
+      ]
+    }
+  ],
+  "reload": {
+    "bf16_needs_nz_at_mode1": false,
+    "r1_error": "FRACTAL_NZ mode is enabled. This may cause model parameter precision issues in the RL scenarios. Please set weight_nz_mode=0 via --additional-config, or enable additional_config.rl_config (enabled: true) which disables NZ automatically.",
+    "r2_delegated": [
+      "reload"
+    ]
+  },
+  "fa3_snapshot_guard": {
+    "FIA": {
+      "r1_skip": true,
+      "r2_skip": true
+    },
+    "FA3": {
+      "r1_skip": false,
+      "r2_skip": true
+    }
+  }
+}

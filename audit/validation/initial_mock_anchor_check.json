@@ -1,0 +1,46 @@
+{
+  "kind": "superseded_pre_cleanup_mock_observation",
+  "dataset_sha256": "acdc1a405aaef7d2f21ffa0b8fcb17d293574583968735a5e3bfa3fcd5bc0431",
+  "inline_anchor_valid_rate": 0.9709,
+  "repairs": [
+    {
+      "case_id": "pr-22172",
+      "gt_id": "GT-6",
+      "from": [
+        100,
+        108
+      ],
+      "to": [
+        106,
+        108
+      ],
+      "reason": "Use a precise primary anchor inside the commentable diff hunk; source evidence and defect meaning are unchanged."
+    },
+    {
+      "case_id": "pr-23444",
+      "gt_id": "GT-2",
+      "from": [
+        378,
+        388
+      ],
+      "to": [
+        385,
+        388
+      ],
+      "reason": "Use a precise primary anchor inside the commentable diff hunk; source evidence and defect meaning are unchanged."
+    },
+    {
+      "case_id": "pr-23459",
+      "gt_id": "GT-4",
+      "from": [
+        835,
+        845
+      ],
+      "to": [
+        838,
+        839
+      ],
+      "reason": "Use a precise primary anchor inside the commentable diff hunk; source evidence and defect meaning are unchanged."
+    }
+  ]
+}

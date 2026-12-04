@@ -1,5 +1,7 @@
 # vLLM Ascend AI Review Benchmark — 49 Case 浓缩人工终审表（`v0.2.0`）
 
+> 历史审计记录：本文保留当时的候选、统计与建议，部分结论已被后续证据修正。当前生效裁决、范围及验证见 [FINAL_ADJUDICATION_V030.md](./FINAL_ADJUDICATION_V030.md) 与 [audit/final_adjudication_v030.yaml](./audit/final_adjudication_v030.yaml)；原始模型投票仍保持原样。
+
 > 共 **49** 个 PR Case，**92** 条 Ground Truth 缺陷（`MUST-FIX` 49 / `SHOULD-FIX` 37 / `NIT` 6；Checklist 规则 46 / 通用正确性 `general` 46），**26** 个多轮 `followup_round` 用例。
 
 > `v0.2.0` 升级说明：已回写深度静态排雷中具备 100% 仓库 Git 铁证的 25 条漏标缺陷与 6 项关键标注/多轮修订（详情见 [DEEP_AUDIT_REPORT.md](./DEEP_AUDIT_REPORT.md) 与 [audit/candidate_findings.yaml](./audit/candidate_findings.yaml)）。

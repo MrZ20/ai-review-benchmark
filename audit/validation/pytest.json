@@ -1,0 +1,15 @@
+{
+  "label": "pytest",
+  "started_at_utc": "2026-12-04T05:18:17.680781+00:00",
+  "elapsed_seconds": 1.996,
+  "command": [
+    "/workspace/scratch/84a8bef8c935/bench-venv/bin/python",
+    "-m",
+    "pytest",
+    "-q",
+    "--basetemp=/workspace/scratch/84a8bef8c935/pytest-verified"
+  ],
+  "exit_code": 0,
+  "output_file": "audit/validation/pytest.txt",
+  "output_sha256": "8e7683ca3afe8535eed18e48adfa3dd5d13b82f27efff2a7357567e444733bd7"
+}
