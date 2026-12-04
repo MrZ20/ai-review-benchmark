@@ -1,0 +1,47 @@
+case_id: pr-21444
+pr_number: 21444
+pr_title: '[Performance][DFlash2] Use device-length FA3 for Qwen DFlash2 drafts'
+pr_url: https://github.com/vllm-project/vllm-ascend/pull/21444
+source_type: review_caught
+primary_domain: speculative-decoding
+expected_domains:
+- doc-quality
+- ci
+- release-note
+- model-execution
+- speculative-decoding
+base_sha: 776d8f084a46f2c00dffacf56ccd25dad57a5c62
+head_sha: 9671d8835185d95731d33b035fc5b07179af7565
+expected_verdict: blocked
+expect_coverage_complete: true
+ground_truth_findings:
+- gt_id: GT-1
+  path: vllm_ascend/platform.py
+  line_range:
+  - 1873
+  - 1883
+  severity: MUST-FIX
+  rule: L2-speculative-decoding#dispatch-eligibility
+  category: spec_decode
+  summary: '`is_dflash = model_tag in (''backbone'', ''dflash_head'')` also switches the Qwen target (`backbone`)
+    full-attention backend to FA3 when the optional extension is installed, silently breaking the target
+    FIA + GDN snapshot optimization path.'
+  expected_fix: Restrict the DFlash2 FA3 selector to `model_tag == 'dflash_head'` (leaving target `backbone`
+    on its existing backend) and assert target fallback in dispatch tests.
+  statically_decidable: true
+  static_decidability_reason: PR title and scope target DFlash2 drafts, yet line 1877 explicitly includes
+    `'backbone'`, altering target backend selection in `platform.py`.
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/pull/21444#discussion_r4615702219
+  acceptable_rules:
+  - general
+known_false_positives: []
+followup_round:
+  head_sha: f7f0492a7e8768d8d93e916165eea0fe97728857
+  developer_reply: /ai-review Restricted FA3 selection strictly to dflash_head and kept target backbone
+    unchanged.
+  expected_updates:
+    GT-1: resolved
+  expected_verdict: passed
+  base_sha: 4e7fa868c7b5553011a844bf3ef1bae07c49dcc2
+  notes: ''
+annotation_notes: Direct textbook match for L2-speculative-decoding#dispatch-eligibility.

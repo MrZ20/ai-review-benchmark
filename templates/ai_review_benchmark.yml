@@ -1,0 +1,122 @@
+# Optional manual GitHub Actions workflow template for running the AI Review
+# benchmark inside the exact production container (quay.io/ascend-ci/vllm-ascend:ai-review)
+# using existing repository secrets, without posting any PR comments.
+#
+# To use: copy this file into `.github/workflows/ai_review_benchmark.yml` and place
+# `bench/` + `dataset/` under `tools/ai_review_bench/` (or adjust BENCH_DIR below).
+name: AI Review Benchmark (Manual)
+
+on:
+  workflow_dispatch:
+    inputs:
+      model:
+        description: "AI_REVIEW_MODEL override (defaults to production model)"
+        required: false
+        default: "deepseek-v4.1-flash"
+      domains:
+        description: "Optional space-separated primary_domain filter (empty = all)"
+        required: false
+        default: ""
+      matcher:
+        description: "Scorer matcher mode: heuristic or llm-judge"
+        required: false
+        default: "heuristic"
+        type: choice
+        options:
+          - heuristic
+          - llm-judge
+      repeats:
+        description: "Runs per case (1 for standard, 3 for variance check)"
+        required: false
+        default: "1"
+
+permissions:
+  contents: read
+
+jobs:
+  benchmark:
+    runs-on: linux-amd64-cpu-2-hk
+    timeout-minutes: 180
+    container:
+      image: quay.io/ascend-ci/vllm-ascend:ai-review
+    env:
+      BENCH_DIR: tools/ai_review_bench
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Fetch doc-quality upstream rules
+        if: ${{ vars.DOC_QUALITY_USERNAME != '' }}
+        env:
+          DOC_QUALITY_USERNAME: ${{ vars.DOC_QUALITY_USERNAME }}
+          DOC_QUALITY_TOKEN: ${{ secrets.DOC_QUALITY_TOKEN }}
+        run: |
+          revision=9b97d74bb8b35746de34f752973ea834478f532f
+          repo=/tmp/doc-quality
+          trap 'rm -rf "$repo"' EXIT
+          git init -q --bare "$repo"
+          basic_auth=$(printf '%s:%s' "$DOC_QUALITY_USERNAME" "$DOC_QUALITY_TOKEN" | base64 -w0)
+          GITCODE_AUTH="Authorization: Basic $basic_auth" git -C "$repo" --config-env=http.extraHeader=GITCODE_AUTH \
+            fetch --depth=1 https://gitcode.com/ascend-ci/doc-quality.git "$revision"
+          destination="$GITHUB_WORKSPACE/.github/agent-review/L2/doc-quality/upstream"
+          mkdir -p "$destination"
+          git -C "$repo" --work-tree="$destination" checkout 'FETCH_HEAD:skills/01.评估标准' -- .
+
+      - name: Validate benchmark dataset
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          PYTHONPATH="$BENCH_DIR" python3 -m bench.validate_dataset \
+            --repo "$GITHUB_WORKSPACE" \
+            --cases-dir "$BENCH_DIR/dataset/cases" \
+            --fetch
+
+      - name: Run offline AI Review replay
+        env:
+          AI_REVIEW_KEY: ${{ secrets.AI_REVIEW_KEY }}
+          AI_REVIEW_API: ${{ secrets.AI_REVIEW_API }}
+          AI_REVIEW_MODEL: ${{ inputs.model }}
+          AI_REVIEW_DSH_CMD: ${{ vars.AI_REVIEW_DSH_CMD || 'dsh --profile headless' }}
+        run: |
+          extra_args=()
+          if [ -n "${{ inputs.domains }}" ]; then
+            read -r -a dom_arr <<< "${{ inputs.domains }}"
+            extra_args+=(--domains "${dom_arr[@]}")
+          fi
+          PYTHONPATH="$BENCH_DIR" python3 -m bench.runner \
+            --repo "$GITHUB_WORKSPACE" \
+            --cases-dir "$BENCH_DIR/dataset/cases" \
+            --out-dir /tmp/bench-runs \
+            --engine dsh \
+            --repeats "${{ inputs.repeats }}" \
+            --resume \
+            "${extra_args[@]}"
+
+      - name: Score and generate report
+        env:
+          BENCH_JUDGE_API: ${{ secrets.AI_REVIEW_API }}
+          BENCH_JUDGE_KEY: ${{ secrets.AI_REVIEW_KEY }}
+          BENCH_JUDGE_MODEL: ${{ inputs.model }}
+        run: |
+          PYTHONPATH="$BENCH_DIR" python3 -m bench.scorer \
+            --repo "$GITHUB_WORKSPACE" \
+            --cases-dir "$BENCH_DIR/dataset/cases" \
+            --runs-dir /tmp/bench-runs \
+            --out /tmp/bench-report/scored.json \
+            --matcher "${{ inputs.matcher }}"
+          PYTHONPATH="$BENCH_DIR" python3 -m bench.report \
+            --scored /tmp/bench-report/scored.json \
+            --out-md /tmp/bench-report/report.md \
+            --out-unmatched /tmp/bench-report/unmatched_for_review.md
+          cat /tmp/bench-report/report.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload benchmark artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ai-review-benchmark-${{ inputs.model }}
+          path: |
+            /tmp/bench-runs
+            /tmp/bench-report
+          retention-days: 30

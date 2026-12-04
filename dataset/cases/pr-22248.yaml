@@ -1,0 +1,60 @@
+case_id: pr-22248
+pr_number: 22248
+pr_title: '[Feature][Observability] Report EPLB V2 expert load balance and weight transfer metrics'
+pr_url: https://github.com/vllm-project/vllm-ascend/pull/22248
+source_type: review_caught
+primary_domain: release-note
+expected_domains:
+- ci
+- release-note
+base_sha: 8cd3c3762d8a10cd9bd814110c5a3b69999b6269
+head_sha: 449563b96c5a619c8655b38fc2231c528169150a
+expected_verdict: blocked
+expect_coverage_complete: true
+ground_truth_findings:
+- gt_id: GT-1
+  path: vllm_ascend/observability/ms_metrics/handlers/eplb_load_balance.py
+  line_range:
+  - 55
+  - 65
+  severity: MUST-FIX
+  rule: general
+  category: correctness
+  summary: '`eplb_load_balance_handler` calls `original_func(state, *args, **kwargs)` (`step()`) BEFORE
+    reading `expert_load_pass`, but upstream `step()` clears `expert_load_pass` before returning on a
+    logging step, causing the handler to record an all-zero/cleared buffer.'
+  expected_fix: Clone/capture the expert load snapshot before invoking `original_func(state, ...)` and
+    perform global reduction across EP ranks.
+  statically_decidable: true
+  static_decidability_reason: Handler clearly reads state AFTER calling `original_func` on line 57, which
+    contradicts upstream `EplbState.step()` clearing `expert_load_pass` on logging steps.
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/pull/22248#discussion_r4611270345
+  acceptable_rules: []
+- gt_id: GT-2
+  path: release_notes/fragments/22248.yaml
+  line_range:
+  - 1
+  - 4
+  severity: SHOULD-FIX
+  rule: L2-rn#no-fragment-for-internal
+  category: release_note
+  summary: Adds a release note fragment for internal observability metrics plumbing that maintainers deemed
+    not user-facing/major enough for release notes.
+  expected_fix: Remove `release_notes/fragments/22248.yaml`.
+  statically_decidable: true
+  static_decidability_reason: Fragment existence and scope are directly visible in `release_notes/fragments/22248.yaml`.
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/pull/22248#discussion_r4645893291
+  acceptable_rules:
+  - L1#release-note
+known_false_positives: []
+followup_round:
+  head_sha: c0285c892f7c6d961ee40a31defcf3919279a844
+  developer_reply: /ai-review Cloned and reduced the EPLB load snapshot before calling step(), and removed
+    the release note fragment.
+  expected_updates:
+    GT-1: resolved
+    GT-2: resolved
+  expected_verdict: passed
+  base_sha: 29150fec95e1a769f03415ac0f24836389f546f6
+  notes: ''
+annotation_notes: Tests both hook-ordering correctness bug and L2-rn#no-fragment-for-internal.

@@ -1,0 +1,62 @@
+case_id: pr-22172
+pr_number: 22172
+pr_title: '[Feature][SpecDecode] Enable GLM-5.3-Flash DFlash2 graph in PD serving'
+pr_url: https://github.com/vllm-project/vllm-ascend/pull/22172
+source_type: review_caught
+primary_domain: model-execution
+expected_domains:
+- ci
+- patch
+- model-execution
+base_sha: 74180c8ee5045ed3bb5638cbbd50e9beee81c260
+head_sha: a4c1d4fae8e153d7a684e91faaac303af74d71f2
+expected_verdict: blocked
+expect_coverage_complete: true
+ground_truth_findings:
+- gt_id: GT-1
+  path: vllm_ascend/attention/flash_attention_v3.py
+  line_range:
+  - 324
+  - 330
+  severity: MUST-FIX
+  rule: general
+  category: correctness
+  summary: '`AscendFlashAttentionImpl.__init__` derives `self.use_bnsd_kv_cache` from `envs_vllm.VLLM_KV_CACHE_LAYOUT`
+    instead of the resolved `cache_config.kv_cache_layout`, so when allocation uses resolved BLHNC while
+    env is NHD, cache scatter and FA3 forward disagree on tensor axes.'
+  expected_fix: Share a single resolved-layout helper (`_uses_bnsd_kv_cache`) across KV cache shape allocation,
+    cache write, and FA3 forward.
+  statically_decidable: true
+  static_decidability_reason: Diff allocates via resolved layout in `get_kv_cache_shape` while line 327
+    reads only the raw env var `VLLM_KV_CACHE_LAYOUT`.
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/pull/22172#discussion_r4631366048
+  acceptable_rules:
+  - L2-speculative-decoding#draft-cache-layout
+- gt_id: GT-2
+  path: vllm_ascend/platform.py
+  line_range:
+  - 1769
+  - 1776
+  severity: NIT
+  rule: general
+  category: code_style
+  summary: The check reads `hf_text_config.model_type`, where the text config type is `glm_moe_dsa` or
+    `glm5_next_text`, so matching the outer multimodal type `glm5_next` is redundant.
+  expected_fix: Remove `glm5_next` from the `hf_text_config.model_type` tuple.
+  statically_decidable: true
+  static_decidability_reason: Code inspects `target_text_config.model_type` (text sub-config), not outer
+    `hf_config.model_type`.
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/pull/22172#discussion_r4627479063
+  acceptable_rules: []
+known_false_positives: []
+followup_round:
+  head_sha: 1d68eec1e4cf016b9769b4488d4ca0bfce9a2dad
+  developer_reply: /ai-review Unified allocation, cache write, and FA3 forward on `_uses_bnsd_kv_cache()`
+    and removed redundant `glm5_next`.
+  expected_updates:
+    GT-1: resolved
+    GT-2: resolved
+  expected_verdict: passed
+  base_sha: 7a7ed073c481d5e3a2fc2194c5b879efb2d373c0
+  notes: ''
+annotation_notes: Subtle KV layout mismatch between allocation and forward caught by maintainer.

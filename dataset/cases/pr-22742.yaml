@@ -1,0 +1,35 @@
+case_id: pr-22742
+pr_number: 22742
+pr_title: '[Feature][KV Pool] Enable prefill KV offload for GLM-5.3 (#22742)'
+pr_url: https://github.com/vllm-project/vllm-ascend/pull/22742
+source_type: escaped_bug
+primary_domain: model-execution
+expected_domains:
+- ci
+- model-execution
+base_sha: 6326de1753c4bed9b4673d8000379de6642e0ac2
+head_sha: 45f5fc4c037cdd649898283933b0b4bef0c2a2c0
+expected_verdict: blocked
+expect_coverage_complete: true
+ground_truth_findings:
+- gt_id: GT-1
+  path: vllm_ascend/attention/mla_v1.py
+  line_range: null
+  severity: MUST-FIX
+  rule: general
+  category: correctness
+  summary: This PR enables prefill KV offload for `glm_moe_dsa` (delegating layout to vLLM where `spec.num_heads`
+    carries storage head slots), but `AscendMLAAttention.get_kv_cache_spec()` in `mla_v1.py` (around lines
+    190-200) only preserves `spec.num_heads` for `kimi_linear`, leaving `glm_moe_dsa` with `self.num_heads`
+    and mismatching the planner's `block_stride`.
+  expected_fix: Use `storage_heads = spec.num_heads` for `glm_moe_dsa` as well as `kimi_linear` in `vllm_ascend/attention/mla_v1.py`.
+  statically_decidable: true
+  static_decidability_reason: Tracing `glm_moe_dsa` cache spec creation from `AscendKVCacheConfigBuilder`
+    to `mla_v1.py:196` shows `storage_heads` is hardcoded to `self.num_heads` except for `kimi_linear`.
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/pull/23484
+  acceptable_rules:
+  - L2-exec#override-contract
+known_false_positives: []
+followup_round: null
+annotation_notes: 'Cross-file cache-spec contract bug escaping review and fixed in #23484 (tests agent''s
+  willingness to read callers outside diff!).'

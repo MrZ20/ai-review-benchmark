@@ -1,0 +1,37 @@
+case_id: pr-22191
+pr_number: 22191
+pr_title: '[Feature] Add INT8 GLM5.3-Flash KPool indexer with managed scales (#22191)'
+pr_url: https://github.com/vllm-project/vllm-ascend/pull/22191
+source_type: escaped_bug
+primary_domain: model-execution
+expected_domains:
+- doc-quality
+- ci
+- release-note
+- model-execution
+base_sha: b69ebe54a5ce7f3b34da08633d6ce47bba2ae042
+head_sha: 536f084ccb4b336bef7f4c0b8b2ab16d55b6af43
+expected_verdict: blocked
+expect_coverage_complete: true
+ground_truth_findings:
+- gt_id: GT-1
+  path: vllm_ascend/device/hardware_profile.py
+  line_range:
+  - 106
+  - 111
+  severity: MUST-FIX
+  rule: general
+  category: correctness
+  summary: Removing `HardwareCapability.POOL_KEY_INDEXER_FP8` leaves a dangling reference in `tests/e2e/nightly/single_node/ops/singlecard_ops/triton/test_glm5next_cann_keypool.py:78`,
+    raising `AttributeError` at pytest collection time and breaking nightly collection.
+  expected_fix: Update or remove the remaining reference to `HardwareCapability.POOL_KEY_INDEXER_FP8`
+    in `test_glm5next_cann_keypool.py`.
+  statically_decidable: true
+  static_decidability_reason: A simple repository search for the deleted enum member `POOL_KEY_INDEXER_FP8`
+    in `head/` immediately finds the broken reference.
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/pull/22554
+  acceptable_rules: []
+known_false_positives: []
+followup_round: null
+annotation_notes: 'Textbook deleted-symbol dangling reference caught statically by grepping `head/`; broke
+  A3 nightly collection until #22554.'

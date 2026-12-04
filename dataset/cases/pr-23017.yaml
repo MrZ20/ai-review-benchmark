@@ -1,0 +1,65 @@
+case_id: pr-23017
+pr_number: 23017
+pr_title: '[BugFix][MoE] Share the MegaMoE buffer for DeepSeek V4.1 DSpark on A5'
+pr_url: https://github.com/vllm-project/vllm-ascend/pull/23017
+source_type: review_caught
+primary_domain: speculative-decoding
+expected_domains:
+- ci
+- release-note
+- model-execution
+- speculative-decoding
+base_sha: 2b1a0514511b67b751580cef0fa11c9b053bce65
+head_sha: 0a91e40c6a489368f14fa55d0e2a6ea73aa969be
+expected_verdict: blocked
+expect_coverage_complete: true
+ground_truth_findings:
+- gt_id: GT-1
+  path: vllm_ascend/ops/fused_moe/mega_moe_context.py
+  line_range:
+  - 221
+  - 233
+  severity: MUST-FIX
+  rule: general
+  category: correctness
+  summary: When the draft capacity check (`fits`) fails and the helper returns `False`, `proposer.mega_moe_symm_buffer`
+    remains unset while the target already owns a CANN MegaMoE buffer on the same MC2 group, so the draft's
+    first forward invokes the CANN factory a second time on the same communicator/tag.
+  expected_fix: Fall back cleanly to a non-conflicting transport (or fail fast with an explicit error)
+    instead of returning `False` with draft MegaMoE still enabled.
+  statically_decidable: true
+  static_decidability_reason: Lines 228-230 return `False` without disabling MegaMoE or switching transport
+    on the proposer, leaving the exact duplicate-allocation path this PR is fixing still reachable.
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/pull/23017#discussion_r4690388274
+  acceptable_rules:
+  - L2-speculative-decoding#draft-parallelism
+- gt_id: GT-2
+  path: vllm_ascend/ops/fused_moe/mega_moe_context.py
+  line_range:
+  - 117
+  - 126
+  severity: SHOULD-FIX
+  rule: general
+  category: correctness
+  summary: If `self.factory(group, **self.params)` fails after CANN creates the HCCL tag, `self._allocation`
+    remains `None` so a subsequent wake retries `self.factory` on the same group, where an existing tag
+    causes CANN to skip device buffer registration.
+  expected_fix: Record the failed group (e.g. `_failed_factory_group`) and require a recreated process
+    group before retrying the factory.
+  statically_decidable: true
+  static_decidability_reason: On exception inside line 119, `_allocation` stays `None` and no failure
+    state is tracked per group before retry on line 118.
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/pull/23017#discussion_r4690388280
+  acceptable_rules: []
+known_false_positives: []
+followup_round:
+  head_sha: 830c1f0eb3fbbd63925a14fea916dbb02d1da690
+  developer_reply: /ai-review Handled draft capacity fallback safely and tracked `_failed_factory_group`
+    to prevent retrying on a tainted group.
+  expected_updates:
+    GT-1: resolved
+    GT-2: resolved
+  expected_verdict: passed
+  base_sha: b6734a287c454794c4923b9bfe6b65327d6c2621
+  notes: ''
+annotation_notes: Deep failure-path & state-machine review catch in MegaMoE target/draft buffer sharing.

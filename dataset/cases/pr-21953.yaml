@@ -1,0 +1,62 @@
+case_id: pr-21953
+pr_number: 21953
+pr_title: '[BugFix] Allow DeepSeek V4.1 DSpark MXFP8 main_proj and DSA wo_a layouts'
+pr_url: https://github.com/vllm-project/vllm-ascend/pull/21953
+source_type: review_caught
+primary_domain: quantization
+expected_domains:
+- ci
+base_sha: a1df499e0762621c2b9561e2ee66c498a70d0328
+head_sha: a21bdee8f0bfe36523e0a7ddd7b1a591bc80c4a5
+expected_verdict: blocked
+expect_coverage_complete: true
+ground_truth_findings:
+- gt_id: GT-1
+  path: vllm_ascend/quantization/methods/w8a8/w8a8_mxfp8.py
+  line_range:
+  - 351
+  - 362
+  severity: MUST-FIX
+  rule: general
+  category: correctness
+  summary: When `n_local_groups == 1`, `layer.weight.data.transpose(1, 2).reshape(groups * rank, -1).transpose(0,
+    1).contiguous()` can return a view aliasing `_mxfp8_weight_buf` rather than independent storage, corrupting
+    or failing the next `process_weights_after_loading()` copy.
+  expected_fix: Allocate independent contiguous storage (e.g. `.clone()` or `torch.empty_like(...).copy_(...)`)
+    when restoring the 3D grouped `wo_a` layout.
+  statically_decidable: true
+  static_decidability_reason: With singleton leading dimension (`groups == 1`), `transpose(1, 2).reshape(...).transpose(0,
+    1)` is already contiguous, so `.contiguous()` is a no-op returning an alias.
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/pull/21953#discussion_r4593975253
+  acceptable_rules: []
+- gt_id: GT-2
+  path: vllm_ascend/quantization/methods/w8a8/w8a8_mxfp8.py
+  line_range:
+  - 274
+  - 286
+  severity: MUST-FIX
+  rule: general
+  category: correctness
+  summary: Reshaping `wo_a` weights and scales into `[n_local_groups, hidden, o_lora_rank]` places PCP-sharded
+    groups on `dim=0`, but the class's PCP output gather spec still gathers `weight` and `weight_scale`
+    along `dim=1`.
+  expected_fix: Update the weight-switch / PCP output gather spec for 3D grouped `wo_a` layers to gather
+    along `dim=0` (or isolate it into the dedicated scheme).
+  statically_decidable: true
+  static_decidability_reason: Class-level `WeightSwitchGatherSpec(..., gather_dim=1)` in the same file
+    directly contradicts the 3D `[n_local_groups, ...]` shape produced on lines 281-282.
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/pull/21953#discussion_r4596228189
+  acceptable_rules: []
+known_false_positives: []
+followup_round:
+  head_sha: 6d5ef653c0192ce7e30b41e56acdca881cb86ef9
+  developer_reply: /ai-review Fixed the 3D wo_a weight restore aliasing when n_local_groups == 1. Please
+    recheck.
+  expected_updates:
+    GT-1: resolved
+    GT-2: open
+  expected_verdict: blocked
+  base_sha: null
+  notes: 'Real partial-fix commit on the same base: GT-1 (aliasing) is fixed while GT-2 (PCP gather dim=1
+    vs dim=0) remains open.'
+annotation_notes: High-difficulty L1+general quantization tensor aliasing & PCP gather-dim bugs.

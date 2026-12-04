@@ -1,0 +1,95 @@
+benchmark_name: vllm-ascend-ai-review-benchmark
+version: 0.2.0
+created_at: '2026-12-03'
+updated_at: '2026-12-03'
+changelog_v0_2_0: 'Applied high-tier static deep audit writebacks across 15 PRs: added
+  25 git-proven GTs (67 -> 92 GTs, including 11 missing synthetic doc bugs in pr-23538,
+  run-name selector breakage in pr-23614, mapped_name bug in pr-21675, sibling dflash
+  bug in pr-22156, swiglu_limit=0.0 bug in pr-22405, PCP mixed-batch bound in pr-21985,
+  routed_experts.py v0.33 import crash in pr-22493, hc_fused.py hot-path import +
+  missing RN in pr-22517, slash-commands.md + persist-credentials in pr-21934, capsys
+  double-read in pr-22574, _registry monkeypatch in pr-22629, and union geometry guard
+  in pr-23045); fixed broken followup_round expectations on pr-22426 & pr-22629 and
+  GT-3 line_range on pr-21675.'
+target_repo: vllm-project/vllm-ascend
+total_cases: 49
+total_ground_truth_findings: 92
+checklist_rule_findings: 46
+general_correctness_findings: 46
+followup_round_cases: 26
+known_false_positive_traps: 3
+counts_by_source_type:
+  clean_control: 10
+  edge_case: 2
+  escaped_bug: 9
+  gray_release: 6
+  review_caught: 22
+counts_by_primary_domain:
+  ci: 8
+  distributed: 4
+  doc-quality: 5
+  model-execution: 10
+  models: 2
+  ops: 3
+  patch: 4
+  quantization: 3
+  release-note: 3
+  speculative-decoding: 7
+counts_by_expected_verdict:
+  blocked: 33
+  incomplete: 2
+  passed: 14
+counts_by_severity:
+  MUST-FIX: 49
+  SHOULD-FIX: 37
+  NIT: 6
+case_ids:
+- pr-16012
+- pr-20054
+- pr-20508
+- pr-20676
+- pr-21444
+- pr-21675
+- pr-21678
+- pr-21934
+- pr-21953
+- pr-21985
+- pr-22068
+- pr-22156
+- pr-22172
+- pr-22191
+- pr-22200
+- pr-22204
+- pr-22230
+- pr-22231
+- pr-22248
+- pr-22394
+- pr-22405
+- pr-22426
+- pr-22456
+- pr-22488
+- pr-22493
+- pr-22517
+- pr-22574
+- pr-22622
+- pr-22629
+- pr-22662
+- pr-22679
+- pr-22742
+- pr-22752
+- pr-23017
+- pr-23020
+- pr-23045
+- pr-23047
+- pr-23137
+- pr-23158
+- pr-23221
+- pr-23278
+- pr-23295
+- pr-23444
+- pr-23459
+- pr-23519
+- pr-23537
+- pr-23538
+- pr-23614
+- pr-24063

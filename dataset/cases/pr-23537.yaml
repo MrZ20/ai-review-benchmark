@@ -1,0 +1,83 @@
+case_id: pr-23537
+pr_number: 23537
+pr_title: '[CI] Allow skip_ci for revert PRs'
+pr_url: https://github.com/vllm-project/vllm-ascend/pull/23537
+source_type: review_caught
+primary_domain: ci
+expected_domains:
+- doc-quality
+- ci
+base_sha: 4728b5d4afd939fcc49ae91632340964fb2d5732
+head_sha: 7bb4ddfff753d62886b6faf543edb6bb6df4be45
+expected_verdict: blocked
+expect_coverage_complete: true
+ground_truth_findings:
+- gt_id: GT-1
+  path: .github/workflows/pr_test.yaml
+  line_range:
+  - 990
+  - 1014
+  severity: MUST-FIX
+  rule: L2-ci#untrusted-code-isolation
+  category: ci_security
+  summary: Exiting 0 skips the CODEOWNERS and test gates based only on '[Revert]' in the PR title plus
+    the skip_ci label, which triage users (without merge rights) can apply to any PR including edits under
+    .github/.
+  expected_fix: Verify that the actor who applied skip_ci has write/maintain/admin permission and restrict
+    or reject waiver on privileged paths such as .github/.
+  statically_decidable: true
+  static_decidability_reason: Workflow diff checks only title substring and label presence before exiting
+    0 on required ci-gate without checking label actor permissions.
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/pull/23537#discussion_r4725238502
+  acceptable_rules:
+  - general
+- gt_id: GT-2
+  path: .github/workflows/pr_test.yaml
+  line_range:
+  - 28
+  - 34
+  severity: SHOULD-FIX
+  rule: general
+  category: correctness
+  summary: 'Adding `unlabeled` to `on.pull_request.types` triggers the entire E2E workflow on ANY label
+    removal (e.g. ci-run, ai-review-passed); with `cancel-in-progress: true`, unrelated label removals
+    cancel in-flight E2E runs and waste NPU resources.'
+  expected_fix: Handle `skip_ci` label removal in a dedicated lightweight workflow or gate jobs and ci-gate
+    so unrelated label removals do not cancel or fail active E2E runs.
+  statically_decidable: true
+  static_decidability_reason: 'GitHub Actions `unlabeled` trigger has no label filter in `on.pull_request.types`,
+    and `concurrency.cancel-in-progress: true` is visible in the same file.'
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/pull/23537#discussion_r4725033583
+  acceptable_rules:
+  - L2-ci#concurrency-group
+- gt_id: GT-3
+  path: .github/workflows/pr_test.yaml
+  line_range:
+  - 66
+  - 70
+  severity: NIT
+  rule: general
+  category: correctness
+  summary: The waiver matches `[Revert]` in the PR title, but the workflow's own title validator regex
+    does not include `[Revert]`, so removing `skip_ci` on a `[Revert]`-only PR fails the regular title
+    check.
+  expected_fix: Add `[Revert]` to the accepted PR title tag regex in the title check step.
+  statically_decidable: true
+  static_decidability_reason: The title validation regex in the same `pr_test.yaml` omits `Revert` while
+    line 68 keys on `[Revert]`.
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/pull/23537#discussion_r4725146043
+  acceptable_rules: []
+known_false_positives: []
+followup_round:
+  head_sha: 48d7983a97e8b20fe44e7963ca36438ca50bd371
+  developer_reply: /ai-review Verified skip_ci actor write permission and .github/ restrictions, moved
+    unlabeled handling out of pr_test.yaml, and added [Revert] to the title validator.
+  expected_updates:
+    GT-1: resolved
+    GT-2: resolved
+    GT-3: resolved
+  expected_verdict: passed
+  base_sha: null
+  notes: Non-rebased fix commit resolving all three issues.
+annotation_notes: Classic CI security + workflow trigger review catch; both maintainers and pilot AI caught
+  distinct defects.

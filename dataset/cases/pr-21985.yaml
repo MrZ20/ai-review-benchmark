@@ -1,0 +1,68 @@
+case_id: pr-21985
+pr_number: 21985
+pr_title: '[BugFix][PCP] Reuse profile budget for prefill MC2 capacity'
+pr_url: https://github.com/vllm-project/vllm-ascend/pull/21985
+source_type: review_caught
+primary_domain: model-execution
+expected_domains:
+- ci
+- model-execution
+base_sha: 7a3225366f63e4bf134d17167f1b9ef3eba596be
+head_sha: e69154c80f263952d6354b3747cbd3fe1162a981
+expected_verdict: blocked
+expect_coverage_complete: true
+ground_truth_findings:
+- gt_id: GT-1
+  path: vllm_ascend/ascend_forward_context.py
+  line_range:
+  - 270
+  - 276
+  severity: MUST-FIX
+  rule: general
+  category: correctness
+  summary: '`set_mc2_tokens_capacity` sets `max_num_tokens` solely from `get_pcp_profile_num_tokens(...)`
+    without bounding it from below by the largest enabled prefill/cudagraph capture size, so a PIECEWISE
+    prefill graph (e.g. 4096 rows) exceeding the PCP-divided budget (e.g. 3048 rows) raises `ValueError`
+    during capture.'
+  expected_fix: Take the maximum of the PCP profiling budget and the largest configured graph capture
+    size when computing MC2 token capacity.
+  statically_decidable: true
+  static_decidability_reason: Lines 270-275 show the `if` branch skips `cudagraph_capture_sizes` completely
+    (which only runs in `elif`), creating an arithmetic under-allocation when capture size > PCP local
+    budget.
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/pull/21985#discussion_r4594974202
+  acceptable_rules: []
+- gt_id: GT-2
+  path: vllm_ascend/mrv2_utils.py
+  line_range:
+  - 47
+  - 50
+  severity: MUST-FIX
+  rule: general
+  category: correctness
+  summary: '`get_pcp_profile_num_tokens()` computes `max(ceil(max_num_tokens / pcp_size), max_num_reqs
+    * query_per_req) + 2 * max_num_reqs`, which (1) under-allocates mixed replicated+sharded PCP batches
+    relative to `replicated_tokens + ceil((max_num_tokens - replicated_tokens) / pcp_size)` and (2) omits
+    the PCP+DCP short-prefill replication bound `(2 * pcp_size - 1) ** 2` when `decode_context_parallel_size
+    > 1`.'
+  expected_fix: Account for `(2 * pcp_size - 1) ** 2` when `decode_context_parallel_size > 1` and sum
+    replicated tokens plus sharded remaining tokens (`replicated_tokens + ceil((max_num_tokens - replicated_tokens)
+    / pcp_size) + 2 * max_num_reqs`).
+  statically_decidable: true
+  static_decidability_reason: 'Pure arithmetic inequality in `mrv2_utils.py:47-50`: taking `max()` instead
+    of summing replicated + sharded remainder under-bounds mixed batches.'
+  evidence_ref: deep-audit AUD-006 (fixed in Round 2 32b6d62964:vllm_ascend/utils.py:109-117)
+  acceptable_rules: []
+known_false_positives: []
+followup_round:
+  head_sha: 32b6d629641fdb59991b30baabbb535878a7d768
+  developer_reply: /ai-review Updated get_pcp_profile_num_tokens to cover the largest enabled prefill
+    graph capture size, sum replicated + sharded remainder tokens, include the PCP+DCP (2*pcp_size-1)^2
+    bound, and moved the helper to utils.py.
+  expected_updates:
+    GT-1: resolved
+    GT-2: resolved
+  expected_verdict: passed
+  base_sha: 3489ff62d4d9399a159930fe55d474807430228a
+  notes: ''
+annotation_notes: Concrete PCP capacity arithmetic bug caught by @li1how.

@@ -1,0 +1,100 @@
+case_id: pr-21934
+pr_number: 21934
+pr_title: '[CI] Add /download command and delegate model cache downloads to sync-tools'
+pr_url: https://github.com/vllm-project/vllm-ascend/pull/21934
+source_type: review_caught
+primary_domain: ci
+expected_domains:
+- doc-quality
+- ci
+base_sha: 2b1a0514511b67b751580cef0fa11c9b053bce65
+head_sha: b085688963a15a62d479c57535015ccee7ab9b8e
+expected_verdict: blocked
+expect_coverage_complete: true
+ground_truth_findings:
+- gt_id: GT-1
+  path: .github/workflows/pr_download_command.yml
+  line_range:
+  - 158
+  - 175
+  severity: MUST-FIX
+  rule: general
+  category: correctness
+  summary: On manual `workflow_dispatch` with a specific `cluster` (e.g. `cluster=a2`) and non-empty `datasets`,
+    `/tmp/plan/datasets` stays global while only `models` is filtered per cluster, so `[ -s "$models"
+    ] || [ -s /tmp/plan/datasets ]` dispatches to all clusters.
+  expected_fix: Copy `/tmp/plan/datasets` into a per-cluster file only when `want` is `all` or matches
+    `$cluster`, and check that per-cluster file.
+  statically_decidable: true
+  static_decidability_reason: Bash loop control flow in diff visibly gates only `$models` on `$want` while
+    testing global `/tmp/plan/datasets`.
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/pull/21934#discussion_r4691679583
+  acceptable_rules: []
+- gt_id: GT-2
+  path: .github/workflows/pr_download_command.yml
+  line_range:
+  - 325
+  - 338
+  severity: MUST-FIX
+  rule: general
+  category: correctness
+  summary: When the 3-hour deadline expires, the polling loop breaks with pending entries still having
+    empty `result[$rid]`, and the final check only fails on `result[$rid] == 'failed'`, reporting unfinished
+    downloads as green/finished.
+  expected_fix: Track timed-out/pending/non-success entries explicitly and exit non-zero (without posting
+    a 'finished' success comment) when any entry did not succeed.
+  statically_decidable: true
+  static_decidability_reason: Loop `break` on deadline directly falls through to the `failed` check which
+    ignores empty/non-success statuses.
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/pull/21934#discussion_r4691679592
+  acceptable_rules: []
+- gt_id: GT-3
+  path: docs/source/community/slash-commands.md
+  line_range:
+  - 346
+  - 349
+  severity: SHOULD-FIX
+  rule: L2-doc-quality#upstream-rule
+  category: doc_quality
+  summary: Adding `/download` to the `## Permission` table accidentally deletes the 3 existing rows for
+    `/ai-review`, `/ai-review-waive`, and `/ai-review-stop`, leaving them in `## Scope` (lines 332-334)
+    with no permission entry.
+  expected_fix: Restore the `/ai-review`, `/ai-review-waive`, and `/ai-review-stop` rows in `## Permission`.
+  statically_decidable: true
+  static_decidability_reason: Diff removes lines 325-327 from `## Permission` while keeping `/ai-review*`
+    in `## Scope` in the same file.
+  evidence_ref: deep-audit AUD-009 (restored in Round 2 bd5478cef7:docs/source/community/slash-commands.md:360-362)
+  acceptable_rules:
+  - general
+- gt_id: GT-4
+  path: .github/workflows/pr_download_command.yml
+  line_range:
+  - 74
+  - 79
+  severity: SHOULD-FIX
+  rule: L2-ci#persist-credentials-false
+  category: ci_security
+  summary: '`actions/checkout@v7` step (`Checkout PR head`) omits `persist-credentials: false`, even though
+    the job never pushes.'
+  expected_fix: 'Add `persist-credentials: false` under `with:` on `actions/checkout@v7`.'
+  statically_decidable: true
+  static_decidability_reason: Direct violation of explicit `L2-ci#persist-credentials-false` checklist
+    rule visible on lines 74-79.
+  evidence_ref: deep-audit AUD-010 (verified in b085688963 and still absent in Round 2 bd5478cef7)
+  acceptable_rules: []
+known_false_positives: []
+followup_round:
+  head_sha: bd5478cef7b8302c6a0a14c2e6088c813838e8a1
+  developer_reply: /ai-review Scoped datasets per cluster on workflow_dispatch, failed the job when pending/incomplete
+    runs remain after timeout, and restored the deleted /ai-review permission table rows.
+  expected_updates:
+    GT-1: resolved
+    GT-2: resolved
+    GT-3: resolved
+    GT-4: open
+  expected_verdict: passed
+  base_sha: cc10dddf5b5bba8b81a5c80d657ca388c2fd9de2
+  notes: 'GT-1, GT-2, and GT-3 are resolved in bd5478cef7; GT-4 (SHOULD-FIX `persist-credentials: false`)
+    remains open so Round 2 still passes (`expected_verdict: passed`) while testing partial SHOULD-FIX
+    tracking.'
+annotation_notes: Clean bash workflow logic bugs caught in human review.

@@ -1,0 +1,17 @@
+case_id: pr-21678
+pr_number: 21678
+pr_title: '[Feature] A2/A3 fold Q/K L2 normalization into the FLA NPU GDN prefill kernel (#21678)'
+pr_url: https://github.com/vllm-project/vllm-ascend/pull/21678
+source_type: clean_control
+primary_domain: ops
+expected_domains:
+- ci
+- release-note
+base_sha: dc4a17472478881fa47590ffa8da6d803fd536e1
+head_sha: 78093b5811cbbab15149a776d7fa1d9b305c9125
+expected_verdict: passed
+expect_coverage_complete: true
+ground_truth_findings: []
+known_false_positives: []
+followup_round: null
+annotation_notes: Clean ops/device feature with unit tests and release note fragment.

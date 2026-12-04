@@ -1,0 +1,70 @@
+case_id: pr-22493
+pr_number: 22493
+pr_title: '[Feature] support direct reload for BF16 Qwen on Ascend'
+pr_url: https://github.com/vllm-project/vllm-ascend/pull/22493
+source_type: review_caught
+primary_domain: patch
+expected_domains:
+- ci
+- patch
+- model-execution
+base_sha: 58c42a4c1f0d84557c939d7534a294afc8a2cd4c
+head_sha: 3299fd5f5639b02586d459f1d694042c6fc97799
+expected_verdict: blocked
+expect_coverage_complete: true
+ground_truth_findings:
+- gt_id: GT-1
+  path: vllm_ascend/patch/worker/__init__.py
+  line_range:
+  - 18
+  - 22
+  severity: MUST-FIX
+  rule: L2-patch#behavior-audit
+  category: patch_governance
+  summary: '`vllm_ascend/patch/worker/__init__.py` unconditionally imports `vllm.model_executor.model_loader.reload.direct`
+    at module import time; every Ascend worker imports this file, crashing startup on vLLM v0.33.0 where
+    that module does not exist even when direct reload is disabled.'
+  expected_fix: Guard the import and direct-reload patch registration with `try/except ImportError` (or
+    version check) so older supported vLLM releases start cleanly.
+  statically_decidable: true
+  static_decidability_reason: Top-level unconditional import in worker patch `__init__.py` runs for ALL
+    users on every worker startup regardless of feature switch.
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/pull/22493#discussion_r4628058446
+  acceptable_rules:
+  - general
+  - L2-patch#registered
+- gt_id: GT-2
+  path: vllm_ascend/ops/fused_moe/routed_experts.py
+  line_range:
+  - 30
+  - 31
+  severity: MUST-FIX
+  rule: general
+  category: correctness
+  summary: Beyond `GT-1` (`patch/worker/__init__.py`), `routed_experts.py:30-31` unconditionally imports
+    `vllm.model_executor.model_loader.reload.direct.direct_reload_enabled` and `retire_parameter` at top
+    level (and line 40 imports `vllm_ascend.model_loader.weight_reload`, which itself imports `reload.direct`
+    and reads `vllm_direct._checkpoint_views` at import time), crashing all MoE models on vLLM v0.33.0.
+  expected_fix: Guard `direct_reload_enabled`, `retire_parameter`, and `weight_reload` imports for dual-pin
+    (v0.33.0 vs main) compatibility.
+  statically_decidable: true
+  static_decidability_reason: Unconditional top-level imports of main-only vLLM reload.direct symbols
+    in core MoE execution module `routed_experts.py`.
+  evidence_ref: deep-audit AUD-005/AUD-052 (removed together with patch/worker/__init__.py changes in
+    Round 2 2ae3f71733)
+  acceptable_rules:
+  - L2-patch#behavior-audit
+known_false_positives: []
+followup_round:
+  head_sha: 2ae3f717337a7732e002c8663a9afacd9cff44a0
+  developer_reply: /ai-review Removed the unguarded direct-reload imports from patch/worker/__init__.py
+    and routed_experts.py and narrowed this PR to the direct-reload config validation guard in platform.py.
+  expected_updates:
+    GT-1: resolved
+    GT-2: resolved
+  expected_verdict: passed
+  base_sha: 5e4e3a22f1a95bcd6d61d0389bb390067899076a
+  notes: 'v0.2.0 clarification (AUD-052): 2ae3f71733 removed the direct-reload implementation from patch/worker/__init__.py,
+    routed_experts.py, and weight_reload.py, retaining only `_validate_direct_reload_config` in platform.py
+    + docs/tests.'
+annotation_notes: High-impact patch domain compatibility bug affecting every worker process.

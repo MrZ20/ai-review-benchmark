@@ -1,0 +1,119 @@
+case_id: pr-22517
+pr_number: 22517
+pr_title: '[Performance][Model] Integrate AscendC HC forward operator for Qwen4Exp'
+pr_url: https://github.com/vllm-project/vllm-ascend/pull/22517
+source_type: review_caught
+primary_domain: models
+expected_domains:
+- ci
+base_sha: 2f41be5d8f579cab1cf6c1b09b1b1c55ccea8eb1
+head_sha: 441c6f6b2ebd0f016a5509229e9403cc115eaa2a
+expected_verdict: blocked
+expect_coverage_complete: true
+ground_truth_findings:
+- gt_id: GT-1
+  path: vllm_ascend/models/qwen4_exp/model.py
+  line_range:
+  - 48
+  - 50
+  severity: MUST-FIX
+  rule: general
+  category: correctness
+  summary: Unconditionally monkey-patching `upstream_hc.GatedResidual = AscendTextGatedResidual` breaks
+    environments without `cann_ops_transformer_custom` installed (failing with `ModuleNotFoundError` on
+    the first `mix()` call).
+  expected_fix: Gate the fused `GatedResidual` path on operator/extension availability and fall back to
+    the upstream implementation when unavailable.
+  statically_decidable: true
+  static_decidability_reason: Line 49 unconditionally replaces `upstream_hc.GatedResidual`, while `AscendTextGatedResidual`
+    imports optional `cann_ops_transformer_custom` without fallback.
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/pull/22517#discussion_r4651212742
+  acceptable_rules: []
+- gt_id: GT-2
+  path: vllm_ascend/models/qwen4_exp/hc_fused.py
+  line_range:
+  - 49
+  - 57
+  severity: MUST-FIX
+  rule: general
+  category: correctness
+  summary: '`combine_final` does not validate `injection.stride(1) == 1` (kernel assumes unit inner stride,
+    silently producing wrong values for strided `injection`), `dim % channels == 0`, or NPU/same-device
+    placement.'
+  expected_fix: Validate 2D inputs, `dim % channels == 0`, `injection.stride(1) == 1`, and same NPU device
+    before launching `_combine_final_kernel`.
+  statically_decidable: true
+  static_decidability_reason: Lines 50 and 55 perform floor division `dim // channels` without checking
+    remainder and check only `residual`/`block_output` strides while passing `injection` into the Triton
+    kernel.
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/pull/22517#discussion_r4651212750
+  acceptable_rules: []
+- gt_id: GT-3
+  path: vllm_ascend/models/qwen4_exp/hc_fused.py
+  line_range:
+  - 90
+  - 94
+  severity: MUST-FIX
+  rule: general
+  category: correctness
+  summary: '`prepare_textgr_weights()` raises `ValueError` when `gamma.numel() != self.hyper_hidden_size`,
+    breaking valid upstream configs with `hc_per_branch_norm=False` (where `hc_norm.weight` has length
+    `hidden_size`).'
+  expected_fix: Disable the fused operator (falling back to upstream HC) when `hc_per_branch_norm=False`
+    or expand the shared norm weight.
+  statically_decidable: true
+  static_decidability_reason: Lines 91-93 unconditionally reject any weight whose length != `hyper_hidden_size`
+    without checking `hc_per_branch_norm`.
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/pull/22517#discussion_r4651212754
+  acceptable_rules: []
+- gt_id: GT-4
+  path: vllm_ascend/models/qwen4_exp/hc_fused.py
+  line_range:
+  - 105
+  - 108
+  severity: MUST-FIX
+  rule: general
+  category: correctness
+  summary: '`AscendTextGatedResidual.mix()` executes an inline import `from cann_ops_transformer_custom.ops.mhc.text_gated_residual...`
+    inside the forward hot path using a wrong package name (`cann_ops_transformer_custom` vs `cann_ops_transformer`),
+    and `__init__` (lines 81-82) sets `skip_weight_nz_conversion = True` unconditionally before checking
+    extension availability.'
+  expected_fix: Move extension probing out of the `mix()` hot path using the real package name, and only
+    set `skip_weight_nz_conversion = True` when the fused TextGatedResidual operator is enabled.
+  statically_decidable: true
+  static_decidability_reason: Inline `cann_ops_transformer_custom` import inside hot-path `mix()` disagrees
+    with `torch.ops.cann_ops_transformer` on line 113 and violates `L1#top-level-imports`.
+  evidence_ref: deep-audit AUD-012 (fixed in Round 2 d7402078ac)
+  acceptable_rules:
+  - L1#top-level-imports
+- gt_id: GT-5
+  path: release_notes/fragments/22517.yaml
+  line_range: null
+  severity: SHOULD-FIX
+  rule: L2-rn#fragment-required
+  category: release_note
+  summary: User-facing `[Performance][Model]` PR accelerating Qwen3.8-Flash-Next HyperConnections via
+    fused TextGatedResidual omits `release_notes/fragments/22517.yaml` in Round 1.
+  expected_fix: Add `release_notes/fragments/22517.yaml` with the measured performance scenario and CANN
+    extension requirement.
+  statically_decidable: true
+  static_decidability_reason: User-facing `[Performance][Model]` PR touches 0 files under `release_notes/fragments/`.
+  evidence_ref: deep-audit AUD-018 (fragment added in Round 2 d7402078ac)
+  acceptable_rules:
+  - L1#release-note
+known_false_positives: []
+followup_round:
+  head_sha: d7402078ac1ad8c08417b648074dbd8bd2ba70e7
+  developer_reply: /ai-review Added runtime availability fallback, validated injection inner stride, removed
+    hot-path cann_ops_transformer_custom import and deferred skip_weight_nz_conversion, fixed gamma shape
+    fallback, and added release_notes/fragments/22517.yaml.
+  expected_updates:
+    GT-1: resolved
+    GT-2: resolved
+    GT-3: resolved
+    GT-4: resolved
+    GT-5: resolved
+  expected_verdict: passed
+  base_sha: 45f5fc4c037cdd649898283933b0b4bef0c2a2c0
+  notes: ''
+annotation_notes: Three concrete model/Triton-wrapper correctness bugs caught cleanly in one review.

@@ -1,0 +1,215 @@
+schema_version: adjudication-plan-v0.3.0
+from_version: 0.2.0
+to_version: 0.3.0
+agents:
+- gemini-4-neon (baseline)
+- codex-gpt-6 (GPT 6.2 Astra)
+- codex-gpt-6.1-sol (GPT 6.1 Sol)
+auto_apply_candidate_promotions:
+- audit_id: AUD-014
+  case_id: pr-20508
+  severity: SHOULD-FIX
+  rule: L2-rn#perf-scenario
+  followup_status: n/a
+  notes: 20508.yaml:9-14 含场景与机制但无实测性能指标，按现行 L2-rn#perf-scenario 一致纳入 SHOULD-FIX。
+- audit_id: AUD-015
+  case_id: pr-21444
+  severity: SHOULD-FIX
+  rule: L2-rn#perf-scenario
+  followup_status: resolved
+  notes: 21444.yaml:3-17 仅列版本/阈值(0.5.0/0.5.1/1024)无性能测量；R2 删除 fragment 故 resolved。
+- audit_id: AUD-016
+  case_id: pr-22172
+  severity: SHOULD-FIX
+  rule: L2-rn#fragment-required
+  followup_status: open
+  notes: platform.py 新增 GLM DFlash2 FA3 路径，R1/R2 均缺 release_notes/fragments/22172.yaml（R2 open）。
+- audit_id: AUD-017
+  case_id: pr-22493
+  severity: SHOULD-FIX
+  rule: L2-rn#fragment-required
+  followup_status: open
+  notes: R1 新增直接重载功能且 R2 仍保留 platform.py:1340-1349 用户配置检查，两轮均缺 fragment（R2 open）。
+- audit_id: AUD-019
+  case_id: pr-22742
+  severity: SHOULD-FIX
+  rule: L2-rn#fragment-required
+  followup_status: n/a
+  notes: cache_planner.py & attn_utils.py 已接入服务路径，非纯内部准备，缺 release_notes/fragments/22742.yaml。
+- audit_id: AUD-020
+  case_id: pr-23045
+  severity: SHOULD-FIX
+  rule: L2-rn#fragment-required
+  followup_status: open
+  notes: 三方一致按 L2-rn#fragment-required 纳入（R2 仍缺失故 open）；两 GPT 一致要求严格剔除“无测试 diff”推测。
+- audit_id: AUD-032
+  case_id: pr-22172
+  severity: SHOULD-FIX
+  rule: L2-patch#catalog-entry
+  followup_status: resolved
+  notes: 现行 L2-patch#catalog-entry 覆盖修改已有补丁；patch_model_runner.py:80-104 新增行为未同步目录，R2 移除筛选故 resolved。
+- audit_id: AUD-038
+  case_id: pr-22172
+  severity: SHOULD-FIX
+  rule: L1#no-new-globals
+  followup_status: open
+  notes: flash_attention_v3.py:97 新增并写入模块级可变 set，违反 L1#no-new-globals；R2 保留故 open。
+- audit_id: AUD-039
+  case_id: pr-22405
+  severity: SHOULD-FIX
+  rule: general
+  followup_status: resolved
+  notes: ascend_config.py:956-958 新增自动降级例外而 additional_config.md:69 未说明；R2 补全配置表故 resolved。
+- audit_id: AUD-042
+  case_id: pr-23017
+  severity: SHOULD-FIX
+  rule: L2-rn#bugfix-symptom
+  followup_status: open
+  notes: 23017.yaml:3-7 仅写复用条件未写修复前故障症状，违反 L2-rn#bugfix-symptom；R2 未改故 open。
+- audit_id: AUD-043
+  case_id: pr-23459
+  severity: SHOULD-FIX
+  rule: L2-speculative-decoding#regression-assertion
+  followup_status: resolved
+  notes: R1 唯一修改的单测 test_glm5next_pp.py:107-113 将冗余专家数设为 0，未覆盖改动路径；R2 新增 target+MTP 槽位断言故 resolved。
+- audit_id: AUD-044
+  case_id: pr-22191
+  severity: MUST-FIX
+  rule: general
+  followup_status: n/a
+  notes: Git 完整证实：attention.py:53-61 放行 INT8+OffloadingConnector，cache_views.py:80-105 交错存放 K/scale 致非连续步幅，native/offloading_connector.py:77-82,141-153
+    多内核块合并必抛 ValueError（限定原生 OffloadingConnector）；pr-22191 本就 blocked 无 verdict 翻转。
+auto_apply_merges:
+- audit_id: AUD-053
+  case_id: pr-23444
+  target_gt: GT-1
+  secondary_line_range:
+  - 344
+  - 346
+  notes: using_volcano_kthena.md:345 与 GT-1(385-389) 属同一硬性匹配主张，不单列新 GT；建议在 schema/scorer 支持 secondary_line_ranges
+    或作为 GT-1 第二锚点。
+auto_reject_candidates:
+- audit_id: AUD-034
+  case_id: pr-22752
+  notes: '重大纠错：原候选锚定在 dspark/speculator.py:215-222，而 pr-22752(c64ace678d) 仅改动 target_dependent_ar/speculator.py:170-176。原条目作废；是否对
+    3 行小补丁在正确路径补缺测 GT 列入人工决策 #1（建议维持 clean_control 0 GT）。'
+- audit_id: AUD-037
+  case_id: pr-21444
+  notes: Git 证实 select_tests.py:539-553 对未登记测试默认分配 600.0s，test_selector.py:2218-2223 正常纳入新测试，无漏跑风险。
+- audit_id: AUD-040
+  case_id: pr-22742
+  notes: Git 证实 attn_utils.py:255-260 对 SFA 索引器跳过混合页填充，793-798 截断回 numel，无越界尾部传入 sfa_v1.py:439 split。
+- audit_id: AUD-041
+  case_id: pr-23221
+  notes: Git 证实 a3_mla_sink.py:79-80 在缺少 supports_split_query_dcp 时拒绝启用 A3 适配器，生产不可达。
+- audit_id: AUD-050
+  case_id: pr-23045
+  notes: Git 证实 step5/model.py:313-314 强制 num_kv_heads==1，summary_update.py:23 写死 REGION_SIZE=8，不可升级 MUST-FIX，pr-23045
+    维持 passed。
+auto_apply_existing_gt_polishes:
+- case_id: pr-23045
+  target: GT-1
+  action: fix_line_range
+  from:
+  - 258
+  - 265
+  to:
+  - 343
+  - 348
+  reason: Git 证实 260-262 是逐步 metadata 计算，真正逐层重复调用在 343-348（原锚点距实际缺陷 >75 行，超出 ±40 匹配窗）。
+- case_id: pr-21444
+  target: followup_round
+  action: fix_developer_reply_and_notes
+  reason: Git 证实 R2(f7f0492a7e) platform.py:2022 仍含 backbone，实际修复是通过 model_runner.py:1380-1392,1436-1449 重建 FA3
+    长度策略，原 developer_reply 表述失实。
+- case_id: pr-22405
+  target: GT-1
+  action: fix_rationale_and_summary
+  reason: Git 证实 moe_comm_method.py:549-552 会优先读 layer.mega_moe_activation_kwargs，原“单一共享 clamp”理由不准确；实际根因是 moe_utils.py:184-188
+    未向 MegaMoe 传递 SWIGLUSTEP post-SiLU 语义。
+- case_id: pr-21934
+  target: GT-3
+  action: add_acceptable_rule
+  add_rule: general
+  reason: 删除 slash-commands.md 3 行权限既可标 L2-doc-quality#upstream-rule 也可标 general，双向兼容避免误扣规则分。
+- case_id: pr-22191
+  target: GT-1
+  action: polish_summary_line_ref
+  reason: test_glm5next_cann_keypool.py 实际引用 POOL_KEY_INDEXER_FP8 在第 79 行（非 78 行）。
+auto_apply_converged_new_findings:
+- id: NEW-001
+  case_id: pr-20508
+  path: release_notes/fragments/20508.yaml
+  line_range:
+  - 3
+  - 6
+  severity: SHOULD-FIX
+  rule: L2-rn#bugfix-symptom
+  convergence: 2/2 GPT blind HIGH + Git verified
+  summary: bugfix 条目（lines 3-6）仅叙述内部机制，未说明修复前用户可观察到的故障症状。
+- id: NEW-002
+  case_id: pr-22191
+  path: vllm_ascend/ops/triton/docs/glm5_next_cann_keypool.md
+  line_range:
+  - 86
+  - 86
+  severity: SHOULD-FIX
+  rule: general
+  convergence: 2/2 GPT blind HIGH + Git verified
+  summary: INT8 scale_cache 文档声明 shape 为 cache.shape[:-1]，与 glm5_next_cann_keypool.py:90 校验 (*cache.shape[:-1],
+    1) 直接矛盾。
+- id: NEW-003
+  case_id: pr-23444
+  path: docs/source/user_guide/deployment_guide/using_volcano_kthena.md
+  line_range:
+  - 378
+  - 388
+  severity: SHOULD-FIX
+  rule: L2-doc-quality#upstream-rule
+  followup_status: open
+  convergence: Astra blind HIGH + Sol open-book confirmed + Git verified
+  summary: line 378 无引号 heredoc `cat << EOF` 导致 line 386 注释中的反引号 `` `MooncakeConnectorV1` `` 被 shell 当命令替换执行；R2
+    仍未加引号（甚至新增 4 处反引号）。
+human_decisions_required:
+- decision_id: H-1
+  topic: clean_control 样本边界（pr-21678 AUD-033 & pr-22752 缺测重锚）
+  affected_cases:
+  - pr-21678
+  - pr-22752
+  recommended: 保持 pr-22752 为 0 GT clean_control（原 AUD-034 路径错误已作废）；对 pr-21678，二选一：(A 推荐) 纳入 AUD-033 为 SHOULD-FIX（维持
+    passed，避免误罚抓出 checklist 的 AI 为 Noise）或 (B) 维持 0 GT 纯净对照并将 L2-rn#perf-scenario 列入 known_false_positives。
+- decision_id: H-2
+  topic: pr-21934 两项 P2 分裂候选（AUD-035 BOM & AUD-036 manifest 正则校验）
+  affected_cases:
+  - pr-21934
+  recommended: 按 P2 需一致同意原则双双 REJECT（或仅收 AUD-035 为 NIT）。
+- decision_id: H-3
+  topic: pr-23045 现有 GT-3（v0.2.0 补入的 _can_use_union_attention 几何守卫）
+  affected_cases:
+  - pr-23045
+  recommended: 移除 GT-3（Step5 生产强约束 num_kv_heads==1 且 REGION_SIZE==8，双 GPT 均证实不可达，移除可避免不公平 FN）。
+- decision_id: H-4
+  topic: pr-21444 现有 GT-1 定级（MUST-FIX vs SHOULD-FIX）
+  affected_cases:
+  - pr-21444
+  recommended: 保留 MUST-FIX，并同步更新 GT-1 summary 纳入 release note 明确记载的 FA3 0.5.0 长上下文图捕获失败事实（Astra 依据此维持 blocked；若只看快照优化缺口则应按
+    Sol 降级 SHOULD-FIX 翻 passed）。
+- decision_id: H-5
+  topic: pr-23221（超长 diff edge_case）是否吸收共识新发现 NEW-004（mla_v1.py:1170 hardware-profile）
+  affected_cases:
+  - pr-23221
+  recommended: 维持 edge_case 0 GT（专注评测 80k 截断诚实度，避免因截断位置影响召回分），将其记录在 annotation_notes。
+- decision_id: H-6
+  topic: 两项单模型（Astra HIGH）Git 已核实的 MUST-FIX 新发现（pr-23017 单 rank 异常挂死 collective；pr-22493 worker.py 误拒默认 weight_nz_mode=1）
+  affected_cases:
+  - pr-23017
+  - pr-22493
+  recommended: pr-22493 worker.py:1608-1612 可纳入 SHOULD-FIX/MUST-FIX（R2 已撤销，不改两轮 verdict）；pr-23017 mega_moe_context.py:217-229
+    若纳 MUST-FIX 会把 R2 从 passed 翻成 blocked，建议暂入 candidate_findings.yaml 待复验或按 SHOULD-FIX 纳入不翻 R2 verdict。
+- decision_id: H-7
+  topic: 纯外部契约依赖的两条历史 GT（pr-23017:GT-2 CANN tag 残留；pr-23444:GT-1 未钉死外部 Kthena URL）
+  affected_cases:
+  - pr-23017
+  - pr-23444
+  recommended: '保留为 SHOULD-FIX（均来自真实 Maintainer Review 且 R2 实修，不影响 verdict；若希望追求 100% 离线自洽静态可判定，可标 `statically_decidable:
+    false` 不计召回分但保留记录）。'

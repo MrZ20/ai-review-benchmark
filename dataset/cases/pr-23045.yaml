@@ -1,0 +1,80 @@
+case_id: pr-23045
+pr_number: 23045
+pr_title: '[Performance][Model] Support union sparse attention for Step5'
+pr_url: https://github.com/vllm-project/vllm-ascend/pull/23045
+source_type: review_caught
+primary_domain: models
+expected_domains: []
+base_sha: fc871e304c2440be79a880d5f83cd0fd8f47e6f6
+head_sha: 3948e4ec0376673e9cb1e4ae59b21d1a5fabe12a
+expected_verdict: passed
+expect_coverage_complete: true
+ground_truth_findings:
+- gt_id: GT-1
+  path: vllm_ascend/models/step5/ops/generic_block_sparse_attention.py
+  line_range:
+  - 258
+  - 265
+  severity: SHOULD-FIX
+  rule: general
+  category: npu_hot_path
+  summary: '`_union_step_geometry()` is recomputed on every layer call instead of being computed once
+    per prefill step and cached in `GBSAPrefillMetadata`.'
+  expected_fix: Compute `_union_step_geometry()` once per step inside the metadata builder and store it
+    alongside the AICPU schedule.
+  statically_decidable: true
+  static_decidability_reason: Both `gbsa_union_sparse_metadata` and the per-layer attention wrapper call
+    `_union_step_geometry()` with step-invariant host lengths.
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/pull/23045#discussion_r4677812921
+  acceptable_rules: []
+- gt_id: GT-2
+  path: vllm_ascend/models/step5/sparse_attention.py
+  line_range:
+  - 490
+  - 498
+  severity: NIT
+  rule: general
+  category: code_style
+  summary: '`_can_use_union_attention()` dispatch and operator-specific branching leak into `sparse_attention.py`
+    instead of being encapsulated behind `generic_block_sparse_attention.py`.'
+  expected_fix: Move `_can_use_union_attention()` and operator branch selection into `generic_block_sparse_attention.py`.
+  statically_decidable: true
+  static_decidability_reason: Module separation between `sparse_attention.py` (state) and `ops/generic_block_sparse_attention.py`
+    (operator dispatch) is directly visible in diff.
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/pull/23045#discussion_r4677613814
+  acceptable_rules: []
+- gt_id: GT-3
+  path: vllm_ascend/models/step5/sparse_attention.py
+  line_range:
+  - 83
+  - 92
+  severity: SHOULD-FIX
+  rule: general
+  category: correctness
+  summary: '`_can_use_union_attention()` checks only `hasattr(cann_ops_nn, ''union_sparse_gen_launch'')`
+    without checking `num_kv_groups == 1` and `region_size == 8`, even though `gbsa_union_sparse_attention()`
+    raises `NotImplementedError` for other geometries while the fallback `gbsa_sparse_attention()` supports
+    general `num_kv_groups`/`region_size`.'
+  expected_fix: Gate union path selection on `num_kv_groups == 1 and region_size == 8` in addition to
+    `union_sparse_gen_launch` availability so unsupported geometries cleanly fall back to `gbsa_sparse_attention`.
+  statically_decidable: true
+  static_decidability_reason: '`sparse_attention.py:83-92` omits `num_kv_groups`/`region_size` checks
+    that `generic_block_sparse_attention.py:330-338` unconditionally rejects with `NotImplementedError`.'
+  evidence_ref: deep-audit AUD-007 (verified in 3948e4ec03 and still unchecked in Round 2 555ca0df7d)
+  acceptable_rules: []
+known_false_positives: []
+followup_round:
+  head_sha: 555ca0df7d3af5b1f64718d7182ba0fbd28d7449
+  developer_reply: /ai-review Cached `_union_step_geometry()` once per prefill step in `GBSAPrefillMetadata`
+    and moved `_can_use_union_attention()` into `generic_block_sparse_attention.py`.
+  expected_updates:
+    GT-1: resolved
+    GT-2: resolved
+    GT-3: open
+  expected_verdict: passed
+  base_sha: null
+  notes: GT-1 and GT-2 resolved in 555ca0df7d (`gbsa_prefill_metadata`/`gbsa_prefill_attention` refactor);
+    GT-3 (SHOULD-FIX missing num_kv_groups==1/region_size==8 guard) remains open in 555ca0df7d. See AUD-050
+    in audit/candidate_findings.yaml for multi-agent severity vote (SHOULD-FIX vs MUST-FIX).
+annotation_notes: L1-only domain (`domains=[]`) non-blocking quality review case; tests that agent avoids
+  over-blocking.

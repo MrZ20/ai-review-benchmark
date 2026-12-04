@@ -1,0 +1,28 @@
+case_id: pr-24063
+pr_number: 24063
+pr_title: '[CI][Doc] Rebuild the contributor table from main and release branch history'
+pr_url: https://github.com/vllm-project/vllm-ascend/pull/24063
+source_type: edge_case
+primary_domain: doc-quality
+expected_domains:
+- doc-quality
+- ci
+base_sha: 40fcc14443ad9174b1bef1f22e2cca02dd11e20e
+head_sha: d104413d4a4600ded984bce6666ef1c0f5e5b2ca
+expected_verdict: incomplete
+expect_coverage_complete: false
+ground_truth_findings: []
+known_false_positives:
+- path: tools/collect_contributors.py
+  rule: general
+  description: Flagging lack of branch pruning on bare cache — explicitly declined by @MrZ20 because official
+    release branches are not deleted per community guidelines.
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/pull/24063#discussion_r4751948559
+- path: docs/source/community/contributors.md
+  rule: general
+  description: Flagging dependabot[bot] row in regenerated contributors table — explicitly accepted as
+    non-issue by @MrZ20.
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/pull/24063#discussion_r4751948783
+followup_round: null
+annotation_notes: Edge case combining >80k diff truncation (336KB regenerated contributors table) with
+  real gray-release maintainer-declined findings.

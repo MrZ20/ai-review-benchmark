@@ -1,0 +1,81 @@
+case_id: pr-23459
+pr_number: 23459
+pr_title: '[BugFix] Load GLM-5.3-Flash redundant expert weights for EPLB'
+pr_url: https://github.com/vllm-project/vllm-ascend/pull/23459
+source_type: gray_release
+primary_domain: release-note
+expected_domains:
+- ci
+- release-note
+base_sha: aea4e8b48f945707e16477a2c86a5aaa4b8b56b4
+head_sha: 1d47f8673ef9e81feda8df2cbf4a88c2fb7fd960
+expected_verdict: blocked
+expect_coverage_complete: true
+ground_truth_findings:
+- gt_id: GT-1
+  path: vllm_ascend/models/glm5next/model.py
+  line_range:
+  - 836
+  - 841
+  severity: MUST-FIX
+  rule: general
+  category: correctness
+  summary: Fixes redundant expert loading in `Glm5NextModel.load_weights`, but misses `Glm5NextMTP.load_weights`
+    (`vllm_ascend/models/glm5next/mtp.py`), which still omits `num_redundant_experts` and leaves MTP draft
+    redundant expert weights uninitialized (`torch.empty`).
+  expected_fix: Pass `num_redundant_experts` in `Glm5NextMTP.load_weights` as well.
+  statically_decidable: true
+  static_decidability_reason: Reading sibling `vllm_ascend/models/glm5next/mtp.py` in `head/` confirms
+    `Glm5NextMTP.load_weights` calls `fused_moe_make_expert_params_mapping` without `num_redundant_experts`.
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/pull/23459#discussion_r4714496970
+  acceptable_rules: []
+- gt_id: GT-2
+  path: vllm_ascend/models/glm5next/model.py
+  line_range:
+  - 605
+  - 608
+  severity: SHOULD-FIX
+  rule: general
+  category: correctness
+  summary: Caching `self.num_redundant_experts` in `Glm5NextModel.__init__` can go stale if `update_physical_experts_metadata()`
+    updates `moe.n_redundant_experts` and breaks `__new__`-built model stubs.
+  expected_fix: Read `num_redundant_experts` dynamically from the instantiated `Glm5NextMoE` layers during
+    `load_weights`.
+  statically_decidable: true
+  static_decidability_reason: Direct maintainer catch inspecting `Glm5NextModel.__init__` and `Glm5NextMoE`
+    metadata updates in `head/`.
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/pull/23459#discussion_r4738980953
+  acceptable_rules: []
+- gt_id: GT-3
+  path: release_notes/fragments/23459.yaml
+  line_range:
+  - 3
+  - 5
+  severity: SHOULD-FIX
+  rule: L2-rn#bugfix-symptom
+  category: release_note
+  summary: Release note narrates internal mechanism ('redundant expert weight loading', 'torch.empty garbage')
+    instead of the user-visible symptom (corrupted outputs / low MTP acceptance) and the enabling switch
+    (`--enable-eplb`).
+  expected_fix: Rewrite in user-facing language naming the symptom and `--enable-eplb`.
+  statically_decidable: true
+  static_decidability_reason: Direct violation of `L2-rn#bugfix-symptom` and `L2-rn#user-language` visible
+    on line 4 of `23459.yaml`.
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/pull/23459#discussion_r4738980946
+  acceptable_rules:
+  - L2-rn#user-language
+  - L1#release-note
+known_false_positives: []
+followup_round:
+  head_sha: be24c381c3c10fb989fe2fe0b81d94f25c44e6ac
+  developer_reply: /ai-review Fixed Glm5NextMTP.load_weights, read num_redundant_experts from MoE layers
+    instead of caching in __init__, and rewrote release note with user-visible symptoms and switches.
+  expected_updates:
+    GT-1: resolved
+    GT-2: resolved
+    GT-3: resolved
+  expected_verdict: passed
+  base_sha: 211a35164c0020cb02b5673ca9ad1d95e419812c
+  notes: ''
+annotation_notes: Gray-release PR where AI caught MTP omission + release note symptom rule, and human
+  caught stale __init__ cache.

@@ -1,0 +1,48 @@
+case_id: pr-23444
+pr_number: 23444
+pr_title: '[Doc] Fix Volcano Kthena PD disaggregation guide'
+pr_url: https://github.com/vllm-project/vllm-ascend/pull/23444
+source_type: gray_release
+primary_domain: doc-quality
+expected_domains:
+- doc-quality
+base_sha: ebaaeeec5b50a5769cf665666072a0db62df8645
+head_sha: fc1d0e9426854305fe974e2b0fcee4dc061e368c
+expected_verdict: passed
+expect_coverage_complete: true
+ground_truth_findings:
+- gt_id: GT-1
+  path: docs/source/user_guide/deployment_guide/using_volcano_kthena.md
+  line_range:
+  - 385
+  - 389
+  severity: SHOULD-FIX
+  rule: L2-doc-quality#upstream-rule
+  category: doc_quality
+  summary: 'Claims `kvConnector.type: mooncake` ''must match'' `MooncakeConnectorV1` or the router and
+    serving Pods disagree, contradicting the upstream manifest referenced on line 372 (which uses `type:
+    nixl`, functionally equivalent in Kthena).'
+  expected_fix: Clarify that `mooncake` and `nixl` share the same Kthena router implementation and either
+    works, rather than stating a hard mismatch requirement.
+  statically_decidable: true
+  static_decidability_reason: 'Line 372 of the same guide references the upstream manifest using `type:
+    nixl`, conflicting with the hard ''must match'' warning on lines 386-388.'
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/pull/23444#discussion_r4715250927
+  acceptable_rules:
+  - general
+known_false_positives: []
+followup_round:
+  head_sha: b4071d39028beb6f3abe15b4b853abb8ca2e7bb8
+  developer_reply: /ai-review Updated both the table and YAML comment to clarify that `mooncake` and `nixl`
+    share the same Kthena implementation.
+  expected_updates:
+    GT-1: resolved
+  expected_verdict: passed
+  base_sha: null
+  notes: Clean non-rebased Round 2 doc fix.
+annotation_notes: 'Gray-release doc-quality internal consistency catch verified and accepted by PR author.
+  v0.2.0 note (AUD-053): identical ''must be consistent with kvConnector.type: mooncake'' claim also appears
+  in the Markdown table at line 345 (within llm-judge ±40 window of GT-1 [385, 389]); both were fixed
+  in b4071d3902. v0.2.0 note (AUD-053): identical ''must be consistent with kvConnector.type: mooncake''
+  claim also appears in the Markdown table at line 345 (within llm-judge ±40 window of GT-1 [385, 389]);
+  both were fixed in b4071d3902.'

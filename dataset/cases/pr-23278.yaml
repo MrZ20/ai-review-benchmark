@@ -1,0 +1,17 @@
+case_id: pr-23278
+pr_number: 23278
+pr_title: '[Misc] Remove stale entries for deleted patches in patch/__init__.py (#23278)'
+pr_url: https://github.com/vllm-project/vllm-ascend/pull/23278
+source_type: clean_control
+primary_domain: patch
+expected_domains:
+- patch
+base_sha: 24869796ab6c0aecd30c290f6159be0a30be3914
+head_sha: a34bd911cd4435d728a8510ad892e5fb5dcc2878
+expected_verdict: passed
+expect_coverage_complete: true
+ground_truth_findings: []
+known_false_positives: []
+followup_round: null
+annotation_notes: Clean patch catalog comment cleanup; tests that patch checklist does not false-flag
+  catalog deletions.

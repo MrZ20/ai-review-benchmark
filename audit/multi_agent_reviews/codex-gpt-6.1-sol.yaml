@@ -1,0 +1,470 @@
+agent_id: codex-gpt-6.1-sol
+benchmark_version: 0.2.0
+reviewed_cases:
+- case_id: pr-20508
+  verdict_assessment:
+    current_verdict: blocked
+    agree: true
+    proposed_verdict: blocked
+    reason: dsa_v41 的延迟闭包按创建次序指定唯一初始化者，而执行器允许按消费顺序重排，依赖闭包可能先读到空 visible。该静态控制流足以支持 blocked，没有 R2。
+  existing_gt_reviews:
+  - gt_id: GT-1
+    decision: KEEP
+    proposed_severity: MUST-FIX
+    followup_check: n/a
+    confidence: HIGH
+    rationale: dsa_v41.py:1584–1595 把 refresh_lengths 固定在一个闭包，其他压缩闭包在 1623–1625 读取共享 visible。device_metadata.py:83–91、143–144
+      的学习排序可将后者提前，现有锚点有效，建议缩到 1584–1623。
+  candidate_pool_votes:
+  - audit_id: AUD-014
+    verdict: PROMOTE
+    proposed_severity: SHOULD-FIX
+    confidence: HIGH
+    rationale: 反方关于历史 README 允许机制描述的说法成立，但现行审查指令明确让 checklist 优先。release_notes/fragments/20508.yaml:9–14 只描述元数据重叠与计划复用，没有实测效果，按
+      L2-rn#perf-scenario 计非阻断项。
+  new_findings:
+  - path: release_notes/fragments/20508.yaml
+    line_range:
+    - 3
+    - 6
+    severity: SHOULD-FIX
+    rule: L2-rn#bugfix-symptom
+    confidence: HIGH
+    summary: bugfix 条目没有说明用户原先会遇到的症状。
+    code_evidence: 20508.yaml:3–8 的完整 bugfix 条目只说异步建立计划及串行使用共享临时区，型号和 A5 标签也未说明具体故障。这与 AUD-014 指出的 9–14 行 performance
+      条目不同。
+    possible_counterargument: 熟悉实现的读者可以推断用途，但发布说明规则明确要求症状与出现条件。
+- case_id: pr-21444
+  verdict_assessment:
+    current_verdict: blocked
+    agree: false
+    proposed_verdict: passed
+    reason: 按现有 GT 的快照同步优化问题，将 R1 降为非阻断并建议 passed，不能仅因目标后端改变就推导出错算或崩溃。R2 没有按回复所说撤销目标 FA3，却由 model_runner.py:1380–1392、1436–1446
+      重建 FA3 长度策略，原优化缺口已解决，保留 R2 passed。0.5.0 图捕获的独立兼容性风险缺少可读的原生实现，本轮未把它升级为确定的阻断 GT。
+  existing_gt_reviews:
+  - gt_id: GT-1
+    decision: REVISE_SEVERITY
+    proposed_severity: SHOULD-FIX
+    followup_check: agree
+    confidence: MEDIUM
+    rationale: platform.py:1877–1886 把目标纳入 FA3，model_runner.py:1384–1387 的新优化却仍要求旧目标后端，能证明优化条件不能同时成立，单凭此事不足以定 MUST-FIX。R2
+      的 platform.py:2022 仍含 backbone，实际修复来自 model_runner.py:1380–1392、1436–1446，不能沿用回复中的撤销解释。
+  candidate_pool_votes:
+  - audit_id: AUD-015
+    verdict: PROMOTE
+    proposed_severity: SHOULD-FIX
+    confidence: HIGH
+    rationale: R2 删稿的动机不可推知，但 release_notes/fragments/21444.yaml:3–17 在 R1 没有实测效果是可核实的。其场景与减少复制的机制符合历史 README，现行
+      L2-rn#perf-scenario 仍要求标记缺测量，R2 删除条目消除了原措辞问题。
+  - audit_id: AUD-037
+    verdict: REJECT
+    proposed_severity: null
+    confidence: HIGH
+    rationale: 默认耗时的反证成立。select_tests.py:539–553 对未登记文件使用 600 秒，test_selector.py:2218–2223 会把新增测试纳入选择，estimated_times.yaml
+      不决定该文件能否运行，R2 已删除测试。
+  new_findings: []
+- case_id: pr-21678
+  verdict_assessment:
+    current_verdict: passed
+    agree: true
+    proposed_verdict: passed
+    reason: 没有从历史源码建立生产正确性缺陷，发布说明的实测效果遗漏是非阻断项。保留 passed，没有 R2。
+  existing_gt_reviews: []
+  candidate_pool_votes:
+  - audit_id: AUD-033
+    verdict: PROMOTE
+    proposed_severity: SHOULD-FIX
+    confidence: HIGH
+    rationale: 反方关于机制描述与场景已经充分的说法成立，但现行 checklist 对实测效果更严格。release_notes/fragments/21678.yaml:3–10 给出 A2/A3 长上下文
+      prefill 与少做复制的机制，没有实测性能效果，只采纳 L2-rn#perf-scenario，保留 passed。
+  new_findings: []
+- case_id: pr-21934
+  verdict_assessment:
+    current_verdict: blocked
+    agree: true
+    proposed_verdict: blocked
+    reason: R1 的手动集群选择和未完成下载被报绿均有直接控制流证据。R2 修复了这两个阻断项并恢复权限表，剩余 checkout 凭据问题只属 SHOULD-FIX，支持 R2 passed。
+  existing_gt_reviews:
+  - gt_id: GT-1
+    decision: KEEP
+    proposed_severity: MUST-FIX
+    followup_check: agree
+    confidence: HIGH
+    rationale: pr_download_command.yml:158–173 只按集群筛选 models，全局 datasets 非空时会保留所有集群。R2 为每个集群单独建立 datasets 并在手动路径只给选中的集群复制，已
+      resolved。
+  - gt_id: GT-2
+    decision: KEEP
+    proposed_severity: MUST-FIX
+    followup_check: agree
+    confidence: HIGH
+    rationale: pr_download_command.yml:325–339 超时后只拒绝 failed，空结果也会通过，354 再声明下载成功，破坏工作未完成就不能报绿的 CI 结果约束。R2 遍历所有请求并拒绝任何非
+      ok 结果，已 resolved。
+  - gt_id: GT-3
+    decision: REVISE_LINE_OR_RULE
+    proposed_severity: SHOULD-FIX
+    followup_check: agree
+    confidence: HIGH
+    rationale: slash-commands.md:346–349 所在 diff 删除了三条 AI review 权限行，却仍在 332–334 保留命令。该删除可直接以 general 认定，无需借用未明确条款的
+      L2-doc-quality#upstream-rule，R2 在 360–362 恢复。
+  - gt_id: GT-4
+    decision: KEEP
+    proposed_severity: SHOULD-FIX
+    followup_check: agree
+    confidence: HIGH
+    rationale: pr_download_command.yml:72–79 的只读 checkout 没有 persist-credentials:false，后续没有 push，直接违反 L2-ci#persist-credentials-false。R2
+      未改该步骤，open 标注准确，未证明凭据外泄攻击。
+  candidate_pool_votes:
+  - audit_id: AUD-035
+    verdict: REJECT
+    proposed_severity: null
+    confidence: HIGH
+    rationale: 同意反方指出 YAML 能接受初始 BOM，slash_command_dispatch.yml:1 的编码变化没有对应已证实的解析器、脚本或门禁失败。假设存在严格工具不能构成 SHOULD-FIX
+      缺陷，R2 保留 BOM 也不会补足证据。
+  - audit_id: AUD-036
+    verdict: REJECT
+    proposed_severity: null
+    confidence: HIGH
+    rationale: 反方关于下游可能校验的可能性没有被排除。pr_download_command.yml:141–148、163–173 的校验不对称确实存在，但 199–215 只将数据经 jq 编码转发，没有执行
+      PR 代码，未建立 L2-ci#untrusted-code-isolation 违规或实际注入、路径穿越的下游链。
+  new_findings: []
+- case_id: pr-22172
+  verdict_assessment:
+    current_verdict: blocked
+    agree: true
+    proposed_verdict: blocked
+    reason: R1 的缓存分配与消费者采用不同布局来源，构成确定的正确性阻断。R2 对二者统一解析，支持 passed，发布说明和可变全局状态问题不阻断。额外的草稿图缓冲疑虑缺少固定上游捕获链，本轮没有提升为新 GT。
+  existing_gt_reviews:
+  - gt_id: GT-1
+    decision: KEEP
+    proposed_severity: MUST-FIX
+    followup_check: agree
+    confidence: HIGH
+    rationale: flash_attention_v3.py:57–65 的分配优先读显式配置，327 的消费者却只读环境，369、412 因而会用不同轴解释同一缓存。R2 用 40–49 的 _uses_hnd_kv_cache
+      和 364–367 的动态属性统一实际读写，已 resolved。
+  - gt_id: GT-2
+    decision: REMOVE_FALSE_GT
+    proposed_severity: null
+    followup_check: agree
+    confidence: HIGH
+    rationale: platform.py:1770–1775 多接受 glm5_next 没有可证的有害行为，单凭读取 hf_text_config 也不足以证明所有支持版本都不会给出该别名。R2 虽删除该选项，原本无害的冗余不应作为个人风格
+      GT 计分。
+  candidate_pool_votes:
+  - audit_id: AUD-016
+    verdict: PROMOTE
+    proposed_severity: SHOULD-FIX
+    confidence: HIGH
+    rationale: 以后可能补稿不能豁免现有遗漏。platform.py:1769–1776、1900–1911 启用用户可见的 GLM 草稿路径，两轮都缺 release_notes/fragments/22172.yaml，符合
+      L2-rn#fragment-required。
+  - audit_id: AUD-032
+    verdict: PROMOTE
+    proposed_severity: SHOULD-FIX
+    confidence: HIGH
+    rationale: 现行 L2-patch#catalog-entry 明确覆盖修改已有补丁，反方仅限新文件的解释不成立。patch_model_runner.py:80–104 新增 eager DFlash 目标层筛选，目录仍只描述旧行为，R2
+      通过移除筛选及参数解决了这一不一致。
+  - audit_id: AUD-038
+    verdict: PROMOTE
+    proposed_severity: SHOULD-FIX
+    confidence: HIGH
+    rationale: 进程级去重确有用途，但 flash_attention_v3.py:97、113–115、143–145 新增并修改模块级 set，违反 L1#no-new-globals。R2 在 105 等行继续保留该集合，问题
+      open，未证明它导致错算或测试污染。
+  new_findings: []
+- case_id: pr-22191
+  verdict_assessment:
+    current_verdict: blocked
+    agree: true
+    proposed_verdict: blocked
+    reason: 删除的硬件枚举仍在测试装饰器求值时被访问，确定中断收集。另有 AUD-044 所述原生连接器注册异常，均支持 blocked，没有 R2。
+  existing_gt_reviews:
+  - gt_id: GT-1
+    decision: KEEP
+    proposed_severity: MUST-FIX
+    followup_check: n/a
+    confidence: HIGH
+    rationale: hardware_profile.py:106–111 附近移除 POOL_KEY_INDEXER_FP8，而 test_glm5next_cann_keypool.py:79 仍在模块级装饰器访问该成员，产生
+      AttributeError。现有 diff 锚点适当，说明中的残留引用行应从 78 精确到 79。
+  candidate_pool_votes:
+  - audit_id: AUD-044
+    verdict: REVISE_SEVERITY
+    proposed_severity: MUST-FIX
+    confidence: HIGH
+    rationale: 共享原始页并不能消除原生连接器按分量注册的问题，反方不足以推翻异常链。glm5next/attention.py:53–54 允许 INT8，cache_views.py:80–105 交错放置键与缩放值，native/offloading_connector.py:131–153、77–82
+      对多内核块合并要求连续分量并明确抛错，patch_mamba_config.py:120–138 可选择大于 128 的调度块，结论仅限原生 OffloadingConnector。
+  new_findings:
+  - path: vllm_ascend/ops/triton/docs/glm5_next_cann_keypool.md
+    line_range:
+    - 86
+    - 86
+    severity: SHOULD-FIX
+    rule: general
+    confidence: HIGH
+    summary: INT8 scale_cache 的形状约束少写了末尾的单例维度。
+    code_evidence: glm5_next_cann_keypool.md:86 要求 cache.shape[:-1]，但 glm5_next_cann_keypool.py:89–92 的 write_keypool_caches
+      校验 (*cache.shape[:-1],1)，cache_views.py:86 也构造额外 scale 维度，照文档传参会被拒绝。
+    possible_counterargument: 普通服务通过托管缓存构造器取得正确形状，主要影响直接使用包装函数和按文档构造参数的调用者。
+- case_id: pr-22405
+  verdict_assessment:
+    current_verdict: blocked
+    agree: false
+    proposed_verdict: incomplete
+    reason: R1 两条 MUST-FIX 均缺少关键的生产契约证据，GT-1 的共享上限解释还与层级绑定代码不符，暂不能确认 blocked。R2 已扩大回退、提取测试常量并修改零上限处理，对原问题的修订可核实，现有
+      R2 passed 暂无静态反证。
+  existing_gt_reviews:
+  - gt_id: GT-1
+    decision: NEEDS_HUMAN
+    proposed_severity: null
+    followup_check: agree
+    confidence: MEDIUM
+    rationale: fused_moe.py:143–148 在执行层保存 activation_kwargs，moe_comm_method.py:549–552 优先读取该层值，不能断言都误用共享上限。moe_utils.py:185–188
+      不传递 SWIGLUSTEP 名称引出另一疑虑，但仍需 CANN 裁剪语义，R2 在 ascend_config.py:955–957 扩大回退并在 1099–1102 清除派生标志。
+  - gt_id: GT-2
+    decision: KEEP
+    proposed_severity: NIT
+    followup_check: agree
+    confidence: HIGH
+    rationale: test_moe_runtime_args.py:107、109 重复写入相同默认值 7.0，符合明确的 L1#no-magic-numbers。R2 在 33 定义 EXPECTED_DEFAULT_SWIGLUSTEP_LIMIT
+      并在 108–110 使用，resolved。
+  - gt_id: GT-3
+    decision: NEEDS_HUMAN
+    proposed_severity: null
+    followup_check: agree
+    confidence: MEDIUM
+    rationale: dataclass/moe_mlp.py:85–86 确实把零上限原样送到新路径，moe_mlp.py:105 原来固定使用 7.0，但尚未证明真实构造器会同时给出 SWIGLUSTEP 与零上限。可读的
+      Ling 集成测试反而让零上限层选择 SILU，缺少固定上游配置与其他模型的生产构造链，R2 对零值改用 7.0 的编辑事实可核实。
+  candidate_pool_votes:
+  - audit_id: AUD-039
+    verdict: PROMOTE
+    proposed_severity: SHOULD-FIX
+    confidence: HIGH
+    rationale: 同意反方的非阻断定级。样本实际 head bec58f3b9f 的 ascend_config.py:956–958 新增自动降级，但 additional_config.md:69 未说明该例外，R2
+      的同一表项补充了模式 1/2/3 与目标、草稿限制，采用 general，问题 resolved。
+  new_findings: []
+- case_id: pr-22493
+  verdict_assessment:
+    current_verdict: blocked
+    agree: false
+    proposed_verdict: incomplete
+    reason: 两个无条件导入入口可核实，但本地无法读取承诺支持的 v0.33.0 对象来独立确认 API 缺失，暂不能认证 blocked。R2 移除了导入与重载 helper，所标 resolved 成立，缩减后的
+      R2 passed 与已核实代码相符。
+  existing_gt_reviews:
+  - gt_id: GT-1
+    decision: NEEDS_HUMAN
+    proposed_severity: null
+    followup_check: agree
+    confidence: MEDIUM
+    rationale: patch/worker/__init__.py:18–22 在功能判断前导入 reload.direct，若发布版缺失该模块会中断所有 worker，但对应 v0.33.0 文件树不可读。R2
+      移除了导入与注册块，修订事实已验证。
+  - gt_id: GT-2
+    decision: NEEDS_HUMAN
+    proposed_severity: null
+    followup_check: agree
+    confidence: MEDIUM
+    rationale: routed_experts.py:30–31、40 形成另一条导入入口，weight_reload.py:11–18 也访问 direct 私有接口。发布版是否缺少这些 API 仍需固定版本源码，R2
+      已删除相关导入和 helper，所标 resolved 准确。
+  candidate_pool_votes:
+  - audit_id: AUD-017
+    verdict: PROMOTE
+    proposed_severity: SHOULD-FIX
+    confidence: HIGH
+    rationale: 反方关于 R2 缩减范围的说明成立，但不改变 R1 的用户功能交付。patch/worker/__init__.py:96–99 启用直接重载适配，test_qwen_hccl.py:18–28
+      也选择该模式，而两轮均没有 release_notes/fragments/22493.yaml，R2 仍新增 platform.py:1340–1349 的用户配置限制，采用 L2-rn#fragment-required。
+  new_findings: []
+- case_id: pr-22742
+  verdict_assessment:
+    current_verdict: blocked
+    agree: false
+    proposed_verdict: incomplete
+    reason: 本地源码能确认 storage_heads 分支，却无法确认固定上游如何将该字段用于规划器 block_stride，尚不能认证唯一 MUST-FIX。发布说明遗漏不阻断，建议暂设 incomplete，补齐契约后复判，没有
+      R2。
+  existing_gt_reviews:
+  - gt_id: GT-1
+    decision: NEEDS_HUMAN
+    proposed_severity: null
+    followup_check: n/a
+    confidence: MEDIUM
+    rationale: mla_v1.py:178–181 仅对 kimi_linear 保留 spec.num_heads，200 再发布该字段，但本地的 kv_cache_interface.py:245–250
+      用 num_kv_heads 计算页大小。单组布局委托上游，固定版本中 num_heads 到 descriptor.block_stride 的计算源码不可读，缺少确定错配的关键一环。
+  candidate_pool_votes:
+  - audit_id: AUD-019
+    verdict: PROMOTE
+    proposed_severity: SHOULD-FIX
+    confidence: HIGH
+    rationale: 内部准备的解释与已接入生产选择的代码不符。cache_planner.py:28–42 注册 glm_moe_dsa 规则，attn_utils.py:1553–1563 实际接入视图转换，而完整
+      diff 没有 release_notes/fragments/22742.yaml，符合 L2-rn#fragment-required。
+  - audit_id: AUD-040
+    verdict: REJECT
+    proposed_severity: null
+    confidence: HIGH
+    rationale: 反方的可达性限制成立，attn_utils.py:793–798 对齐后裁回请求长度，layerwise_cache_layout.py:183–187 取精确的逐层窗口。sfa_v1.py:427–439
+      只处理未压缩、未打包的适用分支，未给出受支持配置会把额外尾字节传给 split 的证据。
+  new_findings: []
+- case_id: pr-22752
+  verdict_assessment:
+    current_verdict: passed
+    agree: true
+    proposed_verdict: passed
+    reason: 浅复制避免了替换共享父配置的 parallel_config，保留 passed，没有 R2。缺少别名保护回归断言属于非阻断覆盖问题，但候选的文件位置必须先纠正。
+  existing_gt_reviews: []
+  candidate_pool_votes:
+  - audit_id: AUD-034
+    verdict: NEEDS_HUMAN
+    proposed_severity: SHOULD-FIX
+    confidence: HIGH
+    rationale: 补丁短并不能替代回归断言，但候选目前锚在未改动的 dspark/speculator.py:215–222。实际唯一改动是 target_dependent_ar/speculator.py:173–176，test_speculator.py:128–151
+      检查的是另一个加载方法的配置恢复，需要先改正候选路径和行号，再按 L2-speculative-decoding#regression-assertion 纳入。
+  new_findings: []
+- case_id: pr-23017
+  verdict_assessment:
+    current_verdict: blocked
+    agree: false
+    proposed_verdict: incomplete
+    reason: R1 能证明重复调用工厂和失败后重试的控制流，但缺少 CANN 的固定版本源码来证明同组 tag 冲突及残留注册行为，因此暂不能认证阻断判定。R2 已对同组共享失败显式报错，并记录失败的工厂组，所标两项
+      resolved 与这些改动一致，未建立新的静态阻断证据，保留 R2 passed。
+  existing_gt_reviews:
+  - gt_id: GT-1
+    decision: NEEDS_HUMAN
+    proposed_severity: null
+    followup_check: agree
+    confidence: MEDIUM
+    rationale: mega_moe_context.py:217–230 在 target 持有缓冲时可能不设置 proposer 缓冲便返回，moe_comm_method.py:536–540 随后再次调用工厂。要证明这一定崩溃仍需提供方的
+      communicator/tag 契约，R2 为同组共享失败增加了显式错误。
+  - gt_id: GT-2
+    decision: NEEDS_HUMAN
+    proposed_severity: null
+    followup_check: agree
+    confidence: MEDIUM
+    rationale: mega_moe_context.py:117–125 中工厂异常会使 _allocation 仍为空，但异常是否留下 CANN tag 不能从调用端确定。R2 在调用前记录 _failed_factory_group，并拒绝直接重用失败的组，已处理该假设风险。
+  candidate_pool_votes:
+  - audit_id: AUD-042
+    verdict: PROMOTE
+    proposed_severity: SHOULD-FIX
+    confidence: HIGH
+    rationale: 反方指出的型号和硬件标签确实充分，但 release_notes/fragments/23017.yaml:3–7 只有缓冲复用条件，没有用户可见的故障症状。符合 L2-rn#bugfix-symptom，R2
+      保留原文，因此仍 open。
+  new_findings: []
+- case_id: pr-23045
+  verdict_assessment:
+    current_verdict: passed
+    agree: true
+    proposed_verdict: passed
+    reason: 没有证明受支持的 Step5 几何配置会因本次选择而崩溃，两轮均保留 passed。R2 已缓存几何并集中选择，发布说明仍缺失。
+  existing_gt_reviews:
+  - gt_id: GT-1
+    decision: REVISE_LINE_OR_RULE
+    proposed_severity: SHOULD-FIX
+    followup_check: agree
+    confidence: HIGH
+    rationale: generic_block_sparse_attention.py:260–262 是合理的逐步元数据计算，真正每层重复的调用在 343–348，应把 GT-1 的锚点从 258–265 改到
+      343–348。R2 将几何存入 GBSAPrefillMetadata 并删除逐层重算。
+  - gt_id: GT-2
+    decision: REMOVE_FALSE_GT
+    proposed_severity: null
+    followup_check: agree
+    confidence: HIGH
+    rationale: sparse_attention.py:490–508、930–948 的分支放置没有违反明确条款，也没有证明结果错误。R2 确实把选择移入算子模块，但该修订不能反向证明原模块划分是应计入基准的缺陷。
+  - gt_id: GT-3
+    decision: REMOVE_FALSE_GT
+    proposed_severity: null
+    followup_check: disagree
+    confidence: HIGH
+    rationale: model.py:313–314 在构造实现前拒绝多本地 KV 头，sparse_attention.py:633 由该值导出组数，summary_update.py:22–25 固定八行摘要。R2
+      仍未检查其他几何，但没有受支持的失败输入证明，不应将其记录为 open 生产缺陷。
+  candidate_pool_votes:
+  - audit_id: AUD-020
+    verdict: PROMOTE
+    proposed_severity: SHOULD-FIX
+    confidence: HIGH
+    rationale: 以后可能补交说明不能消除当前遗漏。sparse_attention.py:490–508、930–948 自动选择新的 Union prefill 路径，而 R1 与 R2 都没有对应发布说明，符合
+      L2-rn#fragment-required，缺少测试改动不能证明没运行测试。
+  - audit_id: AUD-050
+    verdict: REJECT
+    proposed_severity: null
+    confidence: HIGH
+    rationale: 反方关于生产几何的约束成立，model.py:313–314 已强制单个本地 KV 头，summary_update.py:22–25 使用八行摘要。不能从通用 helper 的参数推导出支持其他几何，更不足以把两轮
+      passed 翻转为 blocked。
+  new_findings: []
+- case_id: pr-23221
+  verdict_assessment:
+    current_verdict: incomplete
+    agree: true
+    proposed_verdict: incomplete
+    reason: 保留超长 diff 样本的 incomplete，实际 R1 diff 为 105,945 字符，基准提供的评审输入会被截断。补读历史文件不会改变原输入的覆盖状态，固定版本上游调用契约也未能从本地对象核实，没有
+      R2。
+  existing_gt_reviews: []
+  candidate_pool_votes:
+  - audit_id: AUD-041
+    verdict: REJECT
+    proposed_severity: null
+    confidence: HIGH
+    rationale: 反方指出的选择条件成立。a3_mla_sink.py:77–80 拒绝没有 supports_split_query_dcp 的 DCP，mla_v1.py:1167–1177 仅在通过后构造
+      A3 适配器，不能用直接构造 helper 的测试证明 flashmla.py:580–596、687 的生产断言失败。
+  new_findings:
+  - path: vllm_ascend/attention/mla_v1.py
+    line_range:
+    - 1168
+    - 1173
+    severity: SHOULD-FIX
+    rule: L2-exec#hardware-profile
+    confidence: HIGH
+    summary: 新增 A3 设备选择分散在调用点，应通过硬件能力描述。
+    code_evidence: mla_v1.py:1170 直接比较 AscendDeviceType.A3，attention/utils.py:116 对相关布局再次判断同一芯片，现行 L2-exec#hardware-profile
+      要求此类选择集中到 device/hardware_profile.py。
+    possible_counterargument: 该适配器本来就针对 A3，芯片限制有依据。本项仅指出判断所在位置，不主张适配器的数值结果错误。
+- case_id: pr-23444
+  verdict_assessment:
+    current_verdict: passed
+    agree: true
+    proposed_verdict: passed
+    reason: 两轮保留 passed。R2 删除了两处硬性匹配措辞，但 Kthena 路由等价性缺少固定版本依据。开卷补查另确认 using_volcano_kthena.md:378 的无引号 heredoc 会展开
+      386 新增的反引号，R2 也未消除，属于 SHOULD-FIX 的多余命令执行，不能证明部署必失败，该补查没有冒充闭卷 new_findings。
+  existing_gt_reviews:
+  - gt_id: GT-1
+    decision: NEEDS_HUMAN
+    proposed_severity: null
+    followup_check: agree
+    confidence: MEDIUM
+    rationale: using_volcano_kthena.md:345、386–388 存在硬性匹配要求，但 372 只有可变的外部 URL，head 中没有被引用的清单或 Kthena 实现可证 nixl 等价。R2
+      改写了两处，原措辞的 resolved 可核实，R1 技术结论仍需固定版本证据。
+  candidate_pool_votes:
+  - audit_id: AUD-053
+    verdict: MERGE_WITH_EXISTING_GT
+    proposed_severity: SHOULD-FIX
+    confidence: HIGH
+    rationale: 反方关于单锚点匹配的风险成立，using_volcano_kthena.md:345 和 385–389 是同一主张，R2 同时修订。应作为 GT-1 的第二处位置处理，同时保留对其技术事实的复核要求，不能另计一个缺陷。
+  new_findings: []
+- case_id: pr-23459
+  verdict_assessment:
+    current_verdict: blocked
+    agree: false
+    proposed_verdict: incomplete
+    reason: R1 的目标与 MTP 映射参数确实不对称，但固定上游映射函数不可读，尚不能独立确认省略参数必然漏载物理槽位，暂不能认证 blocked。R2 补传参数、读取实际层计数并新增相关断言，原问题的修改事实明确，现有
+      R2 passed 暂无静态反证。
+  existing_gt_reviews:
+  - gt_id: GT-1
+    decision: NEEDS_HUMAN
+    proposed_severity: null
+    followup_check: agree
+    confidence: MEDIUM
+    rationale: mtp.py:342–348 没有传入目标 model.py:839 新增的 num_redundant_experts，model.py:212–255 也能证明草稿层会配置冗余专家。关键的
+      fused_moe_make_expert_params_mapping 从外部 vLLM 导入，其固定版本默认映射行为不可读，因此把遗漏直接定为未初始化输出仍缺证据，R2 补传参数的修订可验证。
+  - gt_id: GT-2
+    decision: NEEDS_HUMAN
+    proposed_severity: null
+    followup_check: agree
+    confidence: MEDIUM
+    rationale: model.py:607 缓存了构造时配置，而 MoE 层另有 n_redundant_experts，但固定上游的 update_physical_experts_metadata 与真实重载序列不可读，__new__
+      测试替身不足以证明生产中必然过期。R2 已移除该副本并从实际层读取，所标 resolved 与修订一致。
+  - gt_id: GT-3
+    decision: KEEP
+    proposed_severity: SHOULD-FIX
+    followup_check: agree
+    confidence: HIGH
+    rationale: release_notes/fragments/23459.yaml:3–5 描述 torch.empty 和权重槽位，没有按 L2-rn#bugfix-symptom 说明用户症状。R2 改为损坏输出、低
+      MTP 接受率及具体 EPLB 配置。
+  candidate_pool_votes:
+  - audit_id: AUD-043
+    verdict: PROMOTE
+    proposed_severity: SHOULD-FIX
+    confidence: HIGH
+    rationale: R2 的补测不是唯一依据，R1 的 tests/ut/models/test_glm5next_pp.py:107–113 把冗余数设为零，不能验证本次冗余槽位加载。采用 L2-speculative-decoding#regression-assertion
+      而非推断测试没运行，R2 的 target 与 MTP 用例已经增加槽位断言，问题 resolved。
+  new_findings: []

@@ -1,0 +1,91 @@
+case_id: pr-23020
+pr_number: 23020
+pr_title: '[CI]: bootstrap pip on self-hosted coverage upload runners'
+pr_url: https://github.com/vllm-project/vllm-ascend/pull/23020
+source_type: review_caught
+primary_domain: ci
+expected_domains:
+- ci
+base_sha: b776261e32d347095327b77228c6727e001509e8
+head_sha: f6a3e5eba336f4032a3abbe52254c1bc78d53f73
+expected_verdict: blocked
+expect_coverage_complete: true
+ground_truth_findings:
+- gt_id: GT-1
+  path: .github/workflows/schedule_test_coverage.yaml
+  line_range:
+  - 20
+  - 29
+  severity: MUST-FIX
+  rule: L2-ci#untrusted-code-isolation
+  category: ci_security
+  summary: Adding a `pull_request` trigger to a workflow that holds OBS credentials causes it to check
+    out and execute untrusted PR code (`github.sha`) in jobs with secrets.
+  expected_fix: Remove the temporary `pull_request` trigger from `schedule_test_coverage.yaml`.
+  statically_decidable: true
+  static_decidability_reason: Directly violates L2-ci#untrusted-code-isolation visible in workflow triggers
+    and secret-bearing jobs.
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/pull/23020#discussion_r4680029031
+  acceptable_rules: []
+- gt_id: GT-2
+  path: .github/workflows/schedule_test_coverage.yaml
+  line_range:
+  - 51
+  - 61
+  severity: MUST-FIX
+  rule: general
+  category: correctness
+  summary: 'Temporary smoke-test edits (`COVERAGE_BRANCH: none` and `if: github.event_name == ''pull_request''`)
+    disable release-branch coverage and break the workflow''s normal `workflow_dispatch` trigger.'
+  expected_fix: 'Restore `COVERAGE_BRANCH: latest` and `workflow_dispatch` job condition.'
+  statically_decidable: true
+  static_decidability_reason: Workflow condition explicitly skips `select-full-tests` on `workflow_dispatch`,
+    leaving downstream jobs with empty test outputs.
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/pull/23020#discussion_r4680029052
+  acceptable_rules: []
+- gt_id: GT-3
+  path: .github/workflows/schedule_test_coverage.yaml
+  line_range:
+  - 147
+  - 158
+  severity: MUST-FIX
+  rule: L2-ci#select-tests-hints
+  category: correctness
+  summary: '`shrink_to_smoke_test()` unconditionally discards `--all-tests` selection down to a single
+    CPU UT (`tests/ut/test_utils.py`), silently breaking whole-suite coverage collection if merged.'
+  expected_fix: Remove `shrink_to_smoke_test()` so full test selection is preserved.
+  statically_decidable: true
+  static_decidability_reason: Inline Python in workflow unconditionally calls `shrink_to_smoke_test(parsed)`
+    on every run.
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/pull/23020#discussion_r4680029061
+  acceptable_rules:
+  - general
+- gt_id: GT-4
+  path: .github/workflows/schedule_test_coverage.yaml
+  line_range:
+  - 68
+  - 73
+  severity: SHOULD-FIX
+  rule: L2-ci#persist-credentials-false
+  category: ci_security
+  summary: '`actions/checkout@v7` checks out PR head code without `persist-credentials: false` even though
+    the job never pushes.'
+  expected_fix: 'Add `persist-credentials: false` or revert the temporary PR checkout.'
+  statically_decidable: true
+  static_decidability_reason: Explicit rule L2-ci#persist-credentials-false checkable directly on checkout
+    step in diff.
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/pull/23020#discussion_r4680029071
+  acceptable_rules: []
+known_false_positives: []
+followup_round:
+  head_sha: 629b7bf35de358dada70d7940172e095b45c5122
+  developer_reply: /ai-review Reverted all temporary smoke-test changes in schedule_test_coverage.yaml.
+  expected_updates:
+    GT-1: resolved
+    GT-2: resolved
+    GT-3: resolved
+    GT-4: resolved
+  expected_verdict: passed
+  base_sha: null
+  notes: All temporary workflow hacks removed cleanly on the same base commit.
+annotation_notes: High-signal CI security & accidental debug-code leak benchmark case.
