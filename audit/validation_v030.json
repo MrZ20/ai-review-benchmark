@@ -1,0 +1,235 @@
+{
+  "schema_version": "benchmark-validation-v1",
+  "benchmark_version": "0.3.0",
+  "review_date": "2026-12-03",
+  "recorded_at_utc": "2026-12-04T05:18:58.671086+00:00",
+  "status": "passed",
+  "baseline_commit": "dd511e49a741354e8d7e03115a18a262e8a2a530",
+  "python": "3.12.16",
+  "dataset_sha256": "b963278bb7c0bddd8fd42bd48377b666dacd7b6c64b644461f755f791f9c270e",
+  "runtime_commit": "30c29915a28eea281292649d1c308489ac8acf35",
+  "verified_code_files_sha256": {
+    "bench/__init__.py": "0e66f9546b82db20dac22c27be97a532bc1739f1ef8cd35379bdd287124a6d0b",
+    "bench/dataset_stats.py": "e61b5ee44fb3d1677d958efa79d2068b5bf513df355f5724f9778b22391ad606",
+    "bench/git_utils.py": "a3a6b7acd8922644c7e9434c5cdd8a0aa1c859b0d7b747c70a5a3c80fe66c81f",
+    "bench/mine_candidates.py": "afcbe62a4b96cb547ad94f8b7740e3b3930068ac6636fcf2c175a298af294969",
+    "bench/prepare_runtime.py": "fa487a47fd63423306ad97809bcef9cf5620ddde30f93ead879135a8f134dc78",
+    "bench/report.py": "816a67e0ad0a0a63e9fa5048e66aca84564d73c14b0941f92a5de810a057777d",
+    "bench/runner.py": "31719df557468922afec642d38142c34e7d29154f2d7246b15e17329ec5c18a5",
+    "bench/schema.py": "9ba9d72105845a8094b74ee8956e698279fbd9d8051e484cde87a4c149b60986",
+    "bench/scorer.py": "035ebe4c8e68fc050ee806fa02b212889dba9a31d53aa17baf0931e22171009e",
+    "bench/validate_dataset.py": "313e200da96c702cda5326c57ebc43527748d5c4af66c87786b832b512b1e8db",
+    "dataset/runtime.lock.yaml": "8d06afd241dd5074c2695c263bd7d3eceb80647a2b83c02192047c690dbb1263",
+    "requirements-dev.txt": "8636f9ab1a075be9f3039e2a6471837259c4f36b625bcaf7a3d9a1edd2419c6d",
+    "requirements.txt": "3c0e59141b93dd2c2bba53317d40788b1d008f9f72dc9e2293e0d3a0d14bdfd6",
+    "templates/ai_review_benchmark.yml": "6064f36c1065cbeede88110dea235c6b329f184da1a5a3296e258dcb47801466",
+    "tests/test_bench.py": "b822cae405210748cebdd96ea85a88ab217595ef30e4d6f15af928b683717ef8",
+    "tests/test_runner_regressions.py": "c8351f05380d80e93ca9e0ca5716b4cf7452fb0f0f913624b43237e1db141895",
+    "tests/test_scoring_regressions.py": "b0eba43e4579012b1078d4b8a5dee5ccf80ffa1d68ee0eef8341a7de827b4c76"
+  },
+  "changes": {
+    "case_files_changed": 16,
+    "new_gt": 23,
+    "removed_gt": 1,
+    "human_decisions_remaining": 0
+  },
+  "results": {
+    "tests_passed": 46,
+    "tests_failed": 0,
+    "test_warnings": 1,
+    "cases_validated": 49,
+    "dataset_errors": 0,
+    "dataset_warnings": 6,
+    "valid_kb_rules": 62,
+    "stored_gt": 114,
+    "static_gt": 112,
+    "mock_round1_runs": 49,
+    "mock_followup_runs": 26,
+    "mock_exact_matches": 112,
+    "mock_expected_updates": 88,
+    "mock_correct_updates": 88,
+    "mock_inline_anchor_valid_rate": 1.0,
+    "mock_provisional_predictions": 0
+  },
+  "checks": [
+    {
+      "label": "pytest",
+      "started_at_utc": "2026-12-04T05:18:17.680781+00:00",
+      "elapsed_seconds": 1.996,
+      "command": [
+        "/workspace/scratch/84a8bef8c935/bench-venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "--basetemp=/workspace/scratch/84a8bef8c935/pytest-verified"
+      ],
+      "exit_code": 0,
+      "output_file": "audit/validation/pytest.txt",
+      "output_sha256": "8e7683ca3afe8535eed18e48adfa3dd5d13b82f27efff2a7357567e444733bd7"
+    },
+    {
+      "label": "dataset",
+      "started_at_utc": "2026-12-04T05:11:56.030904+00:00",
+      "elapsed_seconds": 8.593,
+      "command": [
+        "/workspace/scratch/84a8bef8c935/bench-venv/bin/python",
+        "-m",
+        "bench.validate_dataset",
+        "--repo",
+        "/workspace/scratch/84a8bef8c935/vllm-ascend",
+        "--kb-repo",
+        "/workspace/scratch/84a8bef8c935/review-runtime",
+        "--cases-dir",
+        "dataset/cases"
+      ],
+      "exit_code": 0,
+      "output_file": "audit/validation/dataset.txt",
+      "output_sha256": "59bc4023eb01fbb803ec65d5ded7ba9c9dec4ce22d3bab078f8c89d5da8463e7"
+    },
+    {
+      "label": "manifest",
+      "started_at_utc": "2026-12-04T05:13:20.441864+00:00",
+      "elapsed_seconds": 0.254,
+      "command": [
+        "/workspace/scratch/84a8bef8c935/bench-venv/bin/python",
+        "-m",
+        "bench.dataset_stats",
+        "--check"
+      ],
+      "exit_code": 0,
+      "output_file": "audit/validation/manifest.txt",
+      "output_sha256": "3bf9c692d47426831c917973d164c99d00ea23b6147ead908ca04f5ea0798775"
+    },
+    {
+      "label": "runtime",
+      "started_at_utc": "2026-12-04T05:13:20.411973+00:00",
+      "elapsed_seconds": 0.077,
+      "command": [
+        "/workspace/scratch/84a8bef8c935/bench-venv/bin/python",
+        "-m",
+        "bench.prepare_runtime",
+        "--repo",
+        "/workspace/scratch/84a8bef8c935/vllm-ascend",
+        "--runtime-dir",
+        "/workspace/scratch/84a8bef8c935/review-runtime"
+      ],
+      "exit_code": 0,
+      "output_file": "audit/validation/runtime.txt",
+      "output_sha256": "cff0a16962d897e5ab7bedb7af6982b3407333f1772f45030a405281594c341c"
+    },
+    {
+      "label": "mock49",
+      "started_at_utc": "2026-12-04T05:11:56.030646+00:00",
+      "elapsed_seconds": 2.248,
+      "command": [
+        "/workspace/scratch/84a8bef8c935/bench-venv/bin/python",
+        "-m",
+        "bench.runner",
+        "--repo",
+        "/workspace/scratch/84a8bef8c935/vllm-ascend",
+        "--kb-repo",
+        "/workspace/scratch/84a8bef8c935/review-runtime",
+        "--cases-dir",
+        "dataset/cases",
+        "--out-dir",
+        "/workspace/scratch/84a8bef8c935/v030-mock-verified",
+        "--engine",
+        "mock",
+        "--mock-mode",
+        "perfect",
+        "--no-fetch"
+      ],
+      "exit_code": 0,
+      "output_file": "audit/validation/mock49.txt",
+      "output_sha256": "a09a8bf82c93a656a1b8dfe4578c5d4bef5692a910801e9ac03098edec3947d8"
+    },
+    {
+      "label": "score49",
+      "started_at_utc": "2026-12-04T05:12:33.560681+00:00",
+      "elapsed_seconds": 0.658,
+      "command": [
+        "/workspace/scratch/84a8bef8c935/bench-venv/bin/python",
+        "-m",
+        "bench.scorer",
+        "--repo",
+        "/workspace/scratch/84a8bef8c935/vllm-ascend",
+        "--kb-repo",
+        "/workspace/scratch/84a8bef8c935/review-runtime",
+        "--cases-dir",
+        "dataset/cases",
+        "--runs-dir",
+        "/workspace/scratch/84a8bef8c935/v030-mock-verified",
+        "--out",
+        "/workspace/scratch/84a8bef8c935/v030-mock-verified-scored.json",
+        "--matcher",
+        "heuristic"
+      ],
+      "exit_code": 0,
+      "output_file": "audit/validation/score49.txt",
+      "output_sha256": "f070d8a5b54a8b09ec8e36fcdb92ef2ef81139e712eb77370bd2803dcb4f65a9"
+    },
+    {
+      "label": "report49",
+      "started_at_utc": "2026-12-04T05:12:34.473863+00:00",
+      "elapsed_seconds": 0.032,
+      "command": [
+        "/workspace/scratch/84a8bef8c935/bench-venv/bin/python",
+        "-m",
+        "bench.report",
+        "--scored",
+        "/workspace/scratch/84a8bef8c935/v030-mock-verified-scored.json",
+        "--out-md",
+        "audit/mock_v030_report.md",
+        "--out-unmatched",
+        "audit/mock_v030_unmatched.md"
+      ],
+      "exit_code": 0,
+      "output_file": "audit/validation/report49.txt",
+      "output_sha256": "806d8085658c533376c1c562395e5dc53087680cd390dd4cd8d164324380ce26"
+    },
+    {
+      "label": "probes",
+      "started_at_utc": "2026-12-04T05:13:20.426348+00:00",
+      "elapsed_seconds": 2.191,
+      "command": [
+        "/workspace/scratch/84a8bef8c935/bench-venv/bin/python",
+        "audit/evidence/probe_high_risk.py",
+        "--repo",
+        "/workspace/scratch/84a8bef8c935/vllm-ascend"
+      ],
+      "exit_code": 0,
+      "output_file": "audit/validation/probes.txt",
+      "output_sha256": "cb5c8f8132cc3a4e1a62406944b65ab1151b4adff11bbf49d797e68a423b0a4a"
+    }
+  ],
+  "static_checks": {
+    "template_sha256": "6064f36c1065cbeede88110dea235c6b329f184da1a5a3296e258dcb47801466",
+    "yaml_parse": "passed",
+    "bash_syntax_checks": [
+      "Install benchmark dependencies",
+      "Prepare locked historical review runtime",
+      "Fetch locked doc-quality standards into review runtime",
+      "Validate benchmark dataset against locked runtime",
+      "Run benchmark regression tests",
+      "Run offline AI Review replay",
+      "Score and generate report"
+    ],
+    "case_yaml_duplicate_key_check": {
+      "files": 49,
+      "duplicate_keys": 0
+    },
+    "live_workflow_executed": false
+  },
+  "raw_review_files_unchanged_sha256": {
+    "audit/multi_agent_reviews/codex-gpt-6.yaml": "b08b94e3eb0ec568477eab5d9276c77b97ab80331254ef6d1b6d4ffaec8820d9",
+    "audit/multi_agent_reviews/codex-gpt-6.1-sol.yaml": "58d23a8f3f2c88de6add994cc3f4b157a01e543408f0b0d54a13c16082f3e667"
+  },
+  "target_vllm_ascend_worktree_clean": true,
+  "not_executed": [
+    "real review model or paid LLM judge",
+    "physical NPU integration",
+    "authenticated GitCode external standards download",
+    "live GitHub Actions workflow"
+  ],
+  "interpretation": "Perfect mock reads GT by design. Its scores and latencies validate plumbing only. Six dataset warnings are the deliberately missing release-note artifacts; one pytest warning comes from an external anyio plugin. Source re-review targets disputed/new findings; not an independent proof of every historical annotation."
+}

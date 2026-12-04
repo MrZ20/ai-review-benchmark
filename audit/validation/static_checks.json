@@ -1,0 +1,18 @@
+{
+  "template_sha256": "6064f36c1065cbeede88110dea235c6b329f184da1a5a3296e258dcb47801466",
+  "yaml_parse": "passed",
+  "bash_syntax_checks": [
+    "Install benchmark dependencies",
+    "Prepare locked historical review runtime",
+    "Fetch locked doc-quality standards into review runtime",
+    "Validate benchmark dataset against locked runtime",
+    "Run benchmark regression tests",
+    "Run offline AI Review replay",
+    "Score and generate report"
+  ],
+  "case_yaml_duplicate_key_check": {
+    "files": 49,
+    "duplicate_keys": 0
+  },
+  "live_workflow_executed": false
+}

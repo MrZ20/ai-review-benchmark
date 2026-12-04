@@ -32,6 +32,42 @@ ground_truth_findings:
     while `DeviceMetadataExecutor` reorders tasks by `_attention_order`.'
   evidence_ref: https://github.com/vllm-project/vllm-ascend/pull/22823
   acceptable_rules: []
+- gt_id: GT-2
+  path: release_notes/fragments/20508.yaml
+  line_range:
+  - 9
+  - 14
+  severity: SHOULD-FIX
+  rule: L2-rn#perf-scenario
+  category: release_note
+  summary: The performance entry describes DeepSeek V4.1/A5 replay mechanisms but gives no measured effect,
+    as required by the pinned L2-rn#perf-scenario checklist.
+  expected_fix: Include a measured performance effect with its scenario, or explicitly flag the missing
+    measurement without inventing numbers.
+  acceptable_rules:
+  - L2-rn#user-language
+  - L1#release-note
+  statically_decidable: true
+  static_decidability_reason: 20508.yaml:9-14 含场景与机制但无实测性能指标，按现行 L2-rn#perf-scenario 一致纳入 SHOULD-FIX。
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/blob/b69ebe54a5ce7f3b34da08633d6ce47bba2ae042/release_notes/fragments/20508.yaml#L9-L14;
+    adjudication AUD-014
+- gt_id: GT-3
+  path: release_notes/fragments/20508.yaml
+  line_range:
+  - 3
+  - 6
+  severity: SHOULD-FIX
+  rule: L2-rn#bugfix-symptom
+  category: release_note
+  summary: The bugfix entry describes asynchronous MLA plan construction and shared scratch serialization,
+    but does not describe the original user-visible symptom and trigger. It is separate from the performance
+    entry at lines 9-14.
+  expected_fix: Describe the user-visible failure and trigger in the bugfix release-note entry.
+  statically_decidable: true
+  static_decidability_reason: bugfix 条目（lines 3-6）仅叙述内部机制，未说明修复前用户可观察到的故障症状。
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/blob/b69ebe54a5ce7f3b34da08633d6ce47bba2ae042/release_notes/fragments/20508.yaml#L3-L6;
+    NEW-001
+  acceptable_rules: []
 known_false_positives: []
 followup_round: null
 annotation_notes: 'Subtle closure-ordering bug in deferred A5 MLA metadata tasks fixed in #22823.'

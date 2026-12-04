@@ -1,0 +1,14 @@
+{
+  "label": "probes",
+  "started_at_utc": "2026-12-04T05:13:20.426348+00:00",
+  "elapsed_seconds": 2.191,
+  "command": [
+    "/workspace/scratch/84a8bef8c935/bench-venv/bin/python",
+    "audit/evidence/probe_high_risk.py",
+    "--repo",
+    "/workspace/scratch/84a8bef8c935/vllm-ascend"
+  ],
+  "exit_code": 0,
+  "output_file": "audit/validation/probes.txt",
+  "output_sha256": "cb5c8f8132cc3a4e1a62406944b65ab1151b4adff11bbf49d797e68a423b0a4a"
+}

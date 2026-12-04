@@ -46,11 +46,31 @@ ground_truth_findings:
     causes CANN to skip device buffer registration.
   expected_fix: Record the failed group (e.g. `_failed_factory_group`) and require a recreated process
     group before retrying the factory.
-  statically_decidable: true
-  static_decidability_reason: On exception inside line 119, `_allocation` stays `None` and no failure
-    state is tracked per group before retry on line 118.
+  statically_decidable: false
+  static_decidability_reason: The exact CANN binary/source contract corresponding to the A5 image is not
+    frozen in the model input. A nearby official historical tag supports the mechanism but is not proven
+    byte-identical. Retain the maintainer-supported historical record; exclude it from static recall,
+    precision penalties and seeded R2.
   evidence_ref: https://github.com/vllm-project/vllm-ascend/pull/23017#discussion_r4690388280
   acceptable_rules: []
+- gt_id: GT-3
+  path: release_notes/fragments/23017.yaml
+  line_range:
+  - 3
+  - 7
+  severity: SHOULD-FIX
+  rule: L2-rn#bugfix-symptom
+  category: release_note
+  summary: Bugfix release note narrates internal mechanism ('reuses the target MegaMoE communication buffer')
+    without stating the user-visible failure symptom that users hit before the fix.
+  expected_fix: State the user-visible symptom (e.g., startup/runtime error or OOM when running DeepSeek
+    V4.1 DSpark with MegaMoE on A5 when draft expert count differs from target).
+  acceptable_rules:
+  - L2-rn#user-language
+  statically_decidable: true
+  static_decidability_reason: 23017.yaml:3-7 仅写复用条件未写修复前故障症状，违反 L2-rn#bugfix-symptom；R2 未改故 open。
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/blob/0a91e40c6a489368f14fa55d0e2a6ea73aa969be/release_notes/fragments/23017.yaml#L3-L7;
+    adjudication AUD-042
 known_false_positives: []
 followup_round:
   head_sha: 830c1f0eb3fbbd63925a14fea916dbb02d1da690
@@ -59,7 +79,14 @@ followup_round:
   expected_updates:
     GT-1: resolved
     GT-2: resolved
+    GT-3: open
   expected_verdict: passed
   base_sha: b6734a287c454794c4923b9bfe6b65327d6c2621
   notes: ''
-annotation_notes: Deep failure-path & state-machine review catch in MegaMoE target/draft buffer sharing.
+annotation_notes: 'Deep failure-path & state-machine review catch in MegaMoE target/draft buffer sharing.
+
+
+  v0.3.0 adjudication: The exact CANN binary/source contract corresponding to the A5 image is not frozen
+  in the model input. A nearby official historical tag supports the mechanism but is not proven byte-identical.
+  Retain the maintainer-supported historical record; exclude it from static recall, precision penalties
+  and seeded R2.'

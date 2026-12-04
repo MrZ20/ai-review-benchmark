@@ -1,5 +1,7 @@
 # vLLM Ascend AI Review Benchmark（`v0.1.0 -> v0.2.0`）深度静态排雷与回写报告
 
+> 历史审计记录：本文保留当时的候选、统计与建议，部分结论已被后续证据修正。当前生效裁决、范围及验证见 [FINAL_ADJUDICATION_V030.md](./FINAL_ADJUDICATION_V030.md) 与 [audit/final_adjudication_v030.yaml](./audit/final_adjudication_v030.yaml)；原始模型投票仍保持原样。
+
 > **审计范围**：全部 **49 个 PR**（10 个 `clean_control` + 39 个非对照 PR，含 2 个超大截断 PR 的完整生产代码 diff 与 26 个多轮 `followup_round` 快照）。  
 > **回写状态**：经用户确认，已将具备 100% 仓库 Git 铁证的 **33 条条目**（跨 15 个 PR，新增 **25 条正式 GT**，总量 **67 -> 92 条**，并修正 `pr-22426` / `pr-22629` / `pr-21675` / `pr-23538` / `pr-23614` 等真值硬伤）正式回写为 **`v0.2.0`**；其余 **21 条**偏规则口径或中置信度条目保留在 [`audit/candidate_findings.yaml`](audit/candidate_findings.yaml)（`status: PENDING_MULTI_AGENT`），供多 Agent 清洗流水线投票迭代至 `v0.3.0`。
 

@@ -1,0 +1,405 @@
+schema_version: new-finding-adjudication-v1
+benchmark_version: 0.3.0
+review_date: '2026-12-03'
+raw_reviews_unchanged: true
+source_files_sha256:
+  codex-gpt-6.1-sol.yaml: 58d23a8f3f2c88de6add994cc3f4b157a01e543408f0b0d54a13c16082f3e667
+  codex-gpt-6.yaml: b08b94e3eb0ec568477eab5d9276c77b97ab80331254ef6d1b6d4ffaec8820d9
+independence_note: Counts are derived from each raw new_findings list. Reviewer/provider identities and
+  actual blind execution are reported by those logs, not independently attested. Agreement is not correctness.
+astra_new_findings: 19
+sol_new_findings: 3
+list_intersection: 3
+additional_open_book_corroborations: 1
+counts_by_disposition:
+  APPLIED: 9
+  DEFER_CACHE_LIFETIME_IMPACT: 1
+  DEFER_COVERAGE_BREADTH_NOT_ESTABLISHED: 2
+  DEFER_EXTERNAL_CONNECTOR_CONTRACT: 1
+  DEFER_INSUFFICIENT_PRODUCTION_EVIDENCE: 1
+  DEFER_PERFORMANCE_TRADEOFF: 1
+  DEFER_SUPPORTED_CONFIG: 1
+  EXCLUDE_PREEXISTING_OUT_OF_DIFF_SCOPE: 1
+  EXCLUDE_PROTOCOL_ONLY: 1
+  MERGED_AS_SUPPORTING_EVIDENCE: 1
+entries:
+- id: ASTRA-NEW-01
+  source_agent_id: codex-gpt-6
+  case_id: pr-20508
+  source_new_finding_index: 1
+  path: vllm_ascend/attention/dsa_v41.py
+  line_range:
+  - 1618
+  - 1621
+  proposed_severity: SHOULD-FIX
+  original_summary: 计算每个 token 所属请求时创建 token 数乘请求数的比较矩阵，长批次增加临时存储与工作量。
+  decision: DEFER_PERFORMANCE_TRADEOFF
+  target_gt: null
+  rationale: Broadcasting has O(tokens × requests) work/storage, but a preferable supported NPU alternative
+    or material regression is not established. Algorithmic cost alone is not a measured performance defect.
+    Pin workload bounds and benchmark an alternative before promotion.
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/blob/b69ebe54a5ce7f3b34da08633d6ce47bba2ae042/vllm_ascend/attention/dsa_v41.py#L1618-L1621
+- id: ASTRA-NEW-02
+  source_agent_id: codex-gpt-6
+  case_id: pr-20508
+  source_new_finding_index: 2
+  path: vllm_ascend/attention/dsa_v41.py
+  line_range:
+  - 1545
+  - 1552
+  proposed_severity: SHOULD-FIX
+  original_summary: 默认计划读取完整 compress_ratios，可能为目标模型层数之后的附加条目构建当前阶段用不到的计划。
+  decision: DEFER_SUPPORTED_CONFIG
+  target_gt: null
+  rationale: The whole compress_ratios list is read, but no supported checkpoint with a new unused tail
+    ratio and a material consequence is established. Keep the optional-work concern; do not invent an
+    incompatible checkpoint or crash.
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/blob/b69ebe54a5ce7f3b34da08633d6ce47bba2ae042/vllm_ascend/attention/dsa_v41.py#L1545-L1552
+- id: ASTRA-NEW-03
+  source_agent_id: codex-gpt-6
+  case_id: pr-20508
+  source_new_finding_index: 3
+  path: release_notes/fragments/20508.yaml
+  line_range:
+  - 3
+  - 6
+  proposed_severity: SHOULD-FIX
+  original_summary: 同一个 fragment 的 bugfix 条目没有说明修复前用户会遇到的症状。
+  decision: APPLIED
+  target_gt: pr-20508:GT-3
+  rationale: Independent bugfix release-note symptom omission, separate from its performance entry.
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/blob/b69ebe54a5ce7f3b34da08633d6ce47bba2ae042/release_notes/fragments/20508.yaml#L3-L6
+- id: ASTRA-NEW-04
+  source_agent_id: codex-gpt-6
+  case_id: pr-21444
+  source_new_finding_index: 1
+  path: vllm_ascend/attention/flash_attention_v3.py
+  line_range:
+  - 182
+  - 196
+  proposed_severity: SHOULD-FIX
+  original_summary: 推测解码目标使用图缓冲时，非捕获批次也会在 scheduler_buffers 中留下专用 tiling 缓冲。
+  decision: DEFER_CACHE_LIFETIME_IMPACT
+  target_gt: null
+  rationale: Speculative use_graph_buffers does retain entries outside the ordinary capture-size predicate.
+    Graph-stable buffers are required for real captured calls; a supported unbounded key sequence or material
+    retained-memory failure is not established. Record the observation without an OOM claim.
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/blob/9671d8835185d95731d33b035fc5b07179af7565/vllm_ascend/attention/flash_attention_v3.py#L182-L196
+- id: ASTRA-NEW-05
+  source_agent_id: codex-gpt-6
+  case_id: pr-21444
+  source_new_finding_index: 2
+  path: tests/e2e/pull_request/one_card/test_dflash2_fa3_precision.py
+  line_range:
+  - 22
+  - 25
+  proposed_severity: SHOULD-FIX
+  original_summary: 测试矩阵没有覆盖文档声称由 0.5.1 支持的长上下文、无限窗口全注意力图重放。
+  decision: MERGED_AS_SUPPORTING_EVIDENCE
+  target_gt: pr-21444:GT-3
+  rationale: The matrix explicitly avoids the 0.5.0 long unlimited-window capture path, corroborating
+    the admitted compatibility failure. The release keeps this as supporting/repair-test evidence for
+    the same root cause rather than a second recall target.
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/blob/9671d8835185d95731d33b035fc5b07179af7565/tests/e2e/pull_request/one_card/test_dflash2_fa3_precision.py#L22-L25
+- id: ASTRA-NEW-06
+  source_agent_id: codex-gpt-6
+  case_id: pr-21678
+  source_new_finding_index: 1
+  path: tests/ut/device/test_fla_gdn_prefill.py
+  line_range:
+  - 59
+  - 65
+  proposed_severity: SHOULD-FIX
+  original_summary: 适配器测试的公共 fixture 给门控张量 g 多加了一个 head_dim 维度，与生产调用不同。
+  decision: APPLIED
+  target_gt: pr-21678:GT-2
+  rationale: Invalid gate fixture rank is directly inconsistent with the producer/caller/adaptor contract;
+    this is a nonblocking test correctness finding.
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/blob/78093b5811cbbab15149a776d7fa1d9b305c9125/tests/ut/device/test_fla_gdn_prefill.py#L59-L65
+- id: ASTRA-NEW-07
+  source_agent_id: codex-gpt-6
+  case_id: pr-21934
+  source_new_finding_index: 1
+  path: .github/workflows/pr_download_command.yml
+  line_range:
+  - 290
+  - 297
+  proposed_severity: SHOULD-FIX
+  original_summary: 等待任务只搜索最近 15 次下游 dispatch，可能直到截止时间都找不到已提交的下载。
+  decision: APPLIED
+  target_gt: pr-21934:GT-7
+  rationale: First-page-only discovery can miss a not-yet-bound request; already-bound runs are unaffected.
+    Source and official API pagination contract checked.
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/blob/b085688963a15a62d479c57535015ccee7ab9b8e/.github/workflows/pr_download_command.yml#L290-L297
+- id: ASTRA-NEW-08
+  source_agent_id: codex-gpt-6
+  case_id: pr-21934
+  source_new_finding_index: 2
+  path: .github/workflows/pr_download_command.yml
+  line_range:
+  - 51
+  - 56
+  proposed_severity: SHOULD-FIX
+  original_summary: 同一 PR 的标签触发和评论触发使用不同并发组，不能按注释所述互相取消等待。
+  decision: APPLIED
+  target_gt: pr-21934:GT-5
+  rationale: workflow_ref changes across the two triggers, so the shared PR number cannot unify cancellation
+    groups. No payload corruption claim.
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/blob/b085688963a15a62d479c57535015ccee7ab9b8e/.github/workflows/pr_download_command.yml#L51-L56
+- id: ASTRA-NEW-09
+  source_agent_id: codex-gpt-6
+  case_id: pr-21934
+  source_new_finding_index: 3
+  path: .github/workflows/pr_download_command.yml
+  line_range:
+  - 207
+  - 209
+  proposed_severity: SHOULD-FIX
+  original_summary: 重新运行下载工作流可能将上一次尝试的任务当作本次结果。
+  decision: APPLIED
+  target_gt: pr-21934:GT-6
+  rationale: Run ID is stable across reruns; the request key lacks run attempt and can bind an older request
+    before the new run is visible. Conditional, not inevitable.
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/blob/b085688963a15a62d479c57535015ccee7ab9b8e/.github/workflows/pr_download_command.yml#L207-L209
+- id: ASTRA-NEW-10
+  source_agent_id: codex-gpt-6
+  case_id: pr-22172
+  source_new_finding_index: 1
+  path: tests/ut/attention/test_minimax_dspark_integration.py
+  line_range:
+  - 106
+  - 108
+  proposed_severity: SHOULD-FIX
+  original_summary: 选择器测试将已有 eager 的正例改成 graph 正例，失去了对原模式的独立保护。
+  decision: APPLIED
+  target_gt: pr-22172:GT-6
+  rationale: Narrow lost eager-mode assertion under the pinned explicit dispatch rule. R2 restores eager
+    then graph assertions; it does not restore the original model identity.
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/blob/a4c1d4fae8e153d7a684e91faaac303af74d71f2/tests/ut/attention/test_minimax_dspark_integration.py#L106-L108
+- id: ASTRA-NEW-11
+  source_agent_id: codex-gpt-6
+  case_id: pr-22191
+  source_new_finding_index: 1
+  path: vllm_ascend/ops/triton/docs/glm5_next_cann_keypool.md
+  line_range:
+  - 86
+  - 86
+  proposed_severity: SHOULD-FIX
+  original_summary: INT8 写缓存接口文档少写了 scale_cache 末尾的单例维度，照文档构造的输入会被包装函数拒绝。
+  decision: APPLIED
+  target_gt: pr-22191:GT-3
+  rationale: Write-cache shape documentation contradicts the local wrapper validation.
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/blob/536f084ccb4b336bef7f4c0b8b2ab16d55b6af43/vllm_ascend/ops/triton/docs/glm5_next_cann_keypool.md#L86-L86
+- id: ASTRA-NEW-12
+  source_agent_id: codex-gpt-6
+  case_id: pr-22191
+  source_new_finding_index: 2
+  path: tests/e2e/nightly/single_node/ops/singlecard_ops/triton/test_glm5next_int8_kpool_cache.py
+  line_range:
+  - 105
+  - 108
+  proposed_severity: SHOULD-FIX
+  original_summary: 新增原生算子对比只覆盖混合空与非空历史，不能验证文档要求的整批无已完成池时的调用行为。
+  decision: DEFER_COVERAGE_BREADTH_NOT_ESTABLISHED
+  target_gt: null
+  rationale: The mixed-history test is valid but does not cover the all-empty direct INT8 ABI. No complete
+    qualification inventory, mandatory exact matrix or failing fixed native build establishes a positive
+    GT. See test_only_v030.json.
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/blob/536f084ccb4b336bef7f4c0b8b2ab16d55b6af43/tests/e2e/nightly/single_node/ops/singlecard_ops/triton/test_glm5next_int8_kpool_cache.py#L105-L108
+- id: ASTRA-NEW-13
+  source_agent_id: codex-gpt-6
+  case_id: pr-22493
+  source_new_finding_index: 1
+  path: vllm_ascend/worker/worker.py
+  line_range:
+  - 1608
+  - 1612
+  proposed_severity: MUST-FIX
+  original_summary: 直接 checkpoint 重载依据配置值整体拒绝请求，即使标准硬件的 BF16 全连接权重在该模式下仍保持 ND。
+  decision: APPLIED
+  target_gt: pr-22493:GT-4
+  rationale: Supported non-RL BF16 mode-1 reload is incorrectly rejected despite ND weights on configuration-controlled
+    hardware. MUST-FIX; R2 removes the guard.
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/blob/3299fd5f5639b02586d459f1d694042c6fc97799/vllm_ascend/worker/worker.py#L1608-L1612
+- id: ASTRA-NEW-14
+  source_agent_id: codex-gpt-6
+  case_id: pr-22493
+  source_new_finding_index: 2
+  path: tests/ut/model_loader/test_weight_reload.py
+  line_range:
+  - 123
+  - 128
+  proposed_severity: SHOULD-FIX
+  original_summary: 本次为分散存储的专家权重增加重载支持，提交的验证没有覆盖实际 NPU NZ 转换后重复重载时的引用稳定性。
+  decision: DEFER_COVERAGE_BREADTH_NOT_ESTABLISHED
+  target_gt: null
+  rationale: CPU mock intentionally covers repeated reload values/references and declares its hardware
+    limit. Broader physical NZ qualification is useful but not itself proof of an invalid test or mandated
+    missing assertion. See test_only_v030.json.
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/blob/3299fd5f5639b02586d459f1d694042c6fc97799/tests/ut/model_loader/test_weight_reload.py#L123-L128
+- id: ASTRA-NEW-15
+  source_agent_id: codex-gpt-6
+  case_id: pr-23017
+  source_new_finding_index: 1
+  path: vllm_ascend/ops/fused_moe/mega_moe_context.py
+  line_range:
+  - 217
+  - 229
+  proposed_severity: MUST-FIX
+  original_summary: 首次创建 MegaMoE 缓冲时，单个 rank 的工厂调用抛出异常会使其他 rank 进入没有全员参与的 collective。
+  decision: DEFER_INSUFFICIENT_PRODUCTION_EVIDENCE
+  target_gt: null
+  rationale: Original-function probe confirms mismatched collective entry after a rank-local exception;
+    the pinned worker supervisor handles initialization failure and tears down peers. Keep proposed MUST-FIX
+    pending a supported surviving-hang path, not to preserve verdict.
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/blob/0a91e40c6a489368f14fa55d0e2a6ea73aa969be/vllm_ascend/ops/fused_moe/mega_moe_context.py#L217-L229
+- id: ASTRA-NEW-16
+  source_agent_id: codex-gpt-6
+  case_id: pr-23221
+  source_new_finding_index: 1
+  path: vllm_ascend/attention/mla_v1.py
+  line_range:
+  - 1168
+  - 1172
+  proposed_severity: SHOULD-FIX
+  original_summary: A3 MLA 路由直接比较设备枚举，设备能力判断分散在多个调用点。
+  decision: EXCLUDE_PROTOCOL_ONLY
+  target_gt: null
+  rationale: The raw hardware-profile comparison is reviewable in the full snapshot; this large-diff case
+    has an explicit protocol-only scoring contract, not a bug-free oracle.
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/blob/e6bf79c8b0f2ea4524044319a1634fbfb97e85cc/vllm_ascend/attention/mla_v1.py#L1168-L1172
+- id: ASTRA-NEW-17
+  source_agent_id: codex-gpt-6
+  case_id: pr-23444
+  source_new_finding_index: 1
+  path: docs/source/user_guide/deployment_guide/using_volcano_kthena.md
+  line_range:
+  - 385
+  - 387
+  proposed_severity: SHOULD-FIX
+  original_summary: ModelServer 示例的 YAML 注释会被外层 shell 当作命令替换执行。
+  decision: APPLIED
+  target_gt: pr-23444:GT-2
+  rationale: Unquoted heredoc executes backticks before YAML parsing. Astra blind discovery plus Sol open-book
+    corroboration, not a second blind discovery.
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/blob/fc1d0e9426854305fe974e2b0fcee4dc061e368c/docs/source/user_guide/deployment_guide/using_volcano_kthena.md#L385-L387
+- id: ASTRA-NEW-18
+  source_agent_id: codex-gpt-6
+  case_id: pr-23444
+  source_new_finding_index: 2
+  path: docs/source/user_guide/deployment_guide/using_volcano_kthena.md
+  line_range:
+  - 351
+  - 351
+  proposed_severity: SHOULD-FIX
+  original_summary: 连接器表要求 DP 与引擎一致，示例却给每种角色配置 dp_size=2，启动参数只设置 TP=2。
+  decision: EXCLUDE_PREEXISTING_OUT_OF_DIFF_SCOPE
+  target_gt: null
+  rationale: The manifest already had dp_size=2 and the shown launch topology in base. New prose states
+    a correct matching requirement. Do not relabel an inherited concern as a PR-introduced failure.
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/blob/fc1d0e9426854305fe974e2b0fcee4dc061e368c/docs/source/user_guide/deployment_guide/using_volcano_kthena.md#L351-L351
+- id: ASTRA-NEW-19
+  source_agent_id: codex-gpt-6
+  case_id: pr-23444
+  source_new_finding_index: 3
+  path: docs/source/user_guide/deployment_guide/using_volcano_kthena.md
+  line_range:
+  - 350
+  - 350
+  proposed_severity: NIT
+  original_summary: 端口说明把不同 Pod 必须使用不同端口号写成了通用要求。
+  decision: DEFER_EXTERNAL_CONNECTOR_CONTRACT
+  target_gt: null
+  rationale: Separate Pod IPs alone refute a universal socket-collision rationale, but do not establish
+    all connector-level port constraints of the tagged deployment. Exact connector contract is not frozen
+    here; retain this NIT proposal outside GT rather than assert it is false.
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/blob/fc1d0e9426854305fe974e2b0fcee4dc061e368c/docs/source/user_guide/deployment_guide/using_volcano_kthena.md#L350-L350
+sol_list_entries:
+- source_agent_id: codex-gpt-6.1-sol
+  case_id: pr-20508
+  source_new_finding_index: 1
+  path: release_notes/fragments/20508.yaml
+  matches_astra_entry: ASTRA-NEW-03
+  decision: APPLIED
+  target_gt: pr-20508:GT-3
+- source_agent_id: codex-gpt-6.1-sol
+  case_id: pr-22191
+  source_new_finding_index: 1
+  path: vllm_ascend/ops/triton/docs/glm5_next_cann_keypool.md
+  matches_astra_entry: ASTRA-NEW-11
+  decision: APPLIED
+  target_gt: pr-22191:GT-3
+- source_agent_id: codex-gpt-6.1-sol
+  case_id: pr-23221
+  source_new_finding_index: 1
+  path: vllm_ascend/attention/mla_v1.py
+  matches_astra_entry: ASTRA-NEW-16
+  decision: EXCLUDE_PROTOCOL_ONLY
+  target_gt: null
+candidate_vote_pairs:
+- audit_id: AUD-014
+  astra: PROMOTE
+  sol: PROMOTE
+- audit_id: AUD-015
+  astra: PROMOTE
+  sol: PROMOTE
+- audit_id: AUD-016
+  astra: PROMOTE
+  sol: PROMOTE
+- audit_id: AUD-017
+  astra: PROMOTE
+  sol: PROMOTE
+- audit_id: AUD-019
+  astra: PROMOTE
+  sol: PROMOTE
+- audit_id: AUD-020
+  astra: PROMOTE
+  sol: PROMOTE
+- audit_id: AUD-032
+  astra: PROMOTE
+  sol: PROMOTE
+- audit_id: AUD-033
+  astra: PROMOTE
+  sol: PROMOTE
+- audit_id: AUD-034
+  astra: REJECT
+  sol: NEEDS_HUMAN
+- audit_id: AUD-035
+  astra: REVISE_SEVERITY
+  sol: REJECT
+- audit_id: AUD-036
+  astra: PROMOTE
+  sol: REJECT
+- audit_id: AUD-037
+  astra: REJECT
+  sol: REJECT
+- audit_id: AUD-038
+  astra: PROMOTE
+  sol: PROMOTE
+- audit_id: AUD-039
+  astra: PROMOTE
+  sol: PROMOTE
+- audit_id: AUD-040
+  astra: REJECT
+  sol: REJECT
+- audit_id: AUD-041
+  astra: REJECT
+  sol: REJECT
+- audit_id: AUD-042
+  astra: PROMOTE
+  sol: PROMOTE
+- audit_id: AUD-043
+  astra: PROMOTE
+  sol: PROMOTE
+- audit_id: AUD-044
+  astra: REVISE_SEVERITY
+  sol: REVISE_SEVERITY
+- audit_id: AUD-050
+  astra: REJECT
+  sol: REJECT
+- audit_id: AUD-053
+  astra: MERGE_WITH_EXISTING_GT
+  sol: MERGE_WITH_EXISTING_GT
+unresolved_human_decisions: 0
+deferred_policy: Deferred is a final release exclusion pending specified evidence, not a false-positive
+  label or an outstanding request for user approval.

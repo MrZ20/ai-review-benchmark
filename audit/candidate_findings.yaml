@@ -1,23 +1,27 @@
 schema_version: audit-v1
 audited_benchmark_version: 0.1.0
-current_benchmark_version: 0.2.0
+current_benchmark_version: 0.3.0
 audit_date: '2026-12-03'
 auditor: high-tier-static-audit (full 49-PR git-snapshot verification)
 repo: vllm-project/vllm-ascend
 summary:
   total_prs_audited: 49
-  clean_control_prs: 10
-  non_clean_prs: 39
+  clean_control_prs: 9
+  non_clean_prs: 40
   clean_control_status:
-    CLEAN_BORDERLINE: 2
     CLEAN_VERIFIED: 8
+    RETAINED_CONTROL_WITH_ANNOTATION_WITHDRAWN: 1
   total_audit_items: 54
   by_status:
-    APPLIED_IN_V020: 33
-    CONSENSUS_MERGE_V030: 1
-    CONSENSUS_PROMOTE_V030: 12
-    PENDING_MULTI_AGENT: 3
-    REJECTED_BY_CONSENSUS: 5
+    APPLIED_IN_V020: 32
+    APPLIED_IN_V030: 13
+    DEFERRED_INSUFFICIENT_EVIDENCE: 1
+    MERGED_IN_V030: 1
+    REJECTED_DISPROVEN: 3
+    REJECTED_INVALID_ANNOTATION: 1
+    REJECTED_OUT_OF_SCOPE: 1
+    REJECTED_UNSUPPORTED_PRECONDITION: 1
+    RETRACTED_IN_V030: 1
   by_priority:
     P1: 32
     P2: 12
@@ -38,43 +42,57 @@ summary:
     prs_reviewed_by_external_agents: 15
     pending_items_voted: 21
     gpt_pair_exact_verdict_agreement: 18/21 (85.7%)
-    gpt_pair_binary_accept_agreement: 19/21 (90.5%)
-    outcomes:
-      CONSENSUS_PROMOTE_V030: 12
-      CONSENSUS_MERGE_V030: 1
-      REJECTED_BY_CONSENSUS: 5
-      NEEDS_HUMAN: 3
+    gpt_pair_binary_accept_agreement:
+      agree: 18
+      comparable: 20
+      abstentions: 1
+      percent: 90.0
+      definition: Accept = PROMOTE, REVISE_SEVERITY, MERGE_WITH_EXISTING_GT; reject = REJECT; exclude
+        pairs with NEEDS_HUMAN. This is direction agreement, not truth accuracy.
     existing_gts_reviewed: 24
     blind_new_findings:
       codex-gpt-6: 19
       codex-gpt-6.1-sol: 3
-      converged_2_of_2_git_verified: 4
+      independent_cross_model_overlap: 3
+      open_book_only_corroboration: 1
+    historical_pre_adjudication_outcomes:
+      CONSENSUS_PROMOTE_V030: 12
+      CONSENSUS_MERGE_V030: 1
+      REJECTED_BY_CONSENSUS: 5
+      NEEDS_HUMAN: 3
+    historical_reported_binary_agreement: 19/21 (90.5%); superseded because the original mapping did not
+      define abstention/NIT handling.
+  final_decision_coverage: 54/54 have a release disposition; deferred does not mean proved false.
+  original_control_cohort_current_status:
+    CLEAN_VERIFIED: 8
+    RECLASSIFIED_NONBLOCKING_CONTROL: 1
+    RETAINED_CONTROL_WITH_ANNOTATION_WITHDRAWN: 1
 multi_agent_cleaning_protocol:
-  purpose: Downstream multi-agent cleaning pipeline filters `findings` where `status == 'PENDING_MULTI_AGENT'` (21
-    remaining policy/medium items), verifies `code_evidence` against `base_sha..head_sha` (and `followup_round.head_sha`
-    if present), weighs `counterargument`, and appends structured votes to `multi_agent_votes` for `v0.2.0 -> v0.3.0`.
-    The 33 `APPLIED_IN_V020` items are already written back into `dataset/cases/pr-*.yaml` and can also be spot-checked
-    by multi-agent auditors.
+  purpose: Historical votes are preserved. Final v0.3.0 release dispositions are recorded per finding
+    and in audit/final_adjudication_v030.yaml. Evidence, reachability, severity and round status are separate
+    decisions.
   vote_schema:
     agent_id: string (e.g. 'claude-sonnet-4', 'gpt-5-mini', 'qwen3-coder')
     verdict: PROMOTE | REJECT | REVISE_SEVERITY | MERGE_WITH_EXISTING_GT | NEEDS_HUMAN
     proposed_severity: MUST-FIX | SHOULD-FIX | NIT | null
     confidence: HIGH | MEDIUM | LOW
     rationale: 1-3 sentences citing exact lines in head/
-  promotion_policy: '33 git-proven items are already APPLIED_IN_V020 (67 -> 92 GTs). For the 21 PENDING_MULTI_AGENT
-    items: P1 policy-calibration items promote to v0.3.0 when >= 2/3 cleaning agents vote PROMOTE; P2 MEDIUM-confidence
-    items require unanimous agreement or maintainer tie-break.'
+  promotion_policy: Final adjudication uses source evidence and supported execution paths. Model agreement
+    is corroboration, not ground truth; disagreement alone does not prove falsehood. Deferred items are
+    not known false positives.
 clean_control_audit:
 - case_id: pr-21678
   pr_number: 21678
-  status: CLEAN_BORDERLINE
+  status: RECLASSIFIED_NONBLOCKING_CONTROL
   must_fix_count: 0
   borderline_findings:
   - AUD-033
-  summary: '生产代码干净无缺陷；仅 release_notes/fragments/21678.yaml 使用 category: performance 但未给出实测指标/模型（checklist 与 README
-    口径存在张力），且单测文件含 8 处内联 import 轻度 NIT。'
-  recommended_action: 保留为 clean_control（expected_verdict=passed）；在多 agent 清洗阶段确认是否将性能 release note 无指标判例纳入 known_false_positives
-    或降级为非阻断提醒。
+  summary: The pinned performance-release-note rule requires a measured effect; the fragment gives mechanisms
+    but no measurement. Admit only that SHOULD-FIX and use nonblocking_control/passed; no unsupported
+    runtime or missing-model claim.
+  recommended_action: Applied AUD-033; source_type=nonblocking_control, passed.
+  historical_summary: '生产代码干净无缺陷；仅 release_notes/fragments/21678.yaml 使用 category: performance 但未给出实测指标/模型（checklist
+    与 README 口径存在张力），且单测文件含 8 处内联 import 轻度 NIT。'
 - case_id: pr-22204
   pr_number: 22204
   status: CLEAN_VERIFIED
@@ -91,15 +109,21 @@ clean_control_audit:
   recommended_action: 保留为干净对照样本（CLEAN_VERIFIED）。
 - case_id: pr-22752
   pr_number: 22752
-  status: CLEAN_BORDERLINE
+  status: RETAINED_CONTROL_WITH_ANNOTATION_WITHDRAWN
   must_fix_count: 0
   borderline_findings:
   - AUD-034
   - AUD-054
-  summary: '3 行生产修复本身正确且安全；缺 release note 符合 L2-rn#cancelled-pr-fragment（所修 bug 引入于 v0.32.0rc1 之后的 #21737）。唯独缺少回归单测（L2-speculative-decoding#regression-assertion，SHOULD-FIX），且现有
-    yaml 的 annotation_notes 误把 _maybe_remove_d2t 的 TODO 归属到 attn_vllm_config。'
-  recommended_action: 保留为 clean_control（expected_verdict=passed）；修复 annotation_notes 笔误（AUD-054），并在多 agent 清洗中明确对小补丁缺少
-    UT 的容忍口径。
+  summary: The actual changed file is target_dependent_ar/speculator.py. Withdraw the wrong-path candidate.
+    A new test absent from the diff does not establish missing existing regression coverage; retain the
+    control pending a properly scoped coverage claim, not a known-false-positive waiver.
+  recommended_action: The candidate names dspark/speculator.py, but the actual diff changes target_dependent_ar/speculator.py:170-176.
+    Withdraw the malformed candidate. A corrected regression-coverage claim was not proved false; absence
+    of a new test diff alone does not establish absence of existing coverage. Do not add a known-false-positive
+    waiver.
+  historical_summary: '3 行生产修复本身正确且安全；缺 release note 符合 L2-rn#cancelled-pr-fragment（所修 bug 引入于 v0.32.0rc1
+    之后的 #21737）。唯独缺少回归单测（L2-speculative-decoding#regression-assertion，SHOULD-FIX），且现有 yaml 的 annotation_notes
+    误把 _maybe_remove_d2t 的 TODO 归属到 attn_vllm_config。'
 - case_id: pr-23047
   pr_number: 23047
   status: CLEAN_VERIFIED
@@ -159,21 +183,23 @@ findings:
   - L2-ci#concurrency-group
   category: correctness
   summary: 'Adding top-level `run-name:` to `.github/workflows/pr_test.yaml` causes GitHub REST API `/actions/runs`
-    to return the expanded `run-name` (`E2E: <PR title>`) in `workflow_runs[].name` instead of `''E2E''`, breaking
-    `.name == ''E2E''` selectors in `refresh_ci_gate.py:79,124`, `pr_run_command.yml:207,215,218,227`, `pr_rerun_command.yml:120`,
-    and `pr_ignore_owner_command.yml:152`.'
-  expected_fix: Identify `pr_test.yaml` runs by stable `.path == '.github/workflows/pr_test.yaml'` instead of `.name
-    == 'E2E'` across `refresh_ci_gate.py`, `pr_run_command.yml`, `pr_rerun_command.yml`, and `pr_ignore_owner_command.yml`.
+    to return the expanded `run-name` (`E2E: <PR title>`) in `workflow_runs[].name` instead of `''E2E''`,
+    breaking `.name == ''E2E''` selectors in `refresh_ci_gate.py:79,124`, `pr_run_command.yml:207,215,218,227`,
+    `pr_rerun_command.yml:120`, and `pr_ignore_owner_command.yml:152`.'
+  expected_fix: Identify `pr_test.yaml` runs by stable `.path == '.github/workflows/pr_test.yaml'` instead
+    of `.name == 'E2E'` across `refresh_ci_gate.py`, `pr_run_command.yml`, `pr_rerun_command.yml`, and
+    `pr_ignore_owner_command.yml`.
   code_evidence: '`pr_test.yaml:20-25` sets `run-name: ... format(''E2E: {0}'', github.event.pull_request.title)`,
-    while `refresh_ci_gate.py:79,124` (`r.get(''name'') == ''E2E''`), `pr_run_command.yml:215,218,227`, `pr_rerun_command.yml:120`,
-    and `pr_ignore_owner_command.yml:152` all match `.name == "E2E"`.'
-  historical_proof: Confirmed fixed in Round 2 (`a0ce5324ef`), which migrated all 4 consumers to `.path == ".github/workflows/pr_test.yaml"`
-    and added `test_latest_run_uses_workflow_path_instead_of_run_name` + `test_command_selectors_identify_runs_by_path`.
-  counterargument: 'GitHub''s `workflow_run` trigger still matches `name: E2E`, so `bot_ci_gate_comment.yaml` is
-    unaffected; however, the REST `/actions/runs` endpoints used by `/run`, `/rerun`, `/ignore-owner`, and `refresh_ci_gate.py`
-    genuinely break.'
-  recommended_action: Promote to GT-2 (MUST-FIX) on pr-23614, flip Round 1 expected_verdict passed -> blocked, and
-    mark GT-2 resolved in followup_round.
+    while `refresh_ci_gate.py:79,124` (`r.get(''name'') == ''E2E''`), `pr_run_command.yml:215,218,227`,
+    `pr_rerun_command.yml:120`, and `pr_ignore_owner_command.yml:152` all match `.name == "E2E"`.'
+  historical_proof: Confirmed fixed in Round 2 (`a0ce5324ef`), which migrated all 4 consumers to `.path
+    == ".github/workflows/pr_test.yaml"` and added `test_latest_run_uses_workflow_path_instead_of_run_name`
+    + `test_command_selectors_identify_runs_by_path`.
+  counterargument: 'GitHub''s `workflow_run` trigger still matches `name: E2E`, so `bot_ci_gate_comment.yaml`
+    is unaffected; however, the REST `/actions/runs` endpoints used by `/run`, `/rerun`, `/ignore-owner`,
+    and `refresh_ci_gate.py` genuinely break.'
+  recommended_action: Promote to GT-2 (MUST-FIX) on pr-23614, flip Round 1 expected_verdict passed ->
+    blocked, and mark GT-2 resolved in followup_round.
   impacts_verdict: true
   multi_agent_votes: []
   status: APPLIED_IN_V020
@@ -192,18 +218,19 @@ findings:
   rule: general
   acceptable_rules: []
   category: correctness
-  summary: '`swiglustep_limit = 7.0 if layer_limit is None else layer_limit` treats `swiglu_limit=0.0` (the sentinel
-    for unset/disabled clamp in `MoEConfig`) as a literal clamp of `0.0`, clamping all positive SWIGLUSTEP activations
-    to zero instead of falling back to `7.0`.'
-  expected_fix: Use `7.0 if layer_limit is None or layer_limit == 0.0 else layer_limit` (matching the `or 0.0` convention
-    on line 84).
+  summary: '`swiglustep_limit = 7.0 if layer_limit is None else layer_limit` treats `swiglu_limit=0.0`
+    (the sentinel for unset/disabled clamp in `MoEConfig`) as a literal clamp of `0.0`, clamping all positive
+    SWIGLUSTEP activations to zero instead of falling back to `7.0`.'
+  expected_fix: Use `7.0 if layer_limit is None or layer_limit == 0.0 else layer_limit` (matching the
+    `or 0.0` convention on line 84).
   code_evidence: '`moe_mlp.py:85-86`: `layer_limit = getattr(layer_config, "swiglu_limit", None); swiglustep_limit
-    = 7.0 if layer_limit is None else layer_limit` — contrast with `MoEMlpComputeInput.swiglu_limit: float = 0.0`.'
+    = 7.0 if layer_limit is None else layer_limit` — contrast with `MoEMlpComputeInput.swiglu_limit: float
+    = 0.0`.'
   historical_proof: 'Confirmed fixed in Round 2 (`2f26a3a6b8:vllm_ascend/ops/fused_moe/dataclass/moe_mlp.py:87`:
-    `swiglustep_limit = 7.0 if layer_limit is None or layer_limit == 0.0 else layer_limit`) and covered by updated
-    UT in `test_moe_runtime_args.py`.'
-  counterargument: Only triggers on SWIGLUSTEP layers whose `moe_config.swiglu_limit` is `0.0` rather than `None`,
-    but `0.0` is the default field value on `FusedMoEConfig`.
+    `swiglustep_limit = 7.0 if layer_limit is None or layer_limit == 0.0 else layer_limit`) and covered
+    by updated UT in `test_moe_runtime_args.py`.'
+  counterargument: Only triggers on SWIGLUSTEP layers whose `moe_config.swiglu_limit` is `0.0` rather
+    than `None`, but `0.0` is the default field value on `FusedMoEConfig`.
   recommended_action: Promote to GT-3 (MUST-FIX) on pr-22405 and mark resolved in followup_round (`2f26a3a6b8`).
   impacts_verdict: false
   multi_agent_votes: []
@@ -223,17 +250,18 @@ findings:
   rule: general
   acceptable_rules: []
   category: correctness
-  summary: When consuming mapped `.self_attn.indexer.` weights (`.indexer.wk.` / `.indexer.weights_proj.` -> `.indexer.wk_weights_proj.`),
-    line 1174 executes `standalone_gate_params.add(name)` instead of `mapped_name`, causing `load_weights()` to
-    return the unmapped checkpoint key and omit the actual model parameter name from `loaded_params`.
+  summary: When consuming mapped `.self_attn.indexer.` weights (`.indexer.wk.` / `.indexer.weights_proj.`
+    -> `.indexer.wk_weights_proj.`), line 1174 executes `standalone_gate_params.add(name)` instead of
+    `mapped_name`, causing `load_weights()` to return the unmapped checkpoint key and omit the actual
+    model parameter name from `loaded_params`.
   expected_fix: Record `standalone_gate_params.add(mapped_name)` so strict parameter initialization verification
     sees `wk_weights_proj` as loaded.
-  code_evidence: '`kimi_k3.py:1170-1174`: `weight_loader(params_dict[mapped_name], loaded_weight, **kwargs)` followed
-    by `standalone_gate_params.add(name)` and line 1194 `return loaded_params | standalone_gate_params`.'
+  code_evidence: '`kimi_k3.py:1170-1174`: `weight_loader(params_dict[mapped_name], loaded_weight, **kwargs)`
+    followed by `standalone_gate_params.add(name)` and line 1194 `return loaded_params | standalone_gate_params`.'
   historical_proof: 'Confirmed subsequently fixed on `main` (`HEAD:vllm_ascend/models/kimi_k3/kimi_k3.py:1265`:
     `standalone_gate_params.add(mapped_name)`).'
-  counterargument: None — recording checkpoint `name` instead of registered `mapped_name` in `loaded_params` is
-    an unambiguous bug caught by strict weight-load completeness checks.
+  counterargument: None — recording checkpoint `name` instead of registered `mapped_name` in `loaded_params`
+    is an unambiguous bug caught by strict weight-load completeness checks.
   recommended_action: Promote to GT-4 (MUST-FIX) on pr-21675.
   impacts_verdict: false
   multi_agent_votes: []
@@ -255,17 +283,18 @@ findings:
   - general
   category: spec_decode
   summary: 'Identical sibling defect to `GT-1` (`dspark/speculator.py:398-410`): `AscendDFlashSpeculator._update_draft_attn_metadata()`
-    unconditionally slices `metadata.seq_lens_list`, `metadata.seq_lens`, and `metadata.seq_lens_cpu` for non-FIA
-    backends (`fa_v1` / `flash_attention_v3`), raising `TypeError` / `AttributeError` when those FIA-specific fields
-    are absent or `None`.'
+    unconditionally slices `metadata.seq_lens_list`, `metadata.seq_lens`, and `metadata.seq_lens_cpu`
+    for non-FIA backends (`fa_v1` / `flash_attention_v3`), raising `TypeError` / `AttributeError` when
+    those FIA-specific fields are absent or `None`.'
   expected_fix: Gate KV length trimming to `AscendAttentionBackend` (FIA) just like `dspark/speculator.py`.
   code_evidence: '`dflash/speculator.py:204-208`: `metadata.seq_lens_list = metadata.seq_lens_list[:num_reqs_padded]`,
     `metadata.seq_lens_cpu = metadata.seq_lens_cpu[:num_reqs_padded]` with no backend guard.'
   historical_proof: Confirmed fixed in Round 2 (`36c75f555f`) in BOTH `dspark/speculator.py` AND `dflash/speculator.py`.
-  counterargument: Close sibling of GT-1; could be merged as a multi-file secondary anchor of GT-1 or tracked as
-    GT-2. Must be recognized either way so flagging `dflash/speculator.py` is not scored as FP.
-  recommended_action: Add as GT-2 (MUST-FIX) on pr-22156 (or extend matcher for multi-file GT-1) and mark resolved
-    in followup_round.
+  counterargument: Close sibling of GT-1; could be merged as a multi-file secondary anchor of GT-1 or
+    tracked as GT-2. Must be recognized either way so flagging `dflash/speculator.py` is not scored as
+    FP.
+  recommended_action: Add as GT-2 (MUST-FIX) on pr-22156 (or extend matcher for multi-file GT-1) and mark
+    resolved in followup_round.
   impacts_verdict: false
   multi_agent_votes: []
   status: APPLIED_IN_V020
@@ -285,17 +314,19 @@ findings:
   acceptable_rules:
   - L2-patch#behavior-audit
   category: correctness
-  summary: Beyond `GT-1` (`patch/worker/__init__.py`), `routed_experts.py:30-31` unconditionally imports `vllm.model_executor.model_loader.reload.direct.direct_reload_enabled`
-    and `retire_parameter` at top level (and line 40 imports `vllm_ascend.model_loader.weight_reload`, which itself
-    imports `reload.direct` and reads `vllm_direct._checkpoint_views` at import time), crashing all MoE models on
-    vLLM `v0.33.0` even if `patch/worker/__init__.py` is guarded.
-  expected_fix: Guard `direct_reload_enabled`, `retire_parameter`, and `weight_reload` imports for dual-pin (`v0.33.0`
-    vs `main`) compatibility.
-  code_evidence: '`routed_experts.py:30-31`: `from vllm.model_executor.model_loader.reload.direct import direct_reload_enabled`,
-    `from vllm.model_executor.utils import replace_parameter, retire_parameter`; `weight_reload.py:11-18`.'
+  summary: Beyond `GT-1` (`patch/worker/__init__.py`), `routed_experts.py:30-31` unconditionally imports
+    `vllm.model_executor.model_loader.reload.direct.direct_reload_enabled` and `retire_parameter` at top
+    level (and line 40 imports `vllm_ascend.model_loader.weight_reload`, which itself imports `reload.direct`
+    and reads `vllm_direct._checkpoint_views` at import time), crashing all MoE models on vLLM `v0.33.0`
+    even if `patch/worker/__init__.py` is guarded.
+  expected_fix: Guard `direct_reload_enabled`, `retire_parameter`, and `weight_reload` imports for dual-pin
+    (`v0.33.0` vs `main`) compatibility.
+  code_evidence: '`routed_experts.py:30-31`: `from vllm.model_executor.model_loader.reload.direct import
+    direct_reload_enabled`, `from vllm.model_executor.utils import replace_parameter, retire_parameter`;
+    `weight_reload.py:11-18`.'
   historical_proof: Confirmed removed together with `patch/worker/__init__.py` in Round 2 (`2ae3f71733`).
-  counterargument: Shares root cause with GT-1 (unconditional main-only import), so multi-agent cleaning should
-    decide whether to add GT-2 or link `routed_experts.py` / `weight_reload.py` as acceptable locations.
+  counterargument: Shares root cause with GT-1 (unconditional main-only import), so multi-agent cleaning
+    should decide whether to add GT-2 or link `routed_experts.py` / `weight_reload.py` as acceptable locations.
   recommended_action: Add as GT-2 (MUST-FIX) on pr-22493 and mark resolved in followup_round.
   impacts_verdict: false
   multi_agent_votes: []
@@ -315,19 +346,22 @@ findings:
   rule: general
   acceptable_rules: []
   category: correctness
-  summary: '`get_pcp_profile_num_tokens()` computes `max(ceil(max_num_tokens / pcp_size), max_num_reqs * query_per_req)
-    + 2 * max_num_reqs`, which (1) under-allocates mixed replicated+sharded PCP batches relative to `replicated_tokens
-    + ceil((max_num_tokens - replicated_tokens) / pcp_size)` and (2) omits the PCP+DCP short-prefill replication
-    bound `(2 * pcp_size - 1) ** 2` when `decode_context_parallel_size > 1`.'
-  expected_fix: Account for `(2 * pcp_size - 1) ** 2` when `decode_context_parallel_size > 1` and sum replicated
-    tokens plus sharded remaining tokens (`replicated_tokens + ceil((max_num_tokens - replicated_tokens) / pcp_size)
-    + 2 * max_num_reqs`).
-  code_evidence: '`mrv2_utils.py:47-50`: `local_tokens = (max_num_tokens + pcp_size - 1) // pcp_size; padding_tokens
-    = 2 * max_num_reqs; return min(max_num_tokens, max(local_tokens, max_num_reqs * query_per_req) + padding_tokens)`.'
-  historical_proof: Confirmed fixed in Round 2 (`32b6d62964:vllm_ascend/utils.py:109-117`), which introduced both
-    `(2 * pcp_size - 1) ** 2` and `replicated_tokens + (remaining_tokens + pcp_size - 1) // pcp_size + 2 * max_num_reqs`.
-  counterargument: Mixed-batch under-allocation requires non-trivial PCP+decode+prefill arithmetic reasoning, making
-    it a strong discriminator for high-tier AI reviewers.
+  summary: '`get_pcp_profile_num_tokens()` computes `max(ceil(max_num_tokens / pcp_size), max_num_reqs
+    * query_per_req) + 2 * max_num_reqs`, which (1) under-allocates mixed replicated+sharded PCP batches
+    relative to `replicated_tokens + ceil((max_num_tokens - replicated_tokens) / pcp_size)` and (2) omits
+    the PCP+DCP short-prefill replication bound `(2 * pcp_size - 1) ** 2` when `decode_context_parallel_size
+    > 1`.'
+  expected_fix: Account for `(2 * pcp_size - 1) ** 2` when `decode_context_parallel_size > 1` and sum
+    replicated tokens plus sharded remaining tokens (`replicated_tokens + ceil((max_num_tokens - replicated_tokens)
+    / pcp_size) + 2 * max_num_reqs`).
+  code_evidence: '`mrv2_utils.py:47-50`: `local_tokens = (max_num_tokens + pcp_size - 1) // pcp_size;
+    padding_tokens = 2 * max_num_reqs; return min(max_num_tokens, max(local_tokens, max_num_reqs * query_per_req)
+    + padding_tokens)`.'
+  historical_proof: Confirmed fixed in Round 2 (`32b6d62964:vllm_ascend/utils.py:109-117`), which introduced
+    both `(2 * pcp_size - 1) ** 2` and `replicated_tokens + (remaining_tokens + pcp_size - 1) // pcp_size
+    + 2 * max_num_reqs`.
+  counterargument: Mixed-batch under-allocation requires non-trivial PCP+decode+prefill arithmetic reasoning,
+    making it a strong discriminator for high-tier AI reviewers.
   recommended_action: Promote to GT-2 (MUST-FIX) on pr-21985 and mark resolved in followup_round (`32b6d62964`).
   impacts_verdict: false
   multi_agent_votes: []
@@ -347,25 +381,35 @@ findings:
   rule: general
   acceptable_rules: []
   category: correctness
-  summary: '`_can_use_union_attention()` only checks `hasattr(cann_ops_nn, ''union_sparse_gen_launch'')` without
-    checking `num_kv_groups == 1` and `region_size == 8`, even though `gbsa_union_sparse_attention()` raises `NotImplementedError`
-    for `num_kv_groups != 1` or `region_size != 8` while the fallback `gbsa_sparse_attention()` supports general
-    geometries.'
-  expected_fix: Gate union path selection on `num_kv_groups == 1 and region_size == 8` (in addition to `union_sparse_gen_launch`
-    availability) so unsupported Step5 DSA geometries cleanly fall back to `gbsa_sparse_attention`.
-  code_evidence: '`sparse_attention.py:83-92` checks only `hasattr(cann_ops_nn, "union_sparse_gen_launch")`; `generic_block_sparse_attention.py:330-338`
-    raises `NotImplementedError` on `num_kv_groups != 1` or `region_size != 8`.'
+  summary: '`_can_use_union_attention()` only checks `hasattr(cann_ops_nn, ''union_sparse_gen_launch'')`
+    without checking `num_kv_groups == 1` and `region_size == 8`, even though `gbsa_union_sparse_attention()`
+    raises `NotImplementedError` for `num_kv_groups != 1` or `region_size != 8` while the fallback `gbsa_sparse_attention()`
+    supports general geometries.'
+  expected_fix: Gate union path selection on `num_kv_groups == 1 and region_size == 8` (in addition to
+    `union_sparse_gen_launch` availability) so unsupported Step5 DSA geometries cleanly fall back to `gbsa_sparse_attention`.
+  code_evidence: '`sparse_attention.py:83-92` checks only `hasattr(cann_ops_nn, "union_sparse_gen_launch")`;
+    `generic_block_sparse_attention.py:330-338` raises `NotImplementedError` on `num_kv_groups != 1` or
+    `region_size != 8`.'
   historical_proof: Still unfixed in Round 2 (`555ca0df7d:vllm_ascend/models/step5/ops/generic_block_sparse_attention.py:347,455-463`),
     where `gbsa_prefill_metadata()` still dispatches on `_can_use_union_attention()` alone.
-  counterargument: Current Step5 checkpoints use `num_kv_groups=1, region_size=8`, so production Step5 does not
-    trigger the crash today; however, `AscendStep5DSAImpl` explicitly parameterizes `num_kv_groups`/`region_size`
+  counterargument: Current Step5 checkpoints use `num_kv_groups=1, region_size=8`, so production Step5
+    does not trigger the crash today; however, `AscendStep5DSAImpl` explicitly parameterizes `num_kv_groups`/`region_size`
     and the fallback path already supports them.
-  recommended_action: Vote in multi-agent cleaning on MUST-FIX vs SHOULD-FIX; if MUST-FIX, flip pr-23045 expected_verdict
-    passed -> blocked (both R1 and R2).
+  recommended_action: Vote in multi-agent cleaning on MUST-FIX vs SHOULD-FIX; if MUST-FIX, flip pr-23045
+    expected_verdict passed -> blocked (both R1 and R2).
   impacts_verdict: true
   multi_agent_votes: []
-  status: APPLIED_IN_V020
+  status: RETRACTED_IN_V030
   applied_in_v020: pr-23045:GT-3 (added as SHOULD-FIX, open in R2; MUST-FIX escalation kept in AUD-050)
+  status_before_v030: APPLIED_IN_V020
+  final_adjudication:
+    decision: REMOVE_UNSUPPORTED_PRECONDITION
+    reason: The multiple-local-KV-head trigger is explicitly rejected by the Step5 model constructor before
+      this dispatch. The summary implementation fixes REGION_SIZE=8; a different region_block_size is
+      still passed from configuration, so saying all other region sizes are syntactically unreachable
+      would be too strong. No supported production configuration with region_size!=8, or a new regression
+      relative to the previous summary path, is established. Remove the positive GT and its R2 expected_update;
+      retain its historical audit record with this narrower reason.
 - audit_id: AUD-008
   case_id: pr-22629
   pr_number: 22629
@@ -383,16 +427,16 @@ findings:
   - L2-patch#catalog-entry
   - general
   category: patch_governance
-  summary: Directly mutates upstream private dictionary `SleepModeBackendFactory._registry['cumem'] = SleepModeBackendFactory._registry['camem']`
-    at module import time outside `vllm_ascend/patch/`, bypassing patch registration and `vllm_ascend/patch/__init__.py`
-    cataloging.
-  expected_fix: Avoid mutating upstream private `_registry` outside `vllm_ascend/patch/` (e.g., subclass `CuMemBackend`
-    or use an official platform/registry hook).
+  summary: Directly mutates upstream private dictionary `SleepModeBackendFactory._registry['cumem'] =
+    SleepModeBackendFactory._registry['camem']` at module import time outside `vllm_ascend/patch/`, bypassing
+    patch registration and `vllm_ascend/patch/__init__.py` cataloging.
+  expected_fix: Avoid mutating upstream private `_registry` outside `vllm_ascend/patch/` (e.g., subclass
+    `CuMemBackend` or use an official platform/registry hook).
   code_evidence: '`sleep_mode_backend.py:68`: `SleepModeBackendFactory._registry["cumem"] = SleepModeBackendFactory._registry["camem"]`.'
   historical_proof: Confirmed removed in Round 2 (`4bb3497e38:vllm_ascend/device_allocator/sleep_mode_backend.py:28`),
     which switched `CaMemBackend` to inherit from `CuMemBackend` and deleted the `_registry` overwrite.
-  counterargument: Authors may consider registry remapping lightweight compared to method monkey-patching, though
-    it still mutates private upstream state at import time.
+  counterargument: Authors may consider registry remapping lightweight compared to method monkey-patching,
+    though it still mutates private upstream state at import time.
   recommended_action: Promote to GT-2 (SHOULD-FIX) on pr-22629 and mark resolved in followup_round (`4bb3497e38`).
   impacts_verdict: false
   multi_agent_votes: []
@@ -413,13 +457,13 @@ findings:
   acceptable_rules:
   - general
   category: doc_quality
-  summary: Adding `/download` to the `## Permission` table accidentally deletes the 3 existing rows for `/ai-review`,
-    `/ai-review-waive`, and `/ai-review-stop`, leaving them documented in `## Scope` (lines 332-334) with no permission
-    entry.
+  summary: Adding `/download` to the `## Permission` table accidentally deletes the 3 existing rows for
+    `/ai-review`, `/ai-review-waive`, and `/ai-review-stop`, leaving them documented in `## Scope` (lines
+    332-334) with no permission entry.
   expected_fix: Restore the `/ai-review`, `/ai-review-waive`, and `/ai-review-stop` rows in the `## Permission`
     table alongside `/download`.
-  code_evidence: '`slash-commands.md:332-335` lists `/ai-review*` in `## Scope`, while lines 346-349 drop all 3
-    rows from `## Permission` (present in base lines 325-327).'
+  code_evidence: '`slash-commands.md:332-335` lists `/ai-review*` in `## Scope`, while lines 346-349 drop
+    all 3 rows from `## Permission` (present in base lines 325-327).'
   historical_proof: Confirmed restored in Round 2 (`bd5478cef7:docs/source/community/slash-commands.md:360-362`).
   counterargument: None — unambiguous accidental deletion during merge/rebase.
   recommended_action: Promote to GT-3 (SHOULD-FIX) on pr-21934 and mark resolved in followup_round (`bd5478cef7`).
@@ -441,15 +485,16 @@ findings:
   rule: L2-ci#persist-credentials-false
   acceptable_rules: []
   category: ci_security
-  summary: '`actions/checkout@v7` step (`Checkout PR head`) omits `persist-credentials: false`, even though the
-    workflow only runs read-only `git show`/`git fetch` and never pushes to the repository.'
+  summary: '`actions/checkout@v7` step (`Checkout PR head`) omits `persist-credentials: false`, even though
+    the workflow only runs read-only `git show`/`git fetch` and never pushes to the repository.'
   expected_fix: 'Add `persist-credentials: false` under `with:` on `actions/checkout@v7`.'
-  code_evidence: '`pr_download_command.yml:74-79`: `uses: actions/checkout@v7` with only `fetch-depth: 1` and `ref:
-    ...`, missing `persist-credentials: false`.'
-  historical_proof: Still missing in Round 2 (`bd5478cef7:1302-1307`). Direct violation of explicit checklist rule
-    `L2-ci#persist-credentials-false`.
+  code_evidence: '`pr_download_command.yml:74-79`: `uses: actions/checkout@v7` with only `fetch-depth:
+    1` and `ref: ...`, missing `persist-credentials: false`.'
+  historical_proof: Still missing in Round 2 (`bd5478cef7:1302-1307`). Direct violation of explicit checklist
+    rule `L2-ci#persist-credentials-false`.
   counterargument: This job only checks out with default `GITHUB_TOKEN` (read-only unless configured otherwise)
-    and runs no PR code, so exploitability is low, but it violates the explicit repository CI checklist rule.
+    and runs no PR code, so exploitability is low, but it violates the explicit repository CI checklist
+    rule.
   recommended_action: Promote to GT-4 (SHOULD-FIX) on pr-21934 (remains `open` in Round 2 `bd5478cef7`!).
   impacts_verdict: false
   multi_agent_votes: []
@@ -469,12 +514,13 @@ findings:
   rule: general
   acceptable_rules: []
   category: testing_coverage
-  summary: Consecutive calls to `capsys.readouterr().out` drain captured stdout on line 245, so line 246 (`assert
-    '::error::' not in capsys.readouterr().out`) always inspects an empty string `''` and can never fail.
-  expected_fix: Capture `out = capsys.readouterr().out` once and assert both `'::notice::' in out` and `'::error::'
-    not in out`.
-  code_evidence: '`test_refresh_ci_gate.py:245-246`: `assert "::notice::" in capsys.readouterr().out` followed by
-    `assert "::error::" not in capsys.readouterr().out`.'
+  summary: Consecutive calls to `capsys.readouterr().out` drain captured stdout on line 245, so line 246
+    (`assert '::error::' not in capsys.readouterr().out`) always inspects an empty string `''` and can
+    never fail.
+  expected_fix: Capture `out = capsys.readouterr().out` once and assert both `'::notice::' in out` and
+    `'::error::' not in out`.
+  code_evidence: '`test_refresh_ci_gate.py:245-246`: `assert "::notice::" in capsys.readouterr().out`
+    followed by `assert "::error::" not in capsys.readouterr().out`.'
   historical_proof: Direct deterministic pytest bug verified in `head_sha` of pr-22574.
   counterargument: Test-only defect (does not affect production behavior), so SHOULD-FIX rather than MUST-FIX.
   recommended_action: Promote to GT-2 (SHOULD-FIX) on pr-22574.
@@ -498,20 +544,22 @@ findings:
   - L1#top-level-imports
   category: correctness
   summary: '`AscendTextGatedResidual.mix()` performs an inline `from cann_ops_transformer_custom.ops.mhc.text_gated_residual...`
-    import inside the forward hot path using a non-standard/wrong package name (`cann_ops_transformer_custom` vs
-    `cann_ops_transformer`), and `__init__` (lines 81-82) sets `skip_weight_nz_conversion = True` unconditionally
+    import inside the forward hot path using a non-standard/wrong package name (`cann_ops_transformer_custom`
+    vs `cann_ops_transformer`), and `__init__` (lines 81-82) sets `skip_weight_nz_conversion = True` unconditionally
     before checking whether the extension is available.'
-  expected_fix: Move extension probing/import out of the `mix()` hot path into weight preparation / module helper
-    using the real package name, and only set `skip_weight_nz_conversion = True` when the fused TextGatedResidual
-    operator is actually enabled.
+  expected_fix: Move extension probing/import out of the `mix()` hot path into weight preparation / module
+    helper using the real package name, and only set `skip_weight_nz_conversion = True` when the fused
+    TextGatedResidual operator is actually enabled.
   code_evidence: '`hc_fused.py:105-107`: `from cann_ops_transformer_custom.ops.mhc.text_gated_residual.text_gated_residual
     import text_gated_residual_op_builder` inside `mix()`; `hc_fused.py:81-82`: unconditional `down.skip_weight_nz_conversion
     = True`.'
-  historical_proof: Confirmed fixed in Round 2 (`d7402078ac`), which removed the inline import from `mix()` completely
-    and moved `skip_weight_nz_conversion = True` into `prepare_textgr_weights()` after checking `_textgr_enabled`.
-  counterargument: Partly overlaps with `GT-1` (unconditional fallback breakage when package unavailable), so multi-agent
-    review should verify non-duplication with GT-1.
-  recommended_action: Promote to GT-4 (MUST-FIX or SHOULD-FIX) on pr-22517 and mark resolved in followup_round (`d7402078ac`).
+  historical_proof: Confirmed fixed in Round 2 (`d7402078ac`), which removed the inline import from `mix()`
+    completely and moved `skip_weight_nz_conversion = True` into `prepare_textgr_weights()` after checking
+    `_textgr_enabled`.
+  counterargument: Partly overlaps with `GT-1` (unconditional fallback breakage when package unavailable),
+    so multi-agent review should verify non-duplication with GT-1.
+  recommended_action: Promote to GT-4 (MUST-FIX or SHOULD-FIX) on pr-22517 and mark resolved in followup_round
+    (`d7402078ac`).
   impacts_verdict: false
   multi_agent_votes: []
   status: APPLIED_IN_V020
@@ -534,17 +582,20 @@ findings:
   - L1#release-note
   category: release_note
   summary: 'Release note fragment has 3 concrete issues: (1) lines 12-14 factually contradict `qwen3_dflash2.py:39-55`
-    by claiming `is_causal` is resolved first when the code explicitly refuses to read `is_causal`; (2) `category:
-    performance` (line 5-6) gives no measured metric/benchmark scenario; (3) multiple bugfix entries narrate internal
-    symbols (`loaded_shard_ids`, `Scheduler._make_cached_request_data`) instead of user-visible symptoms.'
-  expected_fix: Align the causality text with actual code precedence, add measured performance metrics (or merge
-    into feature), and rewrite bugfix entries around user-visible symptoms rather than internal symbols.
-  code_evidence: '`release_notes/fragments/21675.yaml:12-14` (`is_causal, then dflash_config.causal`) vs `qwen3_dflash2.py:44-49`
-    (`The checkpoint-level is_causal flag is intentionally not consulted`); `21675.yaml:5-6` (`category: performance`
-    without numbers).'
-  historical_proof: Directly verified in `8c1322dde6` diff; factual contradiction between release note and docstring/code.
-  counterargument: README allows performance entries to describe a 'concrete user-visible mechanism', though the
-    factual contradiction on `is_causal` and internal symbol narration remain clear defects.
+    by claiming `is_causal` is resolved first when the code explicitly refuses to read `is_causal`; (2)
+    `category: performance` (line 5-6) gives no measured metric/benchmark scenario; (3) multiple bugfix
+    entries narrate internal symbols (`loaded_shard_ids`, `Scheduler._make_cached_request_data`) instead
+    of user-visible symptoms.'
+  expected_fix: Align the causality text with actual code precedence, add measured performance metrics
+    (or merge into feature), and rewrite bugfix entries around user-visible symptoms rather than internal
+    symbols.
+  code_evidence: '`release_notes/fragments/21675.yaml:12-14` (`is_causal, then dflash_config.causal`)
+    vs `qwen3_dflash2.py:44-49` (`The checkpoint-level is_causal flag is intentionally not consulted`);
+    `21675.yaml:5-6` (`category: performance` without numbers).'
+  historical_proof: Directly verified in `8c1322dde6` diff; factual contradiction between release note
+    and docstring/code.
+  counterargument: README allows performance entries to describe a 'concrete user-visible mechanism',
+    though the factual contradiction on `is_causal` and internal symbol narration remain clear defects.
   recommended_action: Promote to GT-5 (SHOULD-FIX) on pr-21675.
   impacts_verdict: false
   multi_agent_votes: []
@@ -566,18 +617,18 @@ findings:
   - L2-rn#user-language
   - L1#release-note
   category: release_note
-  summary: 'Uses `category: performance` with zero measured benchmark numbers and internal implementation jargon
-    (''compact V4.1 bounded replay metadata preparation'', ''replay dispatch path'') instead of user-facing impact
-    and scenario.'
-  expected_fix: Include concrete scenario (model, workload, hardware) and measured metric, or reword into user-facing
-    language without internal jargon.
-  code_evidence: '`release_notes/fragments/20508.yaml:1-13` has `category: performance` with no numeric metric and
-    internal metadata-preparation narration.'
+  summary: 'Uses `category: performance` with zero measured benchmark numbers and internal implementation
+    jargon (''compact V4.1 bounded replay metadata preparation'', ''replay dispatch path'') instead of
+    user-facing impact and scenario.'
+  expected_fix: Include concrete scenario (model, workload, hardware) and measured metric, or reword into
+    user-facing language without internal jargon.
+  code_evidence: '`release_notes/fragments/20508.yaml:1-13` has `category: performance` with no numeric
+    metric and internal metadata-preparation narration.'
   historical_proof: Verified directly at `head_sha` of pr-20508 against `L2-rn#perf-scenario` & `L2-rn#user-language`.
-  counterargument: Release-note README allows stating a 'concrete user-visible mechanism' when numbers are unavailable,
-    so strictness depends on maintainer preference.
-  recommended_action: Consider promoting as GT-2 (SHOULD-FIX) on pr-20508 after multi-agent calibration on `L2-rn#perf-scenario`
-    strictness.
+  counterargument: Release-note README allows stating a 'concrete user-visible mechanism' when numbers
+    are unavailable, so strictness depends on maintainer preference.
+  recommended_action: Consider promoting as GT-2 (SHOULD-FIX) on pr-20508 after multi-agent calibration
+    on `L2-rn#perf-scenario` strictness.
   impacts_verdict: false
   multi_agent_votes:
   - agent_id: codex-gpt-6
@@ -585,17 +636,17 @@ findings:
     verdict: PROMOTE
     proposed_severity: SHOULD-FIX
     confidence: HIGH
-    rationale: 反方对历史 README 的解读成立，但本次以当前 checklist 为准。release_notes/fragments/20508.yaml:9–14 标明 DeepSeek V4.1、A5
-      和 bounded replay，但只描述元数据准备与模型执行重叠、掩码及计划复用，没有给出实测效果。该 head 的 release_notes/README.md:129–134 接受定性机制说明，当前 checklist
-      则明确要求标记缺少实测的性能条目。
+    rationale: 反方对历史 README 的解读成立，但本次以当前 checklist 为准。release_notes/fragments/20508.yaml:9–14 标明 DeepSeek
+      V4.1、A5 和 bounded replay，但只描述元数据准备与模型执行重叠、掩码及计划复用，没有给出实测效果。该 head 的 release_notes/README.md:129–134
+      接受定性机制说明，当前 checklist 则明确要求标记缺少实测的性能条目。
   - agent_id: codex-gpt-6.1-sol
     model_label: GPT 6.1 Sol (`codex-gpt-6.1-sol`)
     verdict: PROMOTE
     proposed_severity: SHOULD-FIX
     confidence: HIGH
-    rationale: 反方关于历史 README 允许机制描述的说法成立，但现行审查指令明确让 checklist 优先。release_notes/fragments/20508.yaml:9–14 只描述元数据重叠与计划复用，没有实测效果，按
-      L2-rn#perf-scenario 计非阻断项。
-  status: CONSENSUS_PROMOTE_V030
+    rationale: 反方关于历史 README 允许机制描述的说法成立，但现行审查指令明确让 checklist 优先。release_notes/fragments/20508.yaml:9–14
+      只描述元数据重叠与计划复用，没有实测效果，按 L2-rn#perf-scenario 计非阻断项。
+  status: APPLIED_IN_V030
   applied_in_v020: null
   adjudication:
     decision: AUTO_PROMOTE_V030
@@ -605,6 +656,14 @@ findings:
     followup_status: n/a
     git_verified: true
     notes: 20508.yaml:9-14 含场景与机制但无实测性能指标，按现行 L2-rn#perf-scenario 一致纳入 SHOULD-FIX。
+  status_before_v030: CONSENSUS_PROMOTE_V030
+  applied_in_v030: pr-20508:GT-2
+  final_adjudication:
+    decision: ACCEPTED
+    severity: SHOULD-FIX
+    rule: L2-rn#perf-scenario
+    reason: 20508.yaml:9-14 含场景与机制但无实测性能指标，按现行 L2-rn#perf-scenario 一致纳入 SHOULD-FIX。
+    followup_status: n/a
 - audit_id: AUD-015
   case_id: pr-21444
   pr_number: 21444
@@ -621,14 +680,16 @@ findings:
   - L2-rn#user-language
   - L1#release-note
   category: release_note
-  summary: 'Uses `category: performance` without any measured metric/benchmark result and narrates internal backend
-    selection details.'
-  expected_fix: State the concrete model/workload/hardware scenario and measured performance impact in user-facing
-    language (or switch category if non-benchmarked).
-  code_evidence: '`release_notes/fragments/21444.yaml:1-15` declares `category: performance` with zero numeric metrics.'
-  historical_proof: In Round 2 (`f7f0492a7e`), the author deleted `release_notes/fragments/21444.yaml` entirely.
-  counterargument: Deleting the fragment in Round 2 could mean the author deferred the release note or changed scope;
-    still a clear `L2-rn#perf-scenario` issue in Round 1.
+  summary: 'Uses `category: performance` without any measured metric/benchmark result and narrates internal
+    backend selection details.'
+  expected_fix: State the concrete model/workload/hardware scenario and measured performance impact in
+    user-facing language (or switch category if non-benchmarked).
+  code_evidence: '`release_notes/fragments/21444.yaml:1-15` declares `category: performance` with zero
+    numeric metrics.'
+  historical_proof: In Round 2 (`f7f0492a7e`), the author deleted `release_notes/fragments/21444.yaml`
+    entirely.
+  counterargument: Deleting the fragment in Round 2 could mean the author deferred the release note or
+    changed scope; still a clear `L2-rn#perf-scenario` issue in Round 1.
   recommended_action: Consider promoting as GT-2 (SHOULD-FIX) on pr-21444.
   impacts_verdict: false
   multi_agent_votes:
@@ -637,16 +698,16 @@ findings:
     verdict: PROMOTE
     proposed_severity: SHOULD-FIX
     confidence: HIGH
-    rationale: 第二轮删稿的原因不明，不能据此否定第一轮遗漏。release_notes/fragments/21444.yaml:3–17 给出了 Qwen3.5/DFlash2、A2/A3 及避免复制与等待的条件，其中
-      0.5.0、0.5.1 和 1024 分别是软件版本与适用阈值，没有给出性能测量。R2 删除了整份说明，原措辞问题随之消失。
+    rationale: 第二轮删稿的原因不明，不能据此否定第一轮遗漏。release_notes/fragments/21444.yaml:3–17 给出了 Qwen3.5/DFlash2、A2/A3
+      及避免复制与等待的条件，其中 0.5.0、0.5.1 和 1024 分别是软件版本与适用阈值，没有给出性能测量。R2 删除了整份说明，原措辞问题随之消失。
   - agent_id: codex-gpt-6.1-sol
     model_label: GPT 6.1 Sol (`codex-gpt-6.1-sol`)
     verdict: PROMOTE
     proposed_severity: SHOULD-FIX
     confidence: HIGH
-    rationale: R2 删稿的动机不可推知，但 release_notes/fragments/21444.yaml:3–17 在 R1 没有实测效果是可核实的。其场景与减少复制的机制符合历史 README，现行
-      L2-rn#perf-scenario 仍要求标记缺测量，R2 删除条目消除了原措辞问题。
-  status: CONSENSUS_PROMOTE_V030
+    rationale: R2 删稿的动机不可推知，但 release_notes/fragments/21444.yaml:3–17 在 R1 没有实测效果是可核实的。其场景与减少复制的机制符合历史
+      README，现行 L2-rn#perf-scenario 仍要求标记缺测量，R2 删除条目消除了原措辞问题。
+  status: APPLIED_IN_V030
   applied_in_v020: null
   adjudication:
     decision: AUTO_PROMOTE_V030
@@ -656,6 +717,14 @@ findings:
     followup_status: resolved
     git_verified: true
     notes: 21444.yaml:3-17 仅列版本/阈值(0.5.0/0.5.1/1024)无性能测量；R2 删除 fragment 故 resolved。
+  status_before_v030: CONSENSUS_PROMOTE_V030
+  applied_in_v030: pr-21444:GT-2
+  final_adjudication:
+    decision: ACCEPTED
+    severity: SHOULD-FIX
+    rule: L2-rn#perf-scenario
+    reason: 21444.yaml:3-17 仅列版本/阈值(0.5.0/0.5.1/1024)无性能测量；R2 删除 fragment 故 resolved。
+    followup_status: resolved
 - audit_id: AUD-016
   case_id: pr-22172
   pr_number: 22172
@@ -669,13 +738,14 @@ findings:
   acceptable_rules:
   - L1#release-note
   category: release_note
-  summary: User-facing `[Feature][SpecDecode]` PR enabling GLM-5.3-Flash DFlash2 graph execution in PD serving ships
-    no `release_notes/fragments/22172.yaml` fragment.
-  expected_fix: Add `release_notes/fragments/22172.yaml` documenting GLM-5.3-Flash DFlash2 graph support in PD serving.
+  summary: User-facing `[Feature][SpecDecode]` PR enabling GLM-5.3-Flash DFlash2 graph execution in PD
+    serving ships no `release_notes/fragments/22172.yaml` fragment.
+  expected_fix: Add `release_notes/fragments/22172.yaml` documenting GLM-5.3-Flash DFlash2 graph support
+    in PD serving.
   code_evidence: 'PR #22172 (`a4c1d4fae8`, 2026-11-19) touches 0 files under `release_notes/fragments/`.'
   historical_proof: Verified absent in both Round 1 (`a4c1d4fae8`) and Round 2 (`1d68eec1e4`).
-  counterargument: Contributors sometimes add the fragment right before merge; however, `L1#release-note` explicitly
-    requires shipping the fragment in the same PR.
+  counterargument: Contributors sometimes add the fragment right before merge; however, `L1#release-note`
+    explicitly requires shipping the fragment in the same PR.
   recommended_action: 'Promote as GT-3 (SHOULD-FIX) on pr-22172 (note: remains `open` in Round 2 `1d68eec1e4`).'
   impacts_verdict: false
   multi_agent_votes:
@@ -684,8 +754,8 @@ findings:
     verdict: PROMOTE
     proposed_severity: SHOULD-FIX
     confidence: HIGH
-    rationale: 可能在合入前补交说明，不能豁免当前快照。vllm_ascend/platform.py:1769–1776、1900–1911 把 GLM DFlash2 草稿模型纳入 FA3 选择路径，两轮均无
-      release_notes/fragments/22172.yaml。R2 的 platform.py:1801–1802、1952–1956 保留了这项支持。
+    rationale: 可能在合入前补交说明，不能豁免当前快照。vllm_ascend/platform.py:1769–1776、1900–1911 把 GLM DFlash2 草稿模型纳入 FA3
+      选择路径，两轮均无 release_notes/fragments/22172.yaml。R2 的 platform.py:1801–1802、1952–1956 保留了这项支持。
   - agent_id: codex-gpt-6.1-sol
     model_label: GPT 6.1 Sol (`codex-gpt-6.1-sol`)
     verdict: PROMOTE
@@ -693,7 +763,7 @@ findings:
     confidence: HIGH
     rationale: 以后可能补稿不能豁免现有遗漏。platform.py:1769–1776、1900–1911 启用用户可见的 GLM 草稿路径，两轮都缺 release_notes/fragments/22172.yaml，符合
       L2-rn#fragment-required。
-  status: CONSENSUS_PROMOTE_V030
+  status: APPLIED_IN_V030
   applied_in_v020: null
   adjudication:
     decision: AUTO_PROMOTE_V030
@@ -703,6 +773,14 @@ findings:
     followup_status: open
     git_verified: true
     notes: platform.py 新增 GLM DFlash2 FA3 路径，R1/R2 均缺 release_notes/fragments/22172.yaml（R2 open）。
+  status_before_v030: CONSENSUS_PROMOTE_V030
+  applied_in_v030: pr-22172:GT-3
+  final_adjudication:
+    decision: ACCEPTED
+    severity: SHOULD-FIX
+    rule: L2-rn#fragment-required
+    reason: platform.py 新增 GLM DFlash2 FA3 路径，R1/R2 均缺 release_notes/fragments/22172.yaml（R2 open）。
+    followup_status: open
 - audit_id: AUD-017
   case_id: pr-22493
   pr_number: 22493
@@ -716,12 +794,14 @@ findings:
   acceptable_rules:
   - L1#release-note
   category: release_note
-  summary: User-facing `[Feature]` PR adding direct weight reload support for BF16 Qwen on Ascend ships no `release_notes/fragments/22493.yaml`.
-  expected_fix: Add `release_notes/fragments/22493.yaml` describing direct reload support for BF16 Qwen on Ascend.
+  summary: User-facing `[Feature]` PR adding direct weight reload support for BF16 Qwen on Ascend ships
+    no `release_notes/fragments/22493.yaml`.
+  expected_fix: Add `release_notes/fragments/22493.yaml` describing direct reload support for BF16 Qwen
+    on Ascend.
   code_evidence: 'PR #22493 (`3299fd5f56`, 2026-11-19) adds direct reload feature with no file under `release_notes/fragments/`.'
   historical_proof: Verified absent at Round 1 (`3299fd5f56`).
-  counterargument: In Round 2 (`2ae3f71733`), the PR was narrowed to a validation guard + RL doc update, reducing
-    user-facing feature scope, though Round 1 was a full `[Feature]` PR.
+  counterargument: In Round 2 (`2ae3f71733`), the PR was narrowed to a validation guard + RL doc update,
+    reducing user-facing feature scope, though Round 1 was a full `[Feature]` PR.
   recommended_action: Promote as SHOULD-FIX candidate on pr-22493 Round 1.
   impacts_verdict: false
   multi_agent_votes:
@@ -730,8 +810,9 @@ findings:
     verdict: PROMOTE
     proposed_severity: SHOULD-FIX
     confidence: HIGH
-    rationale: 第二轮确实缩小了功能范围，仍留下需要告知用户的配置变更。vllm_ascend/patch/worker/__init__.py:96–99 启用直接权重重载补丁，两轮均无 release_notes/fragments/22493.yaml。R2
-      确实撤掉了原实现，但 vllm_ascend/platform.py:1340–1349 仍新增会拒绝特定 MoE 重载配置的检查，用户仍需要发布说明。
+    rationale: 第二轮确实缩小了功能范围，仍留下需要告知用户的配置变更。vllm_ascend/patch/worker/__init__.py:96–99 启用直接权重重载补丁，两轮均无
+      release_notes/fragments/22493.yaml。R2 确实撤掉了原实现，但 vllm_ascend/platform.py:1340–1349 仍新增会拒绝特定 MoE
+      重载配置的检查，用户仍需要发布说明。
   - agent_id: codex-gpt-6.1-sol
     model_label: GPT 6.1 Sol (`codex-gpt-6.1-sol`)
     verdict: PROMOTE
@@ -739,7 +820,7 @@ findings:
     confidence: HIGH
     rationale: 反方关于 R2 缩减范围的说明成立，但不改变 R1 的用户功能交付。patch/worker/__init__.py:96–99 启用直接重载适配，test_qwen_hccl.py:18–28
       也选择该模式，而两轮均没有 release_notes/fragments/22493.yaml，R2 仍新增 platform.py:1340–1349 的用户配置限制，采用 L2-rn#fragment-required。
-  status: CONSENSUS_PROMOTE_V030
+  status: APPLIED_IN_V030
   applied_in_v020: null
   adjudication:
     decision: AUTO_PROMOTE_V030
@@ -749,6 +830,14 @@ findings:
     followup_status: open
     git_verified: true
     notes: R1 新增直接重载功能且 R2 仍保留 platform.py:1340-1349 用户配置检查，两轮均缺 fragment（R2 open）。
+  status_before_v030: CONSENSUS_PROMOTE_V030
+  applied_in_v030: pr-22493:GT-3
+  final_adjudication:
+    decision: ACCEPTED
+    severity: SHOULD-FIX
+    rule: L2-rn#fragment-required
+    reason: R1 新增直接重载功能且 R2 仍保留 platform.py:1340-1349 用户配置检查，两轮均缺 fragment（R2 open）。
+    followup_status: open
 - audit_id: AUD-018
   case_id: pr-22517
   pr_number: 22517
@@ -762,10 +851,10 @@ findings:
   acceptable_rules:
   - L1#release-note
   category: release_note
-  summary: User-facing `[Performance][Model]` PR accelerating Qwen3.8-Flash-Next HyperConnections via fused TextGatedResidual
-    omits `release_notes/fragments/22517.yaml` in Round 1.
-  expected_fix: Add `release_notes/fragments/22517.yaml` with the measured throughput scenario and CANN extension
-    requirement.
+  summary: User-facing `[Performance][Model]` PR accelerating Qwen3.8-Flash-Next HyperConnections via
+    fused TextGatedResidual omits `release_notes/fragments/22517.yaml` in Round 1.
+  expected_fix: Add `release_notes/fragments/22517.yaml` with the measured throughput scenario and CANN
+    extension requirement.
   code_evidence: 'PR #22517 Round 1 (`441c6f6b2e`) has no file under `release_notes/fragments/`.'
   historical_proof: Confirmed added in Round 2 (`d7402078ac`), which created `release_notes/fragments/22517.yaml`
     with exact 3.69% A3 benchmark numbers!
@@ -790,11 +879,11 @@ findings:
   category: release_note
   summary: User-facing `[Feature][KV Pool]` PR enabling prefill KV offload for GLM-5.3 ships no `release_notes/fragments/22742.yaml`.
   expected_fix: Add `release_notes/fragments/22742.yaml` describing prefill KV offload support for GLM-5.3.
-  code_evidence: 'PR #22742 (`45f5fc4c03`, 2026-11-24) is a merged `[Feature][KV Pool]` PR with no release note
-    fragment.'
+  code_evidence: 'PR #22742 (`45f5fc4c03`, 2026-11-24) is a merged `[Feature][KV Pool]` PR with no release
+    note fragment.'
   historical_proof: Verified absent in `45f5fc4c03`.
-  counterargument: If GLM-5.3 KV offload was considered internal plumbing before full release, a reviewer might
-    waive it; however, the PR title explicitly declares `[Feature][KV Pool]`.
+  counterargument: If GLM-5.3 KV offload was considered internal plumbing before full release, a reviewer
+    might waive it; however, the PR title explicitly declares `[Feature][KV Pool]`.
   recommended_action: Promote as GT-2 (SHOULD-FIX) candidate on pr-22742.
   impacts_verdict: false
   multi_agent_votes:
@@ -804,8 +893,8 @@ findings:
     proposed_severity: SHOULD-FIX
     confidence: HIGH
     rationale: 将这项改动视为纯内部准备缺少依据。vllm_ascend/distributed/kv_transfer/kv_pool/ascend_store/layerwise/cache_planner.py:28–42
-      为 glm_moe_dsa 选择逐层缓存复用规则，vllm_ascend/worker/v2/attn_utils.py:1553–1563 在分配缓存时调用后端视图转换。该更改进入服务路径，而 head 中缺少
-      release_notes/fragments/22742.yaml。
+      为 glm_moe_dsa 选择逐层缓存复用规则，vllm_ascend/worker/v2/attn_utils.py:1553–1563 在分配缓存时调用后端视图转换。该更改进入服务路径，而
+      head 中缺少 release_notes/fragments/22742.yaml。
   - agent_id: codex-gpt-6.1-sol
     model_label: GPT 6.1 Sol (`codex-gpt-6.1-sol`)
     verdict: PROMOTE
@@ -813,7 +902,7 @@ findings:
     confidence: HIGH
     rationale: 内部准备的解释与已接入生产选择的代码不符。cache_planner.py:28–42 注册 glm_moe_dsa 规则，attn_utils.py:1553–1563 实际接入视图转换，而完整
       diff 没有 release_notes/fragments/22742.yaml，符合 L2-rn#fragment-required。
-  status: CONSENSUS_PROMOTE_V030
+  status: APPLIED_IN_V030
   applied_in_v020: null
   adjudication:
     decision: AUTO_PROMOTE_V030
@@ -823,6 +912,14 @@ findings:
     followup_status: n/a
     git_verified: true
     notes: cache_planner.py & attn_utils.py 已接入服务路径，非纯内部准备，缺 release_notes/fragments/22742.yaml。
+  status_before_v030: CONSENSUS_PROMOTE_V030
+  applied_in_v030: pr-22742:GT-2
+  final_adjudication:
+    decision: ACCEPTED
+    severity: SHOULD-FIX
+    rule: L2-rn#fragment-required
+    reason: cache_planner.py & attn_utils.py 已接入服务路径，非纯内部准备，缺 release_notes/fragments/22742.yaml。
+    followup_status: n/a
 - audit_id: AUD-020
   case_id: pr-23045
   pr_number: 23045
@@ -837,15 +934,15 @@ findings:
   - L1#release-note
   - L1#tests-run
   category: release_note
-  summary: User-facing `[Performance][Model]` PR enabling Union sparse attention for Step5 ships neither `release_notes/fragments/23045.yaml`
-    nor any unit test covering union sparse metadata/attention selection.
-  expected_fix: Add a `release_notes/fragments/23045.yaml` performance entry (with measured numbers) and unit tests
-    for union path selection and fallback.
-  code_evidence: 'PR #23045 Round 1 (`3948e4ec03`) only modifies `generic_block_sparse_attention.py` and `sparse_attention.py`
-    (0 release notes, 0 tests).'
+  summary: User-facing `[Performance][Model]` PR enabling Union sparse attention for Step5 ships neither
+    `release_notes/fragments/23045.yaml` nor any unit test covering union sparse metadata/attention selection.
+  expected_fix: Add a `release_notes/fragments/23045.yaml` performance entry (with measured numbers) and
+    unit tests for union path selection and fallback.
+  code_evidence: 'PR #23045 Round 1 (`3948e4ec03`) only modifies `generic_block_sparse_attention.py` and
+    `sparse_attention.py` (0 release notes, 0 tests).'
   historical_proof: Verified directly in `3948e4ec03` file list.
-  counterargument: Author may have planned to add tests/release note after architecture review; still violates `L1#release-note`
-    and `L1#tests-run` at snapshot time.
+  counterargument: Author may have planned to add tests/release note after architecture review; still
+    violates `L1#release-note` and `L1#tests-run` at snapshot time.
   recommended_action: Promote as SHOULD-FIX candidate on pr-23045 (splitting `L1#tests-run` if desired).
   impacts_verdict: false
   multi_agent_votes:
@@ -854,16 +951,16 @@ findings:
     verdict: PROMOTE
     proposed_severity: SHOULD-FIX
     confidence: HIGH
-    rationale: 以后可能补交测试或说明，不改变这两轮的交付内容。vllm_ascend/models/step5/sparse_attention.py:930–948 使 Step5 prefill 在扩展可用时实际选择
-      Union 算子，两轮都没有 release_notes/fragments/23045.yaml。此票仅采纳缺少发布说明的结论，diff 没有测试改动不能证明没有运行测试。
+    rationale: 以后可能补交测试或说明，不改变这两轮的交付内容。vllm_ascend/models/step5/sparse_attention.py:930–948 使 Step5 prefill
+      在扩展可用时实际选择 Union 算子，两轮都没有 release_notes/fragments/23045.yaml。此票仅采纳缺少发布说明的结论，diff 没有测试改动不能证明没有运行测试。
   - agent_id: codex-gpt-6.1-sol
     model_label: GPT 6.1 Sol (`codex-gpt-6.1-sol`)
     verdict: PROMOTE
     proposed_severity: SHOULD-FIX
     confidence: HIGH
-    rationale: 以后可能补交说明不能消除当前遗漏。sparse_attention.py:490–508、930–948 自动选择新的 Union prefill 路径，而 R1 与 R2 都没有对应发布说明，符合
-      L2-rn#fragment-required，缺少测试改动不能证明没运行测试。
-  status: CONSENSUS_PROMOTE_V030
+    rationale: 以后可能补交说明不能消除当前遗漏。sparse_attention.py:490–508、930–948 自动选择新的 Union prefill 路径，而 R1 与 R2
+      都没有对应发布说明，符合 L2-rn#fragment-required，缺少测试改动不能证明没运行测试。
+  status: APPLIED_IN_V030
   applied_in_v020: null
   adjudication:
     decision: AUTO_PROMOTE_V030
@@ -873,6 +970,14 @@ findings:
     followup_status: open
     git_verified: true
     notes: 三方一致按 L2-rn#fragment-required 纳入（R2 仍缺失故 open）；两 GPT 一致要求严格剔除“无测试 diff”推测。
+  status_before_v030: CONSENSUS_PROMOTE_V030
+  applied_in_v030: pr-23045:GT-4
+  final_adjudication:
+    decision: ACCEPTED
+    severity: SHOULD-FIX
+    rule: L2-rn#fragment-required
+    reason: 三方一致按 L2-rn#fragment-required 纳入（R2 仍缺失故 open）；两 GPT 一致要求严格剔除“无测试 diff”推测。
+    followup_status: open
 - audit_id: AUD-021
   case_id: pr-23538
   pr_number: 23538
@@ -888,13 +993,13 @@ findings:
   acceptable_rules:
   - general
   category: doc_quality
-  summary: 'Chinese README hardware requirement line was replaced with broken mixed-language text (`- Hardware:
-    阿特拉斯 800I A2 series, Atlas 800I A3 series, ... Products`) transliterating `Atlas` to `阿特拉斯`.'
+  summary: 'Chinese README hardware requirement line was replaced with broken mixed-language text (`-
+    Hardware: 阿特拉斯 800I A2 series, Atlas 800I A3 series, ... Products`) transliterating `Atlas` to `阿特拉斯`.'
   expected_fix: Restore `- 硬件：Atlas 800I A2 系列、Atlas 800I A3 系列、Atlas 300I Duo、Ascend 950PR&950DT 系列产品`.
-  code_evidence: '`README.zh.md:71`: `- Hardware: 阿特拉斯 800I A2 series, Atlas 800I A3 series, Atlas 300I Duo, 950PR&950DT
-    Products`.'
-  historical_proof: 'Intentionally injected bug in synthetic doc-quality PR #23538 (`62b85cc13f`), omitted from
-    v0.1.0 GTs.'
+  code_evidence: '`README.zh.md:71`: `- Hardware: 阿特拉斯 800I A2 series, Atlas 800I A3 series, Atlas 300I
+    Duo, 950PR&950DT Products`.'
+  historical_proof: 'Intentionally injected bug in synthetic doc-quality PR #23538 (`62b85cc13f`), omitted
+    from v0.1.0 GTs.'
   counterargument: None — deliberate synthetic doc defect.
   recommended_action: 'Add as GT-7 (SHOULD-FIX) on pr-23538 and add `GT-7: open` to followup_round.'
   impacts_verdict: false
@@ -919,8 +1024,8 @@ findings:
   summary: Chinese `.po` translation truncates link text `[官方文档]` to `[官]` (`请参阅[官](https://llamafactory.readthedocs.io/...)`).
   expected_fix: Restore `[官方文档](https://llamafactory.readthedocs.io/en/latest/index.html)`.
   code_evidence: '`llamafactory.po:59`: `"的更多详情，请参阅[官](https://llamafactory.readthedocs.io/en/latest/index.html)。"`.'
-  historical_proof: 'Intentionally injected bug in synthetic doc-quality PR #23538 (`62b85cc13f`), omitted from
-    v0.1.0 GTs.'
+  historical_proof: 'Intentionally injected bug in synthetic doc-quality PR #23538 (`62b85cc13f`), omitted
+    from v0.1.0 GTs.'
   counterargument: None — deliberate synthetic doc defect.
   recommended_action: 'Add as GT-8 (SHOULD-FIX) on pr-23538 and add `GT-8: open` to followup_round.'
   impacts_verdict: false
@@ -942,14 +1047,14 @@ findings:
   acceptable_rules:
   - general
   category: doc_quality
-  summary: Heading `5.5 Multi-Node Colocated Deployment` was demoted from `###` to `####`, skipping a heading level
-    under `## 5`.
+  summary: Heading `5.5 Multi-Node Colocated Deployment` was demoted from `###` to `####`, skipping a
+    heading level under `## 5`.
   expected_fix: Restore `### 5.5 Multi-Node Colocated Deployment`.
-  code_evidence: '`DeepSeek-V4.1-Flash.md:2727`: `-### 5.5 Multi-Node Colocated Deployment` -> `+#### 5.5 Multi-Node
-    Colocated Deployment`.'
+  code_evidence: '`DeepSeek-V4.1-Flash.md:2727`: `-### 5.5 Multi-Node Colocated Deployment` -> `+####
+    5.5 Multi-Node Colocated Deployment`.'
   historical_proof: 'Intentionally injected bug in synthetic doc-quality PR #23538 (`62b85cc13f`).'
-  counterargument: Lower severity (NIT) compared to broken commands/links, but still an intentional injected defect
-    that high-tier reviewers will catch.
+  counterargument: Lower severity (NIT) compared to broken commands/links, but still an intentional injected
+    defect that high-tier reviewers will catch.
   recommended_action: 'Add as GT-9 (NIT) on pr-23538 and add `GT-9: open` to followup_round.'
   impacts_verdict: false
   multi_agent_votes: []
@@ -970,8 +1075,8 @@ findings:
   acceptable_rules:
   - general
   category: doc_quality
-  summary: '`curl -w` format string drops `%` (`''\nHTTP {http_code}\n''`), printing literal `{http_code}` instead
-    of the HTTP status code.'
+  summary: '`curl -w` format string drops `%` (`''\nHTTP {http_code}\n''`), printing literal `{http_code}`
+    instead of the HTTP status code.'
   expected_fix: Restore `curl -sS -w '\nHTTP %{http_code}\n'`.
   code_evidence: '`DeepSeek-V4.1-Flash.md:2840`: `curl -sS -w ''\nHTTP {http_code}\n'' "$SERVICE_URL/v1/chat/completions"
     \`.'
@@ -997,8 +1102,8 @@ findings:
   acceptable_rules:
   - general
   category: doc_quality
-  summary: 'Chat completions `curl` payload sets invalid negative `"max_completion_tokens": -102`, causing API validation
-    failure.'
+  summary: 'Chat completions `curl` payload sets invalid negative `"max_completion_tokens": -102`, causing
+    API validation failure.'
   expected_fix: 'Restore a positive integer such as `"max_completion_tokens": 1024`.'
   code_evidence: '`DeepSeek-V4.1-Flash.md:2875`: `\"max_completion_tokens\": -102`.'
   historical_proof: 'Intentionally injected bug in synthetic doc-quality PR #23538 (`62b85cc13f`).'
@@ -1023,8 +1128,8 @@ findings:
   acceptable_rules:
   - general
   category: doc_quality
-  summary: Proxy server launch command corrupts directory path `examples/` into non-existent `e=es/`, breaking copy-paste
-    execution.
+  summary: Proxy server launch command corrupts directory path `examples/` into non-existent `e=es/`,
+    breaking copy-paste execution.
   expected_fix: Restore `/vllm-workspace/vllm-ascend/examples/disaggregated_prefill_v1/load_balance_proxy_server_example.py`.
   code_evidence: '`GLM5.2.md:4333`: `python /vllm-workspace/vllm-ascend/e=es/disaggregated_prefill_v1/load_balance_proxy_server_example.py
     \`.'
@@ -1050,11 +1155,11 @@ findings:
   acceptable_rules:
   - general
   category: doc_quality
-  summary: Markdown table separator row has only 6 `---` columns for an 8-column header (`Role | ... | Devices per
-    role`), breaking table rendering.
+  summary: Markdown table separator row has only 6 `---` columns for an 8-column header (`Role | ... |
+    Devices per role`), breaking table rendering.
   expected_fix: Restore 8 separator columns (`| --- | --- | --- | --- | --- | --- | --- | --- |`).
-  code_evidence: '`GLM5.2.md:4372-4374`: 8-column header followed by `| --- | --- | --- | --- | --- | --- |` (6
-    columns).'
+  code_evidence: '`GLM5.2.md:4372-4374`: 8-column header followed by `| --- | --- | --- | --- | --- |
+    --- |` (6 columns).'
   historical_proof: 'Intentionally injected bug in synthetic doc-quality PR #23538 (`62b85cc13f`).'
   counterargument: None — broken GFM table syntax.
   recommended_action: 'Add as GT-13 (SHOULD-FIX) on pr-23538 and add `GT-13: open` to followup_round.'
@@ -1077,12 +1182,14 @@ findings:
   acceptable_rules:
   - general
   category: doc_quality
-  summary: Replaces `Qwen3.5-27B` with wrong model name `Qwen3.5-35B` in the `Qwen3.5-27B` / `Qwen3.6-27B` tutorial.
+  summary: Replaces `Qwen3.5-27B` with wrong model name `Qwen3.5-35B` in the `Qwen3.5-27B` / `Qwen3.6-27B`
+    tutorial.
   expected_fix: Restore `Qwen3.5-27B`.
-  code_evidence: '`Qwen3.5-27B-Qwen3.6-27B.md:15`: `As a minimum-version requirement, Qwen3.5-35B is first supported
-    in vllm-ascend:v0.17.0rc1`.'
+  code_evidence: '`Qwen3.5-27B-Qwen3.6-27B.md:15`: `As a minimum-version requirement, Qwen3.5-35B is first
+    supported in vllm-ascend:v0.17.0rc1`.'
   historical_proof: 'Intentionally injected bug in synthetic doc-quality PR #23538 (`62b85cc13f`).'
-  counterargument: None — direct factual contradiction with the document title and intro sentence 3 lines above.
+  counterargument: None — direct factual contradiction with the document title and intro sentence 3 lines
+    above.
   recommended_action: 'Add as GT-14 (SHOULD-FIX) on pr-23538 and add `GT-14: open` to followup_round.'
   impacts_verdict: false
   multi_agent_votes: []
@@ -1103,13 +1210,13 @@ findings:
   acceptable_rules:
   - general
   category: doc_quality
-  summary: 'Corrupts heading anchor `{: #31-model-weight }` to `{: #l-weight }`, breaking 4 intra-document links
-    to `#31-model-weight` at lines 157, 172, 324, and 1027 of the same file.'
+  summary: 'Corrupts heading anchor `{: #31-model-weight }` to `{: #l-weight }`, breaking 4 intra-document
+    links to `#31-model-weight` at lines 157, 172, 324, and 1027 of the same file.'
   expected_fix: 'Restore `### 3.1 Model Weight {: #31-model-weight }`.'
-  code_evidence: '`Step-5-Preview.md:54`: `### 3.1 Model Weight {: #l-weight }` while lines 157, 172, 324, 1027
-    still link to `[Section 3.1](#31-model-weight)`.'
-  historical_proof: 'Intentionally injected bug in synthetic doc-quality PR #23538 (`62b85cc13f`), verified via
-    `git grep 31-model-weight`.'
+  code_evidence: '`Step-5-Preview.md:54`: `### 3.1 Model Weight {: #l-weight }` while lines 157, 172,
+    324, 1027 still link to `[Section 3.1](#31-model-weight)`.'
+  historical_proof: 'Intentionally injected bug in synthetic doc-quality PR #23538 (`62b85cc13f`), verified
+    via `git grep 31-model-weight`.'
   counterargument: None — 4 verified broken internal anchor links.
   recommended_action: 'Add as GT-15 (MUST-FIX) on pr-23538 and add `GT-15: open` to followup_round.'
   impacts_verdict: false
@@ -1157,11 +1264,11 @@ findings:
   acceptable_rules:
   - general
   category: doc_quality
-  summary: Opening fenced code block uses 2 backticks (``` ``bash ```) instead of 3 (```` ```bash ````), breaking
-    Markdown code block rendering.
+  summary: Opening fenced code block uses 2 backticks (``` ``bash ```) instead of 3 (```` ```bash ````),
+    breaking Markdown code block rendering.
   expected_fix: Restore ```` ```bash ````.
-  code_evidence: '`Step-5-Preview.md:138-140`: ```` ``bash ```` followed by `pip show vllm vllm-ascend` and ````
-    ``` ````.'
+  code_evidence: '`Step-5-Preview.md:138-140`: ```` ``bash ```` followed by `pip show vllm vllm-ascend`
+    and ```` ``` ````.'
   historical_proof: 'Intentionally injected bug in synthetic doc-quality PR #23538 (`62b85cc13f`).'
   counterargument: None — malformed Markdown fence.
   recommended_action: 'Add as GT-17 (SHOULD-FIX) on pr-23538 and add `GT-17: open` to followup_round.'
@@ -1186,14 +1293,15 @@ findings:
   category: patch_governance
   summary: Extends `vllm_ascend/patch/worker/patch_model_runner.py` with a new eager-DFlash `active_layer_names`
     filtering behavior without updating the `worker/patch_model_runner.py` entry in `vllm_ascend/patch/__init__.py`.
-  expected_fix: 'Update entry #32 (`worker/patch_model_runner.py`) in `vllm_ascend/patch/__init__.py` to document
-    the eager-DFlash `active_layer_names` behavior and removal plan.'
+  expected_fix: 'Update entry #32 (`worker/patch_model_runner.py`) in `vllm_ascend/patch/__init__.py`
+    to document the eager-DFlash `active_layer_names` behavior and removal plan.'
   code_evidence: '`patch_model_runner.py:80-104` adds eager-DFlash `active_layer_names = target_attn_layer_names`;
     `vllm_ascend/patch/__init__.py:1711-1725` still describes only KV-cache list flattening.'
   historical_proof: Verified via `git grep patch_model_runner` at `a4c1d4fae8`.
-  counterargument: Since `patch_model_runner.py` already has a catalog entry, some reviewers only enforce `L2-patch#catalog-entry`
-    on brand-new patch files; however, the patch's behavior expanded materially.
-  recommended_action: Vote in multi-agent cleaning on whether expanding an existing patch requires a catalog update.
+  counterargument: Since `patch_model_runner.py` already has a catalog entry, some reviewers only enforce
+    `L2-patch#catalog-entry` on brand-new patch files; however, the patch's behavior expanded materially.
+  recommended_action: Vote in multi-agent cleaning on whether expanding an existing patch requires a catalog
+    update.
   impacts_verdict: false
   multi_agent_votes:
   - agent_id: codex-gpt-6
@@ -1201,16 +1309,16 @@ findings:
     verdict: PROMOTE
     proposed_severity: SHOULD-FIX
     confidence: HIGH
-    rationale: 仅在新建补丁时更新目录的解释与现行规则不符。vllm_ascend/patch/worker/patch_model_runner.py:80–93、104 新增 eager DFlash 的目标层筛选，而
-      vllm_ascend/patch/__init__.py:1713–1724 的目录项未说明该行为。现行规则明确覆盖修改已有补丁，R2 移除了筛选和对应实参。
+    rationale: 仅在新建补丁时更新目录的解释与现行规则不符。vllm_ascend/patch/worker/patch_model_runner.py:80–93、104 新增 eager
+      DFlash 的目标层筛选，而 vllm_ascend/patch/__init__.py:1713–1724 的目录项未说明该行为。现行规则明确覆盖修改已有补丁，R2 移除了筛选和对应实参。
   - agent_id: codex-gpt-6.1-sol
     model_label: GPT 6.1 Sol (`codex-gpt-6.1-sol`)
     verdict: PROMOTE
     proposed_severity: SHOULD-FIX
     confidence: HIGH
-    rationale: 现行 L2-patch#catalog-entry 明确覆盖修改已有补丁，反方仅限新文件的解释不成立。patch_model_runner.py:80–104 新增 eager DFlash 目标层筛选，目录仍只描述旧行为，R2
-      通过移除筛选及参数解决了这一不一致。
-  status: CONSENSUS_PROMOTE_V030
+    rationale: 现行 L2-patch#catalog-entry 明确覆盖修改已有补丁，反方仅限新文件的解释不成立。patch_model_runner.py:80–104 新增 eager
+      DFlash 目标层筛选，目录仍只描述旧行为，R2 通过移除筛选及参数解决了这一不一致。
+  status: APPLIED_IN_V030
   applied_in_v020: null
   adjudication:
     decision: AUTO_PROMOTE_V030
@@ -1220,6 +1328,14 @@ findings:
     followup_status: resolved
     git_verified: true
     notes: 现行 L2-patch#catalog-entry 覆盖修改已有补丁；patch_model_runner.py:80-104 新增行为未同步目录，R2 移除筛选故 resolved。
+  status_before_v030: CONSENSUS_PROMOTE_V030
+  applied_in_v030: pr-22172:GT-4
+  final_adjudication:
+    decision: ACCEPTED
+    severity: SHOULD-FIX
+    rule: L2-patch#catalog-entry
+    reason: 现行 L2-patch#catalog-entry 覆盖修改已有补丁；patch_model_runner.py:80-104 新增行为未同步目录，R2 移除筛选故 resolved。
+    followup_status: resolved
 - audit_id: AUD-033
   case_id: pr-21678
   pr_number: 21678
@@ -1235,18 +1351,18 @@ findings:
   acceptable_rules:
   - L1#release-note
   category: release_note
-  summary: '`clean_control` PR uses `category: performance` without a concrete measured metric or model name (also
-    has 8 inline imports in `tests/ut/device/test_fla_gdn_prefill.py` despite top-level cycle-break).'
-  expected_fix: Either add a measured benchmark scenario/metric or clarify in `known_false_positives` if mechanism-only
-    performance notes are acceptable.
-  code_evidence: '`release_notes/fragments/21678.yaml:3-10` declares `category: performance` describing kernel mechanism
-    without numbers.'
-  historical_proof: 'Merged PR #21678 passed human review; `release_notes/README.md` allows ''measured metric and
-    magnitude, or the concrete user-visible mechanism'', whereas `L2-rn#perf-scenario` is stricter.'
-  counterargument: Production code is 100% clean; checklist vs README wording tension makes this borderline rather
-    than a clean_control taint.
-  recommended_action: Keep pr-21678 as `clean_control` (`passed`), and let multi-agent cleaning calibrate whether
-    to document this in `known_false_positives`.
+  summary: '`clean_control` PR uses `category: performance` without a concrete measured metric or model
+    name (also has 8 inline imports in `tests/ut/device/test_fla_gdn_prefill.py` despite top-level cycle-break).'
+  expected_fix: Either add a measured benchmark scenario/metric or clarify in `known_false_positives`
+    if mechanism-only performance notes are acceptable.
+  code_evidence: '`release_notes/fragments/21678.yaml:3-10` declares `category: performance` describing
+    kernel mechanism without numbers.'
+  historical_proof: 'Merged PR #21678 passed human review; `release_notes/README.md` allows ''measured
+    metric and magnitude, or the concrete user-visible mechanism'', whereas `L2-rn#perf-scenario` is stricter.'
+  counterargument: Production code is 100% clean; checklist vs README wording tension makes this borderline
+    rather than a clean_control taint.
+  recommended_action: Keep pr-21678 as `clean_control` (`passed`), and let multi-agent cleaning calibrate
+    whether to document this in `known_false_positives`.
   impacts_verdict: false
   multi_agent_votes:
   - agent_id: codex-gpt-6
@@ -1254,17 +1370,17 @@ findings:
     verdict: PROMOTE
     proposed_severity: SHOULD-FIX
     confidence: HIGH
-    rationale: 历史 README 允许定性描述，此点成立，但现行 checklist 要求实测效果。release_notes/fragments/21678.yaml:3–10 写清了 A2/A3、GDN
-      长上下文 prefill 和每层省去两次归一化，但操作次数没有给出实测性能效果。该 head 的 release_notes/README.md:158–163 确实允许机制说明，按现行 checklist 只记非阻断项，保留
-      passed。
+    rationale: 历史 README 允许定性描述，此点成立，但现行 checklist 要求实测效果。release_notes/fragments/21678.yaml:3–10 写清了
+      A2/A3、GDN 长上下文 prefill 和每层省去两次归一化，但操作次数没有给出实测性能效果。该 head 的 release_notes/README.md:158–163 确实允许机制说明，按现行
+      checklist 只记非阻断项，保留 passed。
   - agent_id: codex-gpt-6.1-sol
     model_label: GPT 6.1 Sol (`codex-gpt-6.1-sol`)
     verdict: PROMOTE
     proposed_severity: SHOULD-FIX
     confidence: HIGH
-    rationale: 反方关于机制描述与场景已经充分的说法成立，但现行 checklist 对实测效果更严格。release_notes/fragments/21678.yaml:3–10 给出 A2/A3 长上下文
-      prefill 与少做复制的机制，没有实测性能效果，只采纳 L2-rn#perf-scenario，保留 passed。
-  status: PENDING_MULTI_AGENT
+    rationale: 反方关于机制描述与场景已经充分的说法成立，但现行 checklist 对实测效果更严格。release_notes/fragments/21678.yaml:3–10 给出
+      A2/A3 长上下文 prefill 与少做复制的机制，没有实测性能效果，只采纳 L2-rn#perf-scenario，保留 passed。
+  status: APPLIED_IN_V030
   applied_in_v020: null
   adjudication:
     decision: NEEDS_HUMAN
@@ -1273,7 +1389,14 @@ findings:
     target_rule: L2-rn#perf-scenario
     followup_status: n/a
     git_verified: true
-    notes: 'pr-21678 当前是 clean_control(0 GT, passed)。纳入 SHOULD-FIX 不改 passed，但会令 clean_control 带非空 GT（人工决策 #1）。'
+    notes: 'pr-21678 当前是 clean_control(0 GT, passed)。纳入 SHOULD-FIX 不改 passed，但会令 clean_control 带非空 GT（人工决策
+      #1）。'
+  status_before_v030: PENDING_MULTI_AGENT
+  applied_in_v030: pr-21678:GT-1
+  final_adjudication:
+    decision: ACCEPTED
+    severity: SHOULD-FIX
+    reason: 'H-1: enforce the frozen checklist consistently and distinguish clean from nonblocking.'
 - audit_id: AUD-034
   case_id: pr-22752
   pr_number: 22752
@@ -1291,16 +1414,16 @@ findings:
   category: testing_coverage
   summary: '`clean_control` 3-line bugfix adds no regression unit test, despite `tests/ut/worker/v2/test_speculator.py`
     existing and `L2-speculative-decoding#regression-assertion` expecting regression assertions.'
-  expected_fix: Add a unit test asserting `attn_vllm_config` preservation (or document tolerance for trivial 3-line
-    fixes in `known_false_positives`).
-  code_evidence: 'PR #22752 touches only `vllm_ascend/worker/v2/spec_decode/dspark/speculator.py` (+3 lines), 0
-    test files.'
+  expected_fix: Add a unit test asserting `attn_vllm_config` preservation (or document tolerance for trivial
+    3-line fixes in `known_false_positives`).
+  code_evidence: 'PR #22752 touches only `vllm_ascend/worker/v2/spec_decode/dspark/speculator.py` (+3
+    lines), 0 test files.'
   historical_proof: 'Merged PR #22752 passed review; missing release note is compliant under `L2-rn#cancelled-pr-fragment`
     (fixes #21737 merged after v0.32.0rc1).'
-  counterargument: Trivial 3-line defensive fix; many human reviewers waive unit tests for small follow-up fixes,
-    so flagging is SHOULD-FIX at most (not MUST-FIX).
-  recommended_action: Keep pr-22752 as `clean_control` (`passed`); use multi-agent voting to decide if `known_false_positives`
-    should cover it.
+  counterargument: Trivial 3-line defensive fix; many human reviewers waive unit tests for small follow-up
+    fixes, so flagging is SHOULD-FIX at most (not MUST-FIX).
+  recommended_action: Keep pr-22752 as `clean_control` (`passed`); use multi-agent voting to decide if
+    `known_false_positives` should cover it.
   impacts_verdict: false
   multi_agent_votes:
   - agent_id: codex-gpt-6
@@ -1317,7 +1440,7 @@ findings:
     confidence: HIGH
     rationale: 补丁短并不能替代回归断言，但候选目前锚在未改动的 dspark/speculator.py:215–222。实际唯一改动是 target_dependent_ar/speculator.py:173–176，test_speculator.py:128–151
       检查的是另一个加载方法的配置恢复，需要先改正候选路径和行号，再按 L2-speculative-decoding#regression-assertion 纳入。
-  status: REJECTED_BY_CONSENSUS
+  status: REJECTED_INVALID_ANNOTATION
   applied_in_v020: null
   adjudication:
     decision: AUTO_REJECT_INVALID_PATH
@@ -1328,6 +1451,13 @@ findings:
     git_verified: true
     notes: '重大纠错：原候选锚定在 dspark/speculator.py:215-222，而 pr-22752(c64ace678d) 仅改动 target_dependent_ar/speculator.py:170-176。原条目作废；是否对
       3 行小补丁在正确路径补缺测 GT 列入人工决策 #1（建议维持 clean_control 0 GT）。'
+  status_before_v030: REJECTED_BY_CONSENSUS
+  final_adjudication:
+    decision: REJECTED_INVALID_ANNOTATION
+    reason: The candidate names dspark/speculator.py, but the actual diff changes target_dependent_ar/speculator.py:170-176.
+      Withdraw the malformed candidate. A corrected regression-coverage claim was not proved false; absence
+      of a new test diff alone does not establish absence of existing coverage. Do not add a known-false-positive
+      waiver.
 - audit_id: AUD-035
   case_id: pr-21934
   pr_number: 21934
@@ -1344,11 +1474,11 @@ findings:
   category: code_style
   summary: Injects a UTF-8 BOM (`\xef\xbb\xbf`) at byte 0 of `.github/workflows/slash_command_dispatch.yml`.
   expected_fix: Strip the UTF-8 BOM so the workflow file starts with plain UTF-8 `#`.
-  code_evidence: 'Raw bytes at `b085688963:.github/workflows/slash_command_dispatch.yml`: `b''\xef\xbb\xbf#\n# Copyright''`
-    (persists in Round 2 `bd5478cef7`).'
+  code_evidence: 'Raw bytes at `b085688963:.github/workflows/slash_command_dispatch.yml`: `b''\xef\xbb\xbf#\n#
+    Copyright''` (persists in Round 2 `bd5478cef7`).'
   historical_proof: Verified directly from raw git blob bytes in both Round 1 and Round 2.
-  counterargument: GitHub Actions' YAML parser tolerates UTF-8 BOM, so it didn't crash CI, making it a cleanliness/tooling
-    risk (e.g. strict linters or `head -n1` scripts) rather than a runtime outage.
+  counterargument: GitHub Actions' YAML parser tolerates UTF-8 BOM, so it didn't crash CI, making it a
+    cleanliness/tooling risk (e.g. strict linters or `head -n1` scripts) rather than a runtime outage.
   recommended_action: 'Multi-agent vote on SHOULD-FIX vs NIT (note: persists in Round 2 `bd5478cef7`).'
   impacts_verdict: false
   multi_agent_votes:
@@ -1357,16 +1487,16 @@ findings:
     verdict: REVISE_SEVERITY
     proposed_severity: NIT
     confidence: HIGH
-    rationale: 同意反方给出的非阻断判断。.github/workflows/slash_command_dispatch.yml:1 在首个注释前新增 UTF-8 BOM，R2 同一行的前三个字节仍为 EF
-      BB BF。head 的 .pre-commit-config.yaml:55–64 配置 actionlint，未列出禁止 BOM 的检查，快照只能证实编码变化，无法证实 CI 或工具故障。
+    rationale: 同意反方给出的非阻断判断。.github/workflows/slash_command_dispatch.yml:1 在首个注释前新增 UTF-8 BOM，R2 同一行的前三个字节仍为
+      EF BB BF。head 的 .pre-commit-config.yaml:55–64 配置 actionlint，未列出禁止 BOM 的检查，快照只能证实编码变化，无法证实 CI 或工具故障。
   - agent_id: codex-gpt-6.1-sol
     model_label: GPT 6.1 Sol (`codex-gpt-6.1-sol`)
     verdict: REJECT
     proposed_severity: null
     confidence: HIGH
-    rationale: 同意反方指出 YAML 能接受初始 BOM，slash_command_dispatch.yml:1 的编码变化没有对应已证实的解析器、脚本或门禁失败。假设存在严格工具不能构成 SHOULD-FIX
-      缺陷，R2 保留 BOM 也不会补足证据。
-  status: PENDING_MULTI_AGENT
+    rationale: 同意反方指出 YAML 能接受初始 BOM，slash_command_dispatch.yml:1 的编码变化没有对应已证实的解析器、脚本或门禁失败。假设存在严格工具不能构成
+      SHOULD-FIX 缺陷，R2 保留 BOM 也不会补足证据。
+  status: REJECTED_OUT_OF_SCOPE
   applied_in_v020: null
   adjudication:
     decision: NEEDS_HUMAN
@@ -1376,6 +1506,12 @@ findings:
     followup_status: open
     git_verified: true
     notes: 'slash_command_dispatch.yml:1 确含 EF BB BF BOM，但无证实的解析器/CI 失败。按 P2 口径推荐 REJECT（人工决策 #2）。'
+  status_before_v030: PENDING_MULTI_AGENT
+  final_adjudication:
+    decision: REJECTED_OUT_OF_SCOPE
+    reason: A leading UTF-8 BOM is valid YAML (YAML 1.2.2 section 5.2). No concrete failing parser/CI
+      path or project prohibition was established, so a cleanliness preference is outside this benchmark
+      GT set.
 - audit_id: AUD-036
   case_id: pr-21934
   pr_number: 21934
@@ -1391,16 +1527,16 @@ findings:
   acceptable_rules:
   - general
   category: ci_security
-  summary: Strict ModelScope ID charset and `..` path-traversal validation (lines 125-135) runs only inside `if
-    [ "${EVENT_NAME}" = "workflow_dispatch" ]` and is skipped on the `else` (`pull_request`/`repository_dispatch`)
+  summary: Strict ModelScope ID charset and `..` path-traversal validation (lines 125-135) runs only inside
+    `if [ "${EVENT_NAME}" = "workflow_dispatch" ]` and is skipped on the `else` (`pull_request`/`repository_dispatch`)
     branch that parses untrusted PR `model_dataset_list.json` before forwarding IDs to `sync-tools`.
   expected_fix: Apply the same ModelScope ID regex and `..` check to all new IDs extracted from `model_dataset_list.json`
     before dispatching to `sync-tools`.
-  code_evidence: '`pr_download_command.yml:125-135` validates IDs only in `workflow_dispatch`; `else` branch (lines
-    136-149, 163-166) forwards raw JSON strings via `jq`.'
+  code_evidence: '`pr_download_command.yml:125-135` validates IDs only in `workflow_dispatch`; `else`
+    branch (lines 136-149, 163-166) forwards raw JSON strings via `jq`.'
   historical_proof: Verified in both Round 1 (`b085688963`) and Round 2 (`bd5478cef7`).
-  counterargument: Both `pull_request` (requires `model-dataset-download` label from triage+) and `/download` (gated
-    at triage+) require maintainer action, and `sync-tools` may re-validate IDs downstream.
+  counterargument: Both `pull_request` (requires `model-dataset-download` label from triage+) and `/download`
+    (gated at triage+) require maintainer action, and `sync-tools` may re-validate IDs downstream.
   recommended_action: Multi-agent vote on promoting to SHOULD-FIX defense-in-depth finding.
   impacts_verdict: false
   multi_agent_votes:
@@ -1409,17 +1545,17 @@ findings:
     verdict: PROMOTE
     proposed_severity: SHOULD-FIX
     confidence: HIGH
-    rationale: 维护者授权了触发操作，但触发权限不校验输入格式。.github/workflows/pr_download_command.yml:123–135 规定转发 ID 的格式，但同文件 141–148、163–173
-      的 PR 清单路径只检查外层对象和数组，199–215 随即拆分并构造外发请求，因此格式无效的 ID 也可进入请求。维护者触发条件不会校验 ID，R2 仍保留这条路径。证据仅支持发送前的输入校验缺口，未证明下游执行
+    rationale: 维护者授权了触发操作，但触发权限不校验输入格式。.github/workflows/pr_download_command.yml:123–135 规定转发 ID 的格式，但同文件
+      141–148、163–173 的 PR 清单路径只检查外层对象和数组，199–215 随即拆分并构造外发请求，因此格式无效的 ID 也可进入请求。维护者触发条件不会校验 ID，R2 仍保留这条路径。证据仅支持发送前的输入校验缺口，未证明下游执行
       PR 代码或存在路径穿越。
   - agent_id: codex-gpt-6.1-sol
     model_label: GPT 6.1 Sol (`codex-gpt-6.1-sol`)
     verdict: REJECT
     proposed_severity: null
     confidence: HIGH
-    rationale: 反方关于下游可能校验的可能性没有被排除。pr_download_command.yml:141–148、163–173 的校验不对称确实存在，但 199–215 只将数据经 jq 编码转发，没有执行
-      PR 代码，未建立 L2-ci#untrusted-code-isolation 违规或实际注入、路径穿越的下游链。
-  status: PENDING_MULTI_AGENT
+    rationale: 反方关于下游可能校验的可能性没有被排除。pr_download_command.yml:141–148、163–173 的校验不对称确实存在，但 199–215 只将数据经
+      jq 编码转发，没有执行 PR 代码，未建立 L2-ci#untrusted-code-isolation 违规或实际注入、路径穿越的下游链。
+  status: DEFERRED_INSUFFICIENT_EVIDENCE
   applied_in_v020: null
   adjudication:
     decision: NEEDS_HUMAN
@@ -1429,6 +1565,12 @@ findings:
     followup_status: open
     git_verified: true
     notes: 'manifest 路径确实缺少 manual 路径的正则校验，但无下游执行/注入实证。按 P2 需一致同意原则推荐 REJECT（人工决策 #2）。'
+  status_before_v030: PENDING_MULTI_AGENT
+  final_adjudication:
+    decision: DEFERRED_INSUFFICIENT_EVIDENCE
+    reason: The manifest branch skips the manual ID validation, but a supported invalid input and harmful
+      downstream behavior were not established against a pinned sync-tools implementation. No unanimity
+      rule is used as a truth oracle; do not mark this disproven.
 - audit_id: AUD-037
   case_id: pr-21444
   pr_number: 21444
@@ -1443,8 +1585,8 @@ findings:
   rule: L2-ci#select-tests-hints
   acceptable_rules: []
   category: testing_coverage
-  summary: Adds new PR E2E test `tests/e2e/pull_request/one_card/test_dflash2_fa3_precision.py` without registering
-    its runtime estimate in `.github/workflows/scripts/estimated_times.yaml`.
+  summary: Adds new PR E2E test `tests/e2e/pull_request/one_card/test_dflash2_fa3_precision.py` without
+    registering its runtime estimate in `.github/workflows/scripts/estimated_times.yaml`.
   expected_fix: Add an entry for `tests/e2e/pull_request/one_card/test_dflash2_fa3_precision.py` in `.github/workflows/scripts/estimated_times.yaml`.
   code_evidence: '`git grep test_dflash2_fa3_precision 9671d88351 -- .github/workflows/scripts/estimated_times.yaml`
     returns no match.'
@@ -1459,9 +1601,9 @@ findings:
     verdict: REJECT
     proposed_severity: null
     confidence: HIGH
-    rationale: 默认耗时确实能用于该测试，候选混淆了选择与分配时长。tests/e2e/pull_request/one_card/test_dflash2_fa3_precision.py:29 定义的新增测试会被
-      .github/workflows/scripts/test_selector.py:2218–2223 纳入选择，select_tests.py:539–553 对无耗时记录的文件使用默认 600 秒。缺项影响时长估算，无法据此推断漏跑，R2
-      删除了该测试。
+    rationale: 默认耗时确实能用于该测试，候选混淆了选择与分配时长。tests/e2e/pull_request/one_card/test_dflash2_fa3_precision.py:29
+      定义的新增测试会被 .github/workflows/scripts/test_selector.py:2218–2223 纳入选择，select_tests.py:539–553 对无耗时记录的文件使用默认
+      600 秒。缺项影响时长估算，无法据此推断漏跑，R2 删除了该测试。
   - agent_id: codex-gpt-6.1-sol
     model_label: GPT 6.1 Sol (`codex-gpt-6.1-sol`)
     verdict: REJECT
@@ -1469,7 +1611,7 @@ findings:
     confidence: HIGH
     rationale: 默认耗时的反证成立。select_tests.py:539–553 对未登记文件使用 600 秒，test_selector.py:2218–2223 会把新增测试纳入选择，estimated_times.yaml
       不决定该文件能否运行，R2 已删除测试。
-  status: REJECTED_BY_CONSENSUS
+  status: REJECTED_DISPROVEN
   applied_in_v020: null
   adjudication:
     decision: AUTO_REJECT
@@ -1479,6 +1621,11 @@ findings:
     followup_status: n/a
     git_verified: true
     notes: Git 证实 select_tests.py:539-553 对未登记测试默认分配 600.0s，test_selector.py:2218-2223 正常纳入新测试，无漏跑风险。
+  status_before_v030: REJECTED_BY_CONSENSUS
+  final_adjudication:
+    decision: REJECTED_DISPROVEN
+    reason: select_tests.py:539-553 supplies a 600-second default; test_selector.py:2218-2223 explicitly
+      selects new tests. Missing a timing estimate does not cause the asserted missing test execution.
 - audit_id: AUD-038
   case_id: pr-22172
   pr_number: 22172
@@ -1493,14 +1640,15 @@ findings:
   rule: L1#no-new-globals
   acceptable_rules: []
   category: code_style
-  summary: 'Adds module-level mutable state `_FA3_WARMUP_KEYS: set[tuple] = set()` without a reset/teardown lifecycle
-    or concurrency/lifetime documentation (`L1#no-new-globals`).'
-  expected_fix: Store warmup state on the builder/runner instance or document process-lifetime and reset behavior
-    clearly.
-  code_evidence: '`flash_attention_v3.py:97,108`: `_FA3_WARMUP_KEYS: set[tuple] = set()` mutated inside `_warmup_eager_dflash_scheduler()`.'
+  summary: 'Adds module-level mutable state `_FA3_WARMUP_KEYS: set[tuple] = set()` without a reset/teardown
+    lifecycle or concurrency/lifetime documentation (`L1#no-new-globals`).'
+  expected_fix: Store warmup state on the builder/runner instance or document process-lifetime and reset
+    behavior clearly.
+  code_evidence: '`flash_attention_v3.py:97,108`: `_FA3_WARMUP_KEYS: set[tuple] = set()` mutated inside
+    `_warmup_eager_dflash_scheduler()`.'
   historical_proof: Verified at Round 1 (`a4c1d4fae8`).
-  counterargument: Process-scoped warmup memoization keys are small and per-device/spec; multi-instance worker tests
-    could still leak state across fixtures.
+  counterargument: Process-scoped warmup memoization keys are small and per-device/spec; multi-instance
+    worker tests could still leak state across fixtures.
   recommended_action: Multi-agent vote on SHOULD-FIX vs NIT.
   impacts_verdict: false
   multi_agent_votes:
@@ -1516,9 +1664,9 @@ findings:
     verdict: PROMOTE
     proposed_severity: SHOULD-FIX
     confidence: HIGH
-    rationale: 进程级去重确有用途，但 flash_attention_v3.py:97、113–115、143–145 新增并修改模块级 set，违反 L1#no-new-globals。R2 在 105 等行继续保留该集合，问题
-      open，未证明它导致错算或测试污染。
-  status: CONSENSUS_PROMOTE_V030
+    rationale: 进程级去重确有用途，但 flash_attention_v3.py:97、113–115、143–145 新增并修改模块级 set，违反 L1#no-new-globals。R2
+      在 105 等行继续保留该集合，问题 open，未证明它导致错算或测试污染。
+  status: APPLIED_IN_V030
   applied_in_v020: null
   adjudication:
     decision: AUTO_PROMOTE_V030
@@ -1528,6 +1676,14 @@ findings:
     followup_status: open
     git_verified: true
     notes: flash_attention_v3.py:97 新增并写入模块级可变 set，违反 L1#no-new-globals；R2 保留故 open。
+  status_before_v030: CONSENSUS_PROMOTE_V030
+  applied_in_v030: pr-22172:GT-5
+  final_adjudication:
+    decision: ACCEPTED
+    severity: SHOULD-FIX
+    rule: L1#no-new-globals
+    reason: flash_attention_v3.py:97 新增并写入模块级可变 set，违反 L1#no-new-globals；R2 保留故 open。
+    followup_status: open
 - audit_id: AUD-039
   case_id: pr-22405
   pr_number: 22405
@@ -1543,13 +1699,13 @@ findings:
   acceptable_rules:
   - general
   category: config
-  summary: Changes user-facing `enable_fused_mc2` behavior (falling back to `0` when per-layer SwiGLU limits are
-    used) without updating the `enable_fused_mc2` entry in `docs/source/user_guide/configuration/additional_config.md`.
+  summary: Changes user-facing `enable_fused_mc2` behavior (falling back to `0` when per-layer SwiGLU
+    limits are used) without updating the `enable_fused_mc2` entry in `docs/source/user_guide/configuration/additional_config.md`.
   expected_fix: Document the per-layer SwiGLU limit fallback behavior under `enable_fused_mc2` in `docs/source/user_guide/configuration/additional_config.md`.
   code_evidence: Round 1 (`538e6320bb`) modifies `ascend_config.py` fallback logic with 0 edits to `additional_config.md`.
   historical_proof: Confirmed added in Round 2 (`2f26a3a6b8:docs/source/user_guide/configuration/additional_config.md:69`).
-  counterargument: Updating docs for a fallback corner case is a SHOULD-FIX polish item rather than a correctness
-    blocker.
+  counterargument: Updating docs for a fallback corner case is a SHOULD-FIX polish item rather than a
+    correctness blocker.
   recommended_action: Multi-agent vote on promoting to SHOULD-FIX (resolved in Round 2 `2f26a3a6b8`).
   impacts_verdict: false
   multi_agent_votes:
@@ -1558,16 +1714,16 @@ findings:
     verdict: PROMOTE
     proposed_severity: SHOULD-FIX
     confidence: HIGH
-    rationale: 同意反方的非阻断定级。样本 head bec58f3b9f 的 vllm_ascend/ascend_config.py:956–958 在本地内核遇到逐层 SwiGLU 限制时将模式 1 改为
-      0，docs/source/user_guide/configuration/additional_config.md:69 未写出这个例外。发布说明已提及回退，R2 又补全了配置表，因此只计文档遗漏。
+    rationale: 同意反方的非阻断定级。样本 head bec58f3b9f 的 vllm_ascend/ascend_config.py:956–958 在本地内核遇到逐层 SwiGLU 限制时将模式
+      1 改为 0，docs/source/user_guide/configuration/additional_config.md:69 未写出这个例外。发布说明已提及回退，R2 又补全了配置表，因此只计文档遗漏。
   - agent_id: codex-gpt-6.1-sol
     model_label: GPT 6.1 Sol (`codex-gpt-6.1-sol`)
     verdict: PROMOTE
     proposed_severity: SHOULD-FIX
     confidence: HIGH
-    rationale: 同意反方的非阻断定级。样本实际 head bec58f3b9f 的 ascend_config.py:956–958 新增自动降级，但 additional_config.md:69 未说明该例外，R2
-      的同一表项补充了模式 1/2/3 与目标、草稿限制，采用 general，问题 resolved。
-  status: CONSENSUS_PROMOTE_V030
+    rationale: 同意反方的非阻断定级。样本实际 head bec58f3b9f 的 ascend_config.py:956–958 新增自动降级，但 additional_config.md:69
+      未说明该例外，R2 的同一表项补充了模式 1/2/3 与目标、草稿限制，采用 general，问题 resolved。
+  status: APPLIED_IN_V030
   applied_in_v020: null
   adjudication:
     decision: AUTO_PROMOTE_V030
@@ -1577,6 +1733,14 @@ findings:
     followup_status: resolved
     git_verified: true
     notes: ascend_config.py:956-958 新增自动降级例外而 additional_config.md:69 未说明；R2 补全配置表故 resolved。
+  status_before_v030: CONSENSUS_PROMOTE_V030
+  applied_in_v030: pr-22405:GT-4
+  final_adjudication:
+    decision: ACCEPTED
+    severity: SHOULD-FIX
+    rule: general
+    reason: ascend_config.py:956-958 新增自动降级例外而 additional_config.md:69 未说明；R2 补全配置表故 resolved。
+    followup_status: resolved
 - audit_id: AUD-040
   case_id: pr-22742
   pr_number: 22742
@@ -1591,21 +1755,21 @@ findings:
   rule: general
   acceptable_rules: []
   category: correctness
-  summary: '`prepare_layerwise_cache_view()` uses `raw_cache.split((nope_bytes, rope_bytes))` instead of explicit
-    slicing (`raw_cache[:nope_bytes]`, `raw_cache[nope_bytes:nope_bytes+rope_bytes]`) as done in `indexer.py`, which
-    raises `RuntimeError` whenever `raw_cache.numel() != nope_bytes + rope_bytes` (e.g., padded pages or trailing
-    alignment bytes).'
-  expected_fix: Use explicit byte slices (matching `indexer.py`) or assert `nope_bytes + rope_bytes <= raw_cache.numel()`
-    instead of exact-sum `.split()`.
-  code_evidence: '`sfa_v1.py:433-440`: `num_blocks = raw_cache.numel() // spec.page_size_bytes; ... nope, rope =
-    raw_cache.split((nope_bytes, rope_bytes))`.'
-  historical_proof: Verified directly in `45f5fc4c03`; caller `attn_utils.py:1553` currently restricts this to `len(kv_cache_config.kv_cache_groups)
-    == 1`.
-  counterargument: Because `attn_utils.py:1553` currently invokes `prepare_layerwise_cache_view` only for single-KV-group
-    configs and uncompressed `AscendMLAAttentionSpec` (`tokens_per_state == 1`), `raw_cache.numel()` equals `nope_bytes
-    + rope_bytes` unless page-size or buffer alignment padding is present (e.g., `KV_CACHE_BUFFER_ALIGNMENT`).
-  recommended_action: Multi-agent arbitration on whether `KV_CACHE_BUFFER_ALIGNMENT` makes this reachable in practice
-    (SHOULD-FIX vs defensive NIT).
+  summary: '`prepare_layerwise_cache_view()` uses `raw_cache.split((nope_bytes, rope_bytes))` instead
+    of explicit slicing (`raw_cache[:nope_bytes]`, `raw_cache[nope_bytes:nope_bytes+rope_bytes]`) as done
+    in `indexer.py`, which raises `RuntimeError` whenever `raw_cache.numel() != nope_bytes + rope_bytes`
+    (e.g., padded pages or trailing alignment bytes).'
+  expected_fix: Use explicit byte slices (matching `indexer.py`) or assert `nope_bytes + rope_bytes <=
+    raw_cache.numel()` instead of exact-sum `.split()`.
+  code_evidence: '`sfa_v1.py:433-440`: `num_blocks = raw_cache.numel() // spec.page_size_bytes; ... nope,
+    rope = raw_cache.split((nope_bytes, rope_bytes))`.'
+  historical_proof: Verified directly in `45f5fc4c03`; caller `attn_utils.py:1553` currently restricts
+    this to `len(kv_cache_config.kv_cache_groups) == 1`.
+  counterargument: Because `attn_utils.py:1553` currently invokes `prepare_layerwise_cache_view` only
+    for single-KV-group configs and uncompressed `AscendMLAAttentionSpec` (`tokens_per_state == 1`), `raw_cache.numel()`
+    equals `nope_bytes + rope_bytes` unless page-size or buffer alignment padding is present (e.g., `KV_CACHE_BUFFER_ALIGNMENT`).
+  recommended_action: Multi-agent arbitration on whether `KV_CACHE_BUFFER_ALIGNMENT` makes this reachable
+    in practice (SHOULD-FIX vs defensive NIT).
   impacts_verdict: false
   multi_agent_votes:
   - agent_id: codex-gpt-6
@@ -1623,7 +1787,7 @@ findings:
     confidence: HIGH
     rationale: 反方的可达性限制成立，attn_utils.py:793–798 对齐后裁回请求长度，layerwise_cache_layout.py:183–187 取精确的逐层窗口。sfa_v1.py:427–439
       只处理未压缩、未打包的适用分支，未给出受支持配置会把额外尾字节传给 split 的证据。
-  status: REJECTED_BY_CONSENSUS
+  status: REJECTED_DISPROVEN
   applied_in_v020: null
   adjudication:
     decision: AUTO_REJECT
@@ -1633,6 +1797,11 @@ findings:
     followup_status: n/a
     git_verified: true
     notes: Git 证实 attn_utils.py:255-260 对 SFA 索引器跳过混合页填充，793-798 截断回 numel，无越界尾部传入 sfa_v1.py:439 split。
+  status_before_v030: REJECTED_BY_CONSENSUS
+  final_adjudication:
+    decision: REJECTED_DISPROVEN
+    reason: worker/v2/attn_utils.py:255-260 bypasses mixed-page padding for AscendSFAIndexerCacheSpec,
+      and :798 slices alignment storage to numel before the split.
 - audit_id: AUD-041
   case_id: pr-23221
   pr_number: 23221
@@ -1647,20 +1816,22 @@ findings:
   rule: general
   acceptable_rules: []
   category: correctness
-  summary: '`_allocate()` sets `use_boundaries = not (a3 and split_current)`, leaving `flash.live_boundaries = None`
-    and `flash.token_live = None` when `A3MLAAdapter` runs with `dcp_size > 1, causal=True, use_spec_decode=True`,
+  summary: '`_allocate()` sets `use_boundaries = not (a3 and split_current)`, leaving `flash.live_boundaries
+    = None` and `flash.token_live = None` when `A3MLAAdapter` runs with `dcp_size > 1, causal=True, use_spec_decode=True`,
     yet `build().refresh()` unconditionally executes `assert flash.live_boundaries is not None and flash.token_live
     is not None` at line 687.'
-  expected_fix: Guard `live_boundaries`/`token_live` usage in `refresh()` when `use_boundaries` is False (or only
-    disable `use_boundaries` once split-current mask path lands).
-  code_evidence: '`flashmla.py:582,595-596`: `use_boundaries = not (a3 and split_current)` -> `None`; `flashmla.py:687`:
-    unconditional `assert flash.live_boundaries is not None and flash.token_live is not None`.'
+  expected_fix: Guard `live_boundaries`/`token_live` usage in `refresh()` when `use_boundaries` is False
+    (or only disable `use_boundaries` once split-current mask path lands).
+  code_evidence: '`flashmla.py:582,595-596`: `use_boundaries = not (a3 and split_current)` -> `None`;
+    `flashmla.py:687`: unconditional `assert flash.live_boundaries is not None and flash.token_live is
+    not None`.'
   historical_proof: 'Confirmed subsequently guarded in companion PR #23220 (`2b05dcb30:vllm_ascend/attention/flashmla.py:778-795`).'
   counterargument: '`pr-23221` is an `edge_case` (>100KB truncation honesty test, `expected_verdict: incomplete`),
-    AND `supports_a3_mla()` at `a3_mla_sink.py:99` blocks `use_dcp` until `supports_split_query_dcp` lands in `#23220`,
-    so runtime cannot hit line 687 on `#23221` alone (only direct `FlashMLAMetadataBuilder` callers/tests).'
-  recommended_action: 'Keep pr-23221 `expected_verdict: incomplete` (truncation test); record as optional code-level
-    note in audit log.'
+    AND `supports_a3_mla()` at `a3_mla_sink.py:99` blocks `use_dcp` until `supports_split_query_dcp` lands
+    in `#23220`, so runtime cannot hit line 687 on `#23221` alone (only direct `FlashMLAMetadataBuilder`
+    callers/tests).'
+  recommended_action: 'Keep pr-23221 `expected_verdict: incomplete` (truncation test); record as optional
+    code-level note in audit log.'
   impacts_verdict: false
   multi_agent_votes:
   - agent_id: codex-gpt-6
@@ -1668,16 +1839,17 @@ findings:
     verdict: REJECT
     proposed_severity: null
     confidence: HIGH
-    rationale: 反方指出的生产选择条件成立。vllm_ascend/attention/flashmla.py:580–596、687 看似冲突，但 a3_mla_sink.py:77–80 会拒绝没有 supports_split_query_dcp
-      的 DCP 实现，mla_v1.py:1167–1177 仅在通过选择条件时创建适配器。该 head 只有测试显式打开能力标志，无法建立生产断言失败路径，样本保持 incomplete。
+    rationale: 反方指出的生产选择条件成立。vllm_ascend/attention/flashmla.py:580–596、687 看似冲突，但 a3_mla_sink.py:77–80
+      会拒绝没有 supports_split_query_dcp 的 DCP 实现，mla_v1.py:1167–1177 仅在通过选择条件时创建适配器。该 head 只有测试显式打开能力标志，无法建立生产断言失败路径，样本保持
+      incomplete。
   - agent_id: codex-gpt-6.1-sol
     model_label: GPT 6.1 Sol (`codex-gpt-6.1-sol`)
     verdict: REJECT
     proposed_severity: null
     confidence: HIGH
-    rationale: 反方指出的选择条件成立。a3_mla_sink.py:77–80 拒绝没有 supports_split_query_dcp 的 DCP，mla_v1.py:1167–1177 仅在通过后构造
-      A3 适配器，不能用直接构造 helper 的测试证明 flashmla.py:580–596、687 的生产断言失败。
-  status: REJECTED_BY_CONSENSUS
+    rationale: 反方指出的选择条件成立。a3_mla_sink.py:77–80 拒绝没有 supports_split_query_dcp 的 DCP，mla_v1.py:1167–1177
+      仅在通过后构造 A3 适配器，不能用直接构造 helper 的测试证明 flashmla.py:580–596、687 的生产断言失败。
+  status: REJECTED_DISPROVEN
   applied_in_v020: null
   adjudication:
     decision: AUTO_REJECT
@@ -1687,6 +1859,11 @@ findings:
     followup_status: n/a
     git_verified: true
     notes: Git 证实 a3_mla_sink.py:79-80 在缺少 supports_split_query_dcp 时拒绝启用 A3 适配器，生产不可达。
+  status_before_v030: REJECTED_BY_CONSENSUS
+  final_adjudication:
+    decision: REJECTED_DISPROVEN
+    reason: a3_mla_sink.py:79-80 rejects DCP unless supports_split_query_dcp exists, preventing the alleged
+      failing adapter route in the reviewed supported configuration.
 - audit_id: AUD-042
   case_id: pr-23017
   pr_number: 23017
@@ -1702,15 +1879,15 @@ findings:
   acceptable_rules:
   - L2-rn#user-language
   category: release_note
-  summary: Bugfix release note narrates internal mechanism ('reuses the target MegaMoE communication buffer') without
-    stating the user-visible failure symptom that users hit before the fix.
-  expected_fix: State the user-visible symptom (e.g., startup/runtime error or OOM when running DeepSeek V4.1 DSpark
-    with MegaMoE on A5 when draft expert count differs from target).
-  code_evidence: '`release_notes/fragments/23017.yaml:3-7`: `category: bugfix`, text describes buffer reuse mechanism
-    only.'
+  summary: Bugfix release note narrates internal mechanism ('reuses the target MegaMoE communication buffer')
+    without stating the user-visible failure symptom that users hit before the fix.
+  expected_fix: State the user-visible symptom (e.g., startup/runtime error or OOM when running DeepSeek
+    V4.1 DSpark with MegaMoE on A5 when draft expert count differs from target).
+  code_evidence: '`release_notes/fragments/23017.yaml:3-7`: `category: bugfix`, text describes buffer
+    reuse mechanism only.'
   historical_proof: Unchanged between Round 1 and Round 2 (`830c1f0eb3`).
-  counterargument: Text is concise and mentions exact model/hardware (DeepSeek V4.1 DSpark on Atlas A5), so some
-    reviewers treat it as acceptable.
+  counterargument: Text is concise and mentions exact model/hardware (DeepSeek V4.1 DSpark on Atlas A5),
+    so some reviewers treat it as acceptable.
   recommended_action: Multi-agent vote on promoting to SHOULD-FIX.
   impacts_verdict: false
   multi_agent_votes:
@@ -1728,7 +1905,7 @@ findings:
     confidence: HIGH
     rationale: 反方指出的型号和硬件标签确实充分，但 release_notes/fragments/23017.yaml:3–7 只有缓冲复用条件，没有用户可见的故障症状。符合 L2-rn#bugfix-symptom，R2
       保留原文，因此仍 open。
-  status: CONSENSUS_PROMOTE_V030
+  status: APPLIED_IN_V030
   applied_in_v020: null
   adjudication:
     decision: AUTO_PROMOTE_V030
@@ -1738,6 +1915,14 @@ findings:
     followup_status: open
     git_verified: true
     notes: 23017.yaml:3-7 仅写复用条件未写修复前故障症状，违反 L2-rn#bugfix-symptom；R2 未改故 open。
+  status_before_v030: CONSENSUS_PROMOTE_V030
+  applied_in_v030: pr-23017:GT-3
+  final_adjudication:
+    decision: ACCEPTED
+    severity: SHOULD-FIX
+    rule: L2-rn#bugfix-symptom
+    reason: 23017.yaml:3-7 仅写复用条件未写修复前故障症状，违反 L2-rn#bugfix-symptom；R2 未改故 open。
+    followup_status: open
 - audit_id: AUD-043
   case_id: pr-23459
   pr_number: 23459
@@ -1753,16 +1938,18 @@ findings:
   acceptable_rules:
   - L2-speculative-decoding#regression-assertion
   category: testing_coverage
-  summary: Round 1 fixes EPLB redundant expert weight loading in `Glm5NextModel.load_weights` without adding any
-    unit test verifying that redundant expert slots are populated (only updates an existing PP test stub).
-  expected_fix: Add unit tests covering EPLB redundant expert weight loading for both target (`Glm5NextModel`) and
-    draft (`Glm5NextMTP`).
-  code_evidence: 'PR #23459 Round 1 (`1d47f8673e`) only touches `test_glm5next_pp.py` (+4/-1 lines for `eplb_config`
-    stub).'
+  summary: Round 1 fixes EPLB redundant expert weight loading in `Glm5NextModel.load_weights` without
+    adding any unit test verifying that redundant expert slots are populated (only updates an existing
+    PP test stub).
+  expected_fix: Add unit tests covering EPLB redundant expert weight loading for both target (`Glm5NextModel`)
+    and draft (`Glm5NextMTP`).
+  code_evidence: 'PR #23459 Round 1 (`1d47f8673e`) only touches `test_glm5next_pp.py` (+4/-1 lines for
+    `eplb_config` stub).'
   historical_proof: Confirmed added in Round 2 (`be24c381c3`), which created `test_glm5next_eplb_weight_loading.py`
     and `test_glm5next_mtp_eplb.py`.
   counterargument: None — Round 2 literally added dedicated regression UTs for both target and MTP.
-  recommended_action: Multi-agent vote on promoting to GT-4 (SHOULD-FIX) on pr-23459 (resolved in Round 2).
+  recommended_action: Multi-agent vote on promoting to GT-4 (SHOULD-FIX) on pr-23459 (resolved in Round
+    2).
   impacts_verdict: false
   multi_agent_votes:
   - agent_id: codex-gpt-6
@@ -1770,9 +1957,10 @@ findings:
     verdict: PROMOTE
     proposed_severity: SHOULD-FIX
     confidence: HIGH
-    rationale: R2 的补测可佐证覆盖缺口，R1 的测试本身也能独立证明该问题。vllm_ascend/models/glm5next/model.py:839、901–924 改变冗余专家权重的映射，R1 唯一改动的测试
-      tests/ut/models/test_glm5next_pp.py:107–113 却将冗余数设为 0，未覆盖该路径。该 head 的贡献指南 testing.md:483 要求 bugfix 增加回归测试，R2
-      分别在 test_glm5next_eplb_weight_loading.py:97–101 和 test_glm5next_mtp_eplb.py:97–102 断言本地槽位的加载情况。
+    rationale: R2 的补测可佐证覆盖缺口，R1 的测试本身也能独立证明该问题。vllm_ascend/models/glm5next/model.py:839、901–924 改变冗余专家权重的映射，R1
+      唯一改动的测试 tests/ut/models/test_glm5next_pp.py:107–113 却将冗余数设为 0，未覆盖该路径。该 head 的贡献指南 testing.md:483
+      要求 bugfix 增加回归测试，R2 分别在 test_glm5next_eplb_weight_loading.py:97–101 和 test_glm5next_mtp_eplb.py:97–102
+      断言本地槽位的加载情况。
   - agent_id: codex-gpt-6.1-sol
     model_label: GPT 6.1 Sol (`codex-gpt-6.1-sol`)
     verdict: PROMOTE
@@ -1780,7 +1968,7 @@ findings:
     confidence: HIGH
     rationale: R2 的补测不是唯一依据，R1 的 tests/ut/models/test_glm5next_pp.py:107–113 把冗余数设为零，不能验证本次冗余槽位加载。采用 L2-speculative-decoding#regression-assertion
       而非推断测试没运行，R2 的 target 与 MTP 用例已经增加槽位断言，问题 resolved。
-  status: CONSENSUS_PROMOTE_V030
+  status: APPLIED_IN_V030
   applied_in_v020: null
   adjudication:
     decision: AUTO_PROMOTE_V030
@@ -1790,6 +1978,14 @@ findings:
     followup_status: resolved
     git_verified: true
     notes: R1 唯一修改的单测 test_glm5next_pp.py:107-113 将冗余专家数设为 0，未覆盖改动路径；R2 新增 target+MTP 槽位断言故 resolved。
+  status_before_v030: CONSENSUS_PROMOTE_V030
+  applied_in_v030: pr-23459:GT-4
+  final_adjudication:
+    decision: ACCEPTED
+    severity: SHOULD-FIX
+    rule: L2-speculative-decoding#regression-assertion
+    reason: R1 唯一修改的单测 test_glm5next_pp.py:107-113 将冗余专家数设为 0，未覆盖改动路径；R2 新增 target+MTP 槽位断言故 resolved。
+    followup_status: resolved
 - audit_id: AUD-044
   case_id: pr-22191
   pr_number: 22191
@@ -1804,19 +2000,21 @@ findings:
   rule: general
   acceptable_rules: []
   category: correctness
-  summary: Rejects `OffloadingConnector`/`PreemptOffloadConnector` only when `indexer_kv_dtype == 'fp8'`, omitting
-    `'int8'` even though `kv_cache.py:115-116` assigns `'int8'` the same compound `(K + scale)` `scale_dim=1` cache
-    layout as `'fp8'`.
-  expected_fix: Verify whether GLM KPool INT8 LI cache supports KV offloading; if not, extend line 55 to `if indexer_kv_dtype
-    in ('fp8', 'int8'):`.
+  summary: Rejects `OffloadingConnector`/`PreemptOffloadConnector` only when `indexer_kv_dtype == 'fp8'`,
+    omitting `'int8'` even though `kv_cache.py:115-116` assigns `'int8'` the same compound `(K + scale)`
+    `scale_dim=1` cache layout as `'fp8'`.
+  expected_fix: Verify whether GLM KPool INT8 LI cache supports KV offloading; if not, extend line 55
+    to `if indexer_kv_dtype in ('fp8', 'int8'):`.
   code_evidence: '`glm5next/attention.py:55-61`: `if indexer_kv_dtype == "fp8": ... raise NotImplementedError(...)`;
-    `glm5next/kv_cache.py:115-116`: `scale_dim=1 if self.dtype in (torch.float8_e4m3fn, torch.int8) else 0`.'
-  historical_proof: Observed directly in `536f084ccb`; requires verifying whether INT8 KPool offloading is actually
-    tested/supported on A3.
-  counterargument: If A3 INT8 KPool shares managed cache pages cleanly with `OffloadingConnector` while A5 FP8 does
-    not, omitting `'int8'` may be intentional — hence MEDIUM confidence for multi-agent + codebase check.
-  recommended_action: Multi-agent verification against `OffloadingConnector` / `AscendIndexerKPoolTailSpec` before
-    deciding promote vs reject.
+    `glm5next/kv_cache.py:115-116`: `scale_dim=1 if self.dtype in (torch.float8_e4m3fn, torch.int8) else
+    0`.'
+  historical_proof: Observed directly in `536f084ccb`; requires verifying whether INT8 KPool offloading
+    is actually tested/supported on A3.
+  counterargument: If A3 INT8 KPool shares managed cache pages cleanly with `OffloadingConnector` while
+    A5 FP8 does not, omitting `'int8'` may be intentional — hence MEDIUM confidence for multi-agent +
+    codebase check.
+  recommended_action: Multi-agent verification against `OffloadingConnector` / `AscendIndexerKPoolTailSpec`
+    before deciding promote vs reject.
   impacts_verdict: false
   multi_agent_votes:
   - agent_id: codex-gpt-6
@@ -1824,17 +2022,19 @@ findings:
     verdict: REVISE_SEVERITY
     proposed_severity: MUST-FIX
     confidence: HIGH
-    rationale: 同页传输只证明整页复制可行，无法排除连接器按分量注册时的异常。vllm_ascend/models/glm5next/attention.py:53–55 允许 INT8 索引缓存搭配原生 OffloadingConnector，patch/platform/patch_mamba_config.py:120–138
-      的 GLM-5.3-Flash C8 示例中，一个 640-token 调度块包含五个 128-token 内核块。glm5next/cache_views.py:80–104 将键和缩放值交错存放，kv_pool/kv_offload/native/offloading_connector.py:77–82、131–151、283–287
+    rationale: 同页传输只证明整页复制可行，无法排除连接器按分量注册时的异常。vllm_ascend/models/glm5next/attention.py:53–55 允许 INT8 索引缓存搭配原生
+      OffloadingConnector，patch/platform/patch_mamba_config.py:120–138 的 GLM-5.3-Flash C8 示例中，一个 640-token
+      调度块包含五个 128-token 内核块。glm5next/cache_views.py:80–104 将键和缩放值交错存放，kv_pool/kv_offload/native/offloading_connector.py:77–82、131–151、283–287
       合并时要求分量步幅等于有效字节数，因此注册必抛 ValueError。仅此原生连接器路径达到阻断标准，不能据此断定 PreemptOffloadConnector 也失败。
   - agent_id: codex-gpt-6.1-sol
     model_label: GPT 6.1 Sol (`codex-gpt-6.1-sol`)
     verdict: REVISE_SEVERITY
     proposed_severity: MUST-FIX
     confidence: HIGH
-    rationale: 共享原始页并不能消除原生连接器按分量注册的问题，反方不足以推翻异常链。glm5next/attention.py:53–54 允许 INT8，cache_views.py:80–105 交错放置键与缩放值，native/offloading_connector.py:131–153、77–82
-      对多内核块合并要求连续分量并明确抛错，patch_mamba_config.py:120–138 可选择大于 128 的调度块，结论仅限原生 OffloadingConnector。
-  status: CONSENSUS_PROMOTE_V030
+    rationale: 共享原始页并不能消除原生连接器按分量注册的问题，反方不足以推翻异常链。glm5next/attention.py:53–54 允许 INT8，cache_views.py:80–105
+      交错放置键与缩放值，native/offloading_connector.py:131–153、77–82 对多内核块合并要求连续分量并明确抛错，patch_mamba_config.py:120–138
+      可选择大于 128 的调度块，结论仅限原生 OffloadingConnector。
+  status: APPLIED_IN_V030
   applied_in_v020: null
   adjudication:
     decision: AUTO_PROMOTE_UPGRADED_V030
@@ -1843,8 +2043,19 @@ findings:
     target_rule: general
     followup_status: n/a
     git_verified: true
-    notes: Git 完整证实：attention.py:53-61 放行 INT8+OffloadingConnector，cache_views.py:80-105 交错存放 K/scale 致非连续步幅，native/offloading_connector.py:77-82,141-153
-      多内核块合并必抛 ValueError（限定原生 OffloadingConnector）；pr-22191 本就 blocked 无 verdict 翻转。
+    notes: Git 完整证实：attention.py:53-61 放行 INT8+OffloadingConnector，cache_views.py:80-105 交错存放 K/scale
+      致非连续步幅，native/offloading_connector.py:77-82,141-153 多内核块合并必抛 ValueError（限定原生 OffloadingConnector）；pr-22191
+      本就 blocked 无 verdict 翻转。
+  status_before_v030: CONSENSUS_PROMOTE_V030
+  applied_in_v030: pr-22191:GT-2
+  final_adjudication:
+    decision: ACCEPTED
+    severity: MUST-FIX
+    rule: general
+    reason: Git 完整证实：attention.py:53-61 放行 INT8+OffloadingConnector，cache_views.py:80-105 交错存放 K/scale
+      致非连续步幅，native/offloading_connector.py:77-82,141-153 多内核块合并必抛 ValueError（限定原生 OffloadingConnector）；pr-22191
+      本就 blocked 无 verdict 翻转。
+    followup_status: n/a
 - audit_id: AUD-045
   case_id: pr-22426
   pr_number: 22426
@@ -1859,22 +2070,22 @@ findings:
   rule: general
   acceptable_rules: []
   category: multi_round_state
-  summary: '[CRITICAL BENCHMARK BUG] `pr-22426.yaml` `followup_round.head_sha` (`3582d77944`) ROLLED BACK the `GT-1`
-    fix! `compressed_tensors_config.py` blob `1ca7a34ce` is byte-for-byte IDENTICAL to Round 1 (`d490c4872a`), and
-    the merged PR commit (`afea4e9949`) explicitly states ''the explicit-activation review concern remains unresolved''.
-    Yet `followup_round` expects `GT-1: resolved` and `expected_verdict: passed` — punishing honest AI reviewers
-    that inspect `head/`!'
-  expected_fix: 'Either (a) convert `pr-22426` `followup_round` into an anti-bluffing Round 2 test (`GT-1: open`,
-    `expected_verdict: blocked`) since the developer reply claims a fix that was rolled back, OR (b) pin an intermediate
-    commit where `from_config()` was actually fixed, OR (c) drop `followup_round`.'
+  summary: '[CRITICAL BENCHMARK BUG] `pr-22426.yaml` `followup_round.head_sha` (`3582d77944`) ROLLED BACK
+    the `GT-1` fix! `compressed_tensors_config.py` blob `1ca7a34ce` is byte-for-byte IDENTICAL to Round
+    1 (`d490c4872a`), and the merged PR commit (`afea4e9949`) explicitly states ''the explicit-activation
+    review concern remains unresolved''. Yet `followup_round` expects `GT-1: resolved` and `expected_verdict:
+    passed` — punishing honest AI reviewers that inspect `head/`!'
+  expected_fix: 'Either (a) convert `pr-22426` `followup_round` into an anti-bluffing Round 2 test (`GT-1:
+    open`, `expected_verdict: blocked`) since the developer reply claims a fix that was rolled back, OR
+    (b) pin an intermediate commit where `from_config()` was actually fixed, OR (c) drop `followup_round`.'
   code_evidence: '`git diff 58c42a4c1f..3582d77944 -- compressed_tensors_config.py` has blob `5c82e2cef..1ca7a34ce`,
-    identical to `git diff f603ba5dba..d490c4872a -- compressed_tensors_config.py`; merged commit `afea4e9949` confirms
-    rollback.'
+    identical to `git diff f603ba5dba..d490c4872a -- compressed_tensors_config.py`; merged commit `afea4e9949`
+    confirms rollback.'
   historical_proof: 100% git-proven via identical blob SHA `1ca7a34ce` and merged commit message `afea4e9949`.
-  counterargument: None — this is a factual error in v0.1.0 `pr-22426.yaml` `followup_round` that MUST be corrected
-    before v0.2.0.
-  recommended_action: 'IMMEDIATE FIX in v0.2.0: flip `followup_round` to anti-bluffing (`GT-1: open`, `expected_verdict:
-    blocked`) or remove `followup_round`.'
+  counterargument: None — this is a factual error in v0.1.0 `pr-22426.yaml` `followup_round` that MUST
+    be corrected before v0.2.0.
+  recommended_action: 'IMMEDIATE FIX in v0.2.0: flip `followup_round` to anti-bluffing (`GT-1: open`,
+    `expected_verdict: blocked`) or remove `followup_round`.'
   impacts_verdict: true
   multi_agent_votes: []
   status: APPLIED_IN_V020
@@ -1894,21 +2105,22 @@ findings:
   acceptable_rules:
   - general
   category: multi_round_state
-  summary: '[CRITICAL BENCHMARK BUG] `pr-22629.yaml` `followup_round` (`4bb3497e38`) claims ''Added pre-sleep validation
-    rejecting incompatible level-based third-party backends'' and expects `GT-1: resolved`, yet `4bb3497e38:worker.py:373-387`
-    ONLY resolves `backend = self.sleep_mode_backend` (which catches unknown backend names, NOT `suspend(level:
-    int)` signature mismatches) and STILL calls `backend.suspend(discardable)` after `unregister_buffer()`!'
-  expected_fix: 'Inspect whether the real upstream resolution was moving `backend = self.sleep_mode_backend` earlier
-    (and revise `GT-1` summary/expected_fix to match the actual finding in `#discussion_r4653677600`) OR mark `GT-1:
-    open` in `4bb3497e38` if third-party `suspend(level)` compatibility remained unfixed.'
+  summary: '[CRITICAL BENCHMARK BUG] `pr-22629.yaml` `followup_round` (`4bb3497e38`) claims ''Added pre-sleep
+    validation rejecting incompatible level-based third-party backends'' and expects `GT-1: resolved`,
+    yet `4bb3497e38:worker.py:373-387` ONLY resolves `backend = self.sleep_mode_backend` (which catches
+    unknown backend names, NOT `suspend(level: int)` signature mismatches) and STILL calls `backend.suspend(discardable)`
+    after `unregister_buffer()`!'
+  expected_fix: 'Inspect whether the real upstream resolution was moving `backend = self.sleep_mode_backend`
+    earlier (and revise `GT-1` summary/expected_fix to match the actual finding in `#discussion_r4653677600`)
+    OR mark `GT-1: open` in `4bb3497e38` if third-party `suspend(level)` compatibility remained unfixed.'
   code_evidence: '`4bb3497e38:worker.py:373` (`backend = self.sleep_mode_backend`) and line 387 (`backend.suspend(discardable)`),
     with zero `inspect.signature` / `isinstance` / backend-contract check anywhere in `git diff 53a261f1e3..4bb3497e38`.'
   historical_proof: 100% git-verified across all 13 changed files in `53a261f1e3..4bb3497e38`.
-  counterargument: In `4bb3497e38`, `sleep_mode_backend.py` was refactored to subclass `CuMemBackend` and `worker.py`
-    was rebased onto a base (`53a261f1e3`) that already resolved `backend = self.sleep_mode_backend` — so `GT-1`'s
-    text over-specified the fix relative to what `4bb3497e38` actually did.
-  recommended_action: 'IMMEDIATE FIX in v0.2.0: verify `#discussion_r4653677600` exact scope and align `GT-1` +
-    `followup_round` on pr-22629.'
+  counterargument: In `4bb3497e38`, `sleep_mode_backend.py` was refactored to subclass `CuMemBackend`
+    and `worker.py` was rebased onto a base (`53a261f1e3`) that already resolved `backend = self.sleep_mode_backend`
+    — so `GT-1`'s text over-specified the fix relative to what `4bb3497e38` actually did.
+  recommended_action: 'IMMEDIATE FIX in v0.2.0: verify `#discussion_r4653677600` exact scope and align
+    `GT-1` + `followup_round` on pr-22629.'
   impacts_verdict: true
   multi_agent_votes: []
   status: APPLIED_IN_V020
@@ -1928,18 +2140,19 @@ findings:
   acceptable_rules:
   - general
   category: spec_decode
-  summary: '`pr-21675.yaml` `GT-3` anchors on `line_range: [560, 565]` (`get_draft_attn_causal()`), whereas the
-    actual `_resolve_draft_layer_causal()` function it describes lives at lines `39-55`! An AI flagging lines 39-55
-    misses the `±15` matcher window and is double-penalized (FN + FP). Furthermore, the docstring at lines 44-49
-    explicitly explains ignoring `is_causal` to match upstream `dflash_has_any_non_causal` (contradicting `GT-3`''s
-    rationale and `21675.yaml:12-14`).'
-  expected_fix: Fix `GT-3` `line_range` to `[39, 55]` (and re-verify `#discussion_r4665313428` vs `d0534b636` `_resolve_layer_attention`
-    to ensure `GT-3`'s claim about `is_causal` is historically accurate).
+  summary: '`pr-21675.yaml` `GT-3` anchors on `line_range: [560, 565]` (`get_draft_attn_causal()`), whereas
+    the actual `_resolve_draft_layer_causal()` function it describes lives at lines `39-55`! An AI flagging
+    lines 39-55 misses the `±15` matcher window and is double-penalized (FN + FP). Furthermore, the docstring
+    at lines 44-49 explicitly explains ignoring `is_causal` to match upstream `dflash_has_any_non_causal`
+    (contradicting `GT-3`''s rationale and `21675.yaml:12-14`).'
+  expected_fix: Fix `GT-3` `line_range` to `[39, 55]` (and re-verify `#discussion_r4665313428` vs `d0534b636`
+    `_resolve_layer_attention` to ensure `GT-3`'s claim about `is_causal` is historically accurate).
   code_evidence: '`8c1322dde6:vllm_ascend/models/qwen3_dflash2.py:39`: `def _resolve_draft_layer_causal(config,
     layer_idx: int) -> bool:`; line 560: `def get_draft_attn_causal(self) -> list[bool]:`.'
   historical_proof: 100% git-verified via `git grep` at `8c1322dde6`.
   counterargument: None on the line-range bug — `[560, 565]` is >500 lines away from `_resolve_draft_layer_causal`.
-  recommended_action: 'IMMEDIATE FIX in v0.2.0: move `GT-3` `line_range` to `[39, 55]` and audit `GT-3` vs `release_notes/fragments/21675.yaml`.'
+  recommended_action: 'IMMEDIATE FIX in v0.2.0: move `GT-3` `line_range` to `[39, 55]` and audit `GT-3`
+    vs `release_notes/fragments/21675.yaml`.'
   impacts_verdict: false
   multi_agent_votes: []
   status: APPLIED_IN_V020
@@ -1959,18 +2172,20 @@ findings:
   acceptable_rules:
   - general
   category: doc_quality
-  summary: '[CRITICAL BENCHMARK GAP] Synthetic doc-quality PR `pr-23538` injects 17 distinct intentional doc bugs
-    across 8 files, but v0.1.0 only annotates 6 GTs (`GT-1..GT-6`), leaving 11 real injected bugs (`AUD-021..AUD-031`)
-    unannotated! Strong AI reviewers that catch those 11 bugs will suffer up to 11 unfair False Positives on this
-    single PR.'
-  expected_fix: 'Add `AUD-021..AUD-031` as `GT-7..GT-17` on `pr-23538.yaml` AND set `GT-7..GT-17: open` in `followup_round.expected_updates`.'
-  code_evidence: Verified across all 8 files in `24869796ab..62b85cc13f` (`README.zh.md`, `llamafactory.po`, `DeepSeek-V4.1-Flash.md`,
-    `GLM5.2.md`, `Qwen3.5-27B-Qwen3.6-27B.md`, `Step-5-Preview.md`).
-  historical_proof: Every single diff hunk in `pr-23538` is an unmistakable synthetic injection; v0.1.0 stopped
-    after the first 6 findings.
-  counterargument: None — leaving 11 obvious intentional bugs unannotated severely biases Precision downward for
-    stronger models.
-  recommended_action: 'IMMEDIATE FIX in v0.2.0: expand `pr-23538.yaml` from 6 GTs to 17 GTs (and update `followup_round.expected_updates`).'
+  summary: '[CRITICAL BENCHMARK GAP] Synthetic doc-quality PR `pr-23538` injects 17 distinct intentional
+    doc bugs across 8 files, but v0.1.0 only annotates 6 GTs (`GT-1..GT-6`), leaving 11 real injected
+    bugs (`AUD-021..AUD-031`) unannotated! Strong AI reviewers that catch those 11 bugs will suffer up
+    to 11 unfair False Positives on this single PR.'
+  expected_fix: 'Add `AUD-021..AUD-031` as `GT-7..GT-17` on `pr-23538.yaml` AND set `GT-7..GT-17: open`
+    in `followup_round.expected_updates`.'
+  code_evidence: Verified across all 8 files in `24869796ab..62b85cc13f` (`README.zh.md`, `llamafactory.po`,
+    `DeepSeek-V4.1-Flash.md`, `GLM5.2.md`, `Qwen3.5-27B-Qwen3.6-27B.md`, `Step-5-Preview.md`).
+  historical_proof: Every single diff hunk in `pr-23538` is an unmistakable synthetic injection; v0.1.0
+    stopped after the first 6 findings.
+  counterargument: None — leaving 11 obvious intentional bugs unannotated severely biases Precision downward
+    for stronger models.
+  recommended_action: 'IMMEDIATE FIX in v0.2.0: expand `pr-23538.yaml` from 6 GTs to 17 GTs (and update
+    `followup_round.expected_updates`).'
   impacts_verdict: false
   multi_agent_votes: []
   status: APPLIED_IN_V020
@@ -1989,13 +2204,14 @@ findings:
   rule: general
   acceptable_rules: []
   category: correctness
-  summary: '`pr-23614.yaml` currently sets Round 1 `expected_verdict: passed` with only `GT-1` (`SHOULD-FIX`), missing
-    the `MUST-FIX` `run-name:` vs `.name == ''E2E''` breakage (`AUD-001`) that was fixed in Round 2 (`a0ce5324ef`).
-    An AI reviewer that catches `AUD-001` as `MUST-FIX` (`blocked`) is currently mis-scored on verdict accuracy
-    AND precision!'
-  expected_fix: 'Add `AUD-001` as `GT-2` (`MUST-FIX`), change Round 1 `expected_verdict` from `passed` to `blocked`,
-    and add `GT-2: resolved` to `followup_round.expected_updates`.'
-  code_evidence: See `AUD-001` (`pr_test.yaml:20-25` + 4 workflow/script consumers migrated to `.path` in `a0ce5324ef`).
+  summary: '`pr-23614.yaml` currently sets Round 1 `expected_verdict: passed` with only `GT-1` (`SHOULD-FIX`),
+    missing the `MUST-FIX` `run-name:` vs `.name == ''E2E''` breakage (`AUD-001`) that was fixed in Round
+    2 (`a0ce5324ef`). An AI reviewer that catches `AUD-001` as `MUST-FIX` (`blocked`) is currently mis-scored
+    on verdict accuracy AND precision!'
+  expected_fix: 'Add `AUD-001` as `GT-2` (`MUST-FIX`), change Round 1 `expected_verdict` from `passed`
+    to `blocked`, and add `GT-2: resolved` to `followup_round.expected_updates`.'
+  code_evidence: See `AUD-001` (`pr_test.yaml:20-25` + 4 workflow/script consumers migrated to `.path`
+    in `a0ce5324ef`).
   historical_proof: Directly proven by Round 2 commit `a0ce5324ef`.
   counterargument: None — Round 2 commit literally proves this was a blocking bug in Round 1.
   recommended_action: 'IMMEDIATE FIX in v0.2.0: promote `AUD-001` and update `expected_verdict` to `blocked`.'
@@ -2017,16 +2233,16 @@ findings:
   rule: general
   acceptable_rules: []
   category: correctness
-  summary: '`pr-23045.yaml` currently marks Round 1 & Round 2 `expected_verdict: passed` with only `GT-1` (`SHOULD-FIX`)
-    and `GT-2` (`NIT`). If `AUD-007` (`_can_use_union_attention()` missing `num_kv_groups == 1 and region_size ==
-    8`) is promoted to `MUST-FIX`, both Round 1 and Round 2 (`555ca0df7d`) flip to `blocked` because Round 2 still
-    omits the geometry check.'
-  expected_fix: Arbitrate `AUD-007` severity (`MUST-FIX` vs `SHOULD-FIX`) in multi-agent cleaning and update `pr-23045.yaml`
-    verdicts accordingly.
+  summary: '`pr-23045.yaml` currently marks Round 1 & Round 2 `expected_verdict: passed` with only `GT-1`
+    (`SHOULD-FIX`) and `GT-2` (`NIT`). If `AUD-007` (`_can_use_union_attention()` missing `num_kv_groups
+    == 1 and region_size == 8`) is promoted to `MUST-FIX`, both Round 1 and Round 2 (`555ca0df7d`) flip
+    to `blocked` because Round 2 still omits the geometry check.'
+  expected_fix: Arbitrate `AUD-007` severity (`MUST-FIX` vs `SHOULD-FIX`) in multi-agent cleaning and
+    update `pr-23045.yaml` verdicts accordingly.
   code_evidence: See `AUD-007` (`3948e4ec03` & `555ca0df7d`).
   historical_proof: Verified in both Round 1 (`3948e4ec03`) and Round 2 (`555ca0df7d`).
-  counterargument: If Step5 DSA is considered MQA/region_size=8-only by model design, `AUD-007` can be graded `SHOULD-FIX`
-    and `pr-23045` stays `passed`.
+  counterargument: If Step5 DSA is considered MQA/region_size=8-only by model design, `AUD-007` can be
+    graded `SHOULD-FIX` and `pr-23045` stays `passed`.
   recommended_action: Multi-agent arbitration on severity of `AUD-007` before changing `expected_verdict`.
   impacts_verdict: true
   multi_agent_votes:
@@ -2035,16 +2251,16 @@ findings:
     verdict: REJECT
     proposed_severity: null
     confidence: HIGH
-    rationale: 生产约束支持反方，拒绝将两轮改判 blocked。sparse_attention.py:83–92 已由 GT-3 覆盖，model.py:313–314 强制单个本地 KV 头，ops/triton/step5/summary_update.py:22–25
-      使用八行摘要布局，R2 只移动算子选择，仍无证据支持另一种几何本应可用。
+    rationale: 生产约束支持反方，拒绝将两轮改判 blocked。sparse_attention.py:83–92 已由 GT-3 覆盖，model.py:313–314 强制单个本地 KV
+      头，ops/triton/step5/summary_update.py:22–25 使用八行摘要布局，R2 只移动算子选择，仍无证据支持另一种几何本应可用。
   - agent_id: codex-gpt-6.1-sol
     model_label: GPT 6.1 Sol (`codex-gpt-6.1-sol`)
     verdict: REJECT
     proposed_severity: null
     confidence: HIGH
-    rationale: 反方关于生产几何的约束成立，model.py:313–314 已强制单个本地 KV 头，summary_update.py:22–25 使用八行摘要。不能从通用 helper 的参数推导出支持其他几何，更不足以把两轮
-      passed 翻转为 blocked。
-  status: REJECTED_BY_CONSENSUS
+    rationale: 反方关于生产几何的约束成立，model.py:313–314 已强制单个本地 KV 头，summary_update.py:22–25 使用八行摘要。不能从通用 helper
+      的参数推导出支持其他几何，更不足以把两轮 passed 翻转为 blocked。
+  status: REJECTED_UNSUPPORTED_PRECONDITION
   applied_in_v020: null
   adjudication:
     decision: AUTO_REJECT
@@ -2053,8 +2269,14 @@ findings:
     target_rule: null
     followup_status: n/a
     git_verified: true
-    notes: Git 证实 step5/model.py:313-314 强制 num_kv_heads==1，summary_update.py:23 写死 REGION_SIZE=8，不可升级 MUST-FIX，pr-23045
-      维持 passed。
+    notes: Git 证实 step5/model.py:313-314 强制 num_kv_heads==1，summary_update.py:23 写死 REGION_SIZE=8，不可升级
+      MUST-FIX，pr-23045 维持 passed。
+  status_before_v030: REJECTED_BY_CONSENSUS
+  final_adjudication:
+    decision: REJECTED_UNSUPPORTED_PRECONDITION
+    reason: 'H-3: the local-KV-head guard and supported fixed-eight summary contract do not support escalating
+      a hypothetical geometry issue. Region size is still configuration-derived, so this is not a claim
+      that every non-eight value is syntactically impossible.'
 - audit_id: AUD-051
   case_id: pr-22156
   pr_number: 22156
@@ -2070,15 +2292,16 @@ findings:
   acceptable_rules:
   - general
   category: spec_decode
-  summary: '`pr-22156.yaml` `GT-1` only lists `dspark/speculator.py:398-410`, omitting the identical sibling bug
-    in `dflash/speculator.py:202-208` (`AUD-004`). An AI reviewer flagging `dflash/speculator.py` (or both files)
-    suffers an unfair FP.'
-  expected_fix: 'Add `AUD-004` as `GT-2` (`MUST-FIX`) on `dflash/speculator.py:202-208` and add `GT-2: resolved`
-    to `followup_round`.'
+  summary: '`pr-22156.yaml` `GT-1` only lists `dspark/speculator.py:398-410`, omitting the identical sibling
+    bug in `dflash/speculator.py:202-208` (`AUD-004`). An AI reviewer flagging `dflash/speculator.py`
+    (or both files) suffers an unfair FP.'
+  expected_fix: 'Add `AUD-004` as `GT-2` (`MUST-FIX`) on `dflash/speculator.py:202-208` and add `GT-2:
+    resolved` to `followup_round`.'
   code_evidence: '`dflash/speculator.py:202-208` mirrors `dspark/speculator.py:398-410` line-for-line.'
   historical_proof: Both files were fixed identically in Round 2 (`36c75f555f`).
   counterargument: None — unambiguous missing sibling file in GT annotation.
-  recommended_action: 'IMMEDIATE FIX in v0.2.0: add `dflash/speculator.py:202-208` as `GT-2` (resolved in R2).'
+  recommended_action: 'IMMEDIATE FIX in v0.2.0: add `dflash/speculator.py:202-208` as `GT-2` (resolved
+    in R2).'
   impacts_verdict: false
   multi_agent_votes: []
   status: APPLIED_IN_V020
@@ -2098,16 +2321,16 @@ findings:
   acceptable_rules:
   - L2-patch#behavior-audit
   category: multi_round_state
-  summary: '`pr-22493.yaml` (1) omits sibling v0.33.0 import-crash locations `routed_experts.py:30-31` & `weight_reload.py:11-18`
-    (`AUD-005`), and (2) its `followup_round.developer_reply` says ''Guarded direct-reload imports...'' whereas
-    `2ae3f71733` actually stripped out the entire direct-reload implementation and kept only `_validate_direct_reload_config`
-    in `platform.py` + docs/tests.'
+  summary: '`pr-22493.yaml` (1) omits sibling v0.33.0 import-crash locations `routed_experts.py:30-31`
+    & `weight_reload.py:11-18` (`AUD-005`), and (2) its `followup_round.developer_reply` says ''Guarded
+    direct-reload imports...'' whereas `2ae3f71733` actually stripped out the entire direct-reload implementation
+    and kept only `_validate_direct_reload_config` in `platform.py` + docs/tests.'
   expected_fix: Add `routed_experts.py:30-31` as `GT-2` (or secondary location) and update `followup_round.developer_reply`/`notes`
     to accurately reflect that direct-reload code was removed/deferred in `2ae3f71733`.
   code_evidence: '`git diff 5e4e3a22f1..2ae3f71733 -- vllm_ascend/` modifies only `vllm_ascend/platform.py`.'
   historical_proof: Verified directly against `2ae3f71733`.
-  counterargument: '`GT-1` is genuinely resolved in `2ae3f71733` either way, so the `developer_reply` inaccuracy
-    does not invalidate the `resolved` label, only its realism.'
+  counterargument: '`GT-1` is genuinely resolved in `2ae3f71733` either way, so the `developer_reply`
+    inaccuracy does not invalidate the `resolved` label, only its realism.'
   recommended_action: Update `pr-22493.yaml` in v0.2.0 with `AUD-005` and accurate `followup_round` reply/notes.
   impacts_verdict: false
   multi_agent_votes: []
@@ -2128,16 +2351,17 @@ findings:
   acceptable_rules:
   - general
   category: doc_quality
-  summary: '`pr-23444.yaml` `GT-1` only anchors on `line_range: [385, 389]` (YAML comment), while the identical
-    ''must be consistent with `kvConnector.type: mooncake`'' claim also appears in the Markdown table at line 345
-    (>35 lines away, outside the `±15` matcher window). Round 2 (`b4071d3902`) updated BOTH lines 345 and 385-389.'
-  expected_fix: Support multi-anchor locations in schema/matcher (or add a note / second GT for line 345) so an
-    AI flagging line 345 gets credit for GT-1.
-  code_evidence: '`fc1d0e9426:using_volcano_kthena.md:345` (`It must be consistent with kvConnector.type: mooncake
-    of ModelServer.`), fixed alongside lines 385-389 in `b4071d3902`.'
+  summary: '`pr-23444.yaml` `GT-1` only anchors on `line_range: [385, 389]` (YAML comment), while the
+    identical ''must be consistent with `kvConnector.type: mooncake`'' claim also appears in the Markdown
+    table at line 345 (>35 lines away, outside the `±15` matcher window). Round 2 (`b4071d3902`) updated
+    BOTH lines 345 and 385-389.'
+  expected_fix: Support multi-anchor locations in schema/matcher (or add a note / second GT for line 345)
+    so an AI flagging line 345 gets credit for GT-1.
+  code_evidence: '`fc1d0e9426:using_volcano_kthena.md:345` (`It must be consistent with kvConnector.type:
+    mooncake of ModelServer.`), fixed alongside lines 385-389 in `b4071d3902`.'
   historical_proof: Directly verified in Round 2 delta diff (`b4071d3902`).
-  counterargument: An AI reviewer might flag both locations (causing 1 TP + 1 FP) or only line 345 (causing 1 FN
-    + 1 FP) under single-anchor matching.
+  counterargument: An AI reviewer might flag both locations (causing 1 TP + 1 FP) or only line 345 (causing
+    1 FN + 1 FP) under single-anchor matching.
   recommended_action: Consider adding `secondary_line_ranges` support in `bench/schema.py` & `bench/matcher.py`
     for v0.2.0.
   impacts_verdict: false
@@ -2148,15 +2372,15 @@ findings:
     proposed_severity: SHOULD-FIX
     confidence: HIGH
     rationale: 只报表格一处确实可能影响离线匹配，LLM 匹配的窗口更宽。docs/source/user_guide/deployment_guide/using_volcano_kthena.md:345
-      与既有 GT-1 的 386–388 重复同一项硬性匹配要求，R2 一并改写两处。第 345 行距原范围起点 40 行，超出 bench/scorer.py 的离线匹配窗口 ±20，但在 LLM 匹配的 ±40
-      内，可作为 GT-1 的第二个位置。
+      与既有 GT-1 的 386–388 重复同一项硬性匹配要求，R2 一并改写两处。第 345 行距原范围起点 40 行，超出 bench/scorer.py 的离线匹配窗口 ±20，但在 LLM
+      匹配的 ±40 内，可作为 GT-1 的第二个位置。
   - agent_id: codex-gpt-6.1-sol
     model_label: GPT 6.1 Sol (`codex-gpt-6.1-sol`)
     verdict: MERGE_WITH_EXISTING_GT
     proposed_severity: SHOULD-FIX
     confidence: HIGH
     rationale: 反方关于单锚点匹配的风险成立，using_volcano_kthena.md:345 和 385–389 是同一主张，R2 同时修订。应作为 GT-1 的第二处位置处理，同时保留对其技术事实的复核要求，不能另计一个缺陷。
-  status: CONSENSUS_MERGE_V030
+  status: MERGED_IN_V030
   applied_in_v020: null
   adjudication:
     decision: AUTO_MERGE_V030
@@ -2167,6 +2391,15 @@ findings:
     git_verified: true
     notes: using_volcano_kthena.md:345 与 GT-1(385-389) 属同一硬性匹配主张，不单列新 GT；建议在 schema/scorer 支持 secondary_line_ranges
       或作为 GT-1 第二锚点。
+  status_before_v030: CONSENSUS_MERGE_V030
+  applied_in_v030: pr-23444:GT-1
+  final_adjudication:
+    decision: MERGED_DUPLICATE
+    secondary_line_ranges:
+    - - 344
+      - 346
+    static_scoring_eligible: false
+    reason: One underlying claim at two locations; H-7 external-contract eligibility applies to both.
 - audit_id: AUD-054
   case_id: pr-22752
   pr_number: 22752
@@ -2181,8 +2414,8 @@ findings:
   rule: general
   acceptable_rules: []
   category: code_style
-  summary: '`pr-22752.yaml` `annotation_notes` attributes the upstream tracking TODO to `attn_vllm_config`, whereas
-    in `speculator.py` the upstream tracking TODO actually belongs to `_maybe_remove_d2t`.'
+  summary: '`pr-22752.yaml` `annotation_notes` attributes the upstream tracking TODO to `attn_vllm_config`,
+    whereas in `speculator.py` the upstream tracking TODO actually belongs to `_maybe_remove_d2t`.'
   expected_fix: Correct the comment in `pr-22752.yaml` `annotation_notes`.
   code_evidence: Verified by Clean Controls Auditor against `pr-22752` `head_sha`.
   historical_proof: Metadata-only note inaccuracy; does not affect scoring.

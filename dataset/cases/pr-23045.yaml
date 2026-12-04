@@ -13,8 +13,8 @@ ground_truth_findings:
 - gt_id: GT-1
   path: vllm_ascend/models/step5/ops/generic_block_sparse_attention.py
   line_range:
-  - 258
-  - 265
+  - 343
+  - 348
   severity: SHOULD-FIX
   rule: general
   category: npu_hot_path
@@ -43,25 +43,21 @@ ground_truth_findings:
     (operator dispatch) is directly visible in diff.
   evidence_ref: https://github.com/vllm-project/vllm-ascend/pull/23045#discussion_r4677613814
   acceptable_rules: []
-- gt_id: GT-3
-  path: vllm_ascend/models/step5/sparse_attention.py
-  line_range:
-  - 83
-  - 92
+- gt_id: GT-4
+  path: release_notes/fragments/23045.yaml
+  line_range: null
   severity: SHOULD-FIX
-  rule: general
-  category: correctness
-  summary: '`_can_use_union_attention()` checks only `hasattr(cann_ops_nn, ''union_sparse_gen_launch'')`
-    without checking `num_kv_groups == 1` and `region_size == 8`, even though `gbsa_union_sparse_attention()`
-    raises `NotImplementedError` for other geometries while the fallback `gbsa_sparse_attention()` supports
-    general `num_kv_groups`/`region_size`.'
-  expected_fix: Gate union path selection on `num_kv_groups == 1 and region_size == 8` in addition to
-    `union_sparse_gen_launch` availability so unsupported geometries cleanly fall back to `gbsa_sparse_attention`.
+  rule: L2-rn#fragment-required
+  category: release_note
+  summary: The Step5 union sparse attention performance change ships no release_notes/fragments/23045.yaml,
+    although the pinned release-note rule requires a fragment for user-visible performance changes.
+  expected_fix: Add a release note describing the affected Step5 scenario and measured performance effect.
+  acceptable_rules:
+  - L1#release-note
   statically_decidable: true
-  static_decidability_reason: '`sparse_attention.py:83-92` omits `num_kv_groups`/`region_size` checks
-    that `generic_block_sparse_attention.py:330-338` unconditionally rejects with `NotImplementedError`.'
-  evidence_ref: deep-audit AUD-007 (verified in 3948e4ec03 and still unchecked in Round 2 555ca0df7d)
-  acceptable_rules: []
+  static_decidability_reason: 三方一致按 L2-rn#fragment-required 纳入（R2 仍缺失故 open）；两 GPT 一致要求严格剔除“无测试 diff”推测。
+  evidence_ref: 'https://github.com/vllm-project/vllm-ascend/commit/3948e4ec0376673e9cb1e4ae59b21d1a5fabe12a;
+    adjudication AUD-020: missing artifact checked in both trees where applicable'
 known_false_positives: []
 followup_round:
   head_sha: 555ca0df7d3af5b1f64718d7182ba0fbd28d7449
@@ -70,11 +66,16 @@ followup_round:
   expected_updates:
     GT-1: resolved
     GT-2: resolved
-    GT-3: open
+    GT-4: open
   expected_verdict: passed
   base_sha: null
-  notes: GT-1 and GT-2 resolved in 555ca0df7d (`gbsa_prefill_metadata`/`gbsa_prefill_attention` refactor);
-    GT-3 (SHOULD-FIX missing num_kv_groups==1/region_size==8 guard) remains open in 555ca0df7d. See AUD-050
-    in audit/candidate_findings.yaml for multi-agent severity vote (SHOULD-FIX vs MUST-FIX).
-annotation_notes: L1-only domain (`domains=[]`) non-blocking quality review case; tests that agent avoids
+  notes: 'GT-1 and GT-2 are resolved in the metadata/dispatch refactor. The old geometry GT-3 was withdrawn
+    in v0.3.0: no supported new failing input was established. The added missing release note finding
+    remains open and nonblocking.'
+annotation_notes: 'L1-only domain (`domains=[]`) non-blocking quality review case; tests that agent avoids
   over-blocking.
+
+
+  v0.3.0 adjudication: GT-1 now anchors the repeated per-layer _union_step_geometry call at 343-348, not
+  the correct once-per-step call at 258-265. GT-3 removed; its ID is reserved. RN omission is independently
+  nonblocking.'

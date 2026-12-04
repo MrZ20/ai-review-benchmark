@@ -1,16 +1,16 @@
-# Optional manual GitHub Actions workflow template for running the AI Review
-# benchmark inside the exact production container (quay.io/ascend-ci/vllm-ascend:ai-review)
-# using existing repository secrets, without posting any PR comments.
+# Optional manual workflow using the production container and the explicitly
+# pinned historical 80k review contract. No PR comments are posted.
 #
-# To use: copy this file into `.github/workflows/ai_review_benchmark.yml` and place
-# `bench/` + `dataset/` under `tools/ai_review_bench/` (or adjust BENCH_DIR below).
+# To use: copy this file into `.github/workflows/ai_review_benchmark.yml` and put
+# bench/, dataset/, tests/, requirements.txt and requirements-dev.txt under
+# tools/ai_review_bench/ (or adjust BENCH_DIR below).
 name: AI Review Benchmark (Manual)
 
 on:
   workflow_dispatch:
     inputs:
       model:
-        description: "AI_REVIEW_MODEL override (defaults to production model)"
+        description: "AI_REVIEW_MODEL override"
         required: false
         default: "deepseek-v4.1-flash"
       domains:
@@ -33,6 +33,10 @@ on:
 permissions:
   contents: read
 
+defaults:
+  run:
+    shell: bash
+
 jobs:
   benchmark:
     runs-on: linux-amd64-cpu-2-hk
@@ -41,36 +45,93 @@ jobs:
       image: quay.io/ascend-ci/vllm-ascend:ai-review
     env:
       BENCH_DIR: tools/ai_review_bench
+      BENCH_RUNTIME_DIR: ${{ runner.temp }}/ai-review-benchmark/runtime
+      BENCH_RUNS_DIR: ${{ runner.temp }}/ai-review-benchmark/runs
+      BENCH_REPORT_DIR: ${{ runner.temp }}/ai-review-benchmark/report
     steps:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
           persist-credentials: false
 
-      - name: Fetch doc-quality upstream rules
+      - name: Install benchmark dependencies
+        run: |
+          set -euo pipefail
+          python3 -m pip install -r "$BENCH_DIR/requirements-dev.txt"
+
+      - name: Prepare locked historical review runtime
+        run: |
+          set -euo pipefail
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          PYTHONPATH="$BENCH_DIR" python3 -m bench.prepare_runtime \
+            --repo "$GITHUB_WORKSPACE" \
+            --runtime-dir "$BENCH_RUNTIME_DIR" \
+            --lock "$BENCH_DIR/dataset/runtime.lock.yaml" \
+            --fetch
+
+      - name: Fetch locked doc-quality standards into review runtime
         if: ${{ vars.DOC_QUALITY_USERNAME != '' }}
         env:
           DOC_QUALITY_USERNAME: ${{ vars.DOC_QUALITY_USERNAME }}
           DOC_QUALITY_TOKEN: ${{ secrets.DOC_QUALITY_TOKEN }}
         run: |
-          revision=9b97d74bb8b35746de34f752973ea834478f532f
-          repo=/tmp/doc-quality
-          trap 'rm -rf "$repo"' EXIT
-          git init -q --bare "$repo"
-          basic_auth=$(printf '%s:%s' "$DOC_QUALITY_USERNAME" "$DOC_QUALITY_TOKEN" | base64 -w0)
-          GITCODE_AUTH="Authorization: Basic $basic_auth" git -C "$repo" --config-env=http.extraHeader=GITCODE_AUTH \
-            fetch --depth=1 https://gitcode.com/ascend-ci/doc-quality.git "$revision"
-          destination="$GITHUB_WORKSPACE/.github/agent-review/L2/doc-quality/upstream"
-          mkdir -p "$destination"
-          git -C "$repo" --work-tree="$destination" checkout 'FETCH_HEAD:skills/01.评估标准' -- .
+          set -euo pipefail
+          : "${DOC_QUALITY_TOKEN:?DOC_QUALITY_TOKEN is required when DOC_QUALITY_USERNAME is configured}"
+          doc_config_text="$(python3 - "$BENCH_DIR/dataset/runtime.lock.yaml" <<'PY'
+          import re
+          import sys
+          import yaml
+          with open(sys.argv[1], encoding="utf-8") as stream:
+              config = yaml.safe_load(stream)["external_doc_quality"]
+          assert config["repository"] == "https://gitcode.com/ascend-ci/doc-quality.git"
+          assert re.fullmatch(r"[0-9a-f]{40}", config["revision"])
+          for key in ("repository", "revision", "path"):
+              value = config[key]
+              assert isinstance(value, str) and value and "\n" not in value and "\r" not in value
+              print(value)
+          PY
+          )"
+          mapfile -t doc_config <<< "$doc_config_text"
+          doc_repository="${doc_config[0]}"
+          doc_revision="${doc_config[1]}"
+          doc_subdirectory="${doc_config[2]}"
+          doc_checkout="$(mktemp -d "$RUNNER_TEMP/doc-quality.XXXXXX")"
+          trap 'rm -rf -- "$doc_checkout"' EXIT
+          git init -q --bare "$doc_checkout"
+          doc_basic_auth="$(printf '%s:%s' "$DOC_QUALITY_USERNAME" "$DOC_QUALITY_TOKEN" | base64 | tr -d '\n')"
+          DOC_QUALITY_AUTH="Authorization: Basic $doc_basic_auth" \
+            git -C "$doc_checkout" --config-env=http.extraHeader=DOC_QUALITY_AUTH \
+            fetch --depth=1 "$doc_repository" "$doc_revision"
+          test "$(git -C "$doc_checkout" rev-parse FETCH_HEAD)" = "$doc_revision"
+          doc_destination="$BENCH_RUNTIME_DIR/.github/agent-review/L2/doc-quality/upstream"
+          if [[ -e "$doc_destination" ]]; then
+            printf '%s\n' 'Refusing to overlay an existing doc-quality pack; use a fresh runtime directory.' >&2
+            exit 1
+          fi
+          mkdir -p "$doc_destination"
+          git -C "$doc_checkout" archive "FETCH_HEAD:$doc_subdirectory" | tar -x -C "$doc_destination"
+          test -s "$doc_destination/common/h2_registry.json"
+          python3 -c 'import json,sys; json.load(open(sys.argv[1], encoding="utf-8"))' \
+            "$doc_destination/common/h2_registry.json"
 
-      - name: Validate benchmark dataset
+      # If credentials are absent, real replay fails preflight when any selected
+      # R1/R2 input activates the external registry. A primary-domain filter does
+      # not bypass dependencies of other active domains.
+      - name: Validate benchmark dataset against locked runtime
         run: |
-          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          set -euo pipefail
           PYTHONPATH="$BENCH_DIR" python3 -m bench.validate_dataset \
             --repo "$GITHUB_WORKSPACE" \
+            --kb-repo "$BENCH_RUNTIME_DIR" \
             --cases-dir "$BENCH_DIR/dataset/cases" \
             --fetch
+
+      - name: Run benchmark regression tests
+        run: |
+          set -euo pipefail
+          VLLM_ASCEND_REPO="$BENCH_RUNTIME_DIR" PYTHONPATH="$BENCH_DIR" \
+            python3 -m pytest -q "$BENCH_DIR/tests" \
+            --basetemp "$RUNNER_TEMP/ai-review-benchmark-pytest"
 
       - name: Run offline AI Review replay
         env:
@@ -78,18 +139,28 @@ jobs:
           AI_REVIEW_API: ${{ secrets.AI_REVIEW_API }}
           AI_REVIEW_MODEL: ${{ inputs.model }}
           AI_REVIEW_DSH_CMD: ${{ vars.AI_REVIEW_DSH_CMD || 'dsh --profile headless' }}
+          BENCH_DOMAIN_FILTER: ${{ inputs.domains }}
+          BENCH_REPEATS: ${{ inputs.repeats }}
         run: |
+          set -euo pipefail
           extra_args=()
-          if [ -n "${{ inputs.domains }}" ]; then
-            read -r -a dom_arr <<< "${{ inputs.domains }}"
-            extra_args+=(--domains "${dom_arr[@]}")
+          if [[ -n "$BENCH_DOMAIN_FILTER" ]]; then
+            read -r -a domain_filter <<< "$BENCH_DOMAIN_FILTER"
+            for selected_domain in "${domain_filter[@]}"; do
+              if [[ ! "$selected_domain" =~ ^[a-z][a-z0-9-]*$ ]]; then
+                printf '%s\n' 'Domain filters must contain domain names only.' >&2
+                exit 1
+              fi
+            done
+            extra_args+=(--domains "${domain_filter[@]}")
           fi
           PYTHONPATH="$BENCH_DIR" python3 -m bench.runner \
             --repo "$GITHUB_WORKSPACE" \
+            --kb-repo "$BENCH_RUNTIME_DIR" \
             --cases-dir "$BENCH_DIR/dataset/cases" \
-            --out-dir /tmp/bench-runs \
+            --out-dir "$BENCH_RUNS_DIR" \
             --engine dsh \
-            --repeats "${{ inputs.repeats }}" \
+            --repeats "$BENCH_REPEATS" \
             --resume \
             "${extra_args[@]}"
 
@@ -98,25 +169,29 @@ jobs:
           BENCH_JUDGE_API: ${{ secrets.AI_REVIEW_API }}
           BENCH_JUDGE_KEY: ${{ secrets.AI_REVIEW_KEY }}
           BENCH_JUDGE_MODEL: ${{ inputs.model }}
+          BENCH_MATCHER: ${{ inputs.matcher }}
         run: |
+          set -euo pipefail
           PYTHONPATH="$BENCH_DIR" python3 -m bench.scorer \
             --repo "$GITHUB_WORKSPACE" \
+            --kb-repo "$BENCH_RUNTIME_DIR" \
             --cases-dir "$BENCH_DIR/dataset/cases" \
-            --runs-dir /tmp/bench-runs \
-            --out /tmp/bench-report/scored.json \
-            --matcher "${{ inputs.matcher }}"
+            --runs-dir "$BENCH_RUNS_DIR" \
+            --out "$BENCH_REPORT_DIR/scored.json" \
+            --matcher "$BENCH_MATCHER"
           PYTHONPATH="$BENCH_DIR" python3 -m bench.report \
-            --scored /tmp/bench-report/scored.json \
-            --out-md /tmp/bench-report/report.md \
-            --out-unmatched /tmp/bench-report/unmatched_for_review.md
-          cat /tmp/bench-report/report.md >> "$GITHUB_STEP_SUMMARY"
+            --scored "$BENCH_REPORT_DIR/scored.json" \
+            --out-md "$BENCH_REPORT_DIR/report.md" \
+            --out-unmatched "$BENCH_REPORT_DIR/unmatched_for_review.md"
+          cat "$BENCH_REPORT_DIR/report.md" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload benchmark artifacts
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: ai-review-benchmark-${{ inputs.model }}
+          name: ai-review-benchmark-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
-            /tmp/bench-runs
-            /tmp/bench-report
+            ${{ env.BENCH_RUNS_DIR }}
+            ${{ env.BENCH_REPORT_DIR }}
+            ${{ env.BENCH_DIR }}/dataset/runtime.lock.yaml
           retention-days: 30

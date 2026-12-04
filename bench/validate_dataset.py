@@ -26,6 +26,7 @@ from .git_utils import (
     file_exists_at,
     file_line_count_at,
     parse_diff_right_lines,
+    snapshot_workspace,
     unified_diff,
 )
 from .runner import build_request, load_ai_review_module
@@ -38,6 +39,7 @@ def validate_case(
     ai_review,
     valid_rules: set[str],
     fetch_missing: bool = False,
+    kb_source_repo: Path | None = None,
 ) -> tuple[list[str], list[str]]:
     """Return (errors, warnings) for one benchmark case."""
     errors = case.validate()
@@ -75,7 +77,7 @@ def validate_case(
         return errors, warnings
 
     files = diff_files(repo, case.base_sha, case.head_sha)
-    registry_text = (repo / ".github/agent-review/domains.yaml").read_text(encoding="utf-8")
+    registry_text = ((kb_source_repo or repo) / ".github/agent-review/domains.yaml").read_text(encoding="utf-8")
     actual_domains = [d["name"] for d in ai_review.resolve_domains(registry_text, files)]
     if sorted(actual_domains) != sorted(case.expected_domains):
         errors.append(
@@ -118,15 +120,22 @@ def validate_case(
                         f"{gt.gt_id}: line_range {gt.line_range} exceeds file line count {n_lines} in {gt.path}"
                     )
                 hunk_lines = right_lines.get(gt.path, set())
-                span = set(range(gt.line_range[0], gt.line_range[1] + 1))
-                if not hunk_lines:
-                    warnings.append(
-                        f"{gt.gt_id}: {gt.path} is outside the PR diff; use line_range: null for cross-file targets"
-                    )
-                elif not (span & hunk_lines):
-                    warnings.append(
-                        f"{gt.gt_id}: line_range {gt.line_range} in {gt.path} does not overlap changed diff hunk lines"
-                    )
+                for label, anchor in [("line_range", gt.line_range), *(
+                    (f"secondary_line_ranges[{idx}]", span) for idx, span in enumerate(gt.secondary_line_ranges)
+                )]:
+                    if anchor[1] > n_lines and label != "line_range":
+                        errors.append(
+                            f"{gt.gt_id}: {label} {anchor} exceeds file line count {n_lines} in {gt.path}"
+                        )
+                    span = set(range(anchor[0], anchor[1] + 1))
+                    if not hunk_lines:
+                        warnings.append(
+                            f"{gt.gt_id}: {gt.path} is outside the PR diff; {label} is a cross-file evidence anchor"
+                        )
+                    elif not (span & hunk_lines):
+                        warnings.append(
+                            f"{gt.gt_id}: {label} {anchor} in {gt.path} does not overlap changed diff hunk lines"
+                        )
 
     if case.followup_round:
         fu_base = case.followup_round.base_sha or case.base_sha
@@ -144,8 +153,9 @@ def validate_case(
 
     # Verify ai_review.build_prompt renders cleanly
     state = ai_review.State(base=case.base_sha, head=case.head_sha)
-    req = build_request(ai_review, repo, case, case.head_sha, asdict(state))
-    prompt = ai_review.build_prompt(repo, req)
+    req = build_request(ai_review, repo, case, case.head_sha, asdict(state), kb_source_repo=kb_source_repo)
+    with snapshot_workspace(repo, case.base_sha, case.head_sha, kb_source_repo=kb_source_repo, materialize_trees=False) as ws:
+        prompt = ai_review.build_prompt(ws, req)
     if case.head_sha not in prompt or case.base_sha not in prompt:
         errors.append("ai_review.build_prompt() did not include expected commit SHAs")
 
@@ -156,13 +166,19 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Validate benchmark dataset integrity against git repo.")
     parser.add_argument("--repo", type=Path, required=True)
     parser.add_argument("--cases-dir", type=Path, default=Path("dataset/cases"))
+    parser.add_argument("--kb-repo", type=Path, default=None, help="Trusted pinned review runtime and KB, as in bench.runner.")
     parser.add_argument("--fetch", action="store_true", help="Fetch missing historical commits from git remotes.")
     args = parser.parse_args(argv)
 
     repo = args.repo.resolve()
-    ai_review = load_ai_review_module(repo)
-    valid_rules = collect_valid_rule_ids(repo)
-    cases = load_dataset(args.cases_dir)
+    kb_repo = args.kb_repo.resolve() if args.kb_repo else None
+    try:
+        ai_review = load_ai_review_module(kb_repo or repo)
+        valid_rules = collect_valid_rule_ids(kb_repo or repo)
+        cases = load_dataset(args.cases_dir)
+    except Exception as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 1
     if not cases:
         print(f"ERROR: no YAML cases found in {args.cases_dir}", file=sys.stderr)
         return 1
@@ -178,7 +194,10 @@ def main(argv: list[str] | None = None) -> int:
             continue
         seen_ids.add(case.case_id)
 
-        errs, warns = validate_case(case, repo, ai_review, valid_rules, fetch_missing=args.fetch)
+        try:
+            errs, warns = validate_case(case, repo, ai_review, valid_rules, fetch_missing=args.fetch, kb_source_repo=kb_repo)
+        except Exception as exc:
+            errs, warns = [f"validation failed: {type(exc).__name__}: {exc}"], []
         if errs:
             total_errors += len(errs)
             print(f"[FAIL] {case.case_id} (PR #{case.pr_number}):")

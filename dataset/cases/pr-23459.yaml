@@ -65,6 +65,26 @@ ground_truth_findings:
   acceptable_rules:
   - L2-rn#user-language
   - L1#release-note
+- gt_id: GT-4
+  path: vllm_ascend/models/glm5next/model.py
+  line_range:
+  - 838
+  - 839
+  severity: SHOULD-FIX
+  rule: L2-speculative-decoding#regression-assertion
+  category: testing_coverage
+  summary: The changed EPLB loader uses redundant expert mappings, but its changed PP unit-test fixture
+    fixes num_redundant_experts to zero and does not assert redundant target/MTP expert slots. R2 adds
+    those specific regression assertions.
+  expected_fix: Exercise nonzero redundant experts and assert that both target and MTP redundant expert
+    slots receive weights.
+  acceptable_rules:
+  - general
+  statically_decidable: true
+  static_decidability_reason: R1 唯一修改的单测 test_glm5next_pp.py:107-113 将冗余专家数设为 0，未覆盖改动路径；R2 新增 target+MTP
+    槽位断言故 resolved。
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/blob/1d47f8673ef9e81feda8df2cbf4a88c2fb7fd960/vllm_ascend/models/glm5next/model.py#L835-L845;
+    adjudication AUD-043
 known_false_positives: []
 followup_round:
   head_sha: be24c381c3c10fb989fe2fe0b81d94f25c44e6ac
@@ -74,6 +94,7 @@ followup_round:
     GT-1: resolved
     GT-2: resolved
     GT-3: resolved
+    GT-4: resolved
   expected_verdict: passed
   base_sha: 211a35164c0020cb02b5673ca9ad1d95e419812c
   notes: ''

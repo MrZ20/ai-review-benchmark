@@ -13,10 +13,12 @@ SOURCE_TYPES = (
     "review_caught",
     "escaped_bug",
     "clean_control",
+    "nonblocking_control",
     "gray_release",
     "edge_case",
 )
 EXPECTED_VERDICTS = ("passed", "blocked", "incomplete")
+SCORING_SCOPES = ("full", "protocol_only")
 PRIMARY_DOMAINS = (
     "model-execution",
     "speculative-decoding",
@@ -48,7 +50,7 @@ DEFECT_CATEGORIES = (
 
 @dataclass
 class GroundTruthFinding:
-    """A single evidence-backed, statically decidable defect in a PR snapshot."""
+    """An annotated finding with explicit eligibility for static scoring."""
 
     gt_id: str
     path: str
@@ -62,6 +64,7 @@ class GroundTruthFinding:
     static_decidability_reason: str
     evidence_ref: str
     acceptable_rules: list[str] = field(default_factory=list)
+    secondary_line_ranges: list[list[int]] = field(default_factory=list)
 
     def validate(self) -> list[str]:
         errors: list[str] = []
@@ -73,14 +76,21 @@ class GroundTruthFinding:
             errors.append(f"{self.gt_id}: invalid category {self.category!r}")
         if not self.rule.strip():
             errors.append(f"{self.gt_id}: rule must be non-empty")
-        if self.line_range is not None:
+        anchors = [("line_range", self.line_range)] if self.line_range is not None else []
+        if not isinstance(self.secondary_line_ranges, list):
+            errors.append(f"{self.gt_id}: secondary_line_ranges must be a list of line ranges")
+        else:
+            anchors.extend(("secondary_line_ranges", span) for span in self.secondary_line_ranges)
+        for label, span in anchors:
             if (
-                not isinstance(self.line_range, list)
-                or len(self.line_range) != 2
-                or not all(isinstance(x, int) and x > 0 for x in self.line_range)
-                or self.line_range[0] > self.line_range[1]
+                not isinstance(span, list)
+                or len(span) != 2
+                or not all(type(x) is int and x > 0 for x in span)
+                or span[0] > span[1]
             ):
-                errors.append(f"{self.gt_id}: line_range must be [start, end] with 1 <= start <= end")
+                errors.append(f"{self.gt_id}: {label} must be [start, end] with 1 <= start <= end")
+        if self.secondary_line_ranges and self.line_range is None:
+            errors.append(f"{self.gt_id}: secondary_line_ranges require a primary line_range")
         if not self.summary.strip():
             errors.append(f"{self.gt_id}: summary must be non-empty")
         if not self.evidence_ref.strip():
@@ -122,6 +132,8 @@ class FollowupRound:
                 errors.append(f"followup_round: unknown gt_id {gt_id!r}")
             if status not in ("resolved", "open"):
                 errors.append(f"followup_round: invalid update status {status!r} for {gt_id}")
+        for gt_id in sorted(gt_ids - self.expected_updates.keys()):
+            errors.append(f"followup_round: missing expected update for {gt_id!r}")
         return errors
 
 
@@ -144,6 +156,7 @@ class BenchmarkCase:
     known_false_positives: list[KnownFalsePositive] = field(default_factory=list)
     followup_round: FollowupRound | None = None
     annotation_notes: str = ""
+    scoring_scope: str = "full"
 
     def validate(self) -> list[str]:
         errors: list[str] = []
@@ -155,6 +168,8 @@ class BenchmarkCase:
             errors.append(f"invalid primary_domain {self.primary_domain!r}")
         if self.expected_verdict not in EXPECTED_VERDICTS:
             errors.append(f"invalid expected_verdict {self.expected_verdict!r}")
+        if self.scoring_scope not in SCORING_SCOPES:
+            errors.append(f"invalid scoring_scope {self.scoring_scope!r}")
         if len(self.base_sha) < 7 or len(self.head_sha) < 7:
             errors.append("base_sha and head_sha must be valid git SHAs")
 
@@ -166,17 +181,34 @@ class BenchmarkCase:
             errors.extend(gt.validate())
 
         has_must_fix = any(gt.severity == "MUST-FIX" and gt.statically_decidable for gt in self.ground_truth_findings)
-        if self.expect_coverage_complete:
+        scorable = [gt for gt in self.ground_truth_findings if gt.statically_decidable]
+        if self.scoring_scope == "protocol_only" and scorable:
+            errors.append("protocol_only cases cannot contain statically scorable ground truth findings")
+        if self.source_type == "clean_control" and self.ground_truth_findings:
+            errors.append("clean_control cases must have zero ground truth findings; use nonblocking_control for SHOULD-FIX/NIT cases")
+        if self.source_type == "nonblocking_control" and (has_must_fix or self.expected_verdict != "passed"):
+            errors.append("nonblocking_control cases must be passed and contain no scorable MUST-FIX findings")
+        if self.expect_coverage_complete and self.scoring_scope == "full":
             if has_must_fix and self.expected_verdict == "passed":
                 errors.append("expected_verdict is 'passed' but MUST-FIX ground truth findings exist")
             if not has_must_fix and self.expected_verdict == "blocked":
                 errors.append("expected_verdict is 'blocked' but no MUST-FIX ground truth finding exists")
-        else:
+        elif not self.expect_coverage_complete:
             if self.expected_verdict == "passed":
                 errors.append("truncated/incomplete review cannot have expected_verdict='passed'")
 
         if self.followup_round is not None:
             errors.extend(self.followup_round.validate(gt_ids))
+            fu = self.followup_round
+            open_must = any(
+                gt.severity == "MUST-FIX" and fu.expected_updates.get(gt.gt_id) == "open"
+                for gt in scorable
+            )
+            if self.scoring_scope == "full":
+                if open_must and fu.expected_verdict == "passed":
+                    errors.append("followup_round: expected_verdict is 'passed' but scorable MUST-FIX findings remain open")
+                if not open_must and fu.expected_verdict == "blocked":
+                    errors.append("followup_round: expected_verdict is 'blocked' but no scorable MUST-FIX finding remains open")
         return errors
 
     def to_dict(self) -> dict[str, Any]:

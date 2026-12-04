@@ -22,7 +22,7 @@ ground_truth_findings:
   severity: MUST-FIX
   rule: general
   category: correctness
-  summary: Removing `HardwareCapability.POOL_KEY_INDEXER_FP8` leaves a dangling reference in `tests/e2e/nightly/single_node/ops/singlecard_ops/triton/test_glm5next_cann_keypool.py:78`,
+  summary: Removing `HardwareCapability.POOL_KEY_INDEXER_FP8` leaves a dangling reference in `tests/e2e/nightly/single_node/ops/singlecard_ops/triton/test_glm5next_cann_keypool.py:79`,
     raising `AttributeError` at pytest collection time and breaking nightly collection.
   expected_fix: Update or remove the remaining reference to `HardwareCapability.POOL_KEY_INDEXER_FP8`
     in `test_glm5next_cann_keypool.py`.
@@ -30,6 +30,45 @@ ground_truth_findings:
   static_decidability_reason: A simple repository search for the deleted enum member `POOL_KEY_INDEXER_FP8`
     in `head/` immediately finds the broken reference.
   evidence_ref: https://github.com/vllm-project/vllm-ascend/pull/22554
+  acceptable_rules: []
+- gt_id: GT-2
+  path: vllm_ascend/models/glm5next/attention.py
+  line_range:
+  - 55
+  - 61
+  severity: MUST-FIX
+  rule: general
+  category: correctness
+  summary: The INT8 KPool indexer is allowed with native OffloadingConnector, although its interleaved
+    K/scale views have a physical stride larger than each part payload. When a manager block coalesces
+    multiple physical kernel blocks, native _make_int8_block_view rejects this layout with ValueError.
+  expected_fix: Reject INT8 together with FP8 for native OffloadingConnector, or implement layout-aware
+    offload packing for interleaved K/scale pages. Do not generalize this proof to every third-party offloader.
+  acceptable_rules: []
+  statically_decidable: true
+  static_decidability_reason: Git 完整证实：attention.py:53-61 放行 INT8+OffloadingConnector，cache_views.py:80-105
+    交错存放 K/scale 致非连续步幅，native/offloading_connector.py:77-82,141-153 多内核块合并必抛 ValueError（限定原生 OffloadingConnector）；pr-22191
+    本就 blocked 无 verdict 翻转。
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/blob/536f084ccb4b336bef7f4c0b8b2ab16d55b6af43/vllm_ascend/models/glm5next/attention.py#L55-L61;
+    adjudication AUD-044
+- gt_id: GT-3
+  path: vllm_ascend/ops/triton/docs/glm5_next_cann_keypool.md
+  line_range:
+  - 86
+  - 86
+  severity: SHOULD-FIX
+  rule: general
+  category: doc_quality
+  summary: The INT8 write-cache interface documentation gives scale_cache shape as cache.shape[:-1], but
+    the implementation requires (*cache.shape[:-1], 1). Constructing arguments from that documented shape
+    is rejected.
+  expected_fix: Document the write-cache scale shape as (*cache.shape[:-1], 1), consistent with the wrapper
+    validation.
+  statically_decidable: true
+  static_decidability_reason: INT8 scale_cache 文档声明 shape 为 cache.shape[:-1]，与 glm5_next_cann_keypool.py:90
+    校验 (*cache.shape[:-1], 1) 直接矛盾。
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/blob/536f084ccb4b336bef7f4c0b8b2ab16d55b6af43/vllm_ascend/ops/triton/docs/glm5_next_cann_keypool.md#L86-L86;
+    NEW-002
   acceptable_rules: []
 known_false_positives: []
 followup_round: null

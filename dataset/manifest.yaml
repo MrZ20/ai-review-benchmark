@@ -1,28 +1,27 @@
 benchmark_name: vllm-ascend-ai-review-benchmark
-version: 0.2.0
+version: 0.3.0
 created_at: '2026-12-03'
 updated_at: '2026-12-03'
-changelog_v0_2_0: 'Applied high-tier static deep audit writebacks across 15 PRs: added
-  25 git-proven GTs (67 -> 92 GTs, including 11 missing synthetic doc bugs in pr-23538,
-  run-name selector breakage in pr-23614, mapped_name bug in pr-21675, sibling dflash
-  bug in pr-22156, swiglu_limit=0.0 bug in pr-22405, PCP mixed-batch bound in pr-21985,
-  routed_experts.py v0.33 import crash in pr-22493, hc_fused.py hot-path import +
-  missing RN in pr-22517, slash-commands.md + persist-credentials in pr-21934, capsys
-  double-read in pr-22574, _registry monkeypatch in pr-22629, and union geometry guard
-  in pr-23045); fixed broken followup_round expectations on pr-22426 & pr-22629 and
-  GT-3 line_range on pr-21675.'
+changelog_v0_2_0: 'Applied high-tier static deep audit writebacks across 15 PRs: added 25 git-proven GTs
+  (67 -> 92 GTs, including 11 missing synthetic doc bugs in pr-23538, run-name selector breakage in pr-23614,
+  mapped_name bug in pr-21675, sibling dflash bug in pr-22156, swiglu_limit=0.0 bug in pr-22405, PCP mixed-batch
+  bound in pr-21985, routed_experts.py v0.33 import crash in pr-22493, hc_fused.py hot-path import + missing
+  RN in pr-22517, slash-commands.md + persist-credentials in pr-21934, capsys double-read in pr-22574,
+  _registry monkeypatch in pr-22629, and union geometry guard in pr-23045); fixed broken followup_round
+  expectations on pr-22426 & pr-22629 and GT-3 line_range on pr-21675.'
 target_repo: vllm-project/vllm-ascend
 total_cases: 49
-total_ground_truth_findings: 92
-checklist_rule_findings: 46
-general_correctness_findings: 46
+total_ground_truth_findings: 114
+checklist_rule_findings: 61
+general_correctness_findings: 53
 followup_round_cases: 26
 known_false_positive_traps: 3
 counts_by_source_type:
-  clean_control: 10
+  clean_control: 9
   edge_case: 2
   escaped_bug: 9
   gray_release: 6
+  nonblocking_control: 1
   review_caught: 22
 counts_by_primary_domain:
   ci: 8
@@ -40,9 +39,9 @@ counts_by_expected_verdict:
   incomplete: 2
   passed: 14
 counts_by_severity:
-  MUST-FIX: 49
-  SHOULD-FIX: 37
+  MUST-FIX: 51
   NIT: 6
+  SHOULD-FIX: 57
 case_ids:
 - pr-16012
 - pr-20054
@@ -93,3 +92,43 @@ case_ids:
 - pr-23538
 - pr-23614
 - pr-24063
+changelog_v0_3_0: 'Applied final delegated adjudication of H-1 through H-7: add 23 findings, retract one
+  unsupported GT, separate the independent FA3 0.5.0 graph failure and change pr-21444 R2 to blocked;
+  retain two historical external claims outside static scoring. Pin the historical review runtime and
+  repair scoring/provenance.'
+runtime_lock: dataset/runtime.lock.yaml
+adjudication_report: FINAL_ADJUDICATION_V030.md
+adjudication_record: audit/final_adjudication_v030.yaml
+new_findings_record: audit/new_findings_adjudication_v030.yaml
+scoring_policy: 47 full-scope cases; 2 protocol-only truncation fixtures. Static recall and seeded R2
+  exclude statically_decidable=false. Unmatched findings remain provisional pending semantic adjudication.
+  Historical snapshots are reviewed under the explicitly pinned policy, not claimed to reproduce the rules
+  in force when the PR was authored.
+static_scoring_ground_truth_findings: 112
+historical_nonstatic_findings: 2
+static_checklist_rule_findings: 60
+static_general_correctness_findings: 52
+static_followup_updates: 88
+counts_by_scoring_scope:
+  full: 47
+  protocol_only: 2
+followup_counts_by_expected_verdict:
+  blocked: 5
+  passed: 21
+static_counts_by_severity:
+  MUST-FIX: 51
+  NIT: 6
+  SHOULD-FIX: 55
+counts_by_category:
+  ci_security: 4
+  code_style: 5
+  config: 3
+  correctness: 44
+  doc_quality: 22
+  npu_hot_path: 2
+  override_contract: 3
+  patch_governance: 3
+  release_note: 16
+  spec_decode: 7
+  testing_coverage: 5
+cases_sha256: b963278bb7c0bddd8fd42bd48377b666dacd7b6c64b644461f755f791f9c270e

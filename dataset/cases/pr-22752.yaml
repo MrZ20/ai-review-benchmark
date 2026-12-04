@@ -14,7 +14,13 @@ expect_coverage_complete: true
 ground_truth_findings: []
 known_false_positives: []
 followup_round: null
-annotation_notes: 'Clean 3-line defensive fix preserving `attn_vllm_config` on `AscendDSparkSpeculator`;
-  omitting a release note is compliant under `L2-rn#cancelled-pr-fragment` (fixes #21737 merged after
-  v0.32.0rc1). (v0.2.0 AUD-054: corrected earlier note — upstream tracking TODO in speculator.py belongs
-  to `_maybe_remove_d2t`, not `attn_vllm_config`.)'
+annotation_notes: 'Clean 3-line defensive fix preserving `attn_vllm_config` on `the target-dependent AR
+  speculator`; omitting a release note is compliant under `L2-rn#cancelled-pr-fragment` (fixes #21737
+  merged after v0.32.0rc1). (v0.2.0 AUD-054: corrected earlier note — upstream tracking TODO in speculator.py
+  belongs to `_maybe_remove_d2t`, not `attn_vllm_config`.)
+
+
+  v0.3.0 adjudication: The candidate names dspark/speculator.py, but the actual diff changes target_dependent_ar/speculator.py:170-176.
+  Withdraw the malformed candidate. A corrected regression-coverage claim was not proved false; absence
+  of a new test diff alone does not establish absence of existing coverage. Do not add a known-false-positive
+  waiver.'
