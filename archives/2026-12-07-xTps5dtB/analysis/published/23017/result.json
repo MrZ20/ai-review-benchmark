@@ -1,0 +1,25 @@
+{
+  "summary": "The only publishable defect is in the release-note fragment: its bugfix entry narrates the internal buffer mechanism instead of the user-visible symptom, and it omits the user-facing enable_fused_mc2 switch and the narrower layout prerequisites. The buffer-sharing, parameter-contract, speculator-gate and test groups found no actionable static defect. Runtime-only verification remains open: the installed CANN factory signature and SymmBuffer attribute surface, cross-server window sizing, sleep/wake restore of the shared window, and whether an A5 DeepSeek V4.1 DSpark checkpoint actually enters the sharing probe and removes the duplicate HBM allocation.",
+  "requires_human": false,
+  "unfinished_work": [],
+  "findings": [
+    {
+      "path": "release_notes/fragments/23017.yaml",
+      "line": 7,
+      "severity": "SHOULD-FIX",
+      "rule": "L2-rn#bugfix-symptom",
+      "title": "Bugfix fragment describes the buffer reuse, not the user-visible symptom or trigger",
+      "body": "The entry says only that the draft \"reuses the target MegaMoE communication buffer\", which is the internal fix rather than what a user experienced. The user-visible consequence is that DeepSeek V4.1 DSpark on Atlas A5 reserved a second MegaMoE communication buffer, leaving less HBM for the KV cache and potentially causing startup OOM; the test models exactly that single-window HBM limit. The conditional clause also hides the real trigger: sharing requires the A5 CANN_MEGAMOE_MXFP capability and FUSED_MC2 selection through `additional_config.enable_fused_mc2=2` or `3` (not plain `1`), one routed layout per model, a draft with fewer experts, compatible quantization/hidden/top-k/intermediate width and token limits, and a final window that fits. The missing symptom fails `L2-rn#bugfix-symptom`, and the unnamed switch/incomplete condition fails `L2-rn#user-language`. Rewrite the entry from the user's side so readers can recognize whether they were affected and what improves.",
+      "suggestion": "State the symptom (a second MegaMoE window reducing KV-cache HBM and potentially causing startup OOM), the affected scenario (DeepSeek V4.1 DSpark on Ascend A5 with MegaMoE enabled via additional_config.enable_fused_mc2=2 or 3), and the layout prerequisites. If no user-visible symptom was observed, reclassify as a performance entry with the scenario and measured effect per L2-rn#perf-scenario.",
+      "replacement": {
+        "start_line": 4,
+        "code": "    text: >-\n      Fixed DeepSeek V4.1 DSpark on Ascend A5 reserving a second MegaMoE\n      communication buffer when `enable_fused_mc2=2` or `3` is set, which\n      reduced the HBM left for the KV cache and could cause startup OOM. A\n      draft with fewer experts than the target now reuses the target's buffer."
+      },
+      "source": "G5/C1",
+      "preview": "-    text: >-\n-      DeepSeek V4.1 DSpark on Atlas A5 reuses the target MegaMoE communication\n-      buffer when the draft has a different expert count and its communication\n-      settings and buffer requirements fit the target.\n+    text: >-\n+      Fixed DeepSeek V4.1 DSpark on Ascend A5 reserving a second MegaMoE\n+      communication buffer when `enable_fused_mc2=2` or `3` is set, which\n+      reduced the HBM left for the KV cache and could cause startup OOM. A\n+      draft with fewer experts than the target now reuses the target's buffer."
+    }
+  ],
+  "updates": [],
+  "responses": [],
+  "coverage_complete": true
+}

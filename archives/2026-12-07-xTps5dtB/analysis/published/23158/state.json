@@ -1,0 +1,89 @@
+{
+  "session_run_id": "23158",
+  "status": "reviewing",
+  "base": "54fc0131a7f081b186f6aec310303d596a279819",
+  "head": "f328153a9ba1cff2f53c11e302b3696bb02ff05d",
+  "round": 1,
+  "total": 1,
+  "coverage_complete": false,
+  "requires_human": false,
+  "findings": [
+    {
+      "path": "vllm_ascend/patch/platform/patch_speculative_config.py",
+      "line": 213,
+      "severity": "MUST-FIX",
+      "rule": "L2-speculative-decoding#config-default",
+      "title": "Explicit MiniMax DSpark target-root draft path now loads the target as the draft",
+      "body": "Set `method: dspark` with `model` equal to the target checkpoint root (a setting the merge base deliberately accepted). Before this PR, `_default_minimax_m3_dspark_draft` redirected that input to `<target>/dspark`; after the deletion, line 213 delegates with `model` still set, and upstream only calls `DSparkSpeculatorConfig.default_model` when `model is None` (vllm/config/speculative.py:1488-1490). The target config is then rewritten by upstream `hf_config_override` to `minimax_m3_mtp`/`MiniMaxM3MTP`; because that model declares no `speculator_config_class`, `DSparkSpeculatorConfig.adapt_draft_model_config` takes its non-self-contained branch and rewrites the config to `model_type='deepseek_v4'`/`architectures=['DSparkDraftModel']`. The bundled `dspark/` checkpoint is never selected, and startup fails on the mismatched draft config/weights instead of serving. Omitting `model` and passing `<target>/dspark` still work, so the regression is limited to the previously accepted target-root alias. Restore that alias, or treat the removal as user-facing and ship a breaking/config note plus documentation. The exact runtime exception was traced statically, not reproduced on hardware.",
+      "suggestion": "Before delegating, restore the narrow alias: when `method == 'dspark'`, the target `hf_config.model_type` is 'minimax_m3_vl'/'minimax_m3_text', and `Path(self.model).resolve() == Path(target.model).resolve()`, set `self.model = None` so upstream `default_model` resolves `<target>/dspark`; this also requires re-adding the `Path` import. If the alias is intentionally dropped, add a `breaking`/`config` release-note fragment and docs update describing the migration (omit `model` or point it at `<target>/dspark`).",
+      "source": "G1/C1",
+      "id": "F001",
+      "status": "open",
+      "head": "f328153a9ba1cff2f53c11e302b3696bb02ff05d",
+      "created_round": 1,
+      "comment_id": 500,
+      "anchor_kind": "inline"
+    },
+    {
+      "path": "tests/ut/patch/platform/test_patch_speculative_config_dspark.py",
+      "line": 430,
+      "severity": "SHOULD-FIX",
+      "rule": "L2-speculative-decoding#regression-assertion",
+      "title": "Retained MiniMax DSpark quantization has no regression test",
+      "body": "The deleted parametrized case (base test file lines 453-504) was the only test asserting the MiniMax DSpark draft's resulting quantization: for a derived `{'quant_method': 'ascend'}` it required `spec.draft_model_config.quantization == 'ascend'`. The surviving test at lines 430-450 replaces `draft_hf_override` with a lambda and asserts only the sentinel `'normalized'`, while the adapter tests feed a BF16 header and never exercise the F8_E4M3 `W8A8_MXFP8` derivation at `vllm_ascend/models/minimax_m3/minimax_m3_dspark.py:234-245`. With the post-init quantization pin removed, that derivation is the sole source of draft quantization, so a regression in it or in the override routing would leave the unit suite green. Upstream tests cover subfolder discovery and architecture but not this Ascend quantization contract.",
+      "suggestion": "Add a CPU regression test that feeds an F8_E4M3 draft header through `draft_hf_override`/`draft_config_from_file` (the existing `_mxfp8_header` helper at `tests/ut/models/minimax_m3/test_minimax_dspark_adapter.py:228` already builds one) and asserts `quantization_config['quant_method'] == 'ascend'` plus the expected `W8A8_MXFP8` per-layer entries; ideally also assert the draft ModelConfig resolves `quantization == 'ascend'` through the real override routing rather than a stubbed return value.",
+      "source": "G3/C1",
+      "id": "F002",
+      "status": "open",
+      "head": "f328153a9ba1cff2f53c11e302b3696bb02ff05d",
+      "created_round": 1,
+      "comment_id": 501,
+      "anchor_kind": "inline"
+    }
+  ],
+  "round_history": [
+    {
+      "session": "23158",
+      "label": "R1",
+      "run_url": "https://local.invalid/vllm-project/vllm-ascend/actions/runs/23158",
+      "new": [
+        "F001",
+        "F002"
+      ],
+      "resolved": [],
+      "waived": [],
+      "reopened": [],
+      "open": 2
+    }
+  ],
+  "last_review": {
+    "snapshot": {
+      "base": "54fc0131a7f081b186f6aec310303d596a279819",
+      "head": "f328153a9ba1cff2f53c11e302b3696bb02ff05d",
+      "merge_base": "54fc0131a7f081b186f6aec310303d596a279819",
+      "head_tree": "7fa9e32550b32816c37200c010599636ec24934a",
+      "upstream": "c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15",
+      "knowledge_base_revision": "7484fbb36395f00932cdae12fa90ceb77de04abd",
+      "doc_rule_revision": "9b97d74bb8b35746de34f752973ea834478f532f"
+    },
+    "summary": "Two findings are published. The deletion of the local MiniMax DSpark default resolver regresses an explicit target-root draft path: with `model` equal to the target checkpoint, upstream `default_model` is skipped and the target checkpoint is rewritten into a DeepSeek V4 DSpark draft, so startup fails instead of using `<target>/dspark`. Deletion of the only test that asserted the retained Ascend draft quantization also leaves the MXFP8 W8A8_MXFP8 derivation unverified. The catalog rewrite itself matches the retained code and pinned main, so no catalog finding is charged. Open facts: whether the target-root alias shipped in a released artifact (G1/W1), and whether vLLM v0.34.0 (not vendored) contains the upstream behavior attributed to it (G2/W1). Runtime verification remains unavailable: no NPU hardware or shipped MiniMax-M3.1-Flash checkpoint was used, so the C1 failure mode and the upstream model_type gate were traced statically only. No prior findings, pending comments or waivers exist.",
+    "unfinished_work": [
+      {
+        "description": "Determine from release history whether the standalone MiniMax `dspark/` default draft resolution (including its acceptance of `model` = target root) shipped in a released wheel/image. If it did, C1 also requires a `breaking`/`config` release-note fragment under L2-rn#fragment-required instead of the PR's 'no user-facing change' claim; if it never shipped, only the code regression in C1 remains.",
+        "finding_ids": [
+          "C1"
+        ],
+        "source": "G1/W1"
+      },
+      {
+        "description": "Confirm against a vLLM v0.34.0 checkout (the tag pinned by .github/vllm-release-tag.commit and Dockerfile:35) that vllm/config/speculative.py contains _get_minimax_m3_dspark_draft and the DSparkMiniMaxDraftModel branch of hf_config_override. The frozen evidence only vendors main c410543, so the catalog's 'v0.34.0 ... in vllm#64111' attribution is unverified even though the PR description and the deleted TODO support it.",
+        "finding_ids": [],
+        "source": "G2/W1"
+      }
+    ],
+    "coverage_complete": false,
+    "requires_human": false,
+    "run_url": "https://local.invalid/vllm-project/vllm-ascend/actions/runs/23158"
+  },
+  "last_allocated_id": 2
+}

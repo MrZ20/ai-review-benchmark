@@ -1,0 +1,71 @@
+wall / stagesum min med P90 max [301.0, 892.0, 1420.2, 2729.0] [290.8, 880.7, 1406.4, 2714.9]
+wall sum/total/overhead 42808.0 42289.8
+preprocessor 3362.6 [42.8, 67.3, 107.9, 128.2]
+lead_and_reviewers 35084.3 [218.0, 697.2, 1278.0, 2429.6]
+reporter 3842.9 [9.5, 72.2, 177.5, 285.5]
+modes, groups, statuses Counter({'coordinated': 41, 'direct': 4}) Counter({3: 11, 2: 10, 4: 7, 5: 6, 1: 4, 8: 3, 7: 2, 6: 2}) Counter({'reviewing': 26, 'passed': 16, 'waiting-human': 3})
+group bucket median wall
+1 4 370.5
+2 10 567.5
+3 11 757.0
+4 7 858.0
+5 6 1323.0
+6 2 1394.5
+7 2 1619.5
+8 3 2122.0
+slowest [(21675, {'preprocessor': 57.6, 'lead_and_reviewers': 2429.6, 'reporter': 227.7}, 8, 18, 66240, [(None, 2425.3, 17, 19), ('Review G2 DFlash2 causality', 819.0, 99, 165), ('Review G3 DFlash metadata', 727.5, 125, 141)]), (23221, {'preprocessor': 97.4, 'lead_and_reviewers': 1886.7, 'reporter': 117.0}, 8, 18, 105873, [(None, 1882.6, 17, 18), ('Review G1 A3 MLA provider', 843.7, 120, 137), ('Review G3 MLA backend select', 822.4, 127, 159)]), (21444, {'preprocessor': 54.0, 'lead_and_reviewers': 1589.5, 'reporter': 268.2}, 7, 11, 47050, [(None, 1585.2, 15, 16), ('Review G2 FA3 metadata', 866.4, 115, 138), ('Review G1 FA3 dispatch', 798.6, 159, 184)]), (22742, {'preprocessor': 63.6, 'lead_and_reviewers': 1342.0, 'reporter': 180.5}, 5, 6, 21794, [(None, 1337.9, 10, 11), ('Review G3 SFA NoPE/RoPE views', 1050.1, 199, 222), ('Review G4 layerwise KV integration', 817.0, 117, 137)]), (20508, {'preprocessor': 49.8, 'lead_and_reviewers': 1311.4, 'reporter': 45.3}, 5, 15, 51129, [(None, 1307.1, 11, 12), ('Review G1 A5 MLA plans', 1005.6, 101, 107), ('Review G2 async replay metadata', 660.2, 70, 91)]), (22191, {'preprocessor': 68.1, 'lead_and_reviewers': 1205.4, 'reporter': 132.8}, 6, 15, 43956, [(None, 1201.2, 12, 13), ('Review KPool INT8 backend', 665.5, 86, 121), ('Review GLM5Next INT8 cache dtype', 584.9, 121, 144)]), (22068, {'preprocessor': 71.8, 'lead_and_reviewers': 1228.0, 'reporter': 58.5}, 6, 10, 23516, [(None, 1223.8, 12, 13), ('Review G1 push worker fences', 787.6, 102, 138), ('Review G2 connector flags', 678.1, 128, 137)])]
+coverage,gaps,missing Counter({True: 34, False: 11}) Counter({False: 42, True: 3}) Counter({0: 45}) [] 165 165 []
+preprocessor 45 sessions 45 missing/zero thinking 0 child 0 end Counter({'completed': 45}) model Counter({'deepseek-v4.1-flash': 45}) model patch Counter({('deepseek-v4.1-flash', 'low'): 45}) events 587 tool errors Counter() usage Counter({'totalTokens': 24732891, 'cacheReadTokens': 22621440, 'inputTokens': 1690225, 'outputTokens': 421226}) tools Counter({'bash': 950, 'write': 45, 'read': 44, 'edit': 3}) step sum 730 ready Counter({'completed': 45})
+lead 45 sessions 206 missing/zero thinking 0 child 161 end Counter({'completed': 206}) model Counter({'deepseek-v4.1-flash': 206}) model patch Counter({('deepseek-v4.1-flash', 'high'): 45}) events 472 tool errors Counter({'read': 7, 'edit': 4}) usage Counter({'totalTokens': 1406063442, 'cacheReadTokens': 1376128384, 'inputTokens': 18024062, 'outputTokens': 11910996}) tools Counter({'bash': 15932, 'read': 808, 'wait_agent': 167, 'subagent': 161, 'write': 160, 'edit': 69, 'grep': 17, 'list_agents': 5, 'glob': 3}) step sum 13029 ready Counter({'completed': 45})
+reporter 45 sessions 45 missing/zero thinking 0 child 0 end Counter({'completed': 45}) model Counter({'deepseek-v4.1-flash': 45}) model patch Counter({('deepseek-v4.1-flash', 'low'): 45}) events 604 tool errors Counter() usage Counter({'totalTokens': 31864533, 'cacheReadTokens': 29824640, 'inputTokens': 1520424, 'outputTokens': 519469}) tools Counter({'bash': 867, 'read': 60, 'write': 45, 'edit': 7}) step sum 724 ready Counter({'completed': 45})
+notes Counter({'runtime_gaps': 351, 'candidates': 178, 'handoffs': 28, 'unfinished': 22}) issues Counter({'SHOULD-FIX': 109, 'MUST-FIX': 49, 'NIT': 8}) anchor Counter({'inline': 154, 'file': 12})
+attempt failures [
+ {
+  "path": "runs/23537/R1/attempt-1",
+  "status": {
+   "pr": 23537,
+   "round": "R1",
+   "attempt": 1,
+   "mode": "review",
+   "started_at": "2026-12-08T01:51:20Z",
+   "ended_at": "2026-12-08T01:56:09Z",
+   "review_exit": 143,
+   "redact_exit": 0
+  },
+  "outcome": {},
+  "exception": [],
+  "stages": [
+   [
+    "preprocessor",
+    [
+     "events.jsonl"
+    ],
+    true
+   ],
+   [
+    "lead",
+    [
+     "events.jsonl"
+    ],
+    false
+   ]
+  ]
+ }
+]
+old15 wall med/sum 650.0 12365.0 stage med/sum 639.3 12188.5 stages Counter({'lead_and_reviewers': 10270.900000000001, 'preprocessor': 1048.2000000000003, 'reporter': 869.4000000000001}) groups 53 finding Counter({'SHOULD-FIX': 31, 'MUST-FIX': 11, 'NIT': 1})
+new15 wall med/sum 741.0 12940.0 stage med/sum 730.7 12773.3 stages Counter({'lead_and_reviewers': 10609.1, 'reporter': 1141.9, 'preprocessor': 1022.3000000000001}) groups 52 finding Counter({'SHOULD-FIX': 30, 'MUST-FIX': 9, 'NIT': 1})
+20508 33.02 23.68 5 5 reviewing passed blocked True {'MUST-FIX': 2, 'SHOULD-FIX': 4} {'SHOULD-FIX': 5}
+21678 11.95 12.18 4 4 passed reviewing passed True {'SHOULD-FIX': 5} {'SHOULD-FIX': 3}
+22068 18.92 22.83 6 6 passed reviewing blocked True {'SHOULD-FIX': 3} {'SHOULD-FIX': 3}
+22156 14.52 22.67 3 4 reviewing reviewing blocked True {'MUST-FIX': 1, 'SHOULD-FIX': 1} {'MUST-FIX': 1, 'SHOULD-FIX': 3}
+22200 10.77 8.82 4 3 reviewing reviewing blocked True {'MUST-FIX': 1, 'SHOULD-FIX': 1} {'MUST-FIX': 1, 'SHOULD-FIX': 1}
+22204 5.1 6.02 2 2 passed passed passed True {} {}
+22248 15.85 13.27 5 4 reviewing reviewing blocked True {'MUST-FIX': 4, 'SHOULD-FIX': 6, 'NIT': 1} {'MUST-FIX': 2, 'SHOULD-FIX': 4}
+22405 17.18 22.1 5 5 passed reviewing blocked True {'SHOULD-FIX': 1} {'MUST-FIX': 1, 'SHOULD-FIX': 4}
+22426 10.67 12.35 3 3 reviewing reviewing blocked True {'MUST-FIX': 1, 'SHOULD-FIX': 2} {'MUST-FIX': 1, 'SHOULD-FIX': 1}
+22488 9.4 12.62 3 3 reviewing reviewing blocked True {'MUST-FIX': 1, 'SHOULD-FIX': 1} {'MUST-FIX': 1, 'NIT': 1}
+22662 7.27 7.53 2 2 passed passed blocked True {'SHOULD-FIX': 3} {'SHOULD-FIX': 2}
+22742 26.48 26.62 5 5 waiting-human reviewing blocked True {'MUST-FIX': 1, 'SHOULD-FIX': 1} {'MUST-FIX': 1, 'SHOULD-FIX': 1}
+22752 7.27 7.18 1 1 passed passed passed True {'SHOULD-FIX': 2} {'SHOULD-FIX': 2}
+23158 10.83 10.33 3 3 passed reviewing passed True {'SHOULD-FIX': 1} {'MUST-FIX': 1, 'SHOULD-FIX': 1}
+23519 6.87 7.47 2 2 passed passed passed True {} {}

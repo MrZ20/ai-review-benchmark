@@ -1,0 +1,9 @@
+{
+  "summary": "The PR only re-indents existing zh_CN GLM5.3-Flash msgstr continuation lines so the decoded Markdown list structure matches the English source. All changed entries were checked against their msgids and the English tutorial: the first entry's 7-space continuation matches a numbered list item whose content column is 7, the remaining entries' 4-space continuations match their base-level source paragraphs, and meaning, placeholders, inline code and link targets are unchanged. No unindented or under-indented continuation remains in section 5.4. The documentation-only change is exempt from a release-note fragment. No defects were found. One gap remains: the rendered MkDocs output was not independently built because tools/generate_zh_docs.py needs polib and mkdocs and review rules forbid running tests or installing dependencies; static evidence and the PR-reported mkdocs build --strict pass support the fix.",
+  "requires_human": false,
+  "unfinished_work": [],
+  "findings": [],
+  "updates": [],
+  "responses": [],
+  "coverage_complete": true
+}

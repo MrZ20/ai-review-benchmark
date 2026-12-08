@@ -1,0 +1,40 @@
+{
+  "session_run_id": "22204",
+  "status": "passed",
+  "base": "f29f5abcf06d2ec154fd3c4b0262b21e8629e552",
+  "head": "4d90fc90844b5bc40b13cf403036ae8633aa8114",
+  "round": 1,
+  "total": 1,
+  "coverage_complete": true,
+  "requires_human": false,
+  "findings": [],
+  "round_history": [
+    {
+      "session": "22204",
+      "label": "R1",
+      "run_url": "https://local.invalid/vllm-project/vllm-ascend/actions/runs/22204",
+      "new": [],
+      "resolved": [],
+      "waived": [],
+      "reopened": [],
+      "open": 0
+    }
+  ],
+  "last_review": {
+    "snapshot": {
+      "base": "f29f5abcf06d2ec154fd3c4b0262b21e8629e552",
+      "head": "4d90fc90844b5bc40b13cf403036ae8633aa8114",
+      "merge_base": "f29f5abcf06d2ec154fd3c4b0262b21e8629e552",
+      "head_tree": "02a6f33ad3e7db29e173c400b4cb351e56d5c665",
+      "upstream": "c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15",
+      "knowledge_base_revision": "7484fbb36395f00932cdae12fa90ceb77de04abd",
+      "doc_rule_revision": "9b97d74bb8b35746de34f752973ea834478f532f"
+    },
+    "summary": "No actionable findings. Both reviewers traced the change against the pinned upstream c410543 signature and the pinned main/release-tag CI matrix: the unconditional keyword-only match_mode call, the suffix early return and the fallback warning path keep their prior behavior, no supported vLLM revision (main commit or v0.33.0) relies on the removed no-match_mode shim, and the two deleted tests are fully replaced by surviving live-call exact/suffix coverage with no dangling references. Release-note rules require no fragment for this internal refactor. Two runtime gaps remain unverified because this review is read-only: direct signature inspection of the vLLM v0.33.0 release tag (only c410543 is checked out) and executing tests/ut/quantization/configs/test_fp8_config.py under both cpu-ut refs; the v0.33.0 acceptance of match_mode/suffix is inferred from the CI-gated base tree, not from tag source. No human decision is needed.",
+    "unfinished_work": [],
+    "coverage_complete": true,
+    "requires_human": false,
+    "run_url": "https://local.invalid/vllm-project/vllm-ascend/actions/runs/22204"
+  },
+  "last_allocated_id": 0
+}

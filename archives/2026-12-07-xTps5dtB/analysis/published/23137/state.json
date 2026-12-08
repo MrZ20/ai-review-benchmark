@@ -1,0 +1,40 @@
+{
+  "session_run_id": "23137",
+  "status": "passed",
+  "base": "4601f4f2e21a02d7cff34f44e8d0f0f4a585af26",
+  "head": "e758d0ea2fdcc50581d7204f33837a15ac100102",
+  "round": 1,
+  "total": 1,
+  "coverage_complete": true,
+  "requires_human": false,
+  "findings": [],
+  "round_history": [
+    {
+      "session": "23137",
+      "label": "R1",
+      "run_url": "https://local.invalid/vllm-project/vllm-ascend/actions/runs/23137",
+      "new": [],
+      "resolved": [],
+      "waived": [],
+      "reopened": [],
+      "open": 0
+    }
+  ],
+  "last_review": {
+    "snapshot": {
+      "base": "4601f4f2e21a02d7cff34f44e8d0f0f4a585af26",
+      "head": "e758d0ea2fdcc50581d7204f33837a15ac100102",
+      "merge_base": "4601f4f2e21a02d7cff34f44e8d0f0f4a585af26",
+      "head_tree": "c1e2c5ac68ddcaa0355b0c5a0942d86670942162",
+      "upstream": "c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15",
+      "knowledge_base_revision": "7484fbb36395f00932cdae12fa90ceb77de04abd",
+      "doc_rule_revision": "9b97d74bb8b35746de34f752973ea834478f532f"
+    },
+    "summary": "No actionable defects were identified. Reviewer 1 traced the CaMem handle lifecycle and confirmed that the new null-handle guard and the nulling after a successful release make the free-while-asleep path idempotent without breaking create_and_map, repeated sleep/discard, wake-up or the failure paths; no in-tree legacy or null-handle production path reaches the new branches. Reviewer 2 confirmed that release_notes/fragments/23137.yaml is a correctly categorized bugfix fragment, follows the template and YAML/PR-linking rules, is user-facing, and is not cancelled by an unarchived fragment from the bug-introducing PR. Runtime verification remains outstanding: the fixed SIGABRT path, wake-up re-mapping, and repeated level-1/level-2 sleep/wake cycles need an Ascend NPU with the built vllm_ascend_C, and the PR adds no regression test. The exact PR/release that introduced the unguarded unmap_and_release cannot be established from the shallow frozen history, but the evidence does not support withholding the bugfix fragment.",
+    "unfinished_work": [],
+    "coverage_complete": true,
+    "requires_human": false,
+    "run_url": "https://local.invalid/vllm-project/vllm-ascend/actions/runs/23137"
+  },
+  "last_allocated_id": 0
+}

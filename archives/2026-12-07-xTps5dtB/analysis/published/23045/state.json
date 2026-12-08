@@ -1,0 +1,76 @@
+{
+  "session_run_id": "23045",
+  "status": "reviewing",
+  "base": "fc871e304c2440be79a880d5f83cd0fd8f47e6f6",
+  "head": "3948e4ec0376673e9cb1e4ae59b21d1a5fabe12a",
+  "round": 1,
+  "total": 1,
+  "coverage_complete": true,
+  "requires_human": false,
+  "findings": [
+    {
+      "path": "vllm_ascend/models/step5/sparse_attention.py",
+      "line": 92,
+      "severity": "MUST-FIX",
+      "rule": "general#logic-boundary",
+      "title": "Union selection is enabled by an import check that can still fail at runtime",
+      "body": "The new probe only imports cann_ops_nn and checks hasattr(cann_ops_nn, 'union_sparse_gen_launch'). Once it returns True, build() unconditionally runs gbsa_union_sparse_metadata (which imports cann_ops_transformer.ops.attention.generic_block_sparse_attention) and every prefill layer unconditionally runs gbsa_union_sparse_attention (which imports union_sparse_gen_launch and generic_block_sparse_attention); neither site has a fallback. An installed package that imports but whose JIT native backend fails to load, or an older ops-transformer that rejects mask_mode=3/win_left/residual_block_mode, therefore raises during metadata build or at the first layer instead of retaining the causal GBSA path the PR promises. The existing minimax_m3 selector guards exactly this state by importing the builder entry points and calling .load() inside the try, returning False on OSError/RuntimeError (vllm_ascend/models/minimax_m3/msa_m3.py:149-160), and its unit test parametrizes load failures. The new Step5 probe has no equivalent check or test.",
+      "suggestion": "Mirror the minimax_m3 probe: inside the same try, import the exact union entry points used by the metadata and attention calls (union_sparse_gen_launch plus the cann_ops_transformer generic_block_sparse_attention/metadata ops) and force-load their builders, returning False on ImportError/OSError/RuntimeError. Keep the selector cached and shared by the metadata builder and layer forward, and add a test that parametrizes load failures and asserts the causal path is selected.",
+      "source": "G2/C1",
+      "id": "F001",
+      "status": "open",
+      "head": "3948e4ec0376673e9cb1e4ae59b21d1a5fabe12a",
+      "created_round": 1,
+      "comment_id": 500,
+      "anchor_kind": "inline"
+    },
+    {
+      "path": "release_notes/fragments/23045.yaml",
+      "line": null,
+      "severity": "SHOULD-FIX",
+      "rule": "L2-rn#fragment-required",
+      "title": "User-facing union prefill change ships without a release-note fragment",
+      "body": "Whenever cann_ops_nn exposes union_sparse_gen_launch, every Step5 prefill now automatically selects the union operator with mask_mode=3 and softmax_precision=0 instead of the previous causal path with precision 1, so this is a default performance, behavior and precision change. The frozen diff changes only the two Python files and release_notes/fragments contains no 23045.yaml, although release_notes/README.md requires a fragment for performance improvements and default behavior changes. The PR body is empty, so there is also no scenario or measurement text to satisfy L2-rn#perf-scenario.",
+      "suggestion": "Add release_notes/fragments/23045.yaml with an entry naming the Step5 prefill scenario (model, workload) and the hardware, and reporting the measured effect; if no measurement exists, state the concrete user-visible mechanism without inventing numbers. If the union path is intended to remain opt-in, expose and document a configuration switch instead of enabling it implicitly.",
+      "source": "G2/C2",
+      "id": "F002",
+      "status": "open",
+      "head": "3948e4ec0376673e9cb1e4ae59b21d1a5fabe12a",
+      "created_round": 1,
+      "comment_id": 501,
+      "anchor_kind": "file"
+    }
+  ],
+  "round_history": [
+    {
+      "session": "23045",
+      "label": "R1",
+      "run_url": "https://local.invalid/vllm-project/vllm-ascend/actions/runs/23045",
+      "new": [
+        "F001",
+        "F002"
+      ],
+      "resolved": [],
+      "waived": [],
+      "reopened": [],
+      "open": 2
+    }
+  ],
+  "last_review": {
+    "snapshot": {
+      "base": "fc871e304c2440be79a880d5f83cd0fd8f47e6f6",
+      "head": "3948e4ec0376673e9cb1e4ae59b21d1a5fabe12a",
+      "merge_base": "fc871e304c2440be79a880d5f83cd0fd8f47e6f6",
+      "head_tree": "cda3db342d7d684569256d145d92507023a78c85",
+      "upstream": "c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15",
+      "knowledge_base_revision": "7484fbb36395f00932cdae12fa90ceb77de04abd",
+      "doc_rule_revision": "9b97d74bb8b35746de34f752973ea834478f532f"
+    },
+    "summary": "The union prefill geometry, metadata/launch argument parity, cu_seq_lens equivalence and the inactive guard branches were traced and hold. Two issues are published. First, the new capability probe treats an importable cann_ops_nn as sufficient and never force-loads the actual union metadata/attention entry points, so an installed-but-unloadable or older extension makes Step5 prefill raise instead of using the causal GBSA fallback the PR promises; the sibling minimax_m3 selector explicitly handles this state. Second, this user-facing default performance and precision change ships without the required release-note fragment, and no scenario or measurement is available. Runtime verification remains open: no NPU/CANN environment or tests are present, so union-vs-causal token parity, the upper-bound schedule clamping by the mask_mode=3 kernel, non-region-aligned chunked prefill, head_dim=192 support, and the PR's performance claim are unverified.",
+    "unfinished_work": [],
+    "coverage_complete": true,
+    "requires_human": false,
+    "run_url": "https://local.invalid/vllm-project/vllm-ascend/actions/runs/23045"
+  },
+  "last_allocated_id": 2
+}

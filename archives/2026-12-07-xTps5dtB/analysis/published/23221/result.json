@@ -1,0 +1,80 @@
+{
+  "summary": "Six findings: one merge-blocking cache-lifecycle regression, one hardware-profile architecture gap, three test-coverage gaps, and one release-note wording defect. The DCP-skip candidates from G1/G2 are merged because they share the same unfinished split-query contract, and the two inline-A3-chip candidates from G3/G4 are merged because they share one hardware-profile fix. Static review only: the flash_attn_npu_3 ABI, ACL-graph schedule stability, the numerical impact of the missing draft-cache zeroing, and the A3+Mooncake PD transfer still require NPU hardware and the matching operator package; A3+DCP remains deferred to #23220.",
+  "requires_human": false,
+  "unfinished_work": [],
+  "findings": [
+    {
+      "path": "vllm_ascend/worker/v2/model_runner.py",
+      "line": 614,
+      "severity": "MUST-FIX",
+      "rule": "general#state-lifecycle",
+      "title": "Draft A3 KV caches are no longer zeroed when blocks are allocated",
+      "body": "The new filter replaces self.attn_groups with a copy that omits every dedicated A3 MLA draft group. NPUWorker.initialize_from_config then calls _init_kv_zero_meta on this same runner (vllm_ascend/worker/worker.py:1262-1273), and _init_kv_zero_meta builds AscendV2KVBlockZeroer only from self.attn_groups (model_runner.py:441-456). Before this hunk the draft group was included, so its AttentionSpec caches were cleared for newly allocated block ids. Kimi K3.1 has KDA/Mamba layers, so needs_kv_cache_zeroing is true and the scheduler emits global block ids each step; the shared hybrid pool can hand the draft cache a tile whose previous contents belong to another request or cache type. With the group removed, those draft tiles are not cleared, so any read of a page tail beyond the written KV length can return stale data and corrupt draft attention. The helper's docstring scopes the change to metadata, not to cache clearing, so this is an unintended lifecycle regression. Keep the pre-filter list for the zeroer, or include self.speculator.attn_groups in _init_kv_zero_meta the same way initialize_kernel_block_table_buffers already unions the two lists at model_runner.py:540.",
+      "suggestion": "Save the pre-filter attention groups (for example self._kv_zero_attn_groups = self.attn_groups before line 614) and build AscendV2KVBlockZeroer from that saved list, or iterate [*self.attn_groups, *self.speculator.attn_groups] in _init_kv_zero_meta. Add a regression check that the zeroer still covers the A3 draft layer names after filtering while non-A3 and mixed groups are unaffected.",
+      "replacement": null,
+      "source": "G7/C1"
+    },
+    {
+      "path": "vllm_ascend/attention/mla_v1.py",
+      "line": 1170,
+      "severity": "SHOULD-FIX",
+      "rule": "L2-exec#hardware-profile",
+      "title": "A3 MLA eligibility is encoded as inline chip-identity checks in two call sites",
+      "body": "The new A3 sink decides eligibility by comparing raw hardware identity at the attention call site: `is_a3=get_ascend_device_type() == AscendDeviceType.A3` here, and `get_ascend_device_type() == AscendDeviceType.A3` in the PD-layout gate at vllm_ascend/attention/utils.py:116. The hardware profile already owns this contract for the same flash_attn_npu_3 package through HardwareCapability.FLASH_ATTN_NPU_3 and the per-profile flash_attn_npu_3_models sets, but that capability is granted to A2/A3/A5 alike and cannot express the A3-only restriction; the model half of the decision (`model_type == \"kimi_k31\"`) is likewise hard-coded in supports_a3_mla. All current A3 profiles grant the capability, so there is no wrong selection today, but a future profile or model-family change must now be patched in two attention call sites and tests must fake device identity to exercise A5 versus A3. Move the A3-only eligibility into the hardware profile (a semantic capability or profile predicate plus the eligible model set) and have both call sites query it.",
+      "suggestion": "Add a semantic HardwareCapability (or profile predicate) for the A3-only flash_attn_npu_3 MLA path, grant it in the A3 profile entries, and extend the profile's eligible model set with Kimi K3.1. Then have supports_a3_mla and use_component_major_mla_pd_layout ask the current hardware profile instead of comparing get_ascend_device_type() to AscendDeviceType.A3.",
+      "replacement": null,
+      "source": "G3/C1"
+    },
+    {
+      "path": "tests/ut/attention/test_flashmla_dcp.py",
+      "line": 870,
+      "severity": "SHOULD-FIX",
+      "rule": "general#test-validity",
+      "title": "New A3+DCP tests skip in every run and hide an unfinished split-query contract",
+      "body": "test_a3_dcp_defers_normalization_to_matching_consumers skips whenever FlashMLACurrent has no allocate_split (line 870-871), and the same guard disables the dcp_size=2 cases in test_a3_mla_sink.py:396-397 and 522-523. FlashMLACurrent at vllm_ascend/attention/flashmla.py:452-462 defines neither allocate_split nor output_mask, and allocate_split exists nowhere under vllm_ascend, so all of these cases are dead on this head and report coverage that does not exist. The skipped bodies are not merely untested: the production DCP caller vllm_ascend/attention/context_parallel/mla_cp.py:556-566 still calls adapter.attention without the required output_mask/normalize_output and passes a single-tensor cache for the CURRENT kind, and FlashMLACurrent has no output_mask, so if supports_split_query_dcp is ever enabled the path fails. supports_a3_mla refuses A3 when use_dcp is set without that attribute (a3_mla_sink.py:77-80), and the PR states the DCP work is in #23220, so this is deferred rather than a live runtime bug; the defect is that the test suite advertises the deferred contract without executing it.",
+      "suggestion": "Either finish the split-query contract in this PR (add FlashMLACurrent.allocate_split/output_mask, update the DCP caller to pass output_mask/normalize_output and the component tuple, and set supports_split_query_dcp) and remove the skips, or move these cases to the #23220 PR. If they stay here, replace the hasattr proxy with an explicit reference to #23220 and use xfail(strict=True) so enabling the flag cannot silently keep skipping.",
+      "replacement": null,
+      "source": "G2/C1"
+    },
+    {
+      "path": "tests/ut/attention/test_flashmla_auto_select.py",
+      "line": 94,
+      "severity": "SHOULD-FIX",
+      "rule": "L2-speculative-decoding#regression-assertion",
+      "title": "The changed selection tests never exercise A3 impl wiring",
+      "body": "The only change in this file is re-pointing the layout monkeypatch to use_component_major_mla_pd_layout. Every case still calls only _can_use_flashmla/_can_use_quant_flashmla and never drives the new AscendMLAImpl selection at vllm_ascend/attention/mla_v1.py:1167-1177 (supports_a3_mla with is_a3 and is_draft, get_a3_mla_ops, A3MLAAdapter construction, and use_a3_mla_sink). The new A3 tests cover the predicate with literal flags, the builder with an explicitly supplied adapter, and the forwarding method with the flag hand-set, so a wiring regression (for example using self.is_draft_model instead of backends.model_tag == \"dspark_head\", or dropping the assignment) would pass the whole changed suite while silently keeping the FIA fallback. Add a case that runs the real selection with an A3 profile, a dspark_head draft, and a monkeypatched get_a3_mla_ops, asserting the adapter is attached; add the off-A3 and missing-operator negatives and assert use_a3_mla_sink is False.",
+      "suggestion": "Add an impl-level selection case (here or in test_a3_mla_sink.py) that constructs AscendMLAImpl with an A3 profile and backends.model_tag == \"dspark_head\", monkeypatches get_a3_mla_ops, and asserts a3_mla_adapter is not None / use_a3_mla_sink is True. Add off-A3 and get_a3_mla_ops() is None negatives asserting the FIA fallback.",
+      "replacement": null,
+      "source": "G3/C2"
+    },
+    {
+      "path": "vllm_ascend/worker/v2/spec_decode/dspark/speculator.py",
+      "line": 278,
+      "severity": "SHOULD-FIX",
+      "rule": "L2-speculative-decoding#regression-assertion",
+      "title": "The A3 speculator flag selector has no test through the real builder path",
+      "body": "The new selector at lines 273-280 decides between device-side A3 lengths and the exact host-copy path, and also adds the not-use_a3_mla_sink clause to use_flashmla. The existing selection test only asserts use_flashmla with builders that lack use_a3_mla_sink, so getattr defaults it to False and the A3=True branch is never taken; the new fixtures that reach A3 behavior assign spec.use_a3_mla_sink directly rather than deriving it. A regression such as all->any, swapping the builder attribute, or dropping the new clause would silently switch the DCP metadata preparation between (None, zeros) and the host copy, and switch the FULL-replay override between None and a full build, while the changed test set still passes. Extend the selector test with an A3-style builder (flashmla_state set and use_a3_mla_sink True) asserting both flags, keep the A5 case asserting use_flashmla True, and add a mixed A3/non-A3 group case asserting both flags are False.",
+      "suggestion": "Parameterize the existing MLA-group selection test so each builder can carry use_a3_mla_sink, and assert use_a3_mla_sink/use_flashmla for A3, A5/FlashMLA and mixed builder sets through AscendDSparkSpeculator.set_attn.",
+      "replacement": null,
+      "source": "G6/C1"
+    },
+    {
+      "path": "release_notes/fragments/23221.yaml",
+      "line": 8,
+      "severity": "SHOULD-FIX",
+      "rule": "L2-rn#user-language",
+      "title": "Release note narrates the implementation and hides the eligibility scope",
+      "body": "The fragment says 'corrected token-count copy to the host and its next-step wait', which describes the code rather than the user-visible effect, and it never states that the acceleration is automatic, what the user must install, or what happens without it. The actual scope is hidden behind 'supported' and 'Eligible': A3 plus a dspark_head draft, Kimi K3.1, Model Runner V2, PP=1/PCP=1 and effectively DCP=1, with a silent fallback when flash_attn_npu_3 is absent, no sparse KV offload or adaptive verification for the token-count skip, and only a single built-in MooncakeConnectorV2 child without layerwise transfer for the layout claim. Rewrite from the user's side: name the model and hardware, state that native scheduling is used automatically when a compatible flash_attn_npu build is installed and the existing backend otherwise, state the PP/PCP/DCP and connector limits, and describe the user-visible effect (the per-step host copy and CPU wait are gone).",
+      "suggestion": "Rewrite the entry from the user's side, name Kimi K3.1 on A3, state the automatic/no-config behavior and the compatible flash_attn_npu requirement, state the PP/PCP/DCP and layerwise/connector limits, describe the removed per-step host copy and wait, and optionally add model/hardware metadata.",
+      "replacement": {
+        "start_line": 5,
+        "code": "      Kimi K3.1 DSpark draft decoding on Ascend A3 can now use the native\n      flash-attention-npu MLA kernel for device-side scheduling; it is enabled\n      automatically, with no configuration change, when a compatible\n      flash_attn_npu build is installed, and the existing backend handles decode\n      otherwise.\n      Eligible deployments with PP=1, PCP=1 and DCP=1 also stop copying\n      per-request token counts to the host on every decode step and no longer\n      wait on that copy, removing a per-step CPU stall.\n      Mooncake prefill/decode setups whose connector chain contains a single\n      MooncakeConnectorV2 entry, without layerwise transfer, use a component-major\n      page layout that is transferred unchanged."
+      },
+      "source": "G8/C1",
+      "preview": "-      Added native device-side MLA scheduling for supported A3 Kimi K3.1 DSpark\n-      decode, with support for page-layout-preserving Mooncake PD configurations.\n-      Eligible Kimi target and draft configurations now skip the corrected\n-      token-count copy to the host and its next-step wait.\n+      Kimi K3.1 DSpark draft decoding on Ascend A3 can now use the native\n+      flash-attention-npu MLA kernel for device-side scheduling; it is enabled\n+      automatically, with no configuration change, when a compatible\n+      flash_attn_npu build is installed, and the existing backend handles decode\n+      otherwise.\n+      Eligible deployments with PP=1, PCP=1 and DCP=1 also stop copying\n+      per-request token counts to the host on every decode step and no longer\n+      wait on that copy, removing a per-step CPU stall.\n+      Mooncake prefill/decode setups whose connector chain contains a single\n+      MooncakeConnectorV2 entry, without layerwise transfer, use a component-major\n+      page layout that is transferred unchanged."
+    }
+  ],
+  "updates": [],
+  "responses": [],
+  "coverage_complete": true
+}

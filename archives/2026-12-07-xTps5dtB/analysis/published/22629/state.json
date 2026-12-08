@@ -1,0 +1,235 @@
+{
+  "session_run_id": "22629",
+  "status": "reviewing",
+  "base": "7a7ed073c481d5e3a2fc2194c5b879efb2d373c0",
+  "head": "9a4f58b392b7d2431a917c4574ad0608ea9d1730",
+  "round": 1,
+  "total": 1,
+  "coverage_complete": false,
+  "requires_human": false,
+  "findings": [
+    {
+      "path": "tests/ut/device_allocator/test_camem.py",
+      "line": 287,
+      "severity": "SHOULD-FIX",
+      "rule": "general#test-validity",
+      "title": "The level-2 discard-split test never executes in CI",
+      "body": "The new test requests the `_npu_camem_allocator` fixture, which calls `pytest.skip` when `torch.npu.is_available()` is false or the CaMem extension is missing (test_camem.py:51-52). The only lane that runs `tests/ut` is `cpu-ut` with `npu_type: cpu` and `num_npus: 0` (.github/workflows/pr_test.yaml:347-370), and during CPU tests `torch.npu` is mocked with `is_available()` returning False (tests/ut/conftest.py:160-163). The test needs no device: it patches `unmap_and_release` and `memcpy`, replaces `torch.npu.memory_snapshot`, and forces `pin_memory` off, so its assertions can run on CPU like the sibling `test_sleep_offload_and_discard`. As written, the pure-parameter vs mixed vs non-parameter split can regress unnoticed. Even on an NPU the monkeypatched snapshot leaves the real snapshot-to-`pointer_to_data` address mapping untested.",
+      "suggestion": "Drive the test from `CaMemAllocator.get_instance()` like the sibling `test_sleep_offload_and_discard`, isolating `pointer_to_data` with monkeypatch, so the split executes in the cpu-ut lane. Keep a separate NPU/e2e test that uses the real `torch.npu.memory_snapshot()` to validate that parameter storages map to live weights allocations.",
+      "source": "G1/C1",
+      "id": "F001",
+      "status": "open",
+      "head": "9a4f58b392b7d2431a917c4574ad0608ea9d1730",
+      "created_round": 1,
+      "comment_id": 500,
+      "anchor_kind": "inline"
+    },
+    {
+      "path": "tests/ut/device_allocator/test_sleep_mode_backend.py",
+      "line": 62,
+      "severity": "SHOULD-FIX",
+      "rule": "general#test-validity",
+      "title": "The registration test does not pin the production default 'cumem' name",
+      "body": "Production selects the upstream default `sleep_mode_backend='cumem'`, which reaches CaMemBackend only through the private alias `SleepModeBackendFactory._registry[\"cumem\"] = ...` in sleep_mode_backend.py:67. The added test asserts only `get_backend_class(\"camem\") is CaMemBackend`, and every changed worker test hardcodes `sleep_mode_backend=\"camem\"`. If the alias assignment is dropped or reordered, the suite stays green while the default `cumem` resolves to upstream `CuMemBackend`, whose `get_mem_allocator_instance()` fails on Ascend at the first sleep/wake.",
+      "suggestion": "Assert the production default through the public factory (`get_backend_class(\"cumem\") is CaMemBackend`) and exercise `create_backend` with a config using the default name; optionally make one worker-path test use the default instead of hardcoding 'camem'.",
+      "source": "G2/C1",
+      "id": "F002",
+      "status": "open",
+      "head": "9a4f58b392b7d2431a917c4574ad0608ea9d1730",
+      "created_round": 1,
+      "comment_id": 501,
+      "anchor_kind": "inline"
+    },
+    {
+      "path": "vllm_ascend/worker/worker.py",
+      "line": 448,
+      "severity": "SHOULD-FIX",
+      "rule": "general#contract-break",
+      "title": "A 0.33 backend selected through the factory receives a storage set instead of a level",
+      "body": "`NPUWorker.sleep` always calls `self.sleep_mode_backend.suspend(discardable)` with a `set[int]` (line 439). `self.sleep_mode_backend` is the inherited factory property, which instantiates whichever backend name `ModelConfig.sleep_mode_backend` selects, not necessarily CaMemBackend. The new module states that vLLM 0.33 still names this argument `level`; on that lane a third-party backend selected through the public `--sleep-mode-backend` extension point receives a set, so a `level == 2` branch silently becomes false (weights offloaded rather than discarded) or a validating backend raises. The earlier PR revision guarded exactly this case and commit 9a4f58b removed the guard. On main the set is the correct contract and the default 'cumem' alias resolves to CaMemBackend.",
+      "suggestion": "Restore lane-aware dispatch in `NPUWorker.sleep`: resolve the backend once and, when the installed GPUWorker lacks `_discardable_parameters` (the level-based 0.33 interface), either reject non-CaMemBackend backends with a clear ValueError or translate the call to their `suspend(level)` contract instead of passing the set.",
+      "source": "G2/C2",
+      "id": "F003",
+      "status": "open",
+      "head": "9a4f58b392b7d2431a917c4574ad0608ea9d1730",
+      "created_round": 1,
+      "comment_id": 502,
+      "anchor_kind": "inline"
+    },
+    {
+      "path": "vllm_ascend/worker/worker.py",
+      "line": 303,
+      "severity": "SHOULD-FIX",
+      "rule": "general#logic-boundary",
+      "title": "The documented 'draft.<name>' preserve pattern aborts level-2 sleep",
+      "body": "`_get_sleep_parameters` returns only target-model parameters (line 291), so the storage dict never contains a key starting with `draft.`. The validation therefore raises ValueError for the documented per-parameter form `draft.<name>` (`vllm/config/model.py:388-393`), even when the draft model exists; only the literal `draft.*` escapes the check. The warning at lines 306-313 is also dead because `draft_names` is always empty, so users are never told that draft parameters are actually backed up. Draft parameters are intentionally outside the discardable set and are backed up, so the correct behavior for any `draft.`-prefixed preserve pattern is a no-op, not a hard sleep failure.",
+      "suggestion": "Treat any `draft.`-prefixed preserve pattern as a no-op on Ascend (the exact `draft.*` exemption is not enough) and either delete the unreachable warning or reword it to state that draft weights are retained.",
+      "source": "G3/C1",
+      "id": "F004",
+      "status": "open",
+      "head": "9a4f58b392b7d2431a917c4574ad0608ea9d1730",
+      "created_round": 1,
+      "comment_id": 503,
+      "anchor_kind": "inline"
+    },
+    {
+      "path": "tests/e2e/pull_request/one_card/rlhf/state_transitions/test_npu_device_synchronize.py",
+      "line": 85,
+      "severity": "SHOULD-FIX",
+      "rule": "general#test-validity",
+      "title": "The wake-up e2e test raises before reaching its NPU-idle assertion",
+      "body": "The test builds `worker = NPUWorker.__new__(NPUWorker)` and sets only `model_runner` (lines 84-85), then calls `worker.wake_up(tags=[\"weights\"])`. wake_up now resolves `self.sleep_mode_backend` (worker.py:470); the inherited GPUWorker property reads `self._sleep_mode_backend`, which only `GPUWorker.__init__` assigns. `__new__` bypasses `__init__` and there is no class-level default or fallback, so the test raises AttributeError before `synchronize_device()` and the idle-device assertion. The retained `patch(\"vllm_ascend.worker.worker.CaMemAllocator\")` is also inert because the new backend resolves CaMemAllocator from its own module.",
+      "suggestion": "Initialize backend state before wake_up, e.g. set `worker._sleep_mode_backend = MagicMock()`, so the test reaches `synchronize_device()` and asserts the idle-device contract. If the real dispatch is intended, set `_sleep_mode_backend = None` with a config selecting 'camem' and retarget the CaMemAllocator patch to the sleep_mode_backend module.",
+      "source": "G4/C1",
+      "id": "F005",
+      "status": "open",
+      "head": "9a4f58b392b7d2431a917c4574ad0608ea9d1730",
+      "created_round": 1,
+      "comment_id": 504,
+      "anchor_kind": "inline"
+    },
+    {
+      "path": "tests/ut/worker/test_sleep_parameter_retention.py",
+      "line": 100,
+      "severity": "SHOULD-FIX",
+      "rule": "general#test-validity",
+      "title": "The snapshot-removal test never calls sleep on an initialized worker",
+      "body": "The fixture builds NPUWorker with `__new__` (line 15), so `__init__` and any snapshot assignments never run. The test then makes no sleep/wake call and only asserts `not hasattr` on that fresh object; both assertions are trivially true for fields that would only be created by `__init__` or `sleep`. It would still pass if `_sleep_saved_parameters` or `_sleep_saved_buffers` were reintroduced, and no other assigned test checks `_sleep_saved_parameters` after a sleep.",
+      "suggestion": "Exercise the sleep path before asserting (the fixture already mocks the required NPU/global_te/config calls), or fold the two absence assertions into `test_level_two_passes_discardable_storages`.",
+      "source": "G4/C2",
+      "id": "F006",
+      "status": "open",
+      "head": "9a4f58b392b7d2431a917c4574ad0608ea9d1730",
+      "created_round": 1,
+      "comment_id": 505,
+      "anchor_kind": "inline"
+    },
+    {
+      "path": "tests/ut/worker/test_worker_inheritance.py",
+      "line": 186,
+      "severity": "SHOULD-FIX",
+      "rule": "general#test-validity",
+      "title": "Constructor assertions for the removed sleep snapshots were deleted, not inverted",
+      "body": "At base, the real-constructor worker test asserted `_sleep_saved_buffers == {}` and `_sleep_saved_parameters == {}` (and two test_worker_v1 constructor tests did the same). This PR deletes the assignments and the assertions instead of replacing them with absence checks. The remaining new absence checks (test_sleep_parameter_retention.py:99-100 and test_kv_cache_allocation_scope.py:125) are vacuous because those workers bypass `__init__`. If `NPUWorker.__init__` re-adds either field on the main lane, every test still passes and the regression is invisible.",
+      "suggestion": "In `construct_worker` and the two test_worker_v1 constructor tests, add lane-aware inverted checks: if not `vllm_version_is(\"0.33.0\")`, assert `not hasattr(worker, \"_sleep_saved_buffers\")` and `not hasattr(worker, \"_sleep_saved_parameters\")`. This also requires restoring the top-level import. The sleep-path check from the related finding is complementary coverage.",
+      "source": "G5/C1",
+      "id": "F007",
+      "status": "open",
+      "head": "9a4f58b392b7d2431a917c4574ad0608ea9d1730",
+      "created_round": 1,
+      "comment_id": 506,
+      "anchor_kind": "inline"
+    },
+    {
+      "path": "docs/source/user_guide/feature_guide/sleep_mode.md",
+      "line": 68,
+      "severity": "SHOULD-FIX",
+      "rule": "L2-doc-quality#upstream-rule",
+      "title": "The new level-2 paragraph omits that KV-cache allocations are still discarded",
+      "body": "The changed paragraph says 'only weights allocations ... are discarded' without scoping the 'only' or mentioning the KV cache. The same PR's changed comment at line 173 says level 2 discards 'parameter-only weights and KV cache', the level-2 overview at lines 21-24 says both are discarded, and the example wakes `kv_cache` separately. In the implementation, CaMemBackend offloads only `('weights','runtime','cudagraph')` (sleep_mode_backend.py:46), so `kv_cache`-tagged allocations are unmapped without a CPU backup at level 2. A reader can conclude that level 2 leaves the KV cache mapped and skip the required `kv_cache` wake.",
+      "suggestion": "Scope the sentence to weights-pool allocations and state explicitly that KV-cache allocations are still discarded, matching lines 21-24 and 173.",
+      "source": "G6/C1",
+      "id": "F008",
+      "status": "open",
+      "head": "9a4f58b392b7d2431a917c4574ad0608ea9d1730",
+      "created_round": 1,
+      "comment_id": 507,
+      "anchor_kind": "inline"
+    },
+    {
+      "path": "release_notes/fragments/22629.yaml",
+      "line": 4,
+      "severity": "SHOULD-FIX",
+      "rule": "L2-rn#user-language",
+      "title": "The release note narrates the allocator split and omits the KV-cache and host-memory impact",
+      "body": "The entry describes the change in implementation terms ('weights allocations that contain exclusively parameters rewritten by a weight update', 'backed up and restored') and its second sentence drops the weights-pool scope. In practice, KV-cache allocations are still discarded (CaMemBackend's offload tags exclude 'kv_cache'), not backed up, so the unscoped sentence is misleading. The entry also omits the user-visible cost: the CPU backup consumes host memory. A reader cannot tell what survives level-2 sleep or that host memory must be provisioned.",
+      "suggestion": "Rewrite from the user's side: state that level-2 sleep still discards the KV cache, that only parameter-only weights allocations are discarded while non-parameter weights-pool state is restored on wake, and that the backup uses host memory. Keep `sleep_preserve_parameter_names` as the exact switch.",
+      "source": "G7/C1",
+      "id": "F009",
+      "status": "open",
+      "head": "9a4f58b392b7d2431a917c4574ad0608ea9d1730",
+      "created_round": 1,
+      "comment_id": 508,
+      "anchor_kind": "inline"
+    },
+    {
+      "path": "docs/source/user_guide/feature_guide/sleep_mode.md",
+      "line": 23,
+      "severity": "SHOULD-FIX",
+      "rule": "L2-doc-quality#upstream-rule",
+      "title": "The level-2 overview still says all weight content is forgotten",
+      "body": "The overview bullet still says level-2 sleep discards all model weights and that 'The content of both the model weights and KV cache is forgotten'. After this PR, non-parameter and mixed weights-pool allocations are CPU-backed and restored (camem.py:204-219, 239-247, 285-306), so the second statement is no longer true; only parameter-only weights allocations and the KV cache are discarded. The PR's changed paragraph at lines 65-68 and the example comment at line 173 contradict this unchanged summary, so a reader of the overview cannot tell what survives level 2.",
+      "suggestion": "Update the overview bullet to match the changed paragraph: level-2 sleep discards parameter-only weights allocations and the KV cache, while non-parameter/mixed weights-pool state is backed up and restored across sleep, noting the host-memory cost.",
+      "source": "G7/H1",
+      "id": "F010",
+      "status": "open",
+      "head": "9a4f58b392b7d2431a917c4574ad0608ea9d1730",
+      "created_round": 1,
+      "comment_id": 509,
+      "anchor_kind": "inline"
+    }
+  ],
+  "round_history": [
+    {
+      "session": "22629",
+      "label": "R1",
+      "run_url": "https://local.invalid/vllm-project/vllm-ascend/actions/runs/22629",
+      "new": [
+        "F001",
+        "F002",
+        "F003",
+        "F004",
+        "F005",
+        "F006",
+        "F007",
+        "F008",
+        "F009",
+        "F010"
+      ],
+      "resolved": [],
+      "waived": [],
+      "reopened": [],
+      "open": 10
+    }
+  ],
+  "last_review": {
+    "snapshot": {
+      "base": "7a7ed073c481d5e3a2fc2194c5b879efb2d373c0",
+      "head": "9a4f58b392b7d2431a917c4574ad0608ea9d1730",
+      "merge_base": "7a7ed073c481d5e3a2fc2194c5b879efb2d373c0",
+      "head_tree": "934d5a5e8ad3a7b207ce5e3ebe5fde8235e3a566",
+      "upstream": "c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15",
+      "knowledge_base_revision": "7484fbb36395f00932cdae12fa90ceb77de04abd",
+      "doc_rule_revision": "9b97d74bb8b35746de34f752973ea834478f532f"
+    },
+    "summary": "The level-2 discard/offload split in CaMemAllocator matches the pinned upstream contract, but the PR leaves several concrete defects: the only test of the discard split is skipped in the CPU-UT lane, the production default 'cumem' alias is untested, the worker always passes a storage set to whichever backend the factory selects (incompatible with the level-based 0.33 lane for third-party backends), the documented 'draft.<name>' preserve pattern raises ValueError, the modified NPU e2e wake test raises AttributeError before its assertion, the remaining snapshot-removal checks are vacuous, and both the feature guide and the release note misstate that only weights allocations are discarded (KV cache is still discarded; the backup consumes host memory) while the guide's level-2 overview still claims all weight content is forgotten. No MUST-FIX was established; all published items are SHOULD-FIX. Uncertainty: the frozen upstream checkout contains vLLM main (c410543d), not the supported v0.33.0 release lane, so the DEFERRABLE_TAGS export, SleepModeBackendFactory shapes and the level-based suspend contract could not be confirmed (G1/W1, G2/W1, G3/W1). The snapshot-address mapping and the mixed-allocation restore also need Ascend NPU execution. No frozen developer replies or prior findings were present this round.",
+    "unfinished_work": [
+      {
+        "description": "Check the vLLM v0.33.0 release lane (pinned by .github/vllm-release-tag.commit and exercised by the cpu-ut matrix) exports vllm.device_allocator.DEFERRABLE_TAGS, so the new unconditional import at camem.py:27 and the wake_up branch at camem.py:296 do not break that lane; the v0.33.0 source is not part of the frozen evidence.",
+        "finding_ids": [],
+        "source": "G1/W1"
+      },
+      {
+        "description": "Restore executable coverage of the discard split (candidate C1): the only new test for pure-parameter vs mixed/non-parameter allocations is skipped in the cpu-ut lane, and it mocks torch.npu.memory_snapshot, so neither the split nor the snapshot-to-pointer_to_data address mapping is exercised in CI or against the real snapshot.",
+        "finding_ids": [
+          "C1"
+        ],
+        "source": "G1/W2"
+      },
+      {
+        "description": "Verify against the supported vLLM v0.33.0 checkout (not present in the frozen evidence, which only has main) that `vllm.device_allocator.sleep_mode_backend.SleepModeBackendFactory` exposes `_registry`, `register_backend`, `get_backend_class` and `create_backend` with the same shapes used by vllm_ascend/device_allocator/sleep_mode_backend.py:59-67, and check whether any executor/health path in 0.33 consumes `preserves_communicators()`/`is_supported()` for the Ascend backend.",
+        "finding_ids": [],
+        "source": "G2/W1"
+      },
+      {
+        "description": "Statically confirm the vLLM v0.33.0 release-lane contract used by the inherited sleep_mode_backend property and by worker.sleep/wake_up: that GPUWorker defines and initializes _sleep_mode_backend, that SleepModeBackendFactory exposes create_backend/register_backend/_registry with the same behavior, and that calling suspend(discardable) (instead of the 0.33 suspend(level)) from NPUWorker.sleep is intentional. The frozen upstream checkout is main only, so this needs the release-lane source.",
+        "finding_ids": [],
+        "source": "G3/W1"
+      }
+    ],
+    "coverage_complete": false,
+    "requires_human": false,
+    "run_url": "https://local.invalid/vllm-project/vllm-ascend/actions/runs/22629"
+  },
+  "last_allocated_id": 10
+}

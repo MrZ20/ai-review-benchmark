@@ -1,0 +1,76 @@
+{
+  "session_run_id": "22394",
+  "status": "passed",
+  "base": "9408a39a017a879e92c9d97fc466190caf498970",
+  "head": "281399e574264c546a0c7caa8801a8371bada2c1",
+  "round": 1,
+  "total": 1,
+  "coverage_complete": true,
+  "requires_human": false,
+  "findings": [
+    {
+      "path": "vllm_ascend/distributed/kv_transfer/kv_pool/ascend_store/pool_worker.py",
+      "line": 169,
+      "severity": "SHOULD-FIX",
+      "rule": "general#logic-boundary",
+      "title": "PP+PCP stages leave the new pp_layer_end unset and fall back to the pre-fix mapping",
+      "body": "Trigger: pipeline_parallel_size>1 and prefill_context_parallel_size>1, where _init_parallelism_info takes the PP+PCP early-return branch. That branch computes the correct stage range with get_pp_indices (lines 167-168) but stores only the start at line 169 and returns at 171, leaving the new pp_layer_end (line 160) at None. Impact: the layerwise consumer gates the shared-KV remap on pp_layer_end (layerwise/pool_worker.py:255). Because total_layers is set, the stage still adopts the global PP key offset at layerwise/pool_worker.py:208-210, but the new branch is skipped and lines 262-263 restore the pre-fix layout (physical_layers.update(range(base_layers)); num_layers=max+1). _build_group_layer_builders then sizes layerwise_key_layers to the full model count, so a later stage emits keys for [start, start+total) instead of [start, end), incoming mirrors below the stage start keep their global local ids and are never serviced by a local callback, and the final save fence at total-1 is not reached in a stage that executes only end-start layers. This is the same failure the PR fixes for the normal PP path. Counterevidence: docs/source/user_guide/feature_guide/context_parallel.md:115 states KV cache pooling with PCP supports only AscendStoreConnector with use_layerwise=false, so the failing combination is documented-unsupported and the severity is kept at SHOULD-FIX; however nothing in ascend_store_connector.py or the layerwise worker rejects the combination, and the base PP+PCP branch is unit-tested (tests/ut/distributed/ascend_store/test_pool_worker.py:223-251), so the fallback is reachable. Fix: set the end bound alongside the start, mirroring the try block at line 176, and assert pp_layer_end in the existing PP+PCP test; alternatively reject PP+PCP layerwise pooling explicitly instead of silently using the pre-fix mapping.",
+      "suggestion": "Assign both bounds in the PP+PCP branch, mirroring the try block, and extend test_pp_pcp_layer_range_uses_actual_pp_group to assert pp_layer_end == end (the test file is owned by another group). If PP+PCP layerwise pooling is intentionally unsupported, reject that configuration explicitly rather than falling back to the pre-fix mapping.",
+      "source": "G1/C1",
+      "id": "F001",
+      "status": "open",
+      "head": "281399e574264c546a0c7caa8801a8371bada2c1",
+      "created_round": 1,
+      "comment_id": 500,
+      "anchor_kind": "inline"
+    },
+    {
+      "path": "release_notes/fragments/22394.yaml",
+      "line": 4,
+      "severity": "SHOULD-FIX",
+      "rule": "L2-rn#bugfix-symptom",
+      "title": "Release note describes the internal fix instead of the user-visible symptom",
+      "body": "Trigger: the bugfix fragment's text (line 4) reads \"Fixed layerwise Memcache pooling for pipeline stages that consume shared KV from an earlier stage. Each stage now waits for pending cache writes at its last local layer.\" The second sentence narrates the internal final-save fence (LayerwiseKVPoolWorker._wait_for_final_layer_save, layerwise/pool_worker.py:1781-1784), and the entry states no user-visible symptom, no affected model/feature scope and no user-facing switch. Impact: release_notes/README.md:135-137 requires a bugfix entry to state the symptom the user saw, the triggering conditions and the affected models or features; README:115-118 forbids implementation narration and asks for exact switch names. As written, users of DeepSeek V4.1 shared-KV layerwise pooling cannot tell whether their deployment is affected. The file itself is valid YAML with the correct bugfix category and the fragment is required, so this is a wording defect under L2-rn#bugfix-symptom (and the related L2-rn#user-language), not malformed YAML or an unnecessary fragment. Fix: replace the text with the user-facing symptom, the PP shared-KV condition, the affected model/feature and the use_layerwise with backend: memcache switches. If maintainers confirm the affected configuration was never released or is unsupported, remove the fragment under L2-rn#cancelled-pr-fragment instead of rewording it.",
+      "suggestion": "Rewrite the entry from the user's side: state the incomplete/unfinalized layerwise KV transfers on pipeline-parallel stages holding shared KV layers, the resulting symptom (incorrect output for requests reusing a cached prefix and/or missing external prefix-cache entries), the affected scope (DeepSeek V4.1 shared-KV layerwise Memcache pooling under pipeline parallelism) and the user-facing switches (use_layerwise with the memcache backend). Drop the final-layer implementation sentence.",
+      "source": "G4/C1",
+      "id": "F002",
+      "status": "open",
+      "head": "281399e574264c546a0c7caa8801a8371bada2c1",
+      "created_round": 1,
+      "comment_id": 501,
+      "anchor_kind": "inline"
+    }
+  ],
+  "round_history": [
+    {
+      "session": "22394",
+      "label": "R1",
+      "run_url": "https://local.invalid/vllm-project/vllm-ascend/actions/runs/22394",
+      "new": [
+        "F001",
+        "F002"
+      ],
+      "resolved": [],
+      "waived": [],
+      "reopened": [],
+      "open": 2
+    }
+  ],
+  "last_review": {
+    "snapshot": {
+      "base": "9408a39a017a879e92c9d97fc466190caf498970",
+      "head": "281399e574264c546a0c7caa8801a8371bada2c1",
+      "merge_base": "9408a39a017a879e92c9d97fc466190caf498970",
+      "head_tree": "e72e8ad46e47f6290ee76dcd3711f9771ff3a53d",
+      "upstream": "c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15",
+      "knowledge_base_revision": "7484fbb36395f00932cdae12fa90ceb77de04abd",
+      "doc_rule_revision": "9b97d74bb8b35746de34f752973ea834478f532f"
+    },
+    "summary": "Round 1 (initial) review. The PP shared-KV remap itself is consistent for stages where pp_layer_end is set, and the new PP-aware unit test is faithfully constructed and reachable from cpu-ut. Two issues are published. First, the PP+PCP early-return branch in BaseKVPoolWorker computes the stage range but stores only the start, so pp_layer_end stays None and LayerwiseKVPoolWorker silently executes the pre-fix full-model mapping; nothing in AscendStore rejects PP+PCP with use_layerwise, although context_parallel.md:115 documents PCP pooling as only use_layerwise=false, so this is graded SHOULD-FIX rather than MUST-FIX pending confirmation that the topology is intended to be rejected. Second, the bugfix release-note fragment narrates the internal fence instead of the user-visible symptom, triggering conditions and affected model/feature, so it needs rewording (or removal if maintainers confirm the affected configuration never shipped). Not runtime-verified: no NPU PP>1 run was available, and the exact user-visible manifestation of the pre-fix indexing (incorrect output for reused prefixes and/or missing external prefix-cache entries) is predicted statically; a cpu-ut run of the changed test was also not executed. The PP+PCP+layerwise+shared-KV combination remains entirely uncovered by tests.",
+    "unfinished_work": [],
+    "coverage_complete": true,
+    "requires_human": false,
+    "run_url": "https://local.invalid/vllm-project/vllm-ascend/actions/runs/22394"
+  },
+  "last_allocated_id": 2
+}

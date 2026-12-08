@@ -1,0 +1,36 @@
+{
+  "summary": "Two nonblocking issues. The new nightly PCP test only compares the underlying CANN routing operators and never reaches the pre-quantized PCP prepare path it claims to cover, and the performance release-note fragment states neither the user scenario nor a measured effect. The W8A8 PCP implementation and the custom-routing/input-weighting fallback traced clean, but runtime verification remains outstanding: no NPU run confirms npu_dynamic_quant on DP/PCP-padded rows, the int8-activation plus float32-scale all-gather alignment/order, or the fallback to float activations; the new CPU unit tests were not executed. No benchmark exists in the frozen evidence.",
+  "requires_human": false,
+  "unfinished_work": [],
+  "findings": [
+    {
+      "path": "tests/e2e/nightly/single_node/ops/singlecard_ops/test_pcp_w8a8_routing.py",
+      "line": 15,
+      "severity": "SHOULD-FIX",
+      "rule": "general#test-validity",
+      "title": "Nightly PCP test never exercises the pre-quantized PCP path",
+      "body": "The file and test docstring claim PCP coverage (\"Quantizing before PCP gather preserves routing and INT8 precision\"), but the body only calls torch_npu.npu_moe_init_routing_v2 twice. It imports no vllm_ascend code, opens no PCP/DP group and never calls PrepareAndFinalizeWithAllGather.prepare, so the PR change at vllm_ascend/ops/fused_moe/prepare_finalize.py:539-550 (npu_dynamic_quant on the padded rows, then get_pcp_group().all_gather of hidden_states and pertoken_scale) is never executed. Dropping or reordering the scale gather, or quantizing different rows, would leave every assertion green. The test is still a valid operator-contract check because its arguments mirror production dispatch, but the num_tokens=1 case can also pass while comparing empty tensors because local_tokens is not asserted positive.",
+      "suggestion": "Retitle and redocument the test as an operator-level equivalence check for npu_moe_init_routing_v2's prequantized path, and assert local_tokens > 0 before slicing. Alternatively add a multi-card PCP W8A8 test that drives PrepareAndFinalizeWithAllGather.prepare with pcp_size > 1 and checks INT8 activations plus pertoken_scale row alignment.",
+      "replacement": null,
+      "source": "G3/C1"
+    },
+    {
+      "path": "release_notes/fragments/22230.yaml",
+      "line": 4,
+      "severity": "SHOULD-FIX",
+      "rule": "L2-rn#perf-scenario",
+      "title": "Performance fragment lacks the scenario and measured effect",
+      "body": "The performance entry only restates the mechanism and a byte-level direction. It names no model, workload, hardware or enabling switch, and cites no measured effect; the PR body and commits contain no benchmark. The reduction is also conditional: quantization happens only for W8A8 with prefill context parallelism greater than 1, and is skipped for custom routing, apply_router_weight_on_input and LoRA. release_notes/README.md:158-163 requires performance entries to state the scenario and effect, flagging entries with no measurement rather than inventing numbers.",
+      "suggestion": "State the scenario from the user's side (W8A8 MoE prefill on Ascend with --prefill-context-parallel-size greater than 1, plus validated model/hardware), the effect (PCP ranks exchange INT8 activations and their per-token scales instead of floating-point activations), and the custom-routing/input-weighting/LoRA boundary. If a benchmark exists, cite the metric and magnitude.",
+      "replacement": {
+        "start_line": 4,
+        "code": "    text: Reduced activation traffic for W8A8-quantized MoE models in prefill on Ascend when prefill context parallelism is enabled (`--prefill-context-parallel-size` greater than 1); PCP ranks exchange INT8 activations and their per-token scales instead of floating-point activations."
+      },
+      "source": "G4/C1",
+      "preview": "-    text: W8A8 MoE prefill transfers fewer activation bytes across PCP ranks by gathering INT8 activations and their per-token scales.\n+    text: Reduced activation traffic for W8A8-quantized MoE models in prefill on Ascend when prefill context parallelism is enabled (`--prefill-context-parallel-size` greater than 1); PCP ranks exchange INT8 activations and their per-token scales instead of floating-point activations."
+    }
+  ],
+  "updates": [],
+  "responses": [],
+  "coverage_complete": true
+}

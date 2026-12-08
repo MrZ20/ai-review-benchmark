@@ -1,0 +1,1065 @@
+{
+  "counts": {
+    "R1": {
+      "published": 45,
+      "unsuccessful": 1,
+      "pending": 3
+    },
+    "R2": {
+      "pending": 26
+    }
+  },
+  "rounds": [
+    {
+      "pr": 16012,
+      "round": "R1",
+      "status": "published",
+      "attempt": "attempt-1",
+      "source": "runs/16012/R1/attempt-1",
+      "rounds_on_head": 1,
+      "session_rounds": 1,
+      "verdict": "reviewing",
+      "coverage_complete": true,
+      "sessions": 8,
+      "findings": 5,
+      "duration_seconds": {
+        "preprocessor": 107.6,
+        "lead_and_reviewers": 741.9,
+        "reporter": 80.2
+      },
+      "started_at": "2026-12-07T13:57:04Z",
+      "ended_at": "2026-12-07T14:12:49Z"
+    },
+    {
+      "pr": 20054,
+      "round": "R1",
+      "status": "published",
+      "attempt": "attempt-1",
+      "source": "runs/20054/R1/attempt-1",
+      "rounds_on_head": 1,
+      "session_rounds": 1,
+      "verdict": "passed",
+      "coverage_complete": true,
+      "sessions": 6,
+      "findings": 5,
+      "duration_seconds": {
+        "preprocessor": 96.6,
+        "lead_and_reviewers": 383.7,
+        "reporter": 103.5
+      },
+      "started_at": "2026-12-07T14:12:50Z",
+      "ended_at": "2026-12-07T14:22:45Z"
+    },
+    {
+      "pr": 20508,
+      "round": "R1",
+      "status": "published",
+      "attempt": "attempt-1",
+      "source": "runs/20508/R1/attempt-1",
+      "rounds_on_head": 1,
+      "session_rounds": 1,
+      "verdict": "passed",
+      "coverage_complete": true,
+      "sessions": 8,
+      "findings": 5,
+      "duration_seconds": {
+        "preprocessor": 49.8,
+        "lead_and_reviewers": 1311.4,
+        "reporter": 45.3
+      },
+      "started_at": "2026-12-07T14:22:47Z",
+      "ended_at": "2026-12-07T14:46:28Z"
+    },
+    {
+      "pr": 20676,
+      "round": "R1",
+      "status": "published",
+      "attempt": "attempt-1",
+      "source": "runs/20676/R1/attempt-1",
+      "rounds_on_head": 1,
+      "session_rounds": 1,
+      "verdict": "reviewing",
+      "coverage_complete": true,
+      "sessions": 5,
+      "findings": 2,
+      "duration_seconds": {
+        "preprocessor": 108.1,
+        "lead_and_reviewers": 573.8,
+        "reporter": 29.1
+      },
+      "started_at": "2026-12-07T14:46:28Z",
+      "ended_at": "2026-12-07T14:58:32Z"
+    },
+    {
+      "pr": 21444,
+      "round": "R1",
+      "status": "published",
+      "attempt": "attempt-1",
+      "source": "runs/21444/R1/attempt-1",
+      "rounds_on_head": 1,
+      "session_rounds": 1,
+      "verdict": "reviewing",
+      "coverage_complete": false,
+      "sessions": 10,
+      "findings": 11,
+      "duration_seconds": {
+        "preprocessor": 54.0,
+        "lead_and_reviewers": 1589.5,
+        "reporter": 268.2
+      },
+      "started_at": "2026-12-07T14:58:32Z",
+      "ended_at": "2026-12-07T15:30:36Z"
+    },
+    {
+      "pr": 21675,
+      "round": "R1",
+      "status": "published",
+      "attempt": "attempt-1",
+      "source": "runs/21675/R1/attempt-1",
+      "rounds_on_head": 1,
+      "session_rounds": 1,
+      "verdict": "reviewing",
+      "coverage_complete": false,
+      "sessions": 11,
+      "findings": 19,
+      "duration_seconds": {
+        "preprocessor": 57.6,
+        "lead_and_reviewers": 2429.6,
+        "reporter": 227.7
+      },
+      "started_at": "2026-12-07T15:30:37Z",
+      "ended_at": "2026-12-07T16:16:06Z"
+    },
+    {
+      "pr": 21678,
+      "round": "R1",
+      "status": "published",
+      "attempt": "attempt-1",
+      "source": "runs/21678/R1/attempt-1",
+      "rounds_on_head": 1,
+      "session_rounds": 1,
+      "verdict": "reviewing",
+      "coverage_complete": false,
+      "sessions": 7,
+      "findings": 3,
+      "duration_seconds": {
+        "preprocessor": 67.1,
+        "lead_and_reviewers": 554.5,
+        "reporter": 98.2
+      },
+      "started_at": "2026-12-07T16:16:08Z",
+      "ended_at": "2026-12-07T16:28:19Z"
+    },
+    {
+      "pr": 21934,
+      "round": "R1",
+      "status": "published",
+      "attempt": "attempt-1",
+      "source": "runs/21934/R1/attempt-1",
+      "rounds_on_head": 1,
+      "session_rounds": 1,
+      "verdict": "reviewing",
+      "coverage_complete": true,
+      "sessions": 7,
+      "findings": 6,
+      "duration_seconds": {
+        "preprocessor": 126.0,
+        "lead_and_reviewers": 697.2,
+        "reporter": 86.2
+      },
+      "started_at": "2026-12-07T16:28:20Z",
+      "ended_at": "2026-12-07T16:43:41Z"
+    },
+    {
+      "pr": 21953,
+      "round": "R1",
+      "status": "published",
+      "attempt": "attempt-1",
+      "source": "runs/21953/R1/attempt-1",
+      "rounds_on_head": 1,
+      "session_rounds": 1,
+      "verdict": "reviewing",
+      "coverage_complete": false,
+      "sessions": 6,
+      "findings": 4,
+      "duration_seconds": {
+        "preprocessor": 122.6,
+        "lead_and_reviewers": 752.7,
+        "reporter": 105.5
+      },
+      "started_at": "2026-12-07T16:43:43Z",
+      "ended_at": "2026-12-07T17:00:14Z"
+    },
+    {
+      "pr": 21985,
+      "round": "R1",
+      "status": "published",
+      "attempt": "attempt-1",
+      "source": "runs/21985/R1/attempt-1",
+      "rounds_on_head": 1,
+      "session_rounds": 1,
+      "verdict": "reviewing",
+      "coverage_complete": true,
+      "sessions": 5,
+      "findings": 1,
+      "duration_seconds": {
+        "preprocessor": 96.8,
+        "lead_and_reviewers": 778.8,
+        "reporter": 85.5
+      },
+      "started_at": "2026-12-07T17:00:15Z",
+      "ended_at": "2026-12-07T17:16:27Z"
+    },
+    {
+      "pr": 22068,
+      "round": "R1",
+      "status": "published",
+      "attempt": "attempt-1",
+      "source": "runs/22068/R1/attempt-1",
+      "rounds_on_head": 1,
+      "session_rounds": 1,
+      "verdict": "reviewing",
+      "coverage_complete": false,
+      "sessions": 9,
+      "findings": 3,
+      "duration_seconds": {
+        "preprocessor": 71.8,
+        "lead_and_reviewers": 1228.0,
+        "reporter": 58.5
+      },
+      "started_at": "2026-12-07T17:16:28Z",
+      "ended_at": "2026-12-07T17:39:18Z"
+    },
+    {
+      "pr": 22156,
+      "round": "R1",
+      "status": "published",
+      "attempt": "attempt-1",
+      "source": "runs/22156/R1/attempt-1",
+      "rounds_on_head": 1,
+      "session_rounds": 1,
+      "verdict": "reviewing",
+      "coverage_complete": true,
+      "sessions": 7,
+      "findings": 4,
+      "duration_seconds": {
+        "preprocessor": 47.9,
+        "lead_and_reviewers": 1187.2,
+        "reporter": 113.7
+      },
+      "started_at": "2026-12-07T17:39:19Z",
+      "ended_at": "2026-12-07T18:01:59Z"
+    },
+    {
+      "pr": 22172,
+      "round": "R1",
+      "status": "published",
+      "attempt": "attempt-1",
+      "source": "runs/22172/R1/attempt-1",
+      "rounds_on_head": 1,
+      "session_rounds": 1,
+      "verdict": "reviewing",
+      "coverage_complete": true,
+      "sessions": 6,
+      "findings": 5,
+      "duration_seconds": {
+        "preprocessor": 53.7,
+        "lead_and_reviewers": 807.4,
+        "reporter": 285.5
+      },
+      "started_at": "2026-12-07T18:02:00Z",
+      "ended_at": "2026-12-07T18:21:17Z"
+    },
+    {
+      "pr": 22191,
+      "round": "R1",
+      "status": "published",
+      "attempt": "attempt-1",
+      "source": "runs/22191/R1/attempt-1",
+      "rounds_on_head": 1,
+      "session_rounds": 1,
+      "verdict": "reviewing",
+      "coverage_complete": true,
+      "sessions": 9,
+      "findings": 7,
+      "duration_seconds": {
+        "preprocessor": 68.1,
+        "lead_and_reviewers": 1205.4,
+        "reporter": 132.8
+      },
+      "started_at": "2026-12-07T18:21:18Z",
+      "ended_at": "2026-12-07T18:44:57Z"
+    },
+    {
+      "pr": 22200,
+      "round": "R1",
+      "status": "published",
+      "attempt": "attempt-1",
+      "source": "runs/22200/R1/attempt-1",
+      "rounds_on_head": 1,
+      "session_rounds": 1,
+      "verdict": "reviewing",
+      "coverage_complete": true,
+      "sessions": 6,
+      "findings": 2,
+      "duration_seconds": {
+        "preprocessor": 69.7,
+        "lead_and_reviewers": 400.4,
+        "reporter": 47.3
+      },
+      "started_at": "2026-12-07T18:44:57Z",
+      "ended_at": "2026-12-07T18:53:46Z"
+    },
+    {
+      "pr": 22204,
+      "round": "R1",
+      "status": "published",
+      "attempt": "attempt-1",
+      "source": "runs/22204/R1/attempt-1",
+      "rounds_on_head": 1,
+      "session_rounds": 1,
+      "verdict": "passed",
+      "coverage_complete": true,
+      "sessions": 5,
+      "findings": 0,
+      "duration_seconds": {
+        "preprocessor": 81.4,
+        "lead_and_reviewers": 259.8,
+        "reporter": 10.3
+      },
+      "started_at": "2026-12-07T18:53:48Z",
+      "ended_at": "2026-12-07T18:59:49Z"
+    },
+    {
+      "pr": 22230,
+      "round": "R1",
+      "status": "published",
+      "attempt": "attempt-1",
+      "source": "runs/22230/R1/attempt-1",
+      "rounds_on_head": 1,
+      "session_rounds": 1,
+      "verdict": "passed",
+      "coverage_complete": true,
+      "sessions": 7,
+      "findings": 2,
+      "duration_seconds": {
+        "preprocessor": 80.7,
+        "lead_and_reviewers": 722.5,
+        "reporter": 42.8
+      },
+      "started_at": "2026-12-07T18:59:50Z",
+      "ended_at": "2026-12-07T19:14:08Z"
+    },
+    {
+      "pr": 22231,
+      "round": "R1",
+      "status": "published",
+      "attempt": "attempt-1",
+      "source": "runs/22231/R1/attempt-1",
+      "rounds_on_head": 1,
+      "session_rounds": 1,
+      "verdict": "waiting-human",
+      "coverage_complete": false,
+      "sessions": 6,
+      "findings": 2,
+      "duration_seconds": {
+        "preprocessor": 111.3,
+        "lead_and_reviewers": 752.3,
+        "reporter": 57.8
+      },
+      "started_at": "2026-12-07T19:14:08Z",
+      "ended_at": "2026-12-07T19:29:41Z"
+    },
+    {
+      "pr": 22248,
+      "round": "R1",
+      "status": "published",
+      "attempt": "attempt-1",
+      "source": "runs/22248/R1/attempt-1",
+      "rounds_on_head": 1,
+      "session_rounds": 1,
+      "verdict": "reviewing",
+      "coverage_complete": true,
+      "sessions": 7,
+      "findings": 6,
+      "duration_seconds": {
+        "preprocessor": 105.1,
+        "lead_and_reviewers": 610.6,
+        "reporter": 69.3
+      },
+      "started_at": "2026-12-07T19:29:41Z",
+      "ended_at": "2026-12-07T19:42:57Z"
+    },
+    {
+      "pr": 22394,
+      "round": "R1",
+      "status": "published",
+      "attempt": "attempt-1",
+      "source": "runs/22394/R1/attempt-1",
+      "rounds_on_head": 1,
+      "session_rounds": 1,
+      "verdict": "passed",
+      "coverage_complete": true,
+      "sessions": 7,
+      "findings": 2,
+      "duration_seconds": {
+        "preprocessor": 48.5,
+        "lead_and_reviewers": 872.1,
+        "reporter": 66.5
+      },
+      "started_at": "2026-12-07T19:42:58Z",
+      "ended_at": "2026-12-07T19:59:36Z"
+    },
+    {
+      "pr": 22405,
+      "round": "R1",
+      "status": "published",
+      "attempt": "attempt-1",
+      "source": "runs/22405/R1/attempt-1",
+      "rounds_on_head": 1,
+      "session_rounds": 1,
+      "verdict": "reviewing",
+      "coverage_complete": false,
+      "sessions": 8,
+      "findings": 5,
+      "duration_seconds": {
+        "preprocessor": 74.6,
+        "lead_and_reviewers": 1056.1,
+        "reporter": 184.1
+      },
+      "started_at": "2026-12-07T19:59:36Z",
+      "ended_at": "2026-12-07T20:21:42Z"
+    },
+    {
+      "pr": 22426,
+      "round": "R1",
+      "status": "published",
+      "attempt": "attempt-1",
+      "source": "runs/22426/R1/attempt-1",
+      "rounds_on_head": 1,
+      "session_rounds": 1,
+      "verdict": "reviewing",
+      "coverage_complete": true,
+      "sessions": 6,
+      "findings": 2,
+      "duration_seconds": {
+        "preprocessor": 63.9,
+        "lead_and_reviewers": 590.2,
+        "reporter": 76.6
+      },
+      "started_at": "2026-12-07T20:21:43Z",
+      "ended_at": "2026-12-07T20:34:04Z"
+    },
+    {
+      "pr": 22456,
+      "round": "R1",
+      "status": "published",
+      "attempt": "attempt-1",
+      "source": "runs/22456/R1/attempt-1",
+      "rounds_on_head": 1,
+      "session_rounds": 1,
+      "verdict": "waiting-human",
+      "coverage_complete": true,
+      "sessions": 5,
+      "findings": 2,
+      "duration_seconds": {
+        "preprocessor": 65.1,
+        "lead_and_reviewers": 394.5,
+        "reporter": 49.1
+      },
+      "started_at": "2026-12-07T20:34:06Z",
+      "ended_at": "2026-12-07T20:42:45Z"
+    },
+    {
+      "pr": 22488,
+      "round": "R1",
+      "status": "published",
+      "attempt": "attempt-1",
+      "source": "runs/22488/R1/attempt-1",
+      "rounds_on_head": 1,
+      "session_rounds": 1,
+      "verdict": "reviewing",
+      "coverage_complete": false,
+      "sessions": 6,
+      "findings": 2,
+      "duration_seconds": {
+        "preprocessor": 58.0,
+        "lead_and_reviewers": 604.8,
+        "reporter": 81.8
+      },
+      "started_at": "2026-12-07T20:42:46Z",
+      "ended_at": "2026-12-07T20:55:23Z"
+    },
+    {
+      "pr": 22493,
+      "round": "R1",
+      "status": "published",
+      "attempt": "attempt-1",
+      "source": "runs/22493/R1/attempt-1",
+      "rounds_on_head": 1,
+      "session_rounds": 1,
+      "verdict": "reviewing",
+      "coverage_complete": false,
+      "sessions": 8,
+      "findings": 8,
+      "duration_seconds": {
+        "preprocessor": 79.3,
+        "lead_and_reviewers": 1116.2,
+        "reporter": 111.8
+      },
+      "started_at": "2026-12-07T20:55:24Z",
+      "ended_at": "2026-12-07T21:17:24Z"
+    },
+    {
+      "pr": 22517,
+      "round": "R1",
+      "status": "published",
+      "attempt": "attempt-1",
+      "source": "runs/22517/R1/attempt-1",
+      "rounds_on_head": 1,
+      "session_rounds": 1,
+      "verdict": "reviewing",
+      "coverage_complete": true,
+      "sessions": 6,
+      "findings": 8,
+      "duration_seconds": {
+        "preprocessor": 66.3,
+        "lead_and_reviewers": 678.6,
+        "reporter": 135.8
+      },
+      "started_at": "2026-12-07T21:17:25Z",
+      "ended_at": "2026-12-07T21:32:17Z"
+    },
+    {
+      "pr": 22574,
+      "round": "R1",
+      "status": "published",
+      "attempt": "attempt-1",
+      "source": "runs/22574/R1/attempt-1",
+      "rounds_on_head": 1,
+      "session_rounds": 1,
+      "verdict": "passed",
+      "coverage_complete": true,
+      "sessions": 7,
+      "findings": 2,
+      "duration_seconds": {
+        "preprocessor": 78.6,
+        "lead_and_reviewers": 628.6,
+        "reporter": 38.7
+      },
+      "started_at": "2026-12-07T21:32:18Z",
+      "ended_at": "2026-12-07T21:44:54Z"
+    },
+    {
+      "pr": 22622,
+      "round": "R1",
+      "status": "published",
+      "attempt": "attempt-1",
+      "source": "runs/22622/R1/attempt-1",
+      "rounds_on_head": 1,
+      "session_rounds": 1,
+      "verdict": "passed",
+      "coverage_complete": true,
+      "sessions": 11,
+      "findings": 4,
+      "duration_seconds": {
+        "preprocessor": 79.6,
+        "lead_and_reviewers": 799.9,
+        "reporter": 76.7
+      },
+      "started_at": "2026-12-07T21:44:56Z",
+      "ended_at": "2026-12-07T22:01:04Z"
+    },
+    {
+      "pr": 22629,
+      "round": "R1",
+      "status": "published",
+      "attempt": "attempt-1",
+      "source": "runs/22629/R1/attempt-1",
+      "rounds_on_head": 1,
+      "session_rounds": 1,
+      "verdict": "reviewing",
+      "coverage_complete": false,
+      "sessions": 10,
+      "findings": 10,
+      "duration_seconds": {
+        "preprocessor": 84.8,
+        "lead_and_reviewers": 1042.7,
+        "reporter": 172.9
+      },
+      "started_at": "2026-12-07T22:01:05Z",
+      "ended_at": "2026-12-07T22:23:00Z"
+    },
+    {
+      "pr": 22662,
+      "round": "R1",
+      "status": "published",
+      "attempt": "attempt-1",
+      "source": "runs/22662/R1/attempt-1",
+      "rounds_on_head": 1,
+      "session_rounds": 1,
+      "verdict": "passed",
+      "coverage_complete": true,
+      "sessions": 5,
+      "findings": 2,
+      "duration_seconds": {
+        "preprocessor": 58.6,
+        "lead_and_reviewers": 310.5,
+        "reporter": 72.2
+      },
+      "started_at": "2026-12-07T22:23:02Z",
+      "ended_at": "2026-12-07T22:30:34Z"
+    },
+    {
+      "pr": 22679,
+      "round": "R1",
+      "status": "published",
+      "attempt": "attempt-1",
+      "source": "runs/22679/R1/attempt-1",
+      "rounds_on_head": 1,
+      "session_rounds": 1,
+      "verdict": "waiting-human",
+      "coverage_complete": true,
+      "sessions": 5,
+      "findings": 3,
+      "duration_seconds": {
+        "preprocessor": 47.4,
+        "lead_and_reviewers": 475.6,
+        "reporter": 37.4
+      },
+      "started_at": "2026-12-07T22:30:34Z",
+      "ended_at": "2026-12-07T22:40:05Z"
+    },
+    {
+      "pr": 22742,
+      "round": "R1",
+      "status": "published",
+      "attempt": "attempt-1",
+      "source": "runs/22742/R1/attempt-1",
+      "rounds_on_head": 1,
+      "session_rounds": 1,
+      "verdict": "reviewing",
+      "coverage_complete": true,
+      "sessions": 8,
+      "findings": 2,
+      "duration_seconds": {
+        "preprocessor": 63.6,
+        "lead_and_reviewers": 1342.0,
+        "reporter": 180.5
+      },
+      "started_at": "2026-12-07T22:40:07Z",
+      "ended_at": "2026-12-07T23:06:44Z"
+    },
+    {
+      "pr": 22752,
+      "round": "R1",
+      "status": "published",
+      "attempt": "attempt-1",
+      "source": "runs/22752/R1/attempt-1",
+      "rounds_on_head": 1,
+      "session_rounds": 1,
+      "verdict": "passed",
+      "coverage_complete": true,
+      "sessions": 3,
+      "findings": 2,
+      "duration_seconds": {
+        "preprocessor": 62.3,
+        "lead_and_reviewers": 323.9,
+        "reporter": 35.2
+      },
+      "started_at": "2026-12-07T23:06:46Z",
+      "ended_at": "2026-12-07T23:13:57Z"
+    },
+    {
+      "pr": 23017,
+      "round": "R1",
+      "status": "published",
+      "attempt": "attempt-1",
+      "source": "runs/23017/R1/attempt-1",
+      "rounds_on_head": 1,
+      "session_rounds": 1,
+      "verdict": "passed",
+      "coverage_complete": true,
+      "sessions": 8,
+      "findings": 1,
+      "duration_seconds": {
+        "preprocessor": 67.3,
+        "lead_and_reviewers": 1102.7,
+        "reporter": 43.0
+      },
+      "started_at": "2026-12-07T23:13:58Z",
+      "ended_at": "2026-12-07T23:34:22Z"
+    },
+    {
+      "pr": 23020,
+      "round": "R1",
+      "status": "published",
+      "attempt": "attempt-1",
+      "source": "runs/23020/R1/attempt-1",
+      "rounds_on_head": 1,
+      "session_rounds": 1,
+      "verdict": "reviewing",
+      "coverage_complete": true,
+      "sessions": 5,
+      "findings": 3,
+      "duration_seconds": {
+        "preprocessor": 50.5,
+        "lead_and_reviewers": 492.3,
+        "reporter": 82.9
+      },
+      "started_at": "2026-12-07T23:34:23Z",
+      "ended_at": "2026-12-07T23:44:59Z"
+    },
+    {
+      "pr": 23045,
+      "round": "R1",
+      "status": "published",
+      "attempt": "attempt-1",
+      "source": "runs/23045/R1/attempt-1",
+      "rounds_on_head": 1,
+      "session_rounds": 1,
+      "verdict": "reviewing",
+      "coverage_complete": true,
+      "sessions": 5,
+      "findings": 2,
+      "duration_seconds": {
+        "preprocessor": 55.2,
+        "lead_and_reviewers": 584.4,
+        "reporter": 40.3
+      },
+      "started_at": "2026-12-07T23:44:59Z",
+      "ended_at": "2026-12-07T23:56:29Z"
+    },
+    {
+      "pr": 23047,
+      "round": "R1",
+      "status": "published",
+      "attempt": "attempt-1",
+      "source": "runs/23047/R1/attempt-1",
+      "rounds_on_head": 1,
+      "session_rounds": 1,
+      "verdict": "passed",
+      "coverage_complete": true,
+      "sessions": 6,
+      "findings": 1,
+      "duration_seconds": {
+        "preprocessor": 63.4,
+        "lead_and_reviewers": 547.3,
+        "reporter": 51.5
+      },
+      "started_at": "2026-12-07T23:56:30Z",
+      "ended_at": "2026-12-08T00:07:42Z"
+    },
+    {
+      "pr": 23137,
+      "round": "R1",
+      "status": "published",
+      "attempt": "attempt-1",
+      "source": "runs/23137/R1/attempt-1",
+      "rounds_on_head": 1,
+      "session_rounds": 1,
+      "verdict": "passed",
+      "coverage_complete": true,
+      "sessions": 5,
+      "findings": 0,
+      "duration_seconds": {
+        "preprocessor": 53.8,
+        "lead_and_reviewers": 484.3,
+        "reporter": 15.8
+      },
+      "started_at": "2026-12-08T00:07:44Z",
+      "ended_at": "2026-12-08T00:17:08Z"
+    },
+    {
+      "pr": 23158,
+      "round": "R1",
+      "status": "published",
+      "attempt": "attempt-1",
+      "source": "runs/23158/R1/attempt-1",
+      "rounds_on_head": 1,
+      "session_rounds": 1,
+      "verdict": "reviewing",
+      "coverage_complete": false,
+      "sessions": 6,
+      "findings": 2,
+      "duration_seconds": {
+        "preprocessor": 82.7,
+        "lead_and_reviewers": 470.2,
+        "reporter": 56.3
+      },
+      "started_at": "2026-12-08T00:17:10Z",
+      "ended_at": "2026-12-08T00:27:30Z"
+    },
+    {
+      "pr": 23221,
+      "round": "R1",
+      "status": "published",
+      "attempt": "attempt-1",
+      "source": "runs/23221/R1/attempt-1",
+      "rounds_on_head": 1,
+      "session_rounds": 1,
+      "verdict": "reviewing",
+      "coverage_complete": true,
+      "sessions": 11,
+      "findings": 6,
+      "duration_seconds": {
+        "preprocessor": 97.4,
+        "lead_and_reviewers": 1886.7,
+        "reporter": 117.0
+      },
+      "started_at": "2026-12-08T00:27:31Z",
+      "ended_at": "2026-12-08T01:02:53Z"
+    },
+    {
+      "pr": 23278,
+      "round": "R1",
+      "status": "published",
+      "attempt": "attempt-1",
+      "source": "runs/23278/R1/attempt-1",
+      "rounds_on_head": 1,
+      "session_rounds": 1,
+      "verdict": "passed",
+      "coverage_complete": true,
+      "sessions": 3,
+      "findings": 0,
+      "duration_seconds": {
+        "preprocessor": 55.6,
+        "lead_and_reviewers": 218.0,
+        "reporter": 17.2
+      },
+      "started_at": "2026-12-08T01:02:54Z",
+      "ended_at": "2026-12-08T01:07:55Z"
+    },
+    {
+      "pr": 23295,
+      "round": "R1",
+      "status": "published",
+      "attempt": "attempt-1",
+      "source": "runs/23295/R1/attempt-1",
+      "rounds_on_head": 1,
+      "session_rounds": 1,
+      "verdict": "passed",
+      "coverage_complete": true,
+      "sessions": 3,
+      "findings": 0,
+      "duration_seconds": {
+        "preprocessor": 42.8,
+        "lead_and_reviewers": 247.1,
+        "reporter": 9.5
+      },
+      "started_at": "2026-12-08T01:07:56Z",
+      "ended_at": "2026-12-08T01:13:06Z"
+    },
+    {
+      "pr": 23444,
+      "round": "R1",
+      "status": "published",
+      "attempt": "attempt-1",
+      "source": "runs/23444/R1/attempt-1",
+      "rounds_on_head": 1,
+      "session_rounds": 1,
+      "verdict": "passed",
+      "coverage_complete": true,
+      "sessions": 3,
+      "findings": 2,
+      "duration_seconds": {
+        "preprocessor": 93.4,
+        "lead_and_reviewers": 713.8,
+        "reporter": 81.9
+      },
+      "started_at": "2026-12-08T01:13:07Z",
+      "ended_at": "2026-12-08T01:28:06Z"
+    },
+    {
+      "pr": 23459,
+      "round": "R1",
+      "status": "published",
+      "attempt": "attempt-1",
+      "source": "runs/23459/R1/attempt-1",
+      "rounds_on_head": 1,
+      "session_rounds": 1,
+      "verdict": "reviewing",
+      "coverage_complete": true,
+      "sessions": 6,
+      "findings": 3,
+      "duration_seconds": {
+        "preprocessor": 128.2,
+        "lead_and_reviewers": 755.6,
+        "reporter": 48.2
+      },
+      "started_at": "2026-12-08T01:28:07Z",
+      "ended_at": "2026-12-08T01:43:50Z"
+    },
+    {
+      "pr": 23519,
+      "round": "R1",
+      "status": "published",
+      "attempt": "attempt-1",
+      "source": "runs/23519/R1/attempt-1",
+      "rounds_on_head": 1,
+      "session_rounds": 1,
+      "verdict": "passed",
+      "coverage_complete": true,
+      "sessions": 5,
+      "findings": 0,
+      "duration_seconds": {
+        "preprocessor": 65.8,
+        "lead_and_reviewers": 359.5,
+        "reporter": 12.6
+      },
+      "started_at": "2026-12-08T01:43:52Z",
+      "ended_at": "2026-12-08T01:51:20Z"
+    },
+    {
+      "pr": 23537,
+      "round": "R1",
+      "status": "unsuccessful",
+      "attempt": "attempt-1"
+    },
+    {
+      "pr": 23538,
+      "round": "R1",
+      "status": "pending"
+    },
+    {
+      "pr": 23614,
+      "round": "R1",
+      "status": "pending"
+    },
+    {
+      "pr": 24063,
+      "round": "R1",
+      "status": "pending"
+    },
+    {
+      "pr": 16012,
+      "round": "R2",
+      "status": "pending"
+    },
+    {
+      "pr": 20054,
+      "round": "R2",
+      "status": "pending"
+    },
+    {
+      "pr": 20676,
+      "round": "R2",
+      "status": "pending"
+    },
+    {
+      "pr": 21444,
+      "round": "R2",
+      "status": "pending"
+    },
+    {
+      "pr": 21934,
+      "round": "R2",
+      "status": "pending"
+    },
+    {
+      "pr": 21953,
+      "round": "R2",
+      "status": "pending"
+    },
+    {
+      "pr": 21985,
+      "round": "R2",
+      "status": "pending"
+    },
+    {
+      "pr": 22156,
+      "round": "R2",
+      "status": "pending"
+    },
+    {
+      "pr": 22172,
+      "round": "R2",
+      "status": "pending"
+    },
+    {
+      "pr": 22230,
+      "round": "R2",
+      "status": "pending"
+    },
+    {
+      "pr": 22231,
+      "round": "R2",
+      "status": "pending"
+    },
+    {
+      "pr": 22248,
+      "round": "R2",
+      "status": "pending"
+    },
+    {
+      "pr": 22394,
+      "round": "R2",
+      "status": "pending"
+    },
+    {
+      "pr": 22405,
+      "round": "R2",
+      "status": "pending"
+    },
+    {
+      "pr": 22426,
+      "round": "R2",
+      "status": "pending"
+    },
+    {
+      "pr": 22493,
+      "round": "R2",
+      "status": "pending"
+    },
+    {
+      "pr": 22517,
+      "round": "R2",
+      "status": "pending"
+    },
+    {
+      "pr": 22629,
+      "round": "R2",
+      "status": "pending"
+    },
+    {
+      "pr": 23017,
+      "round": "R2",
+      "status": "pending"
+    },
+    {
+      "pr": 23020,
+      "round": "R2",
+      "status": "pending"
+    },
+    {
+      "pr": 23045,
+      "round": "R2",
+      "status": "pending"
+    },
+    {
+      "pr": 23444,
+      "round": "R2",
+      "status": "pending"
+    },
+    {
+      "pr": 23459,
+      "round": "R2",
+      "status": "pending"
+    },
+    {
+      "pr": 23537,
+      "round": "R2",
+      "status": "pending"
+    },
+    {
+      "pr": 23538,
+      "round": "R2",
+      "status": "pending"
+    },
+    {
+      "pr": 23614,
+      "round": "R2",
+      "status": "pending"
+    }
+  ]
+}

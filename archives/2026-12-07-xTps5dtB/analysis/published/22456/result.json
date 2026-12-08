@@ -1,0 +1,36 @@
+{
+  "summary": "No prior findings, pending comments or unfinished work. Two SHOULD-FIX findings: the release-note fragment describes the internal mechanism instead of the user-visible symptom (a precise replacement is supplied), and the encoder frame cap changes captured tensor shapes with no maintainer-approved numerical tolerance. The cap itself is a faithful port of pinned upstream and other contract/boundary checks pass, but the PR's own A/B reports 3.03% (image) and 2.63% (single video) relative L2 versus eager, against 1.11% and 1.82% on main, with 0/16 full encoder tensors byte-identical. Because 36/36 sampled Video-MME answers matched, this is a graded numerical-acceptance risk rather than demonstrated wrong output; requires_human records that a maintainer must decide whether to accept the shape-dependent drift under a defined tolerance or gate the cap. Runtime gaps remain: the comparison covers one 36-question subset and one 12-video run, and the targeted unit tests plus the real Qwen replay padding/FIA path were not executed on the frozen head or on NPU.",
+  "requires_human": true,
+  "unfinished_work": [],
+  "findings": [
+    {
+      "path": "vllm_ascend/worker/encoder_acl_graph.py",
+      "line": 344,
+      "severity": "SHOULD-FIX",
+      "rule": "general",
+      "title": "Frame cap changes captured encoder shapes; numerical acceptance is unresolved",
+      "body": "Capping at min(self.max_frames_per_batch, token_budget) on line 344 changes the tensor shapes captured into each graph: Qwen derives frames_per_item and the pixel_values/cu_seqlens sizes from this value, so this is not a padding-only change. The PR's own A/B reports relative L2 of 3.03% (image) and 2.63% (single video) versus eager, compared with 1.11% and 1.82% on main, and no full encoder tensor was byte-identical; varying only the frame capacity from 1000 to 128 reproduced the 3.15% image difference. The 36/36 matching Video-MME answers and byte-identical repeated graph outputs indicate shape-dependent tiling drift rather than a demonstrated wrong answer, and pinned upstream carries the same cap, but no maintainer-approved tolerance exists and the author states numerical acceptance remains unresolved. Every video-enabled deployment whose frame limit exceeds a graph's token budget therefore receives different encoder outputs after upgrade without an accepted accuracy criterion.",
+      "suggestion": "Before merge, provide maintainer-accepted numerical evidence for the capped shapes (representative image+video workloads on NPU, a defined tolerance against eager and main), or gate the cap so existing deployments keep their previous capture shapes. Record the shape-dependent drift and the acceptance decision in the PR description.",
+      "replacement": null,
+      "source": "G1/C1"
+    },
+    {
+      "path": "release_notes/fragments/22456.yaml",
+      "line": 7,
+      "severity": "SHOULD-FIX",
+      "rule": "L2-rn#bugfix-symptom",
+      "title": "Bugfix note names the internal mechanism instead of the user-visible symptom",
+      "body": "The fragment labels the change a bugfix but describes the internal cause (\"excessive padded-frame processing in Qwen encoder ACL graphs\") and a capture-internal condition (\"configured frame limit exceeds a graph's token budget\"). It never says what a user observes, such as extra vision-encoder work adding latency to video requests, and it does not name the user-facing switch encoder_cudagraph_max_frames_per_batch. \"Configured frame limit\" also omits the auto-inferred limit path, which can exceed a small budget as well. The release-note README's own weak/strong example rewrites a mechanism-first bugfix into the user symptom. The YAML schema, category and aggregation parser are valid, and \"Existing configuration remains valid\" is accurate.",
+      "suggestion": "Rewrite from the user's side: state the observable latency cost and triggering workload, name encoder_cudagraph_max_frames_per_batch (or its auto-inferred value), and keep the no-configuration-change message.",
+      "replacement": {
+        "start_line": 4,
+        "code": "    text: >-\n      Fixed extra vision-encoder work that could add latency for Qwen\n      multimodal requests with video input. The work occurred when the encoder\n      frame limit (`encoder_cudagraph_max_frames_per_batch`, or its\n      auto-inferred value) exceeded a captured graph's token budget. Each\n      encoder graph now sizes its frame slots to its token budget, so no\n      configuration change is needed."
+      },
+      "source": "G2/C1",
+      "preview": "-    text: >-\n-      Fixed excessive padded-frame processing in Qwen encoder ACL graphs when\n-      video is enabled and the configured frame limit exceeds a graph's token\n-      budget. Existing configuration remains valid.\n+    text: >-\n+      Fixed extra vision-encoder work that could add latency for Qwen\n+      multimodal requests with video input. The work occurred when the encoder\n+      frame limit (`encoder_cudagraph_max_frames_per_batch`, or its\n+      auto-inferred value) exceeded a captured graph's token budget. Each\n+      encoder graph now sizes its frame slots to its token budget, so no\n+      configuration change is needed."
+    }
+  ],
+  "updates": [],
+  "responses": [],
+  "coverage_complete": true
+}

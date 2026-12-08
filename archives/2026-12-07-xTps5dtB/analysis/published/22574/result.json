@@ -1,0 +1,40 @@
+{
+  "summary": "The green no-CI notice path is wired correctly, but the notice reuses the failure marker and is later rewritten as a resolved ci-gate failure, producing a false history. One added test also has an assertion that can never fail because it reads an already-drained capture buffer. Both are static findings; the GitHub Actions no-CI-to-comment runtime path was not executed and still needs a live repository-context run.",
+  "requires_human": false,
+  "unfinished_work": [],
+  "findings": [
+    {
+      "path": ".github/workflows/bot_ci_gate_comment.yaml",
+      "line": 197,
+      "severity": "SHOULD-FIX",
+      "rule": "general#logic-boundary",
+      "title": "A no-CI notice is later rewritten as a resolved ci-gate failure",
+      "body": "When a reviewed commit has no E2E run, refresh_ci_gate.py now emits conclusion `notice` (refresh_ci_gate.py:271-274), and that notice is posted through the non-success body path using the shared marker. A later `/run` starts E2E on the same head; when it succeeds, the success branch finds that marker and patches the notice with the fixed body at lines 193-201, including `~~ci-gate failed~~ **Resolved: the ci-gate passed**` at line 197. The gate never failed for this commit, so the notice's guidance is replaced by a false failure history, and the new freshness stamp makes the false statement look like the latest verdict. Keep the notice state explicit when resolving: write a machine-readable token into the notice/failure body and emit a neutral passed body for a notice, or at minimum suppress the strikethrough when the old body is the no-CI notice. The replacement shows the minimal suppression while preserving the real failure-to-resolved path. This departure from the rule's MUST-FIX default reflects that only the PR comment narrative is affected; the gate verdict and mergeability are not.",
+      "suggestion": "Track the notice state explicitly, preferably with a hidden state token, and render a neutral passed body instead of the `~~ci-gate failed~~` template when resolving a notice. The minimal replacement suppresses the strikethrough when the old body is the no-CI notice.",
+      "replacement": {
+        "start_line": 197,
+        "code": "                      f\"{'~~ci-gate failed~~ ' if 'has no CI run to re-run yet' not in old_body else ''}\"\n                      f\"**Resolved: the ci-gate passed** for \""
+      },
+      "source": "G3/C1",
+      "preview": "-                      f\"~~ci-gate failed~~ **Resolved: the ci-gate passed** for \"\n+                      f\"{'~~ci-gate failed~~ ' if 'has no CI run to re-run yet' not in old_body else ''}\"\n+                      f\"**Resolved: the ci-gate passed** for \""
+    },
+    {
+      "path": ".github/workflows/scripts/test_refresh_ci_gate.py",
+      "line": 246,
+      "severity": "SHOULD-FIX",
+      "rule": "general#test-validity",
+      "title": "The no-error check reads an already-drained output buffer",
+      "body": "The first `capsys.readouterr()` at line 245 drains the captured output from `main()`. The second call at line 246 therefore sees an empty string, so `\"::error::\" not in capsys.readouterr().out` is always true. A regression that prints both `::notice::` and `::error::` while still exiting 0 would pass this test, even though the PR's contract is a clean green notice with no error annotation. Capture the output once and assert both the notice presence and error absence against that snapshot. The exit-code assertion at line 241 and the notice assertion at line 245 still catch a straight revert to `fail()`, so this is a narrower coverage gap rather than a wholesale loss of the removed failure-case coverage.",
+      "suggestion": "Read the captured output into a variable once, then assert both facts against it.",
+      "replacement": {
+        "start_line": 245,
+        "code": "        out = capsys.readouterr().out\n        assert \"::notice::\" in out\n        assert \"::error::\" not in out"
+      },
+      "source": "G4/C1",
+      "preview": "-        assert \"::notice::\" in capsys.readouterr().out\n-        assert \"::error::\" not in capsys.readouterr().out\n+        out = capsys.readouterr().out\n+        assert \"::notice::\" in out\n+        assert \"::error::\" not in out"
+    }
+  ],
+  "updates": [],
+  "responses": [],
+  "coverage_complete": true
+}

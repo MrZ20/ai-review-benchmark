@@ -1,0 +1,76 @@
+{
+  "session_run_id": "22662",
+  "status": "passed",
+  "base": "984ee29a6341c7e04ec5d418614b2d05ca36c63f",
+  "head": "ac7c428adb8005177204cdec3d04a07167a2007f",
+  "round": 1,
+  "total": 1,
+  "coverage_complete": true,
+  "requires_human": false,
+  "findings": [
+    {
+      "path": ".github/workflows/scripts/codeowner_gate.py",
+      "line": 461,
+      "severity": "SHOULD-FIX",
+      "rule": "general#runtime-crash",
+      "title": "Fixture mode now crashes without a git worktree",
+      "body": "check-coverage with --files-json is still advertised as a local fixture mode (line 412), but main() now always calls get_git_blob_sizes(args.repo_root). That helper runs `git ls-tree -r --long HEAD` with check=True and no exception handler, so a fixture directory or a source tarball that contains .github/CODEOWNERS but no .git makes the command exit with a CalledProcessError traceback. Before this change the fixture branch called check_coverage(rules, tracked) with no git subprocess, so this is a regression. A secondary effect: git's C-quoted path keys do not match the raw paths read from --files-json, so such a fixture path is reported as unowned. The ci-gate invocation passes no --files-json and is unaffected, so this is nonblocking rather than merge-blocking. Fix: only consult the git size map when tracked came from git, and keep git_sizes=None for fixtures (or make get_git_blob_sizes return None on OSError/CalledProcessError).",
+      "suggestion": "Pass the git size map only for the git-backed listing; keep the working-tree fallback for --files-json fixtures.",
+      "source": "G1/C1",
+      "id": "F001",
+      "status": "open",
+      "head": "ac7c428adb8005177204cdec3d04a07167a2007f",
+      "created_round": 1,
+      "comment_id": 500,
+      "anchor_kind": "inline"
+    },
+    {
+      "path": ".github/workflows/scripts/test_codeowner_gate.py",
+      "line": 395,
+      "severity": "SHOULD-FIX",
+      "rule": "general#test-validity",
+      "title": "New tests bypass get_git_blob_sizes and the CLI wiring",
+      "body": "test_sparse_working_tree_exempt_via_git_sizes hard-codes the git_sizes dict at line 394 and passes it straight to check_coverage, so it never calls get_git_blob_sizes and never initializes a git repository or sparse checkout; test_git_sizes_missing_path_falls_back_to_reported does the same. As a result the ls-tree parsing at codeowner_gate.py:312-327 and the main() call site at line 461 are unguarded: deleting get_git_blob_sizes from line 461, or breaking its parsing, leaves both added tests green. The tests do verify that check_coverage forwards git_sizes to is_contentless_file, but not the production behavior the docstring claims to cover.",
+      "suggestion": "Add a regression test that creates a temporary git repo (git init, commit a zero-byte file and a non-empty file, then omit the zero-byte file from the working tree to simulate the sparse checkout), calls gate.get_git_blob_sizes(repo_root), and passes that map through check_coverage; also invoke main() with 'check-coverage' and monkeypatched argv/repo-root to pin the CLI wiring. Keep the two dict-injection tests as focused unit tests of check_coverage.",
+      "source": "G2/C1",
+      "id": "F002",
+      "status": "open",
+      "head": "ac7c428adb8005177204cdec3d04a07167a2007f",
+      "created_round": 1,
+      "comment_id": 501,
+      "anchor_kind": "inline"
+    }
+  ],
+  "round_history": [
+    {
+      "session": "22662",
+      "label": "R1",
+      "run_url": "https://local.invalid/vllm-project/vllm-ascend/actions/runs/22662",
+      "new": [
+        "F001",
+        "F002"
+      ],
+      "resolved": [],
+      "waived": [],
+      "reopened": [],
+      "open": 2
+    }
+  ],
+  "last_review": {
+    "snapshot": {
+      "base": "984ee29a6341c7e04ec5d418614b2d05ca36c63f",
+      "head": "ac7c428adb8005177204cdec3d04a07167a2007f",
+      "merge_base": "984ee29a6341c7e04ec5d418614b2d05ca36c63f",
+      "head_tree": "1f86b25bce349dc3624065b53257c076ff72ed7c",
+      "upstream": "c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15",
+      "knowledge_base_revision": "7484fbb36395f00932cdae12fa90ceb77de04abd",
+      "doc_rule_revision": "9b97d74bb8b35746de34f752973ea834478f532f"
+    },
+    "summary": "Two findings published. The sparse-checkout exemption itself holds for the current ci-gate checkout, but main() now calls get_git_blob_sizes unconditionally, so the documented --files-json fixture mode crashes outside a git worktree; and the two new tests stub the size map instead of exercising get_git_blob_sizes or the CLI wiring. The select-tests reachability concern was dropped: the colocated script tests are documented as manual-only because the cpu-ut partition covers only tests/ut. Runtime gaps remain: confirm actions/checkout's sparse checkout performs an unfiltered fetch (no implicit blob:none), and confirm the post-merge ci-gate log no longer warns for the zero-byte files that git ls-tree --long reports with size 0.",
+    "unfinished_work": [],
+    "coverage_complete": true,
+    "requires_human": false,
+    "run_url": "https://local.invalid/vllm-project/vllm-ascend/actions/runs/22662"
+  },
+  "last_allocated_id": 2
+}

@@ -1,0 +1,69 @@
+{
+  "summary": "Published five findings. The opt-in BNSD path crashes with AttributeError because the new eligibility gate reads self.pcp_enabled, which AscendAttentionBackendImpl never initializes; the same root cause is masked by tests that assign the attribute directly, so the production and test-side evidence is merged into one MUST-FIX. Separately, the new feature guide omits the required template chapters, the canonical additional-configuration table has no enable_prefill_bnsd row, the new unit test bypasses the dispatch arm and zero-decode split it is meant to protect, and no release-note fragment exists. The 310P containment claim holds because the 310P backend overrides forward_impl and never reaches the BNSD gate. Runtime verification remains open: the BNSD FIA layout contract (BNSD query against NHD paged KV, splitfuse mask, actual_seq_lengths) and the documented benchmark deltas cannot be validated without Ascend hardware/CANN, and the benchmark numbers come from an unreferenced prototype commit.",
+  "requires_human": false,
+  "unfinished_work": [],
+  "findings": [
+    {
+      "path": "vllm_ascend/attention/attention_v1.py",
+      "line": 1134,
+      "severity": "MUST-FIX",
+      "rule": "general#runtime-crash",
+      "title": "Enabling enable_prefill_bnsd raises AttributeError on the first FIA step",
+      "body": "With `enable_prefill_bnsd=true`, `_can_use_bnsd_prefill` evaluates `self.pcp_enabled` at line 1134. `AscendAttentionBackendImpl.__init__` initializes `self.use_pcp` (line 564) but never sets `pcp_enabled`, and the pinned upstream base only supplies `pcp_world_size`/`pcp_rank`. The gate is called before the attention-state and prefill-count checks on every causal, non-sliding-window eager FIA step (line 1042), so decode-only and PrefillNoCache steps raise `AttributeError` as well, and the documented TND fallback never runs. The new tests hide this by assigning `impl.pcp_enabled` directly (tests/ut/attention/test_attention_v1.py:1086 and :1150).",
+      "suggestion": "Read the flag the class actually initializes (`self.use_pcp`) or initialize `self.pcp_enabled` in `__init__`. Add a test that builds the impl through the real constructor with the switch enabled instead of injecting `pcp_enabled`.",
+      "replacement": {
+        "start_line": 1134,
+        "code": "            or self.use_pcp"
+      },
+      "source": "G1/C1",
+      "preview": "-            or self.pcp_enabled\n+            or self.use_pcp"
+    },
+    {
+      "path": "docs/source/user_guide/configuration/additional_config.md",
+      "line": null,
+      "severity": "SHOULD-FIX",
+      "rule": "L1#no-raw-dict-config",
+      "title": "Add enable_prefill_bnsd to the additional-config reference table",
+      "body": "The PR adds the user-facing key `enable_prefill_bnsd` (vllm_ascend/ascend_config.py:702, default false) but documents it only in the new feature guide. The configuration options table in this file (lines 39-77) lists neighboring switches such as `enable_prefill_mc2` (line 63) and `enable_kv_nz`, but has no `enable_prefill_bnsd` row, so users browsing the canonical configuration reference cannot discover the switch, its type or its default.",
+      "suggestion": "Add a row after the `enable_prefill_mc2` row (line 63), for example: `| enable_prefill_bnsd | bool | false | Enable BNSD FIA for eligible long cached-prefill queries; decode tokens stay on TND. See [BNSD long-prefill attention](../feature_guide/bnsd_prefill.md). |`",
+      "replacement": null,
+      "source": "G2/C1"
+    },
+    {
+      "path": "docs/source/user_guide/feature_guide/bnsd_prefill.md",
+      "line": 9,
+      "severity": "MUST-FIX",
+      "rule": "L2-feature-guide#template-compliance",
+      "title": "New feature guide omits the required template chapters",
+      "body": "The page only has Overview, Enable the optimization, Eligibility and fallback, and Reference benchmark. The feature-guide template (docs/source/_templates/feature_template.md) requires the Feature Introduction, Feature Usage and Configuration Parameters H2 containers and the Usage Scenarios, Constraints and Limitations, Usage Example and Verifying the Feature H3 subsections. Under the upstream evaluator, missing a required H2 container or required H3 subsection is severity F, which maps to MUST-FIX. The omission also leaves the code's PCP and non-NHD KV-cache exclusions undocumented.",
+      "suggestion": "Restructure the page to the template: Feature Introduction (definition, benefit, supported versions), Usage Scenarios, Constraints and Limitations (including the PCP and KV-cache layout exclusions), Feature Usage with step-by-step enablement and expected output, Verifying the Feature, and a Configuration Parameters table for `enable_prefill_bnsd` (bool, default false, required no).",
+      "replacement": null,
+      "source": "G5/C1"
+    },
+    {
+      "path": "tests/ut/attention/test_attention_v1.py",
+      "line": 1117,
+      "severity": "SHOULD-FIX",
+      "rule": "general#test-validity",
+      "title": "New BNSD test bypasses the dispatch branch it is meant to cover",
+      "body": "`test_bnsd_prefill_keeps_decode_in_tnd` calls `_forward_fia_chunked_prefill_split` directly (line 1117) after computing `use_bnsd` itself, so the new dispatch condition at vllm_ascend/attention/attention_v1.py:1069-1088 is never executed; that branch is the helper's only production caller. The zero-decode case in the threshold test only calls `_can_use_bnsd_prefill`, and every other test in the class forces `enable_prefill_bnsd` off. A wrong dispatch condition (for example, still requiring `num_decodes > 0`) or a bug in the newly reachable zero-decode split would leave these tests green.",
+      "suggestion": "Add a forward-level test that enables the switch and calls `forward_fused_infer_attention`/`forward_impl` with (a) a mixed decode+prefill ChunkedPrefill batch and (b) a single-request zero-decode long cached prefill, asserting the TND decode and BNSD prefill calls. Also assert that an ineligible shape stays on the single TND call.",
+      "replacement": null,
+      "source": "G3/C2"
+    },
+    {
+      "path": "release_notes/fragments/16012.yaml",
+      "line": null,
+      "severity": "SHOULD-FIX",
+      "rule": "L2-rn#fragment-required",
+      "title": "New user-facing performance switch needs a release-note fragment",
+      "body": "The PR adds the typed `enable_prefill_bnsd` switch (default false) and a new performance dispatch path, but there is no `release_notes/fragments/16012.yaml` at the reviewed head. The fragment rule requires one for new features, user-facing configuration changes and performance changes, including opt-in ones.",
+      "suggestion": "Add `release_notes/fragments/16012.yaml` following `release_notes/TEMPLATE.yaml`. Name the opt-in switch and its default, state the target scenario and hardware, and report the measured effect from the feature guide without inventing numbers.",
+      "replacement": null,
+      "source": "G5/C2"
+    }
+  ],
+  "updates": [],
+  "responses": [],
+  "coverage_complete": true
+}

@@ -1,0 +1,133 @@
+{
+  "session_run_id": "21953",
+  "status": "reviewing",
+  "base": "a1df499e0762621c2b9561e2ee66c498a70d0328",
+  "head": "a21bdee8f0bfe36523e0a7ddd7b1a591bc80c4a5",
+  "round": 1,
+  "total": 1,
+  "coverage_complete": false,
+  "requires_human": false,
+  "findings": [
+    {
+      "path": "vllm_ascend/quantization/methods/w8a8/w8a8_mxfp8.py",
+      "line": 282,
+      "severity": "MUST-FIX",
+      "rule": "general#contract-break",
+      "title": "3-D DSA wo_a weights are gathered on the wrong axis during PCP",
+      "body": "The new branch emits wo_a as 3-D weight [n_local_groups, hidden, o_lora_rank] and scale [n_local_groups, k/2, o_lora_rank, 2], but the base MXFP8 class still declares weight_switch_output_gather_specs with gather_dim=1 for both tensors. DSA V4.1 sets the layout flag at vllm_ascend/models/deepseek_v41/model.py:441, and on the supported PCP path AscendDSAPCPImpl builds ParallelOProjection with wo_a as its input layer (attention/context_parallel/dsa_cp.py:530-545). PCP O-projection weight sharding is enabled by default (ascend_config.py:668), so enable_weight_switch resolves wo_a as output-sharded and all_gather_weights concatenates dim 1: [G/pcp, hidden*pcp, o_lora_rank] and [G/pcp, k/2*pcp, o_lora_rank, 2] instead of the full [G, ...] layout. _wo_a_bmm then feeds a weight whose group and reduction axes no longer match its input to npu_transpose_quant_batchmatmul. Native block-FP8 checkpoints reach the same code because AscendFp8BlockLinearMethod delegates its weight-switch specs to this MXFP8 instance (w8a8/fp8_block.py:193-203). The DS variant of this method already uses gather_dim=0 for the same 3-D layout (w8a8_mxfp8.py:849-853), and the BF16 3-D path does too (ops/linear.py:104).",
+      "suggestion": "When the DSA 3-D layout is selected, override the method's output weight-switch gather specs so consumers gather the leading group axis (gather_dim=0) for weight and scale. Because the scheme instance is created per layer and the block-FP8 wrapper reads the composed MXFP8 instance's specs at runtime, setting the instance attribute inside this branch is sufficient; alternatively make the specs layer-aware. Add a PCP weight-switch unit test mirroring tests/ut/attention/test_dsa_v41_cp.py:1362-1420.",
+      "source": "G2/C1",
+      "id": "F001",
+      "status": "open",
+      "head": "a21bdee8f0bfe36523e0a7ddd7b1a591bc80c4a5",
+      "created_round": 1,
+      "comment_id": 500,
+      "anchor_kind": "inline"
+    },
+    {
+      "path": "vllm_ascend/models/deepseek_v41/dspark.py",
+      "line": 221,
+      "severity": "MUST-FIX",
+      "rule": "L2-speculative-decoding#draft-weight-loading",
+      "title": "The main_proj quant allow-list omits the deepseek_v4_fp8 method name",
+      "body": "The new fallback assigns quant_method = vllm_config.quant_config.get_name() when the checkpoint declares none. For the documented 950DT config (--quantization deepseek_v4_fp8), and for a checkpoint whose hf quantization_config declares 'deepseek_v4_fp8', that name is 'deepseek_v4_fp8' (quantization/configs/fp8_config.py:136-164; pinned upstream vllm/models/deepseek_v41/quant_config.py:145-146,177-191). The tuple accepts only ('fp8', 'ascend'), so main_proj_quant_config is None. The module is then built by AscendUnquantizedLinearMethod with no weight_scale, while the checkpoint still ships mtp.0.main_proj.scale; load_weights renames it to main_proj.weight_scale (dspark.py:560-562) and _remap_checkpoint_name maps it to model.layers.<n>.main_proj.weight_scale (dspark.py:642-650), so params_dict[name] raises KeyError at dspark.py:617-619. This is exactly the load failure the PR claims to fix, just under the other upstream-accepted spelling. The unit tests only cover fp8/ascend, so the gap is not detected.",
+      "suggestion": "Accept the resolved DeepSeek FP8 method name as well, e.g. include 'deepseek_v4_fp8' in the allow-list, and parameterize the unit test over the registered runtime name so the accepted set stays aligned with vllm_config.quant_config.get_name().",
+      "source": "G1/C1",
+      "id": "F002",
+      "status": "open",
+      "head": "a21bdee8f0bfe36523e0a7ddd7b1a591bc80c4a5",
+      "created_round": 1,
+      "comment_id": 501,
+      "anchor_kind": "inline"
+    },
+    {
+      "path": "tests/ut/models/test_deepseek_v41_dspark.py",
+      "line": 339,
+      "severity": "SHOULD-FIX",
+      "rule": "L2-speculative-decoding#regression-assertion",
+      "title": "The new main_proj test cannot detect a missing quantization scheme",
+      "body": "test_draft_main_proj_keeps_modelslim_quant_contract replaces ColumnParallelLinear with a MagicMock (lines 328-331), so no AscendModelSlimConfig.get_quant_method, scheme creation, create_weights or parameter construction runs. Its only assertions are that the same quant_config object is forwarded and that the prefix literal equals 'mtp.0.main_proj' (lines 339-340). Those still hold if the ModelSlim description lookup misses mtp.0.main_proj or the scheme never registers weight_scale, which is the failure this PR fixes. The parametrization also covers only ('ascend', None) and (None, 'ascend'), not the fp8/deepseek_v4_fp8 accepted values or the gate-disabled branch.",
+      "suggestion": "Add a test that builds the real scheme for prefix 'mtp.0.main_proj': construct AscendModelSlimConfig with a description containing 'mtp.0.main_proj.weight': 'W8A8_MXFP8', run get_quant_type_for_layer/create_scheme_for_layer through quant_prefix_mapper('deepseek_v41', ...), and assert create_weights registers weight_scale. Also assert that _remap_checkpoint_name('mtp.0.main_proj.scale') after the loader's .scale->.weight_scale rename equals a params_dict key, and extend the parametrization with the deepseek_v4_fp8 case.",
+      "source": "G1/C2",
+      "id": "F003",
+      "status": "open",
+      "head": "a21bdee8f0bfe36523e0a7ddd7b1a591bc80c4a5",
+      "created_round": 1,
+      "comment_id": 502,
+      "anchor_kind": "inline"
+    },
+    {
+      "path": "release_notes/fragments/21953.yaml",
+      "line": null,
+      "severity": "SHOULD-FIX",
+      "rule": "L2-rn#fragment-required",
+      "title": "Missing release-note fragment for a user-visible bugfix",
+      "body": "The PR fixes user-visible loading and layout behavior: a quantized DeepSeek V4.1 DSpark draft no longer drops main_proj.scale, and DSA wo_a receives the layout its batched-matmul kernel consumes. release_notes/fragments contains no 21953.yaml, although the README requires a fragment for bug fixes a user could have hit and V4.1 already has released bugfix fragments (e.g. 20826.yaml, 21168.yaml, 21243.yaml). The same omission was independently reported by all three review groups (G1/C3, G2/C2, G3/C2). If the affected DSpark/MXFP8 paths never shipped in a release, cite L2-rn#cancelled-pr-fragment instead; the frozen evidence does not establish that exemption.",
+      "suggestion": "Add release_notes/fragments/21953.yaml with a bugfix entry that describes the user-visible symptom (quantized DeepSeek V4.1 DSpark/FP8 or ModelSlim checkpoints failing to load main_proj.scale, and DSA o-projection layout failures) in user language, following release_notes/TEMPLATE.yaml.",
+      "source": "G1/C3",
+      "id": "F004",
+      "status": "open",
+      "head": "a21bdee8f0bfe36523e0a7ddd7b1a591bc80c4a5",
+      "created_round": 1,
+      "comment_id": 503,
+      "anchor_kind": "file"
+    }
+  ],
+  "round_history": [
+    {
+      "session": "21953",
+      "label": "R1",
+      "run_url": "https://local.invalid/vllm-project/vllm-ascend/actions/runs/21953",
+      "new": [
+        "F001",
+        "F002",
+        "F003",
+        "F004"
+      ],
+      "resolved": [],
+      "waived": [],
+      "reopened": [],
+      "open": 4
+    }
+  ],
+  "last_review": {
+    "snapshot": {
+      "base": "a1df499e0762621c2b9561e2ee66c498a70d0328",
+      "head": "a21bdee8f0bfe36523e0a7ddd7b1a591bc80c4a5",
+      "merge_base": "a1df499e0762621c2b9561e2ee66c498a70d0328",
+      "head_tree": "6056748c587e49f550f83d73aa21a68e8813e242",
+      "upstream": "ba15685ab7f4f5fbed8630bbb7441f8837e76fbe",
+      "knowledge_base_revision": "7484fbb36395f00932cdae12fa90ceb77de04abd",
+      "doc_rule_revision": "9b97d74bb8b35746de34f752973ea834478f532f"
+    },
+    "summary": "Published four findings from the three review groups: two MUST-FIX and two SHOULD-FIX. (1) The base W8A8_MXFP8 scheme still declares output weight-switch gather_dim=1 while the PR's new DSA branch emits a 3-D weight/scale whose sharded group axis is dim 0; PCP O-projection weight sharding uses those specs and is on by default, so the full-weight gather concatenates hidden instead of groups. The block-FP8 wrapper delegates the same specs. This merges the shared root cause reported as G2/C1 and G3/C1. (2) The new main_proj quant-method allow-list omits the registered 'deepseek_v4_fp8' spelling that the pinned upstream accepts (and that vllm_config.quant_config.get_name() returns for the documented 950DT config), so an explicitly re-exported or runtime-resolved checkpoint can still build an unquantized main_proj and fail on the shipped main_proj.scale. (3) The new main_proj unit test mocks the only production consumer and never proves a quantization scheme or weight_scale exists. (4) No release-note fragment 21953.yaml exists for a user-visible bugfix; the three group reports were merged into one finding. Unresolved facts/coverage: the released 1017 config.json quantization spelling (W2/G1); whether A2/A3 ModelSlim W4A8/W8A8 checkpoints quantize mtp.0.main_proj, which would leave the A5-only DeviceOperator gate unfixed for the documented A3 DSpark config (W1/G1); whether a supported V4.1 config gives wo_a an even MXFP8 scale width (W1/G2); and whether base-MXFP8/PCP or block-FP8/PCP is actually exercised on hardware (W2/G2). No NPU run was performed: the new unit test patches maybe_trans_nz and none of the unit tests executes a real scheme, PCP gather, or npu_transpose_quant_batchmatmul.",
+    "unfinished_work": [
+      {
+        "description": "Confirm from the supported A2/A3 W4A8/W8A8 ModelSlim checkpoints whether mtp.0.main_proj carries quant metadata. If it does, the A5-only DeviceOperator.get_dsv41_packed_cache_ops() gate leaves main_proj unquantized on A2/A3 (device_op.py:184-186 and 1192-1195) and the documented A3 DSpark config (DeepSeek-V4.1-Flash.md:338-341) still fails on main_proj.weight_scale, which would be an unfixed part of the ModelSlim case.",
+        "finding_ids": [],
+        "source": "G1/W1"
+      },
+      {
+        "description": "Obtain the released DeepSeek-V4.1-Flash-1017 config.json quantization_config.quant_method to settle C1's reach: a 'deepseek_v4_fp8' value makes the A5 FP8 draft fail by default; an 'fp8' value limits C1 to the runtime-fallback and explicitly re-exported spelling.",
+        "finding_ids": [],
+        "source": "G1/W2"
+      },
+      {
+        "description": "Locate the actual DeepSeek V4.1 HF config and confirm wo_a weight_scale width is even: k = num_attention_heads*head_dim/o_groups, width = cdiv(k, 32). If a supported v4.1 config has odd width, the dsa restore hits the generic odd-width reshape failure.",
+        "finding_ids": [],
+        "source": "G2/W1"
+      },
+      {
+        "description": "Establish whether DSA PCP (enable_pcp_o_proj_weight_sharding, default true) combined with a V4.1 MXFP8/fp8 checkpoint is a supported deployment, which determines the severity of C1.",
+        "finding_ids": [
+          "C1"
+        ],
+        "source": "G2/W2"
+      }
+    ],
+    "coverage_complete": false,
+    "requires_human": false,
+    "run_url": "https://local.invalid/vllm-project/vllm-ascend/actions/runs/21953"
+  },
+  "last_allocated_id": 4
+}

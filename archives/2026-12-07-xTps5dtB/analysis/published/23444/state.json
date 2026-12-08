@@ -1,0 +1,76 @@
+{
+  "session_run_id": "23444",
+  "status": "passed",
+  "base": "ebaaeeec5b50a5769cf665666072a0db62df8645",
+  "head": "fc1d0e9426854305fe974e2b0fcee4dc061e368c",
+  "round": 1,
+  "total": 1,
+  "coverage_complete": true,
+  "requires_human": false,
+  "findings": [
+    {
+      "path": "docs/source/user_guide/deployment_guide/using_volcano_kthena.md",
+      "line": 351,
+      "severity": "SHOULD-FIX",
+      "rule": "L2-doc-quality#upstream-rule",
+      "title": "The kv_connector_extra_config row claims a data-parallel topology the example does not launch",
+      "body": "The new row says kv_connector_extra_config must match the actual data-parallel and tensor-parallel settings, but the example does not set data parallelism. Both --kv-transfer-config values set dp_size 2 for prefill and decode (lines 166 and 277), while both roles pass only --tensor-parallel-size 2 (lines 151-152 and 260-261) and never --data-parallel-size, so vLLM uses its default data_parallel_size of 1. Each role still requests four huawei.com/ascend-1980 NPUs (lines 172/176 and 283/287), so two NPUs per role are unused, and the documented topology does not match the deployment. The in-repo Mooncake guide (examples/disaggregated_prefill_v1/mooncake_connector_deployment_guide.md, lines 37-39, 63 and 103-105) passes --data-parallel-size 2 with the same dp_size/tp_size configuration and states that the total number of cards equals dp_size*tp_size. Either add the data-parallel launch arguments and document that 4 NPUs per role are needed, or reduce dp_size and the NPU requests to match DP=1 and adjust the row.",
+      "suggestion": "Make the topology consistent: either add `--data-parallel-size 2 --data-parallel-address localhost --data-parallel-rpc-port 9100` to both roles and state that 4 NPUs per role are used, or set dp_size to 1 in both kv_connector_extra_config entries, request 2 NPUs per role, and remove the data-parallel wording from the row.",
+      "source": "G1/C1",
+      "id": "F001",
+      "status": "open",
+      "head": "fc1d0e9426854305fe974e2b0fcee4dc061e368c",
+      "created_round": 1,
+      "comment_id": 500,
+      "anchor_kind": "inline"
+    },
+    {
+      "path": "docs/source/user_guide/deployment_guide/using_volcano_kthena.md",
+      "line": 331,
+      "severity": "NIT",
+      "rule": "L2-doc-quality#upstream-rule",
+      "title": "The served-model-name row wrongly requires matching ModelRoute.spec.modelName",
+      "body": "The new row says --served-model-name must match both ModelServer.spec.model and ModelRoute.spec.modelName. ModelRoute.spec.modelName is the client-facing route name and may be a different virtual alias; the Kthena router resolves the route and rewrites the request model to ModelServer.spec.model before forwarding. Only the ModelServer match is required. The sample still works because all three values are deepseek-ai/DeepSeekV2, but the requirement would mislead users who customize the route name.",
+      "suggestion": "Limit the requirement to ModelServer.spec.model and describe ModelRoute.spec.modelName as the client-facing name, which may be a different alias.",
+      "source": "G1/C2",
+      "id": "F002",
+      "status": "open",
+      "head": "fc1d0e9426854305fe974e2b0fcee4dc061e368c",
+      "created_round": 1,
+      "comment_id": 501,
+      "anchor_kind": "inline"
+    }
+  ],
+  "round_history": [
+    {
+      "session": "23444",
+      "label": "R1",
+      "run_url": "https://local.invalid/vllm-project/vllm-ascend/actions/runs/23444",
+      "new": [
+        "F001",
+        "F002"
+      ],
+      "resolved": [],
+      "waived": [],
+      "reopened": [],
+      "open": 2
+    }
+  ],
+  "last_review": {
+    "snapshot": {
+      "base": "ebaaeeec5b50a5769cf665666072a0db62df8645",
+      "head": "fc1d0e9426854305fe974e2b0fcee4dc061e368c",
+      "merge_base": "ebaaeeec5b50a5769cf665666072a0db62df8645",
+      "head_tree": "363bc49e0989a6dba5ae8e74430bdefc2b5121f5",
+      "upstream": "c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15",
+      "knowledge_base_revision": "7484fbb36395f00932cdae12fa90ceb77de04abd",
+      "doc_rule_revision": "9b97d74bb8b35746de34f752973ea834478f532f"
+    },
+    "summary": "Two defects remain in the newly added summary tables. The table states that kv_connector_extra_config must match the deployment topology, but both roles launch only --tensor-parallel-size 2 (vLLM data parallelism defaults to 1) while the JSON sets dp_size 2 and each role requests 4 NPUs, so two NPUs per role are requested but unused and the new claim is false. The --served-model-name row also overstates the ModelRoute requirement. Runtime gaps: Kubernetes Downward API expansion in the runtime container args, NPU/Mooncake PD KV transfer with the documented topology, and compatibility with the user's installed Kthena release were not exercised; the guide also does not pin a Kthena version.",
+    "unfinished_work": [],
+    "coverage_complete": true,
+    "requires_human": false,
+    "run_url": "https://local.invalid/vllm-project/vllm-ascend/actions/runs/23444"
+  },
+  "last_allocated_id": 2
+}

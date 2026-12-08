@@ -1,0 +1,110 @@
+{
+  "session_run_id": "22622",
+  "status": "passed",
+  "base": "5ac51b9651cd4c18b9b99293675d97288b9e1305",
+  "head": "131625866bf05bdbe5da778a6b39f0773769fb45",
+  "round": 1,
+  "total": 1,
+  "coverage_complete": true,
+  "requires_human": false,
+  "findings": [
+    {
+      "path": "docs/source/tutorials/models/Kimi-K2.6.md",
+      "line": 109,
+      "severity": "SHOULD-FIX",
+      "rule": "L2-doc-quality#upstream-rule",
+      "title": "Kimi-K2.6 host tuning is left inside a now-unprivileged container",
+      "body": "The PR removes `--privileged=true` from both Kimi-K2.6 container commands (lines 55-62 and 71-78) but leaves host-level tuning inside the documented startup command (lines 109-112) and the four PD templates (lines 211-214, 289-292, 367-370 and 445-448). Those commands are run inside the container, where `/sys` and `/proc/sys` are read-only without the removed privilege: the governor write fails and `sysctl` is silently ignored while still returning 0, so the tuning looks applied but is not. The guide never tells readers to run this section on the host. This is the upstream 完整性 > 操作步骤不完整 clause 4.2 issue (execution context and permission prerequisites), and the same Qwen3.5-397B-A17B.md:67 note already documents the correct host-side procedure. Move the tuning to host-side prerequisites or document an explicit host step; do not leave these lines as in-container instructions.",
+      "suggestion": "Run the CPU-governor and sysctl lines as root on the host before starting the container (as Qwen3.5-397B-A17B.md:67 does), and remove them from the in-container startup command and the four PD templates, or document the host-side procedure explicitly.",
+      "source": "G3/C1",
+      "id": "F001",
+      "status": "open",
+      "head": "131625866bf05bdbe5da778a6b39f0773769fb45",
+      "created_round": 1,
+      "comment_id": 500,
+      "anchor_kind": "inline"
+    },
+    {
+      "path": "docs/source/user_guide/feature_guide/Ai_QoS_introduction_en.md",
+      "line": 88,
+      "severity": "SHOULD-FIX",
+      "rule": "L2-doc-quality#upstream-rule",
+      "title": "AI QoS container note omits the concrete devices and permissions",
+      "body": "The new sentence replaces the old 'must be used in privileged containers' requirement with 'pass the required NPU devices with appropriate permissions', but names no device, user or capability, gives no verification command, and does not link the installation device-mapping sections. The tool calls DSMI set/get and discovers NPUs from the runtime, so it needs the management and compute nodes (for example `/dev/davinci_manager`, `/dev/hisi_hdc` and the selected `/dev/davinciN`) plus container-user access to them; without those the documented run hits DSMI or permission failures. This is the upstream 完整性 > 操作步骤不完整 clause 4.2 requirement for concrete permission items and verification, combined with the 易理解 vague-instruction rule. Name the devices and the user/access requirement, and link the Ascend Docker Runtime or manual device-mapping instructions.",
+      "suggestion": "Replace the generic sentence with the concrete container contract: name the management/compute devices (for example `/dev/davinci_manager`, `/dev/hisi_hdc` and the selected `/dev/davinciN`), state that the container user must be able to open them (run as root or grant device access), and link the Ascend Docker Runtime and manual device-mapping sections.",
+      "source": "G5/C1",
+      "id": "F002",
+      "status": "open",
+      "head": "131625866bf05bdbe5da778a6b39f0773769fb45",
+      "created_round": 1,
+      "comment_id": 501,
+      "anchor_kind": "inline"
+    },
+    {
+      "path": "docs/source/getting_started/installation/without_ascend_docker_runtime.inc.md",
+      "line": 105,
+      "severity": "SHOULD-FIX",
+      "rule": "L2-doc-quality#upstream-rule",
+      "title": "Atlas 200I Pro fallback still claims privileged mode is required",
+      "body": "After this PR the Atlas 200I Pro examples run without `--privileged`, and FAQ 20 says explicit `--device` mapping plus container-user access is the way to expose NPUs. This fallback, linked from installation.md for hosts without Ascend Docker Runtime, still states that the product 'needs a privileged container' (line 105) and still passes `--privileged` (line 112), with no explanation of why the no-runtime path differs from the main examples. Readers get opposite guidance for the same product depending only on whether the runtime is installed. This is the upstream 正确性 > 与产品实现不一致 issue (in-document consistency). Either remove the privileged claim and flag and add any management nodes this command still needs, or state the concrete reason the no-runtime path requires privileged mode and qualify the main examples and FAQ.",
+      "suggestion": "Reconcile the fallback with the changed examples: remove the line-105 claim and the line-112 flag and add any device nodes this no-runtime command still needs, or explain explicitly why the no-runtime Atlas 200I Pro path requires privileged mode and adjust the FAQ and main examples to describe that exception.",
+      "source": "G1/H1",
+      "id": "F003",
+      "status": "open",
+      "head": "131625866bf05bdbe5da778a6b39f0773769fb45",
+      "created_round": 1,
+      "comment_id": 502,
+      "anchor_kind": "inline"
+    },
+    {
+      "path": "docs/source/tutorials/models/Hy4.md",
+      "line": 65,
+      "severity": "SHOULD-FIX",
+      "rule": "L2-doc-quality#upstream-rule",
+      "title": "Hy4 Docker example still grants unnecessary privileged mode",
+      "body": "Hy4.md:60-94 starts the same 950DT container as HY4-Flash.md:61-92 - the same eight `/dev/davinciN` devices, `/dev/davinci_manager`, `/dev/hisi_hdc`, `/dev/ummu`, `/dev/uburma` and the same driver/firmware mounts - but this PR removes `--privileged` only from the HY4-Flash command and leaves it here. The explicit device set already covers the NPUs, so this retains a full-host privilege grant and leaves the two sibling tutorials inconsistent (upstream 正确性 > 与产品实现不一致, in-document consistency). Verify that the older `hy4-1120-a5-openeuler` image has no privileged-only requirement, then remove the flag; otherwise document the concrete requirement.",
+      "suggestion": "Verify the pinned Hy4 image without `--privileged` and remove the flag to match HY4-Flash.md and the manual 950DT mapping, or state the concrete reason this older image still needs privileged mode.",
+      "source": "G1/H2",
+      "id": "F004",
+      "status": "open",
+      "head": "131625866bf05bdbe5da778a6b39f0773769fb45",
+      "created_round": 1,
+      "comment_id": 503,
+      "anchor_kind": "inline"
+    }
+  ],
+  "round_history": [
+    {
+      "session": "22622",
+      "label": "R1",
+      "run_url": "https://local.invalid/vllm-project/vllm-ascend/actions/runs/22622",
+      "new": [
+        "F001",
+        "F002",
+        "F003",
+        "F004"
+      ],
+      "resolved": [],
+      "waived": [],
+      "reopened": [],
+      "open": 4
+    }
+  ],
+  "last_review": {
+    "snapshot": {
+      "base": "5ac51b9651cd4c18b9b99293675d97288b9e1305",
+      "head": "131625866bf05bdbe5da778a6b39f0773769fb45",
+      "merge_base": "5ac51b9651cd4c18b9b99293675d97288b9e1305",
+      "head_tree": "c3ba218d683e15f8a819d1c876a834f2a3c39713",
+      "upstream": "c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15",
+      "knowledge_base_revision": "7484fbb36395f00932cdae12fa90ceb77de04abd",
+      "doc_rule_revision": "9b97d74bb8b35746de34f752973ea834478f532f"
+    },
+    "summary": "Reviewed all 30 changed paths and the G1-G8 notes. The privileged-mode removal is sound for the runtime-backed Docker examples, but three docs still depend on the removed privilege or contradict the new guidance, and the AI QoS note lost its concrete permission contract. Findings: Kimi-K2.6 still runs host CPU/sysctl tuning inside a now-unprivileged container; the Atlas 200I Pro no-runtime fallback still claims privileged mode is required; Hy4.md retains the flag its HY4-Flash sibling dropped; the AI QoS container note names no devices or permissions. No developer replies, rechecks or unfinished reviewer work were assigned. Runtime verification of per-product NPU device injection (A2/A3/950DT, Atlas 200I Pro, 300I Duo), the 950DT UB-device injection, and container-user access to mapped devices was not performed and remains recommended.",
+    "unfinished_work": [],
+    "coverage_complete": true,
+    "requires_human": false,
+    "run_url": "https://local.invalid/vllm-project/vllm-ascend/actions/runs/22622"
+  },
+  "last_allocated_id": 4
+}

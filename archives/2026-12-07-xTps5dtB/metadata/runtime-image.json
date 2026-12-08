@@ -1,0 +1,24 @@
+{
+  "Id": "sha256:3597c7a96f40bbce68a143b5616738a9e24ae0fb4a40e19f56418c88556d1c91",
+  "Architecture": "arm64",
+  "Os": "linux",
+  "Size": 487117180,
+  "RepoTags": [
+    "vllm-ascend:ai-review-local-v2"
+  ],
+  "RepoDigests": [
+    "vllm-ascend@sha256:3597c7a96f40bbce68a143b5616738a9e24ae0fb4a40e19f56418c88556d1c91"
+  ],
+  "RootFS": {
+    "Type": "layers",
+    "Layers": [
+      "sha256:891766f8dc7f0b8e4eca6339af8737b68bd1247cbd094098dad0826b772d172a",
+      "sha256:cc83e67b45717d264e02d7302898e7c05bd28674bc2412b1d913d86868523f8e",
+      "sha256:c960e5c60695c113f421c2d2dc4b0a03d8e340c06e7aba7bc9e8259efb3bffe2",
+      "sha256:63e0197491e23e714b52bb0fea419fc23c6497c9c109f461fa9d6a6470829652",
+      "sha256:ae0eaee73da10a322a568b10b636fa76fe6017cbcd602aeb6bd3dc68dda739f4",
+      "sha256:b86a08af4308cac238b64a7a22a6b4a499617cab6457dec66792a0fa2e258184",
+      "sha256:c4fdd2a556d73f7a21680e53ab81cace76bd63c53ae30da1cd95bfd175a5e7b9"
+    ]
+  }
+}

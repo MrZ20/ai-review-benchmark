@@ -1,0 +1,9 @@
+{
+  "mode": "direct",
+  "groups": 1,
+  "duration_seconds": {
+    "preprocessor": 93.4,
+    "lead_and_reviewers": 713.8,
+    "reporter": 81.9
+  }
+}

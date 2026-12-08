@@ -1,0 +1,76 @@
+{
+  "session_run_id": "20676",
+  "status": "reviewing",
+  "base": "37854b83ed4c91f90dc609d62d1e90e351005315",
+  "head": "3a347f8c01e03d13507a44b8b1b012459799a0c8",
+  "round": 1,
+  "total": 1,
+  "coverage_complete": true,
+  "requires_human": false,
+  "findings": [
+    {
+      "path": "vllm_ascend/distributed/weight_transfer/packed_tensor.py",
+      "line": 350,
+      "severity": "MUST-FIX",
+      "rule": "general#runtime-crash",
+      "title": "Unaligned packed slices now raise in upstream.unpack_tensor before the clone",
+      "body": "Both consumers now delegate unpacking to upstream.unpack_tensor, which splits the packed buffer and calls `.view(dtype)` on each slice. A split slice keeps its byte offset into the parent storage, and `.contiguous()` is a no-op on the already-contiguous 1-D slot, so the dtype view runs at that offset. PyTorch requires the byte offset to be divisible by the new element size, so a mixed-dtype packed chunk whose earlier tensor leaves an unaligned offset (e.g. an odd number of uint8/i8/bool bytes, or an odd number of bf16/fp16 elements, before an int64/fp32 tensor) raises RuntimeError instead of unpacking. This is reachable in production because packed chunks are raw concatenations of parameter byte ranges with no per-tensor padding (callers hccl_engine.py:160-175 and npu_ipc_engine.py:145-157), and the existing roundtrip tests already construct the offsets: int64 at byte 6 at tests/ut/distributed/weight_transfer/test_packed_tensor.py:1384-1389 for both backends, and float32 at byte 1 around lines 996-1012 (the G2/H1 handoff records the same tripwire through the new path). Before this PR the local code cloned the raw bytes before viewing, which kept the view at offset 0; that protection was dropped. Restore clone-before-view in both the HCCL consumer path and packed_npu_ipc_consumer (clone each raw uint8 split slice, then reinterpret/reshape), or pad the packed representation to each dtype's alignment on both produce and consume. Keep the unaligned roundtrip tests as the regression guard and run tests/ut/distributed/weight_transfer/test_packed_tensor.py on the pinned torch build.",
+      "suggestion": "Clone each raw uint8 split slice before the dtype view in both consumers (e.g. unpack a cloned slice per tensor, or keep a local owning unpack loop), or align/pad packed chunks; the previous base implementation cloned bytes first for this reason.",
+      "source": "G1/C1",
+      "id": "F001",
+      "status": "open",
+      "head": "3a347f8c01e03d13507a44b8b1b012459799a0c8",
+      "created_round": 1,
+      "comment_id": 500,
+      "anchor_kind": "inline"
+    },
+    {
+      "path": "tests/ut/distributed/weight_transfer/test_packed_tensor.py",
+      "line": 1356,
+      "severity": "SHOULD-FIX",
+      "rule": "general#test-validity",
+      "title": "Drain test never succeeds, so the failure-only gate is not guarded",
+      "body": "The test relaxed its assertion to `drained[-3:] == [0, 1, 2]` to accommodate the new failure-only gate in packed_tensor.py:119 (`if error is not None: _drain_packed_streams(...)`), but every parametrization still fails before the finally block: `failures[0]` is always a RuntimeError, and with body_error=None the producer fails in the transport's post-broadcast synchronize while the consumer fails in upstream's normal drain. Therefore `error` is never None and the local drain always runs. Removing the gate, or draining unconditionally after a successful return, produces the same drained tail, the same pinned slot and the same single logger.error call, so this test would still pass with the new behavior broken. Add a success-path case whose streams never raise and assert that the local _drain_packed_streams is not invoked after a normal upstream return (for example by recording calls or requiring exactly one upstream drain per stream), while keeping the existing failure case for retention and priority.",
+      "suggestion": "Add a no-failure scenario with non-raising stream synchronize and assert the local drain is not called on success; keep the failure scenario for retention/reporting.",
+      "source": "G2/C1",
+      "id": "F002",
+      "status": "open",
+      "head": "3a347f8c01e03d13507a44b8b1b012459799a0c8",
+      "created_round": 1,
+      "comment_id": 501,
+      "anchor_kind": "inline"
+    }
+  ],
+  "round_history": [
+    {
+      "session": "20676",
+      "label": "R1",
+      "run_url": "https://local.invalid/vllm-project/vllm-ascend/actions/runs/20676",
+      "new": [
+        "F001",
+        "F002"
+      ],
+      "resolved": [],
+      "waived": [],
+      "reopened": [],
+      "open": 2
+    }
+  ],
+  "last_review": {
+    "snapshot": {
+      "base": "37854b83ed4c91f90dc609d62d1e90e351005315",
+      "head": "3a347f8c01e03d13507a44b8b1b012459799a0c8",
+      "merge_base": "37854b83ed4c91f90dc609d62d1e90e351005315",
+      "head_tree": "e1e06f9155cd0ca796d80f57aa0952449ed75b21",
+      "upstream": "24420b7a341af37a9bc3186e6fc6062512e0aa58",
+      "knowledge_base_revision": "7484fbb36395f00932cdae12fa90ceb77de04abd",
+      "doc_rule_revision": "9b97d74bb8b35746de34f752973ea834478f532f"
+    },
+    "summary": "Two findings. The substantive defect is a reachable regression from moving the owning clone after upstream.unpack_tensor: unaligned split slices are now viewed as a wider dtype before any clone, which raises RuntimeError (G1/C1, corroborated by G2/H1). The second finding is a test-validity gap: the modified drain test only exercises failure paths, so it does not guard the new failure-only gate (G2/C1). Runtime confirmation of the RuntimeError and of the new torch_npu/torch.accelerator stream APIs is still pending because the review host has no torch install, and only vLLM main 24420b7 is frozen, so v0.33.0 behavior is not verified here.",
+    "unfinished_work": [],
+    "coverage_complete": true,
+    "requires_human": false,
+    "run_url": "https://local.invalid/vllm-project/vllm-ascend/actions/runs/20676"
+  },
+  "last_allocated_id": 2
+}

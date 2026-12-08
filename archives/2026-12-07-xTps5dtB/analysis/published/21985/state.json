@@ -1,0 +1,59 @@
+{
+  "session_run_id": "21985",
+  "status": "reviewing",
+  "base": "7a3225366f63e4bf134d17167f1b9ef3eba596be",
+  "head": "e69154c80f263952d6354b3747cbd3fe1162a981",
+  "round": 1,
+  "total": 1,
+  "coverage_complete": true,
+  "requires_human": false,
+  "findings": [
+    {
+      "path": "vllm_ascend/mrv2_utils.py",
+      "line": 50,
+      "severity": "MUST-FIX",
+      "rule": "general#logic-boundary",
+      "title": "PCP-local budget under-reserves MC2 capacity when decodes are replicated",
+      "body": "The PCP-local budget assumes every row is sharded, but PCP does not shard decodes when decode_context_parallel_size > 1 or the model uses a KPool indexer (is_pcp_decode_sharding_enabled is false). In those topologies every decode, and every prefill too short to fill 2*pcp chunks, is replicated whole onto each PCP rank. A mixed batch can therefore hold n_d*q replicated decode tokens plus its prefill share, which exceeds max(ceil(G/pcp), max_num_reqs*q) + 2*max_num_reqs because the decode term is added rather than divided. Example: PCP=8, DCP=8, MTP q=4, G=16384, 250 decode rows (1000 tokens) plus six 2560-token prefills gives 2920 rank-local tokens while the helper returns 2560. The call at vllm_ascend/ascend_forward_context.py:270-273 feeds this value to _mc2_tokens_capacity, and NPUModelRunner.profile_run uses it at vllm_ascend/worker/v2/model_runner.py:817. With use_cann_megamoe the FUSED_MC2 path is selected unconditionally and an oversized step raises ValueError in _apply_cann_mega_moe (vllm_ascend/ops/fused_moe/moe_comm_method.py:491-498) because max_num_tokens_per_rank is too small; for plain MC2 the step silently falls back to ALLTOALL. Keep the global budget whenever PCP decode sharding is inactive, and add DCP>1 and KPool regression cases.",
+      "suggestion": "Return max_num_tokens when is_pcp_decode_sharding_enabled(vllm_config) is false (DCP>1 or a KPool indexer), because those topologies replicate decodes and short prefills on every PCP rank and only the global budget is a safe upper bound. Add regression cases with DCP>1 and with a KPool model_config that assert the helper and set_mc2_tokens_capacity keep the global budget.",
+      "source": "G1/C1",
+      "id": "F001",
+      "status": "open",
+      "head": "e69154c80f263952d6354b3747cbd3fe1162a981",
+      "created_round": 1,
+      "comment_id": 500,
+      "anchor_kind": "inline"
+    }
+  ],
+  "round_history": [
+    {
+      "session": "21985",
+      "label": "R1",
+      "run_url": "https://local.invalid/vllm-project/vllm-ascend/actions/runs/21985",
+      "new": [
+        "F001"
+      ],
+      "resolved": [],
+      "waived": [],
+      "reopened": [],
+      "open": 1
+    }
+  ],
+  "last_review": {
+    "snapshot": {
+      "base": "7a3225366f63e4bf134d17167f1b9ef3eba596be",
+      "head": "e69154c80f263952d6354b3747cbd3fe1162a981",
+      "merge_base": "7a3225366f63e4bf134d17167f1b9ef3eba596be",
+      "head_tree": "6e457df18f9fbdc41a302cad9621f9a0b6727b54",
+      "upstream": "ba15685ab7f4f5fbed8630bbb7441f8837e76fbe",
+      "knowledge_base_revision": "7484fbb36395f00932cdae12fa90ceb77de04abd",
+      "doc_rule_revision": "9b97d74bb8b35746de34f752973ea834478f532f"
+    },
+    "summary": "One defect is published: the new PCP-local profile budget assumes every row is sharded, so on supported PCP+DCP (or KPool) topologies it under-reserves the MC2/MegaMoe capacity and can raise a ValueError on an oversized rank-local batch. The two group candidates share this root cause and are merged into one finding anchored at the helper. The release-note handoff is dropped: release_notes/fragments/21123.yaml is still unreleased and the frozen head removes 21985's own fragment, which L2-rn#cancelled-pr-fragment permits for a fix of a bug that never shipped; no user-visible shipped behavior is changing. Runtime verification remains open: the static trace establishes that the capacity falls below the rank-local token bound, but reproducing the MegaMoe throw needs an A5 CANN run with enable_fused_mc2=2/3, a PCP+DCP (or KPool) topology, MTP num_speculative_tokens>=2 and a mixed prefill/decode batch; without MegaMoe the same shortfall only demotes the step to ALLTOALL (performance). The updated unit tests were not executed in this static review, though their expected values were recomputed against the helper arithmetic.",
+    "unfinished_work": [],
+    "coverage_complete": true,
+    "requires_human": false,
+    "run_url": "https://local.invalid/vllm-project/vllm-ascend/actions/runs/21985"
+  },
+  "last_allocated_id": 1
+}

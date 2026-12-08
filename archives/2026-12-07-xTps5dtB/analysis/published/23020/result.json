@@ -1,0 +1,43 @@
+{
+  "summary": "Three merge-blocking issues remain in the temporary smoke scaffold. A normal workflow_dispatch run now skips test selection entirely; PR-triggered runs upload a one-test package over the shared precision-coverage objects consumed by pr_test.yaml; and PRs targeting releases/* use main as the base and lose the release suffix. The pip/container changes for the upload job were checked and look consistent. Static review did not exercise the published lint image digest or a live OBS upload with PR credentials, and the external scheduler configuration was not available.",
+  "requires_human": false,
+  "unfinished_work": [],
+  "findings": [
+    {
+      "path": ".github/workflows/schedule_test_coverage.yaml",
+      "line": 60,
+      "severity": "MUST-FIX",
+      "rule": "general#logic-boundary",
+      "title": "workflow_dispatch runs now skip the coverage job",
+      "body": "The new guard runs select-full-tests only for pull_request events, but the workflow still declares workflow_dispatch inputs and the developer docs say the coverage run is dispatched externally. A dispatch now skips selection, its outputs stay empty, and ensure-csrc-cache and run-full-tests are skipped, so the recurring coverage workflow reports success without collecting anything. The temporary COVERAGE_BRANCH: none and the unconditional shrink at line 147 would also drop release/full coverage even if the guard were restored.",
+      "suggestion": "Keep workflow_dispatch in the selection condition (or restore the original guard), restore COVERAGE_BRANCH: latest, and apply shrink_to_smoke_test only to the temporary PR verification path.",
+      "replacement": null,
+      "source": "G2/C1"
+    },
+    {
+      "path": ".github/workflows/schedule_test_coverage.yaml",
+      "line": 179,
+      "severity": "MUST-FIX",
+      "rule": "general#silent-corruption",
+      "title": "PR smoke runs overwrite the shared precision-coverage package",
+      "body": "The PR path replaces the selected plan with a single CPU test group at line 179. The upload job in _selected_tests.yaml checks completeness against that shrunken list, sees only the expected cpu-ut key, skips previous-package backfill, and uploads coverage.tar and test_case_map.json at lines 711-722 to the unsuffixed ci/precision-test objects. For a same-repo PR with OBS secrets, this overwrites main's full package with one-test data, and pr_test.yaml later uses those objects to select tests, so normal PR coverage silently shrinks. Fork PRs lack the secrets, but same-repo PRs and every synchronize/label run are enough.",
+      "suggestion": "Do not upload the smoke selection to the production coverage object names. Use a dedicated smoke-only prefix/suffix that pr_test.yaml does not consume, or keep enable-coverage off for PR verification and remove the temporary shrink before merge.",
+      "replacement": null,
+      "source": "G2/C2"
+    },
+    {
+      "path": ".github/workflows/schedule_test_coverage.yaml",
+      "line": 71,
+      "severity": "MUST-FIX",
+      "rule": "general#logic-boundary",
+      "title": "Release-branch PRs fall back to main base and coverage suffix",
+      "body": "pull_request accepts releases/v* bases, but line 71 checks out github.sha, the detached merge commit. plan_for reads branch HEAD, misses the release-branch match, and sets base_ref=main, base_sha=origin/main and coverage_file_suffix=''. A release PR is therefore selected against main, skips the release pointer, and uploads to the unsuffixed main objects, while pr_test.yaml expects the release-suffixed package.",
+      "suggestion": "For pull_request, derive the base from github.base_ref/GITHUB_BASE_REF and pass it to plan_for instead of reading a detached checkout; otherwise do not trigger this workflow on releases/* until that mapping works.",
+      "replacement": null,
+      "source": "G2/C3"
+    }
+  ],
+  "updates": [],
+  "responses": [],
+  "coverage_complete": true
+}

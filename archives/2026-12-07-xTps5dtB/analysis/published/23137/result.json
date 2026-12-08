@@ -1,0 +1,9 @@
+{
+  "summary": "No actionable defects were identified. Reviewer 1 traced the CaMem handle lifecycle and confirmed that the new null-handle guard and the nulling after a successful release make the free-while-asleep path idempotent without breaking create_and_map, repeated sleep/discard, wake-up or the failure paths; no in-tree legacy or null-handle production path reaches the new branches. Reviewer 2 confirmed that release_notes/fragments/23137.yaml is a correctly categorized bugfix fragment, follows the template and YAML/PR-linking rules, is user-facing, and is not cancelled by an unarchived fragment from the bug-introducing PR. Runtime verification remains outstanding: the fixed SIGABRT path, wake-up re-mapping, and repeated level-1/level-2 sleep/wake cycles need an Ascend NPU with the built vllm_ascend_C, and the PR adds no regression test. The exact PR/release that introduced the unguarded unmap_and_release cannot be established from the shallow frozen history, but the evidence does not support withholding the bugfix fragment.",
+  "requires_human": false,
+  "unfinished_work": [],
+  "findings": [],
+  "updates": [],
+  "responses": [],
+  "coverage_complete": true
+}

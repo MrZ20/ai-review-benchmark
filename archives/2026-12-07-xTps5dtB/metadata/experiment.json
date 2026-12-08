@@ -1,0 +1,32 @@
+{
+  "repository_commit": "812749421c2b0e28bd8d06af79f67a9e1f476c7e",
+  "worktree_snapshot": true,
+  "source_manifest": "source.sha256",
+  "code_archive_sha256": "44ea37e1c89fa110045e292d369651024caeb55ba1daae4a1605460d81d0042c",
+  "trusted_agents_sha256": "ac1add9f9817a1866c9b6c2c717084d042140ab2ea724ceddc43256897ff3c4f",
+  "dataset": "https://github.com/MrZ20/ai-review-benchmark",
+  "dataset_commit": "79326ad67ec59fb45d81b0651d03c294b431d688",
+  "image": "vllm-ascend:ai-review-local-v2",
+  "image_id": "sha256:3597c7a96f40bbce68a143b5616738a9e24ae0fb4a40e19f56418c88556d1c91",
+  "model": "deepseek-v4.1-flash",
+  "server": "zsl-arm64",
+  "batch": "/root/ai-review-local/benchmark-all.xTps5dtB",
+  "pr_concurrency": 1,
+  "github_publication": "local replay",
+  "previous_outputs_reused": false,
+  "round_order": "49 initial reviews followed by 26 natural follow-up reviews in dataset order",
+  "jobs": 75,
+  "plan": "jobs/plan.json",
+  "max_reviewers_per_pr": 3,
+  "followup_state": "Local comments and summary from the successful R1. Attach the untargeted author follow-up to the PR description and trigger with /ai-review.",
+  "scoring_scope": {
+    "full": 47,
+    "protocol_only": [
+      23221,
+      24063
+    ],
+    "historical_diff_truncation": "current orchestrator reads the complete PR diff"
+  },
+  "retry_outputs": "runs/<pr>/<round>/attempt-<n>/",
+  "service": "ai-review-benchmark-xTps5dtB.service"
+}

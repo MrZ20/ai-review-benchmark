@@ -1,0 +1,40 @@
+{
+  "session_run_id": "23519",
+  "status": "passed",
+  "base": "ea4c070690699211bc29d16fdc874e490689b0a9",
+  "head": "90f2e7b9114a0708b1b5e559a8d10e472aaac88c",
+  "round": 1,
+  "total": 1,
+  "coverage_complete": true,
+  "requires_human": false,
+  "findings": [],
+  "round_history": [
+    {
+      "session": "23519",
+      "label": "R1",
+      "run_url": "https://local.invalid/vllm-project/vllm-ascend/actions/runs/23519",
+      "new": [],
+      "resolved": [],
+      "waived": [],
+      "reopened": [],
+      "open": 0
+    }
+  ],
+  "last_review": {
+    "snapshot": {
+      "base": "ea4c070690699211bc29d16fdc874e490689b0a9",
+      "head": "90f2e7b9114a0708b1b5e559a8d10e472aaac88c",
+      "merge_base": "ea4c070690699211bc29d16fdc874e490689b0a9",
+      "head_tree": "29a833c24994b54b563ed6a1b577926dbc19e1b8",
+      "upstream": "c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15",
+      "knowledge_base_revision": "7484fbb36395f00932cdae12fa90ceb77de04abd",
+      "doc_rule_revision": "9b97d74bb8b35746de34f752973ea834478f532f"
+    },
+    "summary": "Both groups verified that the new '!vllm_ascend/patch/__init__.py' exclusion in the src filters of pr_test.yaml and _selected_tests.yaml is safe. The file is comment-only at the head (0 executable lines), dorny/paths-filter@v4 applies excludes after positive globs so a catalog-plus-source diff still yields src=true, the ci_pipeline category still escalates a PR that edits either workflow, and pre-commit/mypy continue to run on every PR. No candidate, handoff or recheck was raised, so no findings, updates or replies are published. The only remaining item is runtime confirmation that a live pull_request run reports src='false' for a catalog-only diff and src='true' when source files are also changed; this review validated the per-file filtering algorithm statically from the actions source and did not execute it. No release fragment is required for this CI-only change.",
+    "unfinished_work": [],
+    "coverage_complete": true,
+    "requires_human": false,
+    "run_url": "https://local.invalid/vllm-project/vllm-ascend/actions/runs/23519"
+  },
+  "last_allocated_id": 0
+}

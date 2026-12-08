@@ -1,0 +1,9 @@
+reviewer_label,lead_elapsed_start_seconds,lead_elapsed_end_seconds,duration_seconds,model_steps,tool_calls
+Review G1 MLA sliding window,28.9,610.8,581.8,106,123
+Review G2 DFlash2 causality,28.9,847.9,819.0,99,165
+Review G3 DFlash metadata,28.9,756.5,727.5,125,141
+Review G4 Kimi PP embedding,620.1,1281.2,661.1,128,136
+Review G5 DSA indexer loading,765.3,1380.0,614.8,116,151
+Review G6 SWA replay patch,856.9,1361.4,504.5,81,109
+Review G7 length sync policy,1370.3,1994.5,624.2,135,151
+Review G8 release note,1994.6,2422.3,427.6,56,81

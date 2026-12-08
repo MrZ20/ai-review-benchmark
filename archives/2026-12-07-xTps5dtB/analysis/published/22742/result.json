@@ -1,0 +1,32 @@
+{
+  "summary": "Two findings. Enabling layerwise reuse for glm_moe_dsa makes the planner consume generic KVCacheTensor descriptors whose block/layer strides are derived from the per-rank query-head count; with any num_heads > 1 the planner's get_cache_views validation fails (or hugely over-sizes slots), so the documented GLM-5.3 prefill offload cannot start. This MUST-FIX was raised by G3/H1 and conflicts with G2/G4's working-path claims; a source lookup at the frozen head resolved the conflict in favour of H1: compute_layer_kv_cache_shape_bytes/compute_layout_strides use spec.num_heads (vllm/v1/kv_cache_interface.py and vllm/v1/core/kv_cache_planning.py), while AscendMLAAttentionSpec.page_size_bytes uses num_kv_heads=1, and Ascend's config builder materializes the generic descriptors for glm_moe_dsa. The second finding is the missing user-facing release-note fragment. No NPU/MemCache/Mooncake execution was possible, so the startup failure is derived statically and should be reproduced with a real GLM-5.3 checkpoint (per-rank head count) and the documented layerwise shared-buffer config; the same deployment should also confirm the single-KV-group precondition.",
+  "requires_human": false,
+  "unfinished_work": [],
+  "findings": [
+    {
+      "path": "vllm_ascend/models/glm5next/cache_reuse.py",
+      "line": 29,
+      "severity": "MUST-FIX",
+      "rule": "general#runtime-crash",
+      "title": "GLM-5.3 layerwise planning crashes on generic descriptor strides",
+      "body": "Marking AscendMLAAttentionSpec reusable for glm_moe_dsa sends the GLM-5.3 KV config through LayerwiseCachePlanner.build, which calls get_cache_views on the native KVCacheTensor descriptors. For glm_moe_dsa those descriptors come from the generic upstream builder, and compute_layout_strides derives block_stride/layer_stride from spec.num_heads, the per-rank query-head count set by AscendMLAAttention.get_kv_cache_spec. The physical page, however, is one latent KV head: AscendMLAAttentionSpec.page_size_bytes uses num_kv_heads=1. With any num_heads > 1 each per-layer descriptor window is num_heads times the true view, so later layers start beyond the tensor size or the required window exceeds the backing, and get_cache_views raises \"Cache view for ... exceeds its backing\" while _get_pool_bytes_per_block probes the config (and again when the final config is built). The documented use_layerwise / layerwise_num_shared_buffers GLM-5.3 prefill launch therefore fails at startup; even where the values happen to fit, rotation slots are num_heads-times too large and reshape sees a wrong block count. The repository already records the descriptor overrun in tests/ut/worker/test_paired_sfa_kv_cache.py:277-291 for num_heads 2 and 64. The new tests/ut/worker/test_glm_dsa_layerwise_cache.py avoids it only by omitting num_heads (defaults to 1) at lines 72-78, so it cannot catch the production geometry.",
+      "suggestion": "Do not enable the glm_moe_dsa reuse rule until the config is plannable. Either publish a glm_moe_dsa-native KVCacheConfig layout whose descriptors use one slot per physical page (layer_stride=0, block_stride=page_size_bytes), or make LayerwiseCachePlanner.build/get_cache_views derive each entry's view from the physical geometry (config.num_blocks * spec.page_size_bytes) instead of the generic descriptor layer_stride/block_stride. Then build the main spec in tests/ut/worker/test_glm_dsa_layerwise_cache.py with the real per-rank query-head count so the probe and plan are covered. If neither fix lands in this PR, drop the glm_moe_dsa mapping so layerwise offload fails closed as before.",
+      "replacement": null,
+      "source": "G3/H1"
+    },
+    {
+      "path": "release_notes/fragments/22742.yaml",
+      "line": null,
+      "severity": "SHOULD-FIX",
+      "rule": "L2-rn#fragment-required",
+      "title": "Missing release-note fragment for the GLM-5.3 layerwise offload",
+      "body": "This PR enables a user-facing capability: layerwise prefill KV offload for GLM-5.3 with BF16 and FP8 C8 caches through the existing use_layerwise and layerwise_num_shared_buffers configuration, and the docs already describe GLM-5.3 MemCache pooling with use_layerwise: true. No release_notes/fragments/22742.yaml exists at the PR head and no 22742 entry is present under release_notes/, so users of the released wheel/Docker image get the behavior change without a release note. The internal refactor/test/CI exemption does not apply: this is a feature (or, if framed as activating the documented but previously non-working path, a bug fix users could have hit), and precedents such as fragments 21256 and 22720 are fragments for GLM-5.3-related features.",
+      "suggestion": "Add release_notes/fragments/22742.yaml following release_notes/TEMPLATE.yaml. Use category feature (or bugfix if the entry describes the previously inactive GLM-5.3 layerwise configuration), name the user-facing switches use_layerwise and layerwise_num_shared_buffers, and avoid internal class/file names or invented performance numbers.",
+      "replacement": null,
+      "source": "G1/C1"
+    }
+  ],
+  "updates": [],
+  "responses": [],
+  "coverage_complete": true
+}

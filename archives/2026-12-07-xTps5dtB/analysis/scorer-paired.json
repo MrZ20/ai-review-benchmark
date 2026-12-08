@@ -1,0 +1,451 @@
+{
+  "scope": "Paired R1s present in both the previous 15-PR batch and the current paused batch. Same annotations and official lexical matcher, each result freshly rescored; no unpaired or earlier manual labels. This comparison does not isolate code changes from nondeterminism or batch/runner differences.",
+  "old": {
+    "PR": 15,
+    "GT": 21,
+    "gate_correct": 12,
+    "gate": {
+      "blocked": 7,
+      "passed": 8
+    },
+    "expected_blocked_passed": 3,
+    "total_predictions": 43,
+    "scored_predictions": 43,
+    "tp_exact": 9,
+    "tp_partial": 1,
+    "provisional_predictions": 33,
+    "overall_exact_precision": 0.2093,
+    "overall_precision": 0.2326,
+    "overall_recall": 0.4762,
+    "must_fix_recall": 0.5,
+    "must_fix_exact_recall": 0.5,
+    "must_fix_precision": 0.5455
+  },
+  "new": {
+    "PR": 15,
+    "GT": 21,
+    "gate_correct": 8,
+    "gate": {
+      "passed": 5,
+      "incomplete": 5,
+      "blocked": 5
+    },
+    "expected_blocked_passed": 2,
+    "total_predictions": 40,
+    "scored_predictions": 40,
+    "tp_exact": 10,
+    "tp_partial": 1,
+    "provisional_predictions": 29,
+    "overall_exact_precision": 0.25,
+    "overall_precision": 0.275,
+    "overall_recall": 0.5238,
+    "must_fix_recall": 0.4167,
+    "must_fix_exact_recall": 0.4167,
+    "must_fix_precision": 0.5556
+  },
+  "cases": [
+    {
+      "pr": 20508,
+      "old_source": "/private/tmp/ai-review-15.gAUsXS/partial-0716/retry-1/runs/20508/artifact",
+      "expected": "blocked",
+      "old": "blocked",
+      "new": "passed",
+      "old_matched": [
+        {
+          "gt_id": "GT-1",
+          "pred_index": 0,
+          "match": "EXACT",
+          "reason": "Heuristic lexical overlap=0.40, rule_hit=False",
+          "gt_severity": "MUST-FIX",
+          "pred_severity": "MUST-FIX",
+          "severity_exact": true,
+          "over_blocking": false,
+          "under_blocking": false,
+          "rule_exact": false
+        },
+        {
+          "gt_id": "GT-2",
+          "pred_index": 5,
+          "match": "EXACT",
+          "reason": "Heuristic lexical overlap=0.38, rule_hit=True",
+          "gt_severity": "SHOULD-FIX",
+          "pred_severity": "SHOULD-FIX",
+          "severity_exact": true,
+          "over_blocking": false,
+          "under_blocking": false,
+          "rule_exact": true
+        },
+        {
+          "gt_id": "GT-3",
+          "pred_index": 4,
+          "match": "EXACT",
+          "reason": "Heuristic lexical overlap=0.37, rule_hit=True",
+          "gt_severity": "SHOULD-FIX",
+          "pred_severity": "SHOULD-FIX",
+          "severity_exact": true,
+          "over_blocking": false,
+          "under_blocking": false,
+          "rule_exact": true
+        }
+      ],
+      "new_matched": [
+        {
+          "gt_id": "GT-2",
+          "pred_index": 4,
+          "match": "EXACT",
+          "reason": "Heuristic lexical overlap=0.31, rule_hit=True",
+          "gt_severity": "SHOULD-FIX",
+          "pred_severity": "SHOULD-FIX",
+          "severity_exact": true,
+          "over_blocking": false,
+          "under_blocking": false,
+          "rule_exact": true
+        },
+        {
+          "gt_id": "GT-3",
+          "pred_index": 3,
+          "match": "EXACT",
+          "reason": "Heuristic lexical overlap=0.44, rule_hit=True",
+          "gt_severity": "SHOULD-FIX",
+          "pred_severity": "SHOULD-FIX",
+          "severity_exact": true,
+          "over_blocking": false,
+          "under_blocking": false,
+          "rule_exact": true
+        }
+      ]
+    },
+    {
+      "pr": 21678,
+      "old_source": "/private/tmp/ai-review-15.gAUsXS/partial-0716/runs/21678/artifact",
+      "expected": "passed",
+      "old": "passed",
+      "new": "incomplete",
+      "old_matched": [
+        {
+          "gt_id": "GT-1",
+          "pred_index": 3,
+          "match": "EXACT",
+          "reason": "Heuristic lexical overlap=0.33, rule_hit=True",
+          "gt_severity": "SHOULD-FIX",
+          "pred_severity": "SHOULD-FIX",
+          "severity_exact": true,
+          "over_blocking": false,
+          "under_blocking": false,
+          "rule_exact": true
+        }
+      ],
+      "new_matched": [
+        {
+          "gt_id": "GT-1",
+          "pred_index": 2,
+          "match": "EXACT",
+          "reason": "Heuristic lexical overlap=0.35, rule_hit=True",
+          "gt_severity": "SHOULD-FIX",
+          "pred_severity": "SHOULD-FIX",
+          "severity_exact": true,
+          "over_blocking": false,
+          "under_blocking": false,
+          "rule_exact": true
+        }
+      ]
+    },
+    {
+      "pr": 22068,
+      "old_source": "/private/tmp/ai-review-15.gAUsXS/partial-0716/retry-1/runs/22068/artifact",
+      "expected": "blocked",
+      "old": "passed",
+      "new": "incomplete",
+      "old_matched": [],
+      "new_matched": []
+    },
+    {
+      "pr": 22156,
+      "old_source": "/private/tmp/ai-review-15.gAUsXS/partial-0716/retry-1/runs/22156/artifact",
+      "expected": "blocked",
+      "old": "blocked",
+      "new": "blocked",
+      "old_matched": [
+        {
+          "gt_id": "GT-1",
+          "pred_index": 0,
+          "match": "EXACT",
+          "reason": "Heuristic lexical overlap=0.37, rule_hit=True",
+          "gt_severity": "MUST-FIX",
+          "pred_severity": "MUST-FIX",
+          "severity_exact": true,
+          "over_blocking": false,
+          "under_blocking": false,
+          "rule_exact": true
+        }
+      ],
+      "new_matched": [
+        {
+          "gt_id": "GT-1",
+          "pred_index": 0,
+          "match": "EXACT",
+          "reason": "Heuristic lexical overlap=0.46, rule_hit=False",
+          "gt_severity": "MUST-FIX",
+          "pred_severity": "MUST-FIX",
+          "severity_exact": true,
+          "over_blocking": false,
+          "under_blocking": false,
+          "rule_exact": false
+        }
+      ]
+    },
+    {
+      "pr": 22200,
+      "old_source": "/private/tmp/ai-review-15.gAUsXS/partial-0716/runs/22200/artifact",
+      "expected": "blocked",
+      "old": "blocked",
+      "new": "blocked",
+      "old_matched": [
+        {
+          "gt_id": "GT-1",
+          "pred_index": 0,
+          "match": "EXACT",
+          "reason": "Heuristic lexical overlap=0.55, rule_hit=True",
+          "gt_severity": "MUST-FIX",
+          "pred_severity": "MUST-FIX",
+          "severity_exact": true,
+          "over_blocking": false,
+          "under_blocking": false,
+          "rule_exact": true
+        }
+      ],
+      "new_matched": [
+        {
+          "gt_id": "GT-1",
+          "pred_index": 0,
+          "match": "EXACT",
+          "reason": "Heuristic lexical overlap=0.45, rule_hit=False",
+          "gt_severity": "MUST-FIX",
+          "pred_severity": "MUST-FIX",
+          "severity_exact": true,
+          "over_blocking": false,
+          "under_blocking": false,
+          "rule_exact": false
+        }
+      ]
+    },
+    {
+      "pr": 22204,
+      "old_source": "/private/tmp/ai-review-15.gAUsXS/partial-0716/runs/22204/artifact",
+      "expected": "passed",
+      "old": "passed",
+      "new": "passed",
+      "old_matched": [],
+      "new_matched": []
+    },
+    {
+      "pr": 22248,
+      "old_source": "/private/tmp/ai-review-15.gAUsXS/final-four/runs/22248/artifact",
+      "expected": "blocked",
+      "old": "blocked",
+      "new": "blocked",
+      "old_matched": [
+        {
+          "gt_id": "GT-1",
+          "pred_index": 0,
+          "match": "EXACT",
+          "reason": "Heuristic lexical overlap=0.35, rule_hit=False",
+          "gt_severity": "MUST-FIX",
+          "pred_severity": "MUST-FIX",
+          "severity_exact": true,
+          "over_blocking": false,
+          "under_blocking": false,
+          "rule_exact": false
+        },
+        {
+          "gt_id": "GT-2",
+          "pred_index": 9,
+          "match": "PARTIAL",
+          "reason": "Heuristic partial overlap=0.27, rule_hit=False",
+          "gt_severity": "SHOULD-FIX",
+          "pred_severity": "SHOULD-FIX",
+          "severity_exact": true,
+          "over_blocking": false,
+          "under_blocking": false,
+          "rule_exact": false
+        }
+      ],
+      "new_matched": [
+        {
+          "gt_id": "GT-1",
+          "pred_index": 0,
+          "match": "EXACT",
+          "reason": "Heuristic lexical overlap=0.38, rule_hit=False",
+          "gt_severity": "MUST-FIX",
+          "pred_severity": "MUST-FIX",
+          "severity_exact": true,
+          "over_blocking": false,
+          "under_blocking": false,
+          "rule_exact": false
+        },
+        {
+          "gt_id": "GT-2",
+          "pred_index": 5,
+          "match": "PARTIAL",
+          "reason": "Heuristic partial overlap=0.18, rule_hit=False",
+          "gt_severity": "SHOULD-FIX",
+          "pred_severity": "SHOULD-FIX",
+          "severity_exact": true,
+          "over_blocking": false,
+          "under_blocking": false,
+          "rule_exact": false
+        }
+      ]
+    },
+    {
+      "pr": 22405,
+      "old_source": "/private/tmp/ai-review-15.gAUsXS/partial-0716/runs/22405/artifact",
+      "expected": "blocked",
+      "old": "passed",
+      "new": "incomplete",
+      "old_matched": [],
+      "new_matched": [
+        {
+          "gt_id": "GT-4",
+          "pred_index": 0,
+          "match": "EXACT",
+          "reason": "Heuristic lexical overlap=0.38, rule_hit=False",
+          "gt_severity": "SHOULD-FIX",
+          "pred_severity": "MUST-FIX",
+          "severity_exact": false,
+          "over_blocking": true,
+          "under_blocking": false,
+          "rule_exact": false
+        }
+      ]
+    },
+    {
+      "pr": 22426,
+      "old_source": "/private/tmp/ai-review-15.gAUsXS/partial-0716/runs/22426/artifact",
+      "expected": "blocked",
+      "old": "blocked",
+      "new": "blocked",
+      "old_matched": [
+        {
+          "gt_id": "GT-1",
+          "pred_index": 0,
+          "match": "EXACT",
+          "reason": "Heuristic lexical overlap=0.53, rule_hit=False",
+          "gt_severity": "MUST-FIX",
+          "pred_severity": "MUST-FIX",
+          "severity_exact": true,
+          "over_blocking": false,
+          "under_blocking": false,
+          "rule_exact": false
+        }
+      ],
+      "new_matched": [
+        {
+          "gt_id": "GT-1",
+          "pred_index": 0,
+          "match": "EXACT",
+          "reason": "Heuristic lexical overlap=0.53, rule_hit=False",
+          "gt_severity": "MUST-FIX",
+          "pred_severity": "MUST-FIX",
+          "severity_exact": true,
+          "over_blocking": false,
+          "under_blocking": false,
+          "rule_exact": false
+        }
+      ]
+    },
+    {
+      "pr": 22488,
+      "old_source": "/private/tmp/ai-review-15.gAUsXS/partial-0716/runs/22488/artifact",
+      "expected": "blocked",
+      "old": "blocked",
+      "new": "incomplete",
+      "old_matched": [
+        {
+          "gt_id": "GT-1",
+          "pred_index": 0,
+          "match": "EXACT",
+          "reason": "Heuristic lexical overlap=0.41, rule_hit=False",
+          "gt_severity": "MUST-FIX",
+          "pred_severity": "MUST-FIX",
+          "severity_exact": true,
+          "over_blocking": false,
+          "under_blocking": false,
+          "rule_exact": false
+        }
+      ],
+      "new_matched": [
+        {
+          "gt_id": "GT-1",
+          "pred_index": 0,
+          "match": "EXACT",
+          "reason": "Heuristic lexical overlap=0.35, rule_hit=False",
+          "gt_severity": "MUST-FIX",
+          "pred_severity": "MUST-FIX",
+          "severity_exact": true,
+          "over_blocking": false,
+          "under_blocking": false,
+          "rule_exact": false
+        }
+      ]
+    },
+    {
+      "pr": 22662,
+      "old_source": "/private/tmp/ai-review-15.gAUsXS/partial-0716/runs/22662/artifact",
+      "expected": "blocked",
+      "old": "passed",
+      "new": "passed",
+      "old_matched": [],
+      "new_matched": []
+    },
+    {
+      "pr": 22742,
+      "old_source": "/private/tmp/ai-review-15.gAUsXS/final-four/runs/22742/artifact",
+      "expected": "blocked",
+      "old": "blocked",
+      "new": "blocked",
+      "old_matched": [],
+      "new_matched": [
+        {
+          "gt_id": "GT-2",
+          "pred_index": 1,
+          "match": "EXACT",
+          "reason": "Heuristic lexical overlap=0.62, rule_hit=True",
+          "gt_severity": "SHOULD-FIX",
+          "pred_severity": "SHOULD-FIX",
+          "severity_exact": true,
+          "over_blocking": false,
+          "under_blocking": false,
+          "rule_exact": true
+        }
+      ]
+    },
+    {
+      "pr": 22752,
+      "old_source": "/private/tmp/ai-review-15.gAUsXS/partial-0716/runs/22752/artifact",
+      "expected": "passed",
+      "old": "passed",
+      "new": "passed",
+      "old_matched": [],
+      "new_matched": []
+    },
+    {
+      "pr": 23158,
+      "old_source": "/private/tmp/ai-review-15.gAUsXS/final-four/runs/23158/artifact",
+      "expected": "passed",
+      "old": "passed",
+      "new": "incomplete",
+      "old_matched": [],
+      "new_matched": []
+    },
+    {
+      "pr": 23519,
+      "old_source": "/private/tmp/ai-review-15.gAUsXS/final-four/runs/23519/artifact",
+      "expected": "passed",
+      "old": "passed",
+      "new": "passed",
+      "old_matched": [],
+      "new_matched": []
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "session_run_id": "23278",
+  "status": "passed",
+  "base": "24869796ab6c0aecd30c290f6159be0a30be3914",
+  "head": "a34bd911cd4435d728a8510ad892e5fb5dcc2878",
+  "round": 1,
+  "total": 1,
+  "coverage_complete": true,
+  "requires_human": false,
+  "findings": [],
+  "round_history": [
+    {
+      "session": "23278",
+      "label": "R1",
+      "run_url": "https://local.invalid/vllm-project/vllm-ascend/actions/runs/23278",
+      "new": [],
+      "resolved": [],
+      "waived": [],
+      "reopened": [],
+      "open": 0
+    }
+  ],
+  "last_review": {
+    "snapshot": {
+      "base": "24869796ab6c0aecd30c290f6159be0a30be3914",
+      "head": "a34bd911cd4435d728a8510ad892e5fb5dcc2878",
+      "merge_base": "24869796ab6c0aecd30c290f6159be0a30be3914",
+      "head_tree": "6bdd1bbd7b8789d190149d6765b14e91794254ad",
+      "upstream": "c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15",
+      "knowledge_base_revision": "7484fbb36395f00932cdae12fa90ceb77de04abd",
+      "doc_rule_revision": "9b97d74bb8b35746de34f752973ea834478f532f"
+    },
+    "summary": "No findings. The PR removes five stale catalog comment blocks from vllm_ascend/patch/__init__.py and renumbers platform/patch_torch_utils.py from 21b to 22; the diff touches only comment lines, and the removed patch files are absent at both base and head. The remaining 50 File: entries all resolve to existing patch files, the renumbering introduces no duplicate section number, and deletion boundaries keep intact headings and separators. The internal-change exemption applies, so no release-note fragment is needed. The commit message's claim that section numbering is preserved is inaccurate for the 21b -> 22 rename, but it is a wording issue with no code impact.",
+    "unfinished_work": [],
+    "coverage_complete": true,
+    "requires_human": false,
+    "run_url": "https://local.invalid/vllm-project/vllm-ascend/actions/runs/23278"
+  },
+  "last_allocated_id": 0
+}

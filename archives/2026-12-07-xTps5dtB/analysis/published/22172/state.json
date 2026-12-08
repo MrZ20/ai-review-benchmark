@@ -1,0 +1,127 @@
+{
+  "session_run_id": "22172",
+  "status": "reviewing",
+  "base": "74180c8ee5045ed3bb5638cbbd50e9beee81c260",
+  "head": "a4c1d4fae8e153d7a684e91faaac303af74d71f2",
+  "round": 1,
+  "total": 1,
+  "coverage_complete": true,
+  "requires_human": false,
+  "findings": [
+    {
+      "path": "release_notes/fragments/22172.yaml",
+      "line": null,
+      "severity": "SHOULD-FIX",
+      "rule": "L2-rn#fragment-required",
+      "title": "Add a release-note fragment for the DFlash2 graph-mode change",
+      "body": "This PR changes which attention backend GLM-5.3-Flash DFlash2 drafts use when enforce_eager is not set: graph-mode drafts now select the A2/A3 FA3 or A5 FlashAttention path instead of falling back, and the commit reports measured throughput gains. That is user-observable behavior and performance, so release_notes/README.md requires a fragment in the same PR, but release_notes/fragments/22172.yaml is absent. The commit says the fragment is intentionally omitted, yet no exemption applies.",
+      "suggestion": "Add release_notes/fragments/22172.yaml following release_notes/TEMPLATE.yaml, for example a feature entry for enabling FA3/FlashAttention graph-mode DFlash2 drafts and a performance entry that states the measured A3 scenario (DFlash2 K=7, single-node PD-mixed and two-node PD-disaggregated).",
+      "source": "G1/C1",
+      "id": "F001",
+      "status": "open",
+      "head": "a4c1d4fae8e153d7a684e91faaac303af74d71f2",
+      "created_round": 1,
+      "comment_id": 500,
+      "anchor_kind": "file"
+    },
+    {
+      "path": "vllm_ascend/attention/flash_attention_v3.py",
+      "line": 327,
+      "severity": "MUST-FIX",
+      "rule": "L2-speculative-decoding#draft-cache-layout",
+      "title": "FA3 write/read use the env layout while the cache shape uses the resolved layout",
+      "body": "get_kv_cache_shape now returns BNSD page order when cache_config.kv_cache_layout resolves to LBHNC/HND/BLHNC, but AscendFlashAttentionImpl.__init__ still derives use_bnsd_kv_cache only from envs_vllm.VLLM_KV_CACHE_LAYOUT. When the layout is resolved by a connector instead of the env var (for example OffloadingConnector requires LBHNC and HiSparseConnector requires BLHNC, with VLLM_KV_CACHE_LAYOUT unset), the cache is allocated head-major but do_kv_cache_update writes the default NHD layout and forward does not transpose the views. K/V then land in the wrong slots and are read with the wrong head/token strides, silently corrupting draft KV. The new test drives only the env-var path with a contiguous cache, so it does not cover this disagreement.",
+      "suggestion": "Resolve one layout for both the shape and the cache views. Because impls are constructed before the engine resolves the layout, refresh use_bnsd_kv_cache from the resolved cache_config when the metadata builder/impl is first used (or resolve lazily in do_kv_cache_update/forward), and use the same value for write and read. Add a regression test with VLLM_KV_CACHE_LAYOUT unset and cache_config.kv_cache_layout resolved to LBHNC (and BLHNC).",
+      "source": "G2/C1",
+      "id": "F002",
+      "status": "open",
+      "head": "a4c1d4fae8e153d7a684e91faaac303af74d71f2",
+      "created_round": 1,
+      "comment_id": 501,
+      "anchor_kind": "inline"
+    },
+    {
+      "path": "vllm_ascend/attention/flash_attention_v3.py",
+      "line": 110,
+      "severity": "MUST-FIX",
+      "rule": "L2-speculative-decoding#config-default",
+      "title": "Eager DFlash scheduler warmup is skipped for effective-eager drafts",
+      "body": "_warmup_eager_dflash_scheduler returns when speculative_config.enforce_eager is falsy, but that field is an override whose None default inherits model_config.enforce_eager. Global --enforce-eager sets cudagraph_mode=NONE, and DFlash forces its draft to CUDAGraphMode.NONE whenever decode mode is not FULL (for example PIECEWISE), while this PR now selects FA3 for these DFlash drafts regardless of the spec-level flag. In those supported eager-draft configurations the one-time scheduler barrier is skipped and the first get_scheduler_metadata launch is deferred into the first draft build, the situation the new comment says must not happen.",
+      "suggestion": "Gate the warmup on the draft's effective mode: run it when speculative_config.enforce_eager is true, or when model_config.enforce_eager/cudagraph_mode forces the draft eager (for example compilation_config.cudagraph_mode.decode_mode() != CUDAGraphMode.FULL, matching DFlashSpeculator.init_cudagraph_manager). Add tests with enforce_eager omitted plus cudagraph_mode=PIECEWISE and with global model_config.enforce_eager=True.",
+      "source": "G2/C2",
+      "id": "F003",
+      "status": "open",
+      "head": "a4c1d4fae8e153d7a684e91faaac303af74d71f2",
+      "created_round": 1,
+      "comment_id": 502,
+      "anchor_kind": "inline"
+    },
+    {
+      "path": "vllm_ascend/patch/worker/patch_model_runner.py",
+      "line": 93,
+      "severity": "MUST-FIX",
+      "rule": "L2-speculative-decoding#draft-cache-layout",
+      "title": "Filtering draft layers also drops the draft group's kernel block size",
+      "body": "Passing active_layer_names=target_attn_layer_names narrows each KV cache group's layer list before init_attn_backend computes kernel_block_sizes. For a draft-only KV cache group the filtered group is empty, so prepare_kernel_block_sizes (patched to prepare_ascend_kernel_block_sizes) keeps the KV-manager block size instead of the draft backend's supported 128-token kernel block. The runner then builds BlockTables and init_kv_cache with that manager-sized page for the draft, while speculator.set_attn builds the draft FA3 metadata builder from the unfiltered group with a 128-token page. With a GLM-5.3 hybrid KDA block size above 128 this makes the draft page table, cache page shape and attention page_size disagree, causing wrong draft KV reads. The new runner test mocks init_attn_backend to return [128] and mocks init_kv_cache, so it cannot catch this.",
+      "suggestion": "Keep active_layer_names only for metadata/group construction: compute kernel_block_sizes from every group's real layers (for example an unfiltered backend map) before applying the filter, or filter only builder creation, then pass the correct per-group kernel sizes to BlockTables and init_kv_cache. Add a regression test with a draft-only group, a manager block size above 128, real init_attn_backend/prepare_kernel_block_sizes, and assert the draft group's kernel block size is 128.",
+      "source": "G3/C1",
+      "id": "F004",
+      "status": "open",
+      "head": "a4c1d4fae8e153d7a684e91faaac303af74d71f2",
+      "created_round": 1,
+      "comment_id": 503,
+      "anchor_kind": "inline"
+    },
+    {
+      "path": "tests/ut/attention/test_minimax_fa3.py",
+      "line": 375,
+      "severity": "SHOULD-FIX",
+      "rule": "general#test-validity",
+      "title": "Draft-routing test uses a topology the platform rejects",
+      "body": "test_glm_dflash_local_draft_routing sets a glm5_next_text target with DFlash2DraftModel and pipeline_parallel_size=2, and claims that global topology must not reject the layer. _validate_glm5next_dflash2_pp_config raises for PP>1 with that target/draft pair, and DFlashSpeculator resets prefill_context_parallel_size to 1 for the real draft config, so the test never exercises a production-reachable configuration. The reachable glm_moe_dsa PP>1 case and the normalized draft config remain untested.",
+      "suggestion": "Drive the test through the real normalized draft config (prefill_context_parallel_size=1, decode_context_parallel_size=1) and use glm_moe_dsa for the PP>1 case with a note that glm5_next* is rejected earlier, or set PP=1 and drop the distributed-target claim.",
+      "source": "G1/H1",
+      "id": "F005",
+      "status": "open",
+      "head": "a4c1d4fae8e153d7a684e91faaac303af74d71f2",
+      "created_round": 1,
+      "comment_id": 504,
+      "anchor_kind": "inline"
+    }
+  ],
+  "round_history": [
+    {
+      "session": "22172",
+      "label": "R1",
+      "run_url": "https://local.invalid/vllm-project/vllm-ascend/actions/runs/22172",
+      "new": [
+        "F001",
+        "F002",
+        "F003",
+        "F004",
+        "F005"
+      ],
+      "resolved": [],
+      "waived": [],
+      "reopened": [],
+      "open": 5
+    }
+  ],
+  "last_review": {
+    "snapshot": {
+      "base": "74180c8ee5045ed3bb5638cbbd50e9beee81c260",
+      "head": "a4c1d4fae8e153d7a684e91faaac303af74d71f2",
+      "merge_base": "74180c8ee5045ed3bb5638cbbd50e9beee81c260",
+      "head_tree": "f8afff360554796f69e9fbc51f908f0cb9c5b446",
+      "upstream": "ba15685ab7f4f5fbed8630bbb7441f8837e76fbe",
+      "knowledge_base_revision": "7484fbb36395f00932cdae12fa90ceb77de04abd",
+      "doc_rule_revision": "9b97d74bb8b35746de34f752973ea834478f532f"
+    },
+    "summary": "Round 1 has no prior findings, rechecks or developer replies. I publish five findings: a MUST-FIX mismatch between the resolved KV-cache layout used for the FA3 cache shape and the env-only layout used for writes/reads; a MUST-FIX loss of the draft group's 128-token kernel block size when the eager DFlash runner filters active layer names; a MUST-FIX config-default gap that skips the eager scheduler warmup when enforce_eager is omitted but the draft is effectively eager; a SHOULD-FIX missing release-note fragment; and a SHOULD-FIX test that drives a topology the platform rejects. The layout and kernel-block-size defects need an NPU run to reproduce the resulting wrong draft KV reads, and the warmup gap needs an NPU/AICPU run with global --enforce-eager or PIECEWISE decode mode; static tracing establishes the divergences. No human decision is required.",
+    "unfinished_work": [],
+    "coverage_complete": true,
+    "requires_human": false,
+    "run_url": "https://local.invalid/vllm-project/vllm-ascend/actions/runs/22172"
+  },
+  "last_allocated_id": 5
+}

@@ -1,0 +1,73 @@
+{
+  "summary": "The new guards are ordered correctly, reachable, and do not add an NPU/CPU sync; the only in-tree caller already bounds the LSE list and normalizes inputs, so production is unaffected. The direct-call protection the PR claims is still incomplete for non-1-D LSEs and an unvalidated previous_anchor, the A2/A3 gate hides hardware-independent guard tests from the A5 nightly lane, the no-anchor test oracle has a latent lses[0]=inf mismatch, and the release note describes internal hardening that users cannot reach. This was a static review only: no NPU execution was performed, so the device response to the out-of-range reads, the A5 runtime behavior, and the test numerics remain unverified on hardware.",
+  "requires_human": false,
+  "unfinished_work": [],
+  "findings": [
+    {
+      "path": "vllm_ascend/ops/triton/attention_update.py",
+      "line": 88,
+      "severity": "SHOULD-FIX",
+      "rule": "L2-triton#indexing",
+      "title": "Non-1-D LSEs still bypass the new validation",
+      "body": "The new check compares only `numel`, so a same-numel 2-D tensor passes. The kernel masks `row < rows` with `rows = lses[0].numel()` (line 83) and loads `lses[i] + row * Strides[i]` (lines 46, 48 and 54), where `Strides[i]` is `x.stride(0)` (line 101). For `lses=[torch.randn(1, 16)]`, `rows=16` and `stride(0)=16`, so the kernel reads offsets 0, 16, ..., 240 from a 16-element allocation; a contiguous `(n, m)` tensor with `numel=n*m` similarly reads past its storage. This is the silent wrong-element read or kernel fault the guards are meant to turn into a clear error for direct callers. The in-tree caller flattens every LSE to 1-D (`vllm_ascend/attention/mla_v1.py:1679,1789`), so production is unaffected, which is why I grade this SHOULD-FIX rather than the rule's MUST-FIX default. Reject non-1-D LSEs before launch.",
+      "suggestion": "Add a 1-D shape check in the validation loop, or otherwise prove each LSE's element layout matches the `stride(0)`-based row addressing the kernel uses.",
+      "replacement": {
+        "start_line": 87,
+        "code": "        if lse.numel() != rows:\n            raise ValueError(f\"lses[{i}] has {lse.numel()} elements, expected {rows} (same as lses[0]).\")\n        if lse.dim() != 1:\n            raise ValueError(f\"lses[{i}] must be 1-D, got shape {tuple(lse.shape)}.\")"
+      },
+      "source": "G1/C1",
+      "preview": "-        if lse.numel() != rows:\n-            raise ValueError(f\"lses[{i}] has {lse.numel()} elements, expected {rows} (same as lses[0]).\")\n+        if lse.numel() != rows:\n+            raise ValueError(f\"lses[{i}] has {lse.numel()} elements, expected {rows} (same as lses[0]).\")\n+        if lse.dim() != 1:\n+            raise ValueError(f\"lses[{i}] must be 1-D, got shape {tuple(lse.shape)}.\")"
+    },
+    {
+      "path": "vllm_ascend/ops/triton/attention_update.py",
+      "line": 92,
+      "severity": "SHOULD-FIX",
+      "rule": "general#runtime-crash",
+      "title": "previous_anchor is not validated before the kernel reads it",
+      "body": "The new validation loop covers only `lses`; `previous_anchor` is passed straight to the kernel at line 102. In the HAS_ANCHOR branch the kernel loads `PreviousAnchor + row` under the `row < rows` mask with no stride argument (line 43), so it assumes an anchor with exactly `rows` elements, the same element type and a contiguous layout. A direct caller can pass two 16-element FP32 LSEs with `previous_anchor=torch.randn(8)`; every new guard passes and the kernel reads 8 elements past the anchor allocation. A FP16 anchor is mixed lossily into the FP32 computation, and a non-contiguous view such as `torch.randn(32)[::2]` is read as contiguous, silently changing the anchor values. The in-tree caller is safe because `lse_anchor` is the anchor returned by this same function with matching shape/device/dtype, so no released user path is affected; I grade this SHOULD-FIX rather than the rule's MUST-FIX default. Validate `previous_anchor` when it is not None.",
+      "suggestion": "When `previous_anchor` is not None, check that it has `rows` elements and the same dtype/device as `lses[0]`, and require a contiguous layout because the kernel reads it without a stride.",
+      "replacement": {
+        "start_line": 92,
+        "code": "            raise ValueError(f\"lses[{i}] device {lse.device} != lses[0] device {first_device}.\")\n    if previous_anchor is not None:\n        if previous_anchor.numel() != rows:\n            raise ValueError(f\"previous_anchor has {previous_anchor.numel()} elements, expected {rows}.\")\n        if previous_anchor.dtype != first_dtype:\n            raise ValueError(f\"previous_anchor dtype {previous_anchor.dtype} != lses[0] dtype {first_dtype}.\")\n        if previous_anchor.device != first_device:\n            raise ValueError(f\"previous_anchor device {previous_anchor.device} != lses[0] device {first_device}.\")\n        if not previous_anchor.is_contiguous():\n            raise ValueError(\"previous_anchor must be contiguous.\")"
+      },
+      "source": "G1/C2",
+      "preview": "-            raise ValueError(f\"lses[{i}] device {lse.device} != lses[0] device {first_device}.\")\n+            raise ValueError(f\"lses[{i}] device {lse.device} != lses[0] device {first_device}.\")\n+    if previous_anchor is not None:\n+        if previous_anchor.numel() != rows:\n+            raise ValueError(f\"previous_anchor has {previous_anchor.numel()} elements, expected {rows}.\")\n+        if previous_anchor.dtype != first_dtype:\n+            raise ValueError(f\"previous_anchor dtype {previous_anchor.dtype} != lses[0] dtype {first_dtype}.\")\n+        if previous_anchor.device != first_device:\n+            raise ValueError(f\"previous_anchor device {previous_anchor.device} != lses[0] device {first_device}.\")\n+        if not previous_anchor.is_contiguous():\n+            raise ValueError(\"previous_anchor must be contiguous.\")"
+    },
+    {
+      "path": "tests/e2e/nightly/single_node/ops/singlecard_ops/triton/test_attention_update.py",
+      "line": 9,
+      "severity": "SHOULD-FIX",
+      "rule": "L2-triton#delivery-evidence",
+      "title": "A5 nightly lane collects the file but skips every test",
+      "body": "The module-level `_REQUIRES_A2_A3` marker excludes every device except A2/A3. The a5 nightly lane selects this exact directory (`nightly_config.yaml:270-272`) and runs pytest on it (`_e2e_nightly_single_node.yaml:388-400`), so all 15 collected items are skipped there. The five guard tests raise in the pure-Python wrapper before `relative`/`anchor` allocation (attention_update.py:79-92), and the empty-rows case skips the launch at line 95, so these are host-side argument-handling cases that would run on A5 without the blanket marker; sibling triton tests gate per test and include A5 where supported (`test_sampling_mask.py:39-41`, `test_compute_slot_mapping.py:23-25`). There is also no CPU-runnable unit test under `tests/ut` for the guard behavior, even though delivery-evidence expects CPU coverage for host-side argument handling. The a3-560t lane does run the numerical tests, so only the A5/host-side coverage is missing.",
+      "suggestion": "Apply `_REQUIRES_A2_A3` per test, keeping it on the kernel-numerics tests but not on the five guard tests and the empty-rows short circuit; add CPU-runnable tests under `tests/ut/ops/test_attention_update.py` for the host-side guards (empty list, >16, numel/dtype mismatch), leaving only the device-mismatch case NPU-only. Also add an accepted 16-LSE case at the new length boundary, since currently only 17 is tested.",
+      "replacement": null,
+      "source": "G2/C1"
+    },
+    {
+      "path": "tests/e2e/nightly/single_node/ops/singlecard_ops/triton/test_attention_update.py",
+      "line": 48,
+      "severity": "NIT",
+      "rule": "general#test-validity",
+      "title": "No-anchor reference filters lses[0] while the kernel does not",
+      "body": "With no anchor, the kernel seeds the anchor from unfiltered `lses[0]` (attention_update.py:46) and applies the ±inf filter only to `lses[1..]` (lines 47-51); the wrapper documents that the first group must be finite (lines 68-70). The reference filters every stacked entry, including `stacked[0]` (line 48), and the docstring and section comment claim ±inf entries are excluded for all groups (lines 28-29, 120). No current case sets `lses[0]` to ±inf, so all existing assertions are correct; the divergence is latent, which is why this is NIT rather than the rule's SHOULD-FIX default. If the obvious `lses[0]=+inf` case is added, the reference would expect a finite anchor while the kernel returns +inf and a NaN relative[0].",
+      "suggestion": "Restrict the no-anchor reference filtering to `stacked[1:]` and state that only history LSEs may be ±inf when `previous_anchor` is None, or add a case that pins the kernel's `lses[0]=+inf` behavior so the oracle and comments cannot silently diverge.",
+      "replacement": null,
+      "source": "G2/C2"
+    },
+    {
+      "path": "release_notes/fragments/20054.yaml",
+      "line": 3,
+      "severity": "SHOULD-FIX",
+      "rule": "L2-rn#no-fragment-for-internal",
+      "title": "Release note fragment describes an internal-only change",
+      "body": "`prepare_attention_update` is an internal helper: `vllm_ascend/ops/triton/__init__.py` does not export it, no docs or config reference it, and its only in-tree caller is `merge_prefill_chunks` (vllm_ascend/attention/utils.py:863-867). That caller already asserts `1 < len(lse_list) == len(out_list) <= 16`, and its caller (`mla_v1.py:1670-1684,1782-1786`) converts every LSE to FP32, keeps the same num_tokens*H numel and device, and flushes at 16 pairs. A user of a released wheel or image therefore cannot produce the newly rejected inputs; the PR is test coverage plus defensive hardening, whose honest summary is internal. The fragment's text also names the function, LSE metadata and a Triton kernel rather than a user-visible symptom, so it would not become user-facing even if retained. No user report or downstream-caller evidence exists in the frozen diff.",
+      "suggestion": "Delete release_notes/fragments/20054.yaml. The net user-visible change is empty; the guards only affect direct callers of an internal entry point.",
+      "replacement": null,
+      "source": "G3/C1"
+    }
+  ],
+  "updates": [],
+  "responses": [],
+  "coverage_complete": true
+}

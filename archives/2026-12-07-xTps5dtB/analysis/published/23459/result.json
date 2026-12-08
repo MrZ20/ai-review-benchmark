@@ -1,0 +1,51 @@
+{
+  "summary": "Three actionable issues remain. The target GLM-5.3-Flash loader is fixed, but the sibling MTP draft loader still omits num_redundant_experts, so under MTP + EPLB the draft MoE uses the identity placement and gets permuted or uninitialized expert weights. The only test edit keeps the existing PP test constructible and never exercises the changed expert branch, so the fix has no regression coverage. The release-note entry describes the implementation rather than the user-visible symptom and trigger. Runtime behavior was not executed: confirming the MTP draft corruption needs an NPU with EPLB + MTP + nonzero redundant experts, and the CPU UT status is a runtime fact.",
+  "requires_human": false,
+  "unfinished_work": [],
+  "findings": [
+    {
+      "path": "vllm_ascend/models/glm5next/mtp.py",
+      "line": 347,
+      "severity": "MUST-FIX",
+      "rule": "general#logic-boundary",
+      "title": "MTP draft loader still ignores redundant experts, so its expert slots stay wrong under EPLB",
+      "body": "The PR fixes the target GLM-5.3-Flash loader but leaves the sibling MTP loader incomplete. `Glm5NextMTP` still builds its expert mapping with only `num_experts` (mtp.py:342-348), even though its MoE layers are the same EPLB-aware `Glm5NextMoE` and its retry loop already uses `return_success=True`. On the Ascend V2 path, the MTP speculator derives the draft vllm_config from the target parallel config and overrides only PP/DCP, so `eplb_config` is retained and the draft model is registered with EPLB. Because the mapping is built with the default `num_redundant_experts=0`, it uses the identity physical-to-logical map, while the actual initial placement distributes redundant slots across ranks. The draft MoE therefore receives permuted weights for the redundant slots and no weights at all for the later ones, which silently corrupts draft decoding whenever GLM-5.3-Flash runs MTP with EPLB and a nonzero `num_redundant_experts`. The count is already computed on `Glm5NextMTP`, and `deepseek_v4/mtp.py` already passes it for this exact case. Fix: pass `num_redundant_experts=self.num_redundant_experts` in the MTP mapping call, mirroring model.py:839 and deepseek_v4/mtp.py:304.",
+      "suggestion": "Pass the count already computed on Glm5NextMTP to fused_moe_make_expert_params_mapping, mirroring model.py:839 and deepseek_v4/mtp.py:304. Add a mapping regression test covering nonzero redundant experts and a loader that declines non-local expert ids.",
+      "replacement": {
+        "start_line": 347,
+        "code": "            num_experts=self.config.n_routed_experts,\n            num_redundant_experts=self.num_redundant_experts,"
+      },
+      "source": "G1/C1",
+      "preview": "-            num_experts=self.config.n_routed_experts,\n+            num_experts=self.config.n_routed_experts,\n+            num_redundant_experts=self.num_redundant_experts,"
+    },
+    {
+      "path": "tests/ut/models/test_glm5next_pp.py",
+      "line": 113,
+      "severity": "SHOULD-FIX",
+      "rule": "general#test-validity",
+      "title": "The changed loader path has no regression test that would fail if the fix were reverted",
+      "body": "The PR's only test change is the `eplb_config` stub at test_glm5next_pp.py:113, added so the existing PP test can still construct `Glm5NextModel`. That test uses a dense config (`n_routed_experts=None`), so `_is_moe()` is false, the expert mapping stays empty, and the only weight loaded is `embed_tokens.weight`; the new mapping argument and the `return_success` retry loop at model.py:833-840 and 902-925 are never executed. `tests/ut/models/test_glm5next_eplb.py` only checks EPLB metadata against a fake model and never calls the constructor or `load_weights`. Reverting the model.py fix therefore leaves all GLM tests green, and there is no assertion for the zero/nonzero redundant-expert cases or for retrying another physical slot when a loader returns false for a non-local replica. Add a CPU test modeled on `tests/ut/models/test_kimi_k3_eplb.py:277-379`: parameterize `num_redundant_experts=0` and `>0` with `ep_size>1`, use a `weight_loader` that accepts only local physical ids, and assert that every local physical slot, including replicas, receives the mapped logical expert's weights.",
+      "suggestion": "Add a GLM loader unit test based on test_kimi_k3_eplb.py:277-379 for num_redundant_experts=0 and >0, asserting each local physical slot receives its mapped logical expert weight and that a loader returning False for non-local ids is retried on another physical candidate.",
+      "replacement": null,
+      "source": "G2/C1"
+    },
+    {
+      "path": "release_notes/fragments/23459.yaml",
+      "line": 4,
+      "severity": "SHOULD-FIX",
+      "rule": "L2-rn#bugfix-symptom",
+      "title": "The bugfix fragment describes the internals, not the user-visible symptom and trigger",
+      "body": "The entry only says that redundant expert weight loading was fixed so EPLB redundant slots are populated instead of holding `torch.empty` garbage. That is root-cause and implementation narration: it never states what the user sees (incorrect or garbled GLM-5.3-Flash outputs), when it happens (EPLB enabled with a nonzero `num_redundant_experts` in `--eplb-config`), or whether the reader's deployment is affected. The fragment is otherwise required and correctly shaped: the bug predates this PR, and the affected GLM EPLB configuration is documented on the released v0.32.0rc line. Rewrite the text from the user's side, naming the exact switches and the affected model, and keep the root-cause detail out of the entry.",
+      "suggestion": "State that GLM-5.3-Flash produced incorrect or garbled outputs when EPLB was enabled with redundant experts, name `--enable-eplb` and a nonzero `num_redundant_experts` in `--eplb-config`, and say that affected users should upgrade.",
+      "replacement": {
+        "start_line": 4,
+        "code": "    text: Fixed GLM-5.3-Flash producing incorrect or garbled outputs when EPLB was enabled with redundant experts (`--enable-eplb` and a nonzero `num_redundant_experts` in `--eplb-config`). The additional expert slots held uninitialized values instead of checkpoint weights; users running that configuration should upgrade."
+      },
+      "source": "G3/C1",
+      "preview": "-    text: Fixed GLM-5.3-Flash redundant expert weight loading so EPLB redundant slots are populated with the correct weights instead of leaving torch.empty garbage.\n+    text: Fixed GLM-5.3-Flash producing incorrect or garbled outputs when EPLB was enabled with redundant experts (`--enable-eplb` and a nonzero `num_redundant_experts` in `--eplb-config`). The additional expert slots held uninitialized values instead of checkpoint weights; users running that configuration should upgrade."
+    }
+  ],
+  "updates": [],
+  "responses": [],
+  "coverage_complete": true
+}

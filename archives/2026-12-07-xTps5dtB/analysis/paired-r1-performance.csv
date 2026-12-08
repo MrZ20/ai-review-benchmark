@@ -1,0 +1,16 @@
+pr,benchmark_expected_gate,old_status,new_status,old_complete,new_complete,old_groups,new_groups,old_wall_seconds,new_wall_seconds,wall_change_seconds,old_must_fix,new_must_fix,old_should_fix,new_should_fix,same_base_head_and_upstream
+20508,blocked,reviewing,passed,True,True,5,5,1981.0,1421.0,-560.0,2,0,4,5,True
+21678,passed,passed,reviewing,True,False,4,4,717.0,731.0,14.0,0,0,5,3,True
+22068,blocked,passed,reviewing,True,False,6,6,1135.0,1370.0,235.0,0,0,3,3,True
+22156,blocked,reviewing,reviewing,True,True,3,4,871.0,1360.0,489.0,1,1,1,3,True
+22200,blocked,reviewing,reviewing,True,True,4,3,646.0,529.0,-117.0,1,1,1,1,True
+22204,passed,passed,passed,True,True,2,2,306.0,361.0,55.0,0,0,0,0,True
+22248,blocked,reviewing,reviewing,True,True,5,4,951.0,796.0,-155.0,4,2,6,4,True
+22405,blocked,passed,reviewing,True,False,5,5,1031.0,1326.0,295.0,0,1,1,4,True
+22426,blocked,reviewing,reviewing,True,True,3,3,640.0,741.0,101.0,1,1,2,1,True
+22488,blocked,reviewing,reviewing,True,False,3,3,564.0,757.0,193.0,1,1,1,0,True
+22662,blocked,passed,passed,True,True,2,2,436.0,452.0,16.0,0,0,3,2,True
+22742,blocked,waiting-human,reviewing,True,True,5,5,1589.0,1597.0,8.0,1,1,1,1,True
+22752,passed,passed,passed,True,True,1,1,436.0,431.0,-5.0,0,0,2,2,True
+23158,passed,passed,reviewing,True,False,3,3,650.0,620.0,-30.0,0,1,1,1,True
+23519,passed,passed,passed,True,True,2,2,412.0,448.0,36.0,0,0,0,0,True

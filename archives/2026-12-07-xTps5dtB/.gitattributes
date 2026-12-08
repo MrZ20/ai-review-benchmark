@@ -1,0 +1,2 @@
+# Preserve the exact byte streams used for archive verification on every platform.
+* -text

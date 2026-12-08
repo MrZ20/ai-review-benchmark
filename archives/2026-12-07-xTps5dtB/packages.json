@@ -1,0 +1,531 @@
+[
+  {
+    "name": "batch-metadata",
+    "kind": "metadata",
+    "files": [
+      "packages/metadata/batch-metadata.tar.gz"
+    ],
+    "sha256": "8df7a9eb0f15d600dcb71d46135f9077aac7f613635f0bedcf383bfe4ad1fb6a",
+    "bytes": 297909
+  },
+  {
+    "name": "offline-preflight",
+    "kind": "preflight",
+    "files": [
+      "packages/preflight/offline-preflight.tar.gz"
+    ],
+    "sha256": "2faea1b75355572f4e7d92dcdeca80c2109dd00f9e29c0f8deb689f81a619a62",
+    "bytes": 1206168
+  },
+  {
+    "name": "unique-vllm.git",
+    "kind": "input",
+    "files": [
+      "packages/input/unique-vllm.git.tar.gz.part-01",
+      "packages/input/unique-vllm.git.tar.gz.part-02"
+    ],
+    "sha256": "9dfe50179fb42a4b6d0a9def2233061161ea0786194b23225088605e5c592553",
+    "bytes": 50803180
+  },
+  {
+    "name": "ascend.git",
+    "kind": "input",
+    "files": [
+      "packages/input/ascend.git.tar.gz.part-01",
+      "packages/input/ascend.git.tar.gz.part-02"
+    ],
+    "sha256": "da9bdd03fa63d8af46123ea398a2df62093644c48b85232ebbaab2f53d4620aa",
+    "bytes": 63930307
+  },
+  {
+    "name": "doc-quality.git",
+    "kind": "input",
+    "files": [
+      "packages/input/doc-quality.git.tar.gz"
+    ],
+    "sha256": "de4ba49fc0cb9291908f6315f6c278166c55bfeee5246ad8aaf3f2740032c03d",
+    "bytes": 1649315
+  },
+  {
+    "name": "vllm.git",
+    "kind": "input",
+    "files": [
+      "packages/input/vllm.git.tar.gz.part-01",
+      "packages/input/vllm.git.tar.gz.part-02",
+      "packages/input/vllm.git.tar.gz.part-03",
+      "packages/input/vllm.git.tar.gz.part-04"
+    ],
+    "sha256": "02a0622a979962c8d06959fb8b29a4c431edde525152923498820f6115c27357",
+    "bytes": 104067236
+  },
+  {
+    "name": "vllm-self-contained",
+    "kind": "portable",
+    "files": [
+      "packages/portable/vllm-self-contained.tar.gz.part-01",
+      "packages/portable/vllm-self-contained.tar.gz.part-02"
+    ],
+    "sha256": "1aa38e2088c1aa6db6a9fcfc149610021de9a217873607262e5f6cbbccc1c872",
+    "bytes": 58107155
+  },
+  {
+    "name": "pr-16012-R1-attempt-1",
+    "kind": "run",
+    "files": [
+      "packages/run/pr-16012-R1-attempt-1.tar.gz"
+    ],
+    "sha256": "db7aca55d74b8ee150c6e369e55dbe0a2f0d09e679045c05d5ebaaaa7eabefa5",
+    "bytes": 2332802,
+    "pr": 16012
+  },
+  {
+    "name": "pr-20054-R1-attempt-1",
+    "kind": "run",
+    "files": [
+      "packages/run/pr-20054-R1-attempt-1.tar.gz"
+    ],
+    "sha256": "9f56747c50ab7ba719fc19590264f4633ac186d8a7552f89f1f6336abc15820c",
+    "bytes": 1054396,
+    "pr": 20054
+  },
+  {
+    "name": "pr-20508-R1-attempt-1",
+    "kind": "run",
+    "files": [
+      "packages/run/pr-20508-R1-attempt-1.tar.gz"
+    ],
+    "sha256": "9a5dc021803e9ad2c37616e71ae99f2d554ced6fa21c351bd3fbd6c601955705",
+    "bytes": 2733718,
+    "pr": 20508
+  },
+  {
+    "name": "pr-20676-R1-attempt-1",
+    "kind": "run",
+    "files": [
+      "packages/run/pr-20676-R1-attempt-1.tar.gz"
+    ],
+    "sha256": "934be6c22fc62f2705f538ec7fba2416e5c38e90d6e3d65bd068a5d1deeded6b",
+    "bytes": 1171276,
+    "pr": 20676
+  },
+  {
+    "name": "pr-21444-R1-attempt-1",
+    "kind": "run",
+    "files": [
+      "packages/run/pr-21444-R1-attempt-1.tar.gz"
+    ],
+    "sha256": "d0c185f8db5e923efc6e199ee5fdcf68c7f907bae7b0932ab488ebabd61bdb12",
+    "bytes": 4467504,
+    "pr": 21444
+  },
+  {
+    "name": "pr-21675-R1-attempt-1",
+    "kind": "run",
+    "files": [
+      "packages/run/pr-21675-R1-attempt-1.tar.gz"
+    ],
+    "sha256": "79e679a5eb3a35cba19c794c778fe9a5f05726badd3874a6b99f44f82c947f0b",
+    "bytes": 4368468,
+    "pr": 21675
+  },
+  {
+    "name": "pr-21678-R1-attempt-1",
+    "kind": "run",
+    "files": [
+      "packages/run/pr-21678-R1-attempt-1.tar.gz"
+    ],
+    "sha256": "f964031c051b7c41206d2615a979c8ee83fbac19d02a964ce543f80cd74defaa",
+    "bytes": 1487489,
+    "pr": 21678
+  },
+  {
+    "name": "pr-21934-R1-attempt-1",
+    "kind": "run",
+    "files": [
+      "packages/run/pr-21934-R1-attempt-1.tar.gz"
+    ],
+    "sha256": "cfb4d28e84cf3022bcbcb98470c75747ba2c936c2fd9570a22bce854e5ea24ff",
+    "bytes": 2383760,
+    "pr": 21934
+  },
+  {
+    "name": "pr-21953-R1-attempt-1",
+    "kind": "run",
+    "files": [
+      "packages/run/pr-21953-R1-attempt-1.tar.gz"
+    ],
+    "sha256": "fde5384ed0440e12ef71700f8c07cf62e4bcad05cb8703fde2b833b40b479aeb",
+    "bytes": 1983922,
+    "pr": 21953
+  },
+  {
+    "name": "pr-21985-R1-attempt-1",
+    "kind": "run",
+    "files": [
+      "packages/run/pr-21985-R1-attempt-1.tar.gz"
+    ],
+    "sha256": "f344cee08921474dd489e213fe831a82ae3456c0c9fbdef62fafad945b12f39d",
+    "bytes": 1455427,
+    "pr": 21985
+  },
+  {
+    "name": "pr-22068-R1-attempt-1",
+    "kind": "run",
+    "files": [
+      "packages/run/pr-22068-R1-attempt-1.tar.gz"
+    ],
+    "sha256": "323f4ebd61c4f38fa65e71e2d8ffc9aedb0be4c973a53ad1b932af0e41971df1",
+    "bytes": 2714237,
+    "pr": 22068
+  },
+  {
+    "name": "pr-22156-R1-attempt-1",
+    "kind": "run",
+    "files": [
+      "packages/run/pr-22156-R1-attempt-1.tar.gz"
+    ],
+    "sha256": "a55eee0bfa8d79cf61ea1c6c3046c6122c44bbd57ea1c36433a6d34f5d2e1e00",
+    "bytes": 2201379,
+    "pr": 22156
+  },
+  {
+    "name": "pr-22172-R1-attempt-1",
+    "kind": "run",
+    "files": [
+      "packages/run/pr-22172-R1-attempt-1.tar.gz"
+    ],
+    "sha256": "9daf600efaa10d2c034872d7e1bcc17fa79cb10bc69804cb5cc38ad679bd7a04",
+    "bytes": 2301175,
+    "pr": 22172
+  },
+  {
+    "name": "pr-22191-R1-attempt-1",
+    "kind": "run",
+    "files": [
+      "packages/run/pr-22191-R1-attempt-1.tar.gz"
+    ],
+    "sha256": "8c84db59e124591dca2d63d09285bf661c9a32e653434264c50ca00d79a29478",
+    "bytes": 3503585,
+    "pr": 22191
+  },
+  {
+    "name": "pr-22200-R1-attempt-1",
+    "kind": "run",
+    "files": [
+      "packages/run/pr-22200-R1-attempt-1.tar.gz"
+    ],
+    "sha256": "0662ed29cf3b8975d051655943515ee7a8139f572dfd86213adb665c1cbe234c",
+    "bytes": 1180308,
+    "pr": 22200
+  },
+  {
+    "name": "pr-22204-R1-attempt-1",
+    "kind": "run",
+    "files": [
+      "packages/run/pr-22204-R1-attempt-1.tar.gz"
+    ],
+    "sha256": "c73bc6d72055ed7c1560b15352bf794b29f63d4a4db8a630141083d1e4ba1656",
+    "bytes": 627855,
+    "pr": 22204
+  },
+  {
+    "name": "pr-22230-R1-attempt-1",
+    "kind": "run",
+    "files": [
+      "packages/run/pr-22230-R1-attempt-1.tar.gz"
+    ],
+    "sha256": "118e8bbda7b324b89f8483465c23817e3c3a1df5963b65bb800a3e133f95f912",
+    "bytes": 1711936,
+    "pr": 22230
+  },
+  {
+    "name": "pr-22231-R1-attempt-1",
+    "kind": "run",
+    "files": [
+      "packages/run/pr-22231-R1-attempt-1.tar.gz"
+    ],
+    "sha256": "f608c7a3bbd2c3f1aff4a8e7e67e84678ffd295eb507ba542aa914c6a0cca707",
+    "bytes": 1919008,
+    "pr": 22231
+  },
+  {
+    "name": "pr-22248-R1-attempt-1",
+    "kind": "run",
+    "files": [
+      "packages/run/pr-22248-R1-attempt-1.tar.gz"
+    ],
+    "sha256": "4320a892780285d3b382f80ea5d27fc12d0cf5edaa204fc52962649cd4c1292c",
+    "bytes": 1598491,
+    "pr": 22248
+  },
+  {
+    "name": "pr-22394-R1-attempt-1",
+    "kind": "run",
+    "files": [
+      "packages/run/pr-22394-R1-attempt-1.tar.gz"
+    ],
+    "sha256": "4efad02f1a4b55537f6a3bde243b83c60badf9aef57a840ad861a227a3deba84",
+    "bytes": 2010947,
+    "pr": 22394
+  },
+  {
+    "name": "pr-22405-R1-attempt-1",
+    "kind": "run",
+    "files": [
+      "packages/run/pr-22405-R1-attempt-1.tar.gz"
+    ],
+    "sha256": "b81819b3a8c41d075d611ed3650dc0317e620d46d080b7090cb6418efe573544",
+    "bytes": 2520993,
+    "pr": 22405
+  },
+  {
+    "name": "pr-22426-R1-attempt-1",
+    "kind": "run",
+    "files": [
+      "packages/run/pr-22426-R1-attempt-1.tar.gz"
+    ],
+    "sha256": "9bc809839de648554cbe97f60c94c1d628fb5e3eaacf5f4ec91e61bdb6ae0ef1",
+    "bytes": 1309772,
+    "pr": 22426
+  },
+  {
+    "name": "pr-22456-R1-attempt-1",
+    "kind": "run",
+    "files": [
+      "packages/run/pr-22456-R1-attempt-1.tar.gz"
+    ],
+    "sha256": "1c657ba1ed85a7a1055716defd1717cbf8f44f77e2c8c61d8ef333ed48f64f99",
+    "bytes": 916562,
+    "pr": 22456
+  },
+  {
+    "name": "pr-22488-R1-attempt-1",
+    "kind": "run",
+    "files": [
+      "packages/run/pr-22488-R1-attempt-1.tar.gz"
+    ],
+    "sha256": "267454b18301aaa87942b1244ab0c28bb987b7a09932eebea6ab4d443dbb6a14",
+    "bytes": 1298962,
+    "pr": 22488
+  },
+  {
+    "name": "pr-22493-R1-attempt-1",
+    "kind": "run",
+    "files": [
+      "packages/run/pr-22493-R1-attempt-1.tar.gz"
+    ],
+    "sha256": "445b913285effd045a53f49a1913c1c273f0ad62dacb1724686cf0dfd6a6938d",
+    "bytes": 2828746,
+    "pr": 22493
+  },
+  {
+    "name": "pr-22517-R1-attempt-1",
+    "kind": "run",
+    "files": [
+      "packages/run/pr-22517-R1-attempt-1.tar.gz"
+    ],
+    "sha256": "4a5ac0e232cc770fa166bcacb006106bebeb8bc158129cbaff6578bcd6d1f0b4",
+    "bytes": 1759142,
+    "pr": 22517
+  },
+  {
+    "name": "pr-22574-R1-attempt-1",
+    "kind": "run",
+    "files": [
+      "packages/run/pr-22574-R1-attempt-1.tar.gz"
+    ],
+    "sha256": "d80a9c8f09bc6f53093983441b98233dec7e2a654e117f96bdee534a5a302292",
+    "bytes": 1675407,
+    "pr": 22574
+  },
+  {
+    "name": "pr-22622-R1-attempt-1",
+    "kind": "run",
+    "files": [
+      "packages/run/pr-22622-R1-attempt-1.tar.gz"
+    ],
+    "sha256": "8bd3e683de0caf56d6982717d65795568816081f2d68db197ad680e4a4f6ac43",
+    "bytes": 2957663,
+    "pr": 22622
+  },
+  {
+    "name": "pr-22629-R1-attempt-1",
+    "kind": "run",
+    "files": [
+      "packages/run/pr-22629-R1-attempt-1.tar.gz"
+    ],
+    "sha256": "5ae35ae99c407feb7f6c18e86ece4d0fb8b8dedf287934ca24b5b894d9ffddf7",
+    "bytes": 3492238,
+    "pr": 22629
+  },
+  {
+    "name": "pr-22662-R1-attempt-1",
+    "kind": "run",
+    "files": [
+      "packages/run/pr-22662-R1-attempt-1.tar.gz"
+    ],
+    "sha256": "30d1ef518d0b856b50f76bd6ea26be332c21dbf7ba51a73f8d9a2d2e1b9ad0f2",
+    "bytes": 770865,
+    "pr": 22662
+  },
+  {
+    "name": "pr-22679-R1-attempt-1",
+    "kind": "run",
+    "files": [
+      "packages/run/pr-22679-R1-attempt-1.tar.gz"
+    ],
+    "sha256": "2d3ad71a51b3f2d918f116ef9186774cc1c7f334f543f1be8ebdfcbd75632759",
+    "bytes": 814511,
+    "pr": 22679
+  },
+  {
+    "name": "pr-22742-R1-attempt-1",
+    "kind": "run",
+    "files": [
+      "packages/run/pr-22742-R1-attempt-1.tar.gz"
+    ],
+    "sha256": "2f691904fcc3316eebbc9c5c7167deafd08fac56d11a0971eab1b5360f6b9ed3",
+    "bytes": 3315033,
+    "pr": 22742
+  },
+  {
+    "name": "pr-22752-R1-attempt-1",
+    "kind": "run",
+    "files": [
+      "packages/run/pr-22752-R1-attempt-1.tar.gz"
+    ],
+    "sha256": "fd40f7a73512479db986a21b8ff1d39683eb155379d3653966e694e5a2d88631",
+    "bytes": 599415,
+    "pr": 22752
+  },
+  {
+    "name": "pr-23017-R1-attempt-1",
+    "kind": "run",
+    "files": [
+      "packages/run/pr-23017-R1-attempt-1.tar.gz"
+    ],
+    "sha256": "bb0cf44fd3ff2f413871ff960096d85ecdeb244144b743a2e6c8306dcfd3ba5d",
+    "bytes": 2707686,
+    "pr": 23017
+  },
+  {
+    "name": "pr-23020-R1-attempt-1",
+    "kind": "run",
+    "files": [
+      "packages/run/pr-23020-R1-attempt-1.tar.gz"
+    ],
+    "sha256": "8313d08ad0bc78fde2a6081ba275a3715cd6d8a48d633ffbadc2d0f3bcb0d664",
+    "bytes": 1020163,
+    "pr": 23020
+  },
+  {
+    "name": "pr-23045-R1-attempt-1",
+    "kind": "run",
+    "files": [
+      "packages/run/pr-23045-R1-attempt-1.tar.gz"
+    ],
+    "sha256": "f7e3790ce05e7b9ce0312c34a0f7be892976113de412670e9c9e63a7f8f19209",
+    "bytes": 1011506,
+    "pr": 23045
+  },
+  {
+    "name": "pr-23047-R1-attempt-1",
+    "kind": "run",
+    "files": [
+      "packages/run/pr-23047-R1-attempt-1.tar.gz"
+    ],
+    "sha256": "d868c8a3a76ae83f0cc309a49a79cb8f989a44c89ad681966c20b1dad9513b97",
+    "bytes": 1128278,
+    "pr": 23047
+  },
+  {
+    "name": "pr-23137-R1-attempt-1",
+    "kind": "run",
+    "files": [
+      "packages/run/pr-23137-R1-attempt-1.tar.gz"
+    ],
+    "sha256": "11ab190b4f6ccea23d26ba593e3ff3f39fe0bdbd0eeee4522d4267fc26897468",
+    "bytes": 791355,
+    "pr": 23137
+  },
+  {
+    "name": "pr-23158-R1-attempt-1",
+    "kind": "run",
+    "files": [
+      "packages/run/pr-23158-R1-attempt-1.tar.gz"
+    ],
+    "sha256": "3920aeb6df112c181db9d60a24275085d1418f40901ff9a6d8b3e019af7b51f6",
+    "bytes": 1208659,
+    "pr": 23158
+  },
+  {
+    "name": "pr-23221-R1-attempt-1",
+    "kind": "run",
+    "files": [
+      "packages/run/pr-23221-R1-attempt-1.tar.gz"
+    ],
+    "sha256": "87523e1e1d49984fa3b8ed48b17560a91eed51e255978b810a1c0e4c6d43391c",
+    "bytes": 4657827,
+    "pr": 23221
+  },
+  {
+    "name": "pr-23278-R1-attempt-1",
+    "kind": "run",
+    "files": [
+      "packages/run/pr-23278-R1-attempt-1.tar.gz"
+    ],
+    "sha256": "81b9af48febdc60ecb83ecde76713266da38c244ec1ab2c749a930a2399b61a5",
+    "bytes": 421437,
+    "pr": 23278
+  },
+  {
+    "name": "pr-23295-R1-attempt-1",
+    "kind": "run",
+    "files": [
+      "packages/run/pr-23295-R1-attempt-1.tar.gz"
+    ],
+    "sha256": "a2a0e0f88b7b03239a4bfe0e4d88a91a50ef40ee0dd2822b16adfd8d54623a5e",
+    "bytes": 872857,
+    "pr": 23295
+  },
+  {
+    "name": "pr-23444-R1-attempt-1",
+    "kind": "run",
+    "files": [
+      "packages/run/pr-23444-R1-attempt-1.tar.gz"
+    ],
+    "sha256": "8ce110807945def397684773dbe329866056e6c0859fae16abc465003763c3c1",
+    "bytes": 1478746,
+    "pr": 23444
+  },
+  {
+    "name": "pr-23459-R1-attempt-1",
+    "kind": "run",
+    "files": [
+      "packages/run/pr-23459-R1-attempt-1.tar.gz"
+    ],
+    "sha256": "a6e60f2ace363d0da9bdf972b7de7a8c7441b3dc58e91ef3c1ec5e8113a1eac6",
+    "bytes": 1302817,
+    "pr": 23459
+  },
+  {
+    "name": "pr-23519-R1-attempt-1",
+    "kind": "run",
+    "files": [
+      "packages/run/pr-23519-R1-attempt-1.tar.gz"
+    ],
+    "sha256": "24774b8bb84512a02f9bc42f203d40f914d0017a7026ababe5035857ff1808c5",
+    "bytes": 761570,
+    "pr": 23519
+  },
+  {
+    "name": "pr-23537-R1-attempt-1",
+    "kind": "run",
+    "files": [
+      "packages/run/pr-23537-R1-attempt-1.tar.gz"
+    ],
+    "sha256": "cfb9d91ffa371ca614332c59c3e69307ecad4d7ea25cc1d6b8d4de9d3840d587",
+    "bytes": 949815,
+    "pr": 23537
+  }
+]

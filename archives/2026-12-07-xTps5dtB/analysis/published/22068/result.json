@@ -1,0 +1,53 @@
+{
+  "summary": "Initial round. The production changes are not contradicted by the notes: shared-layer indices are stage-local, the Push save hook publishes WRITE futures before AscendStore queues its save, teardown drains them, the PCP fence is entered uniformly by all ranks, and the KDA self.prefix matches the registered cache name. Three nonblocking defects are published: the new Push layout test never exercises the fence it claims to cover, and both release-note entries describe implementation rather than the user-visible failure. Runtime verification remains open: the cross-thread shared-slot fence, the multi-rank PCP barrier, and the KDA name lookup in _layer_index_by_name need an NPU/Mooncake run. W1 also leaves release membership of the affected layerwise shared-buffer feature unresolved because the frozen checkouts are shallow; if the feature never shipped, release_notes/fragments/22068.yaml should be removed under L2-rn#cancelled-pr-fragment rather than shipped.",
+  "requires_human": false,
+  "unfinished_work": [
+    {
+      "description": "Determine from release tags/commit history whether the shared-buffer layerwise prefill offload (release_notes/fragments/21256.yaml) and the Mooncake Push/ConnectorV2 layerwise selection (release_notes/fragments/21690.yaml) shipped in a released artifact before PR 22068. Both fragments are unarchived, and archive v0.32.0rc1 stops at PR 20369, which suggests the affected paths may be unreleased; if so, L2-rn#cancelled-pr-fragment requires deleting release_notes/fragments/22068.yaml rather than shipping it. The frozen checkouts are shallow, so this cannot be settled from the current evidence.",
+      "finding_ids": [],
+      "source": "G6/W1"
+    }
+  ],
+  "findings": [
+    {
+      "path": "tests/ut/kv_offload/mooncake_v2/test_push_offload_layout.py",
+      "line": 52,
+      "severity": "SHOULD-FIX",
+      "rule": "general#test-validity",
+      "title": "New Push layout test never exercises the shared-slot fence",
+      "body": "The test's module docstring says \"Push must fence the shared slots published by the current cache planner\", but the only assertion at line 52 checks that `_shared_layer_indices` was populated. The test never calls `save_kv_layer`, `_submit_shared_layer_writes` or `wait_for_layer_reuse` and never inspects `_shared_layer_writes`, so deleting `push_worker.py:839-862` or making `wait_for_layer_reuse` a no-op leaves it green. The PR's core fence (joining the shared-slot WRITE futures before AscendStore reuses the slot) therefore has no regression coverage.",
+      "suggestion": "Add a CPU-only case using a blocked fake engine (as `test_push_sending.py` does for pending writes): install the reuse layout, run `start_load_kv` plus `save_kv_layer`, assert `_shared_layer_writes` contains the stage-local key from `_shared_layer_indices` and that `wait_for_layer_reuse(key)` waits until the transfer future completes, and assert a second hook in the same step does not append another batch.",
+      "replacement": null,
+      "source": "G1/H1"
+    },
+    {
+      "path": "release_notes/fragments/22068.yaml",
+      "line": 4,
+      "severity": "SHOULD-FIX",
+      "rule": "L2-rn#bugfix-symptom",
+      "title": "First bugfix entry describes the fix mechanism, not the user symptom",
+      "body": "Line 4 says \"Fixed Mooncake Push shared-buffer fence registration with the GLM-5.3-Flash prefill offload planner\", which names the internal fix rather than what the user saw. `L2-rn#bugfix-symptom` requires the user-visible symptom and the conditions that trigger it. A user cannot tell from this entry whether their Mooncake Push plus GLM-5.3-Flash layerwise deployment is affected; the PR body is empty and the fragment never states whether the failure was a failed request, a hang, a crash or wrong output.",
+      "suggestion": "Confirm the actual failure mode with the author, then rewrite around it, for example: \"Fixed request failures when `MooncakePushConnector` is used with layerwise prefill offload (`use_layerwise` and `layerwise_num_shared_buffers`) for GLM-5.3-Flash.\" If no observable user symptom exists, drop the entry instead of shipping internal narration.",
+      "replacement": null,
+      "source": "G6/C1"
+    },
+    {
+      "path": "release_notes/fragments/22068.yaml",
+      "line": 6,
+      "severity": "SHOULD-FIX",
+      "rule": "L2-rn#user-language",
+      "title": "Second bugfix entry narrates the code change and omits the switches",
+      "body": "Line 6 opens with \"Synchronized prefill context parallel workers before reading offloaded snapshots\", which describes the implementation rather than what the user gets. It also does not name the switches a user would check: `--prefill-context-parallel-size`, `use_layerwise` and `layerwise_num_shared_buffers`. The outcome clause does exist, so the claim can be preserved; the defect is the code narration and missing user-facing switch names.",
+      "suggestion": "Lead with the user-visible missing-cache failure and name the documented switches that trigger it. Keep the failure wording grounded in what the author observed; do not invent a crash or wrong-output claim.",
+      "replacement": {
+        "start_line": 6,
+        "code": "    text: Fixed missing-cache failures when `--prefill-context-parallel-size` is greater than 1 and layerwise prefill offload is enabled with `use_layerwise` and `layerwise_num_shared_buffers`."
+      },
+      "source": "G6/C2",
+      "preview": "-    text: Synchronized prefill context parallel workers before reading offloaded snapshots to prevent missing-cache failures with shared layerwise buffers.\n+    text: Fixed missing-cache failures when `--prefill-context-parallel-size` is greater than 1 and layerwise prefill offload is enabled with `use_layerwise` and `layerwise_num_shared_buffers`."
+    }
+  ],
+  "updates": [],
+  "responses": [],
+  "coverage_complete": false
+}

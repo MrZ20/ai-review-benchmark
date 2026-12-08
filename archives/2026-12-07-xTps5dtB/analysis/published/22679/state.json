@@ -1,0 +1,93 @@
+{
+  "session_run_id": "22679",
+  "status": "waiting-human",
+  "base": "40080802d7a4f427c59ca7d2112f0205b71cae44",
+  "head": "4114290c8c4603879317d213cf2b538230ed883f",
+  "round": 1,
+  "total": 1,
+  "coverage_complete": true,
+  "requires_human": true,
+  "findings": [
+    {
+      "path": "tests/e2e/common/single_node/test_single_node.py",
+      "line": 509,
+      "severity": "MUST-FIX",
+      "rule": "general#contract-break",
+      "title": "Accuracy pass/fail reporting still uses the old range contract",
+      "body": "The PR makes `ge` the accuracy default, so AisbenchRunner now asserts only `acc_value >= baseline` (tools/aisbench.py:405-411) and merely warns above `baseline + threshold` (413-420). The SIT reporting path was not updated: `_task_passed` at tests/e2e/common/single_node/test_single_node.py:509 still computes `abs(result - baseline) <= threshold`, and that value is written to `pass_fail` (line 572), to the results JSON (590, 602) and uploaded by the nightly jobs. The multi-node twin tests/e2e/common/multi_node/benchmark_results.py:54 has the same range comparison, used by both the internal-DP and external-DP paths. For any result above baseline + threshold the case passes but the artifact records fail, and tools/bisect/verdict.py:91-92 turns that into a FAIL verdict. Concrete trigger: the PR's motivating MiniMax-M3-BF16-A3 case has baseline 95 and threshold 2; a measured 100.0 now passes `ge` with a hint but `abs(100-95)=5 > 2` still records fail.",
+      "suggestion": "Make both helpers honour the runner contract: for accuracy read `verify_mode` (default `ge`) and use `float(result) >= float(baseline)` for `ge`, keeping `abs(result - baseline) <= threshold` for explicit `range`. Apply this to tests/e2e/common/single_node/test_single_node.py:499-517 and tests/e2e/common/multi_node/benchmark_results.py:45-57, or better extract one shared accuracy predicate in tools/aisbench.py and call it from both the assertion and the reporting helpers so they cannot drift again.",
+      "source": "G2/H1",
+      "id": "F001",
+      "status": "open",
+      "head": "4114290c8c4603879317d213cf2b538230ed883f",
+      "created_round": 1,
+      "comment_id": 500,
+      "anchor_kind": "inline"
+    },
+    {
+      "path": "tools/aisbench.py",
+      "line": 172,
+      "severity": "SHOULD-FIX",
+      "rule": "general#logic-boundary",
+      "title": "The ge default tightens the lower accuracy bound for 121 SIT cases",
+      "body": "The new default at tools/aisbench.py:172 sends every accuracy case that omits `verify_mode` to `_accuracy_verify_ge`, which asserts only `acc_value >= baseline` (line 408). The `range` branch it replaces also accepted `baseline - threshold <= acc_value` (line 399), and the accuracy threshold defaults to 1 (line 171). 121 of the 122 parsed SIT accuracy definitions omit `verify_mode`, and 63 have `baseline + threshold >= 100`, so the old upper bound could never fail for them: the flip only raises the lower gate. Example: tests/SIT/cases/models/configs/Qwen/Qwen3-235B-A22B-W8A8_piecewise_fullgraph_A3.yaml:48-51 uses 32 prompts, baseline 100, threshold 4; one wrong answer (96.875) used to pass and now fails. The commit's statement that existing cases are unaffected except that upper-bound-only failures disappear is therefore inaccurate, and no unit test covers either mode.",
+      "suggestion": "If the tighter lower gate is intended, correct the PR impact statement, verify or migrate the affected YAMLs (set `verify_mode: range` where the upper bound is vacuous, or lower the baselines by the old threshold), and add unit coverage for both modes. If only the upper bound was meant to be removed, keep the lower tolerance in `ge` (`acc_value >= baseline - threshold` when threshold is not None) and document `ge` as `[baseline - threshold, infinity)`.",
+      "source": "G1/C1",
+      "id": "F002",
+      "status": "open",
+      "head": "4114290c8c4603879317d213cf2b538230ed883f",
+      "created_round": 1,
+      "comment_id": 501,
+      "anchor_kind": "inline"
+    },
+    {
+      "path": "tools/aisbench.py",
+      "line": 414,
+      "severity": "NIT",
+      "rule": "general",
+      "title": "Re-baselining hint is logged at warning level, not info",
+      "body": "The commit body promises an info-level re-baselining hint, but tools/aisbench.py:414 calls `logging.warning`. The changed guide row (tests/SIT/cases/E2E_TEST_CASE_GUIDE.md:740) states no level, and Python's default root handler suppresses INFO, so the hint is more prominent than described. The one explicit `ge` case (tests/SIT/cases/models/configs/Qwen/Qwen3.6-27B-W8A8-310P-300I-DUO.yaml:42, baseline 78, default threshold 1) now warns for any result above 79, while the commit says that case behaves identically. This affects observability only; the case still passes.",
+      "suggestion": "Either change line 414 to `logging.info` to match the description (and ensure the hint remains visible), or update the commit/PR description and the guide row to state that the hint is warning-level and correct the 'behaves identically' claim for the explicit `ge` case.",
+      "source": "G1/C2",
+      "id": "F003",
+      "status": "open",
+      "head": "4114290c8c4603879317d213cf2b538230ed883f",
+      "created_round": 1,
+      "comment_id": 502,
+      "anchor_kind": "inline"
+    }
+  ],
+  "round_history": [
+    {
+      "session": "22679",
+      "label": "R1",
+      "run_url": "https://local.invalid/vllm-project/vllm-ascend/actions/runs/22679",
+      "new": [
+        "F001",
+        "F002",
+        "F003"
+      ],
+      "resolved": [],
+      "waived": [],
+      "reopened": [],
+      "open": 3
+    }
+  ],
+  "last_review": {
+    "snapshot": {
+      "base": "40080802d7a4f427c59ca7d2112f0205b71cae44",
+      "head": "4114290c8c4603879317d213cf2b538230ed883f",
+      "merge_base": "40080802d7a4f427c59ca7d2112f0205b71cae44",
+      "head_tree": "46acdb8500bef491d590fe40232c19df030fc50d",
+      "upstream": "c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15",
+      "knowledge_base_revision": "7484fbb36395f00932cdae12fa90ceb77de04abd",
+      "doc_rule_revision": "9b97d74bb8b35746de34f752973ea834478f532f"
+    },
+    "summary": "Published three findings. H1 is merge-blocking: the PR makes the `ge` verification mode the default, but the SIT result-reporting helpers still record pass/fail with the old `abs(result - baseline) <= threshold` range comparison, so a case that now passes can still be uploaded and bisected as a failure (e.g. MiniMax baseline 95/threshold 2 measured at 100.0). C1 flags that the default flip also drops the lower tolerance for 121 SIT accuracy cases, contradicting the commit's claim that only upper-bound-only failures change; because the PR intent says `ge` is lower-bound-only, whether to accept the tighter gate or retain the lower tolerance needs a maintainer decision (requires_human). C2 is a nit: the commit promises an info-level re-baselining hint, but the code logs a warning, and the one explicit `ge` case now warns above 79 although the commit says it behaves identically. Runtime gap: no NPU/SIT data verifies which cases newly fail under the tightened lower bound or that the hint appears where described; the dispatch and warning behavior were established statically only.",
+    "unfinished_work": [],
+    "coverage_complete": true,
+    "requires_human": true,
+    "run_url": "https://local.invalid/vllm-project/vllm-ascend/actions/runs/22679"
+  },
+  "last_allocated_id": 3
+}

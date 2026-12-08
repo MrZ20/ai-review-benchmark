@@ -1,0 +1,198 @@
+{
+  "session_run_id": "22493",
+  "status": "reviewing",
+  "base": "58c42a4c1f0d84557c939d7534a294afc8a2cd4c",
+  "head": "3299fd5f5639b02586d459f1d694042c6fc97799",
+  "round": 1,
+  "total": 1,
+  "coverage_complete": false,
+  "requires_human": false,
+  "findings": [
+    {
+      "path": "release_notes/fragments/22493.yaml",
+      "line": null,
+      "severity": "SHOULD-FIX",
+      "rule": "L2-rn#fragment-required",
+      "title": "Add a release-note fragment for direct weight reload",
+      "body": "The frozen head has no release_notes/fragments/22493.yaml, but this PR makes VLLM_RELOAD_MODE=direct work on Ascend and adds a direct E2E lane, so users can newly select in-place reload instead of layerwise. That is a user-facing feature/config change and release_notes/README.md requires a fragment in the same PR. Add a feature entry naming the exact switch and the weight_nz_mode=0 (or rl_config.enabled) requirement, and fill model/hardware metadata only for validated configurations.",
+      "suggestion": "Add release_notes/fragments/22493.yaml following release_notes/TEMPLATE.yaml. State that direct in-place weight reload is now supported for BF16 Qwen models on Ascend, name VLLM_RELOAD_MODE=direct and the weight_nz_mode=0 / rl_config.enabled requirement, and record only the configurations actually validated.",
+      "source": "G1/C1",
+      "id": "F001",
+      "status": "open",
+      "head": "3299fd5f5639b02586d459f1d694042c6fc97799",
+      "created_round": 1,
+      "comment_id": 500,
+      "anchor_kind": "file"
+    },
+    {
+      "path": "tests/ut/model_loader/test_weight_reload.py",
+      "line": 132,
+      "severity": "SHOULD-FIX",
+      "rule": "general#test-validity",
+      "title": "Direct-reload test does not verify separate checkpoint staging",
+      "body": "test_bf16_reload_matches_cold_start only asserts contents and data_ptr after finish_reload. For moe-nz/moe-list the npu_format_cast mock returns an ND clone, so even if _direct_reload_staging creation or the staging branch of checkpoint_views were removed, the upstream fallback would build a view over the retained buffer and the final copy would still satisfy those assertions. The test therefore cannot detect a regression in the feature's central separate-staging behavior.",
+      "suggestion": "After start_reload in direct mode, assert that forced-NZ parameters carry a _direct_reload_staging tensor, that the set is non-empty for moe-nz/moe-list, and that each parameter's data_ptr equals its staging buffer, which must differ from the retained runtime allocation.",
+      "source": "G1/C2",
+      "id": "F002",
+      "status": "open",
+      "head": "3299fd5f5639b02586d459f1d694042c6fc97799",
+      "created_round": 1,
+      "comment_id": 501,
+      "anchor_kind": "inline"
+    },
+    {
+      "path": "vllm_ascend/patch/worker/__init__.py",
+      "line": 18,
+      "severity": "MUST-FIX",
+      "rule": "general#runtime-crash",
+      "title": "Main-only direct-reload import breaks the v0.33.0 worker lane",
+      "body": "Line 18 imports direct_reload_enabled from vllm.model_executor.model_loader.reload.direct at module scope, before the direct-mode gate at line 96. This package is imported by every Ascend worker, and the repository still supports the vLLM v0.33.0 release lane, where that main-only module is not present (pending confirmation in W1). That import raises ModuleNotFoundError before any reload-mode check, taking down the worker process. The same file already gates main-only imports with vllm_version_is('0.33.0').",
+      "suggestion": "Keep the install, but move the import inside a version/direct-mode guard, mirroring the existing vllm_version_is('0.33.0') pattern; the same guard or lazy imports are needed for weight_reload.py:11-12 and routed_experts.py:30-31.",
+      "source": "G2/C1",
+      "id": "F003",
+      "status": "open",
+      "head": "3299fd5f5639b02586d459f1d694042c6fc97799",
+      "created_round": 1,
+      "comment_id": 502,
+      "anchor_kind": "inline"
+    },
+    {
+      "path": "vllm_ascend/ops/fused_moe/routed_experts.py",
+      "line": 143,
+      "severity": "MUST-FIX",
+      "rule": "general#silent-corruption",
+      "title": "Direct reload with sparse HCCL leaves MegaMoe expert lists stale",
+      "body": "Under direct reload the split branch keeps w13_weight/w2_weight registered instead of deleting them, while the MegaMoe kernels read only w13_weight_list/w2_weight_list. SparseHCCLWeightTransferEngine rejects the unsupported list layout only when those parameters are absent, so on A3 MegaMoe (enable_fused_mc2) without CANN_MEGAMOE_MXFP the engine passes validation, loads the update into the retired parameters, and finish_weight_update skips the MoE post-load refill. The kernel-visible expert list keeps the old weights while the update reports success. Reject list-owned or retired expert parameters explicitly, or rerun the refill after the update.",
+      "suggestion": "Make SparseHCCLWeightTransferEngine._validate_model_support/_validate_checkpoint_weight_loader_view reject layers that own w13_weight_list/w2_weight_list (or retired w13_weight/w2_weight), or reject VLLM_RELOAD_MODE=direct with the sparse_hccl backend; alternatively rerun the MoE post-load refill after the in-place update.",
+      "source": "G3/C1",
+      "id": "F004",
+      "status": "open",
+      "head": "3299fd5f5639b02586d459f1d694042c6fc97799",
+      "created_round": 1,
+      "comment_id": 503,
+      "anchor_kind": "inline"
+    },
+    {
+      "path": "tests/ut/ops/test_fused_moe.py",
+      "line": 275,
+      "severity": "MUST-FIX",
+      "rule": "general#test-validity",
+      "title": "Stale maybe_trans_nz monkeypatch breaks the fused-MoE UT",
+      "body": "The PR removed maybe_trans_nz from vllm_ascend/ops/fused_moe/routed_experts.py, but this test still calls monkeypatch.setattr(routed_experts_module, 'maybe_trans_nz', lambda weight: weight). MonkeyPatch uses raising=True, so setup raises AttributeError and test_process_weights_after_loading_uses_version_specific_layout never executes, failing the UT lane and dropping the only coverage of the transpose/replace_parameter flow.",
+      "suggestion": "Remove the stale monkeypatch (the fixture weights are FP32, for which _should_trans_nz returns False) or patch vllm_ascend.model_loader.weight_reload.refill_nz_weight/_should_trans_nz instead, keeping the transpose and weight_loader assertions.",
+      "source": "G3/C2",
+      "id": "F005",
+      "status": "open",
+      "head": "3299fd5f5639b02586d459f1d694042c6fc97799",
+      "created_round": 1,
+      "comment_id": 504,
+      "anchor_kind": "inline"
+    },
+    {
+      "path": "vllm_ascend/worker/worker.py",
+      "line": 586,
+      "severity": "MUST-FIX",
+      "rule": "general#state-lifecycle",
+      "title": "Incomplete weight updates are never recorded on Ascend",
+      "body": "The new _end_weight_update and the start/update/finish overrides only clear the worker-local _weight_update_active flag; nothing adds to or discards from the inherited _incomplete_weight_updates set. GPUWorker.has_incomplete_weight_update() therefore always returns False on Ascend. After a direct-mode finish fails (finish_direct_reload already consumed the begin before PWAL runs), worker.py:574-579 releases the session, so EngineCore.is_inference_ready reports ready and can serve weights that are in checkpoint layout or only partially processed. Upstream marks a session incomplete at start and clears it only after a successful finish.",
+      "suggestion": "Mirror upstream bookkeeping: mark the session incomplete when start succeeds, keep it set on update failure, start failure and direct-mode finish failure, and discard it only after a successful finish; add a unit case asserting has_incomplete_weight_update() is True after start and after a failed direct finish and False after a successful finish. Avoid shadowing upstream's _end_weight_update(self, refresh) with a no-arg helper so the inherited contract stays compatible.",
+      "source": "G4/C1",
+      "id": "F006",
+      "status": "open",
+      "head": "3299fd5f5639b02586d459f1d694042c6fc97799",
+      "created_round": 1,
+      "comment_id": 505,
+      "anchor_kind": "inline"
+    },
+    {
+      "path": "tests/e2e/common/rlhf/weight_transfer/reference_check.py",
+      "line": 144,
+      "severity": "MUST-FIX",
+      "rule": "general#contract-break",
+      "title": "Seed-aware reference cache key breaks the oracle unit test",
+      "body": "Adding source.seed to the reference cache key changes the contract for existing callers. tests/ut/distributed/weight_transfer/test_e2e_weight_transfer_oracle.py:142-189 builds three fresh MagicMock(case_id=CASE.id) sources; each auto-creates a distinct .seed, so the first two same-condition calls no longer share a key. The test then starts three servers and its assertions expecting two servers, two generate calls and two waits fail. The E2E callers pass real sources and are fine; the stale unit test must be updated.",
+      "suggestion": "Give the fake sources a fixed seed (or reuse one fake source with a fixed .seed) so the first two same-condition calls share a key again, and add coverage that a different source.seed starts its own reference. Keep the seed in the cache key.",
+      "source": "G5/C1",
+      "id": "F007",
+      "status": "open",
+      "head": "3299fd5f5639b02586d459f1d694042c6fc97799",
+      "created_round": 1,
+      "comment_id": 506,
+      "anchor_kind": "inline"
+    },
+    {
+      "path": "tests/e2e/common/rlhf/weight_transfer/hccl.py",
+      "line": 65,
+      "severity": "NIT",
+      "rule": "general#test-validity",
+      "title": "Direct lane hardcodes three rounds and ignores UPDATE_ROUNDS",
+      "body": "The direct lane always uses the literal (seed_a, seed_b, seed_a), while UPDATE_ROUNDS is 2 and drives the layerwise lane. The direct lane therefore ignores UPDATE_ROUNDS entirely, and the old executed-count assertion is gone, so no test ties the number of reload rounds to a documented constant. The A-to-B-to-A order is correct and needed; the defect is the hardcoded, unasserted bound.",
+      "suggestion": "Use a named DIRECT_UPDATE_ROUNDS constant (or raise UPDATE_ROUNDS to 3 and derive the sequence from it), build the seed tuple from that constant, and assert the executed round count so both lanes follow one documented bound.",
+      "source": "G5/C2",
+      "id": "F008",
+      "status": "open",
+      "head": "3299fd5f5639b02586d459f1d694042c6fc97799",
+      "created_round": 1,
+      "comment_id": 507,
+      "anchor_kind": "inline"
+    }
+  ],
+  "round_history": [
+    {
+      "session": "22493",
+      "label": "R1",
+      "run_url": "https://local.invalid/vllm-project/vllm-ascend/actions/runs/22493",
+      "new": [
+        "F001",
+        "F002",
+        "F003",
+        "F004",
+        "F005",
+        "F006",
+        "F007",
+        "F008"
+      ],
+      "resolved": [],
+      "waived": [],
+      "reopened": [],
+      "open": 8
+    }
+  ],
+  "last_review": {
+    "snapshot": {
+      "base": "58c42a4c1f0d84557c939d7534a294afc8a2cd4c",
+      "head": "3299fd5f5639b02586d459f1d694042c6fc97799",
+      "merge_base": "58c42a4c1f0d84557c939d7534a294afc8a2cd4c",
+      "head_tree": "04a958dad7cd3d279957c97699d8bd5b47692f2d",
+      "upstream": "c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15",
+      "knowledge_base_revision": "7484fbb36395f00932cdae12fa90ceb77de04abd",
+      "doc_rule_revision": "9b97d74bb8b35746de34f752973ea834478f532f"
+    },
+    "summary": "Published eight findings: a missing release-note fragment; an unverified checkpoint-staging branch in the new unit test; an unconditional main-only direct-reload import on the supported vLLM v0.33.0 lane; a direct-reload plus sparse-HCCL MegaMoe path that silently leaves the kernel-visible expert list stale; a stale maybe_trans_nz monkeypatch; missing incomplete-weight-update bookkeeping; a broken reference-cache oracle test; and a round-count NIT. G2/C1 depends on whether v0.33.0 ships model_loader/reload/direct.py (W1/W2); if it does, that finding is invalid. NPU verification remains for NZ physical-format refill/copy, ACL-graph address retention, and the new direct E2E lane, and the 310P direct-mode scope needs product confirmation.",
+    "unfinished_work": [
+      {
+        "description": "Confirm against the vLLM v0.33.0 tag that vllm/model_executor/model_loader/reload/direct.py (and direct_reload_enabled) is absent. The frozen upstream checkout is the verified main commit c410543 only. If the module exists in v0.33.0, C1 is invalid; if it is absent, C1 is confirmed because the import at vllm_ascend/patch/worker/__init__.py:18 runs on that lane.",
+        "finding_ids": [
+          "C1"
+        ],
+        "source": "G2/W1"
+      },
+      {
+        "description": "After W1, check that any version guard covers every unconditional direct-reload import added by the PR on the worker path, not only vllm_ascend/patch/worker/__init__.py:18: vllm_ascend/model_loader/weight_reload.py:11-12 (G1) and vllm_ascend/ops/fused_moe/routed_experts.py:30 (G3) are also reached during worker initialization on the release lane.",
+        "finding_ids": [
+          "C1"
+        ],
+        "source": "G2/W2"
+      },
+      {
+        "description": "Check the supported release-lane vLLM checkout for vllm/model_executor/model_loader/reload/direct.py and vllm/model_executor/utils.py:retire_parameter, which routed_experts.py:30-31 now import at module scope. The frozen manifest only contains the main checkout c410543, so the release-lane source is not available here.",
+        "finding_ids": [],
+        "source": "G3/W1"
+      }
+    ],
+    "coverage_complete": false,
+    "requires_human": false,
+    "run_url": "https://local.invalid/vllm-project/vllm-ascend/actions/runs/22493"
+  },
+  "last_allocated_id": 8
+}

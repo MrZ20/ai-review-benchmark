@@ -1,0 +1,133 @@
+{
+  "session_run_id": "22405",
+  "status": "reviewing",
+  "base": "b64139a5ec48d36f22c63f5d14e774cc1fcdf644",
+  "head": "bec58f3b9fd8276538e6c0c5358f9b978e5e681a",
+  "round": 1,
+  "total": 1,
+  "coverage_complete": false,
+  "requires_human": false,
+  "findings": [
+    {
+      "path": "vllm_ascend/ascend_config.py",
+      "line": 956,
+      "severity": "MUST-FIX",
+      "rule": "general#logic-boundary",
+      "title": "Fused-MC2 fallback misses the A5 path where MegaMoe is configured but cannot run",
+      "body": "The new guard skips the fallback whenever is_mega_moe_supported() is true, but that flag only means the user selected mode 2/3 and cann_ops_transformer is installed (ascend_config.py:804-817). MegaMoe can still be unavailable at inference: use_cann_megamoe() additionally requires the CANN_MEGAMOE capability, expert parallelism, 1 < EP world size <= 64 and no LoRA (ascend_forward_context.py:102-112). On A5 with enable_fused_mc2=2 and EP world size > 64, use_cann_megamoe() is false, yet the A5 selector still returns FUSED_MC2 because enable_fused_mc2 == 1 and is_mega_moe_supported() (ascend_forward_context.py:378-394). forward_context.use_mega_moe is false (ascend_forward_context.py:184), so FusedMC2CommImpl.fused_experts takes the plain dispatch_ffn_combine branch (moe_comm_method.py:655-688) and passes self.swiglu_limit, which is taken from the communication object's moe_config (moe_comm_method.py:320). That object is shared by shape key (num_experts, num_local_experts) (moe_comm_method.py:53-65), so it holds the limit of whichever same-shaped layer populated it last, not the executing layer. A target or MTP model with differing per-layer limits therefore still gets the wrong clamp on this supported path, which is the failure the PR removes only for the A3 case.",
+      "suggestion": "Base the downgrade on the path that will actually run: include the runtime MegaMoe gates (CANN_MEGAMOE capability, expert parallelism, 1 < EP world size <= 64, no LoRA) instead of package presence, or read the executing layer's moe_config.swiglu_limit in FusedMC2CommImpl's plain dispatch_ffn_combine branch so per-layer limits work without disabling fused MC2. Add a unit test with parallel world size 128, enable_fused_mc2=2 and expert_swiglu_limit_list=[0, 4] that asserts enable_fused_mc2 becomes 0 (or that the layer limit reaches dispatch_ffn_combine).",
+      "source": "G3/C1",
+      "id": "F001",
+      "status": "open",
+      "head": "bec58f3b9fd8276538e6c0c5358f9b978e5e681a",
+      "created_round": 1,
+      "comment_id": 500,
+      "anchor_kind": "inline"
+    },
+    {
+      "path": "vllm_ascend/ascend_config.py",
+      "line": 1212,
+      "severity": "SHOULD-FIX",
+      "rule": "general#logic-boundary",
+      "title": "Per-layer-limit detection ignores supported models that use swiglu_limits",
+      "body": "_has_per_layer_swiglu_limit only inspects hf_text_config.expert_swiglu_limit_list. Supported routed-MoE models carry per-layer limits in hf_text_config.swiglu_limits: upstream Exaone routed layers pass the selected swiglu_limit to FusedMoEFactory (vllm/model_executor/models/exaone_moe.py:129-139,329-333), and the Ascend Step5 model and step3p5 patch select the swiglustep activation from swiglu_limits without passing the limit to FusedMoEFactory (vllm_ascend/models/step5/model.py:785-807; vllm_ascend/patch/worker/patch_step3p5.py:166-180). On A3 with enable_fused_mc2=1 and MegaMoe unavailable, the local dispatch_ffn_combine path is still selected because this helper returns false, and that kernel applies one shared pre-SiLU clamp. Layers whose configured limit differs get the wrong/disabled clamp, and the swiglustep models lose the post-SiLU semantics. The new code comment claims any per-layer model takes the regular MoE path, so the detection is incomplete for the behavior the PR introduces.",
+      "suggestion": "Also treat a non-empty swiglu_limits (and any other per-layer limit list used by supported models) as per-layer limits, or, more robustly, fall back whenever the routed activation is SWIGLUSTEP because the local kernel cannot express the post-SiLU clamp. Add a config test for a swiglu_limits model alongside the expert_swiglu_limit_list cases.",
+      "source": "G1/H1",
+      "id": "F002",
+      "status": "open",
+      "head": "bec58f3b9fd8276538e6c0c5358f9b978e5e681a",
+      "created_round": 1,
+      "comment_id": 501,
+      "anchor_kind": "inline"
+    },
+    {
+      "path": "vllm_ascend/patch/platform/patch_fused_moe.py",
+      "line": 143,
+      "severity": "SHOULD-FIX",
+      "rule": "general#logic-boundary",
+      "title": "The 0.33.0 Ling rewrite treats a zero limit as configured",
+      "body": "The version-gated branch rewrites activation to swiglustep whenever swiglu_limit is not None. The model contract uses zero as the no-limit sentinel: upstream _get_layer_swiglu_limit maps None and 0 to None (vllm/model_executor/models/bailing_moe_v3.py:201-207), BailingMoeV3MLP treats a falsy limit as no limit (:448), and the same convention appears in vllm_ascend/ops/fused_moe/dataclass/moe_mlp.py:115, vllm_ascend/lora/quant_moe.py:133 and vllm_ascend/patch/worker/patch_step3p5.py:168. On the pinned main checkout zero is normalized before this call, so layer 0 of expert_swiglu_limit_list=[0, 4.0] stays silu and the new test cannot distinguish the behaviors. This branch exists for vLLM 0.33.0; if that release passes the raw zero entry to the factory, the layer is switched to swiglustep with limit 0.0, and AscendSwigluStepAndMul clamps the up half to [0, 0] and the silu gate to max 0 (vllm_ascend/ops/triton/activation/swiglustep.py:71-77), producing all-zero expert outputs. The 0.33.0 source is not in the frozen checkout, so reachability is tracked by G4/W1. Make the predicate match the documented contract and cover the boundary on both lanes.",
+      "suggestion": "Treat a falsy limit as unset (or require limit > 0), and add a version-independent test that forces the 0.33.0 branch with a raw 0.0 limit, so the zero boundary is exercised on the main lane too.",
+      "source": "G4/C1",
+      "id": "F003",
+      "status": "open",
+      "head": "bec58f3b9fd8276538e6c0c5358f9b978e5e681a",
+      "created_round": 1,
+      "comment_id": 502,
+      "anchor_kind": "inline"
+    },
+    {
+      "path": "vllm_ascend/lora/quant_moe.py",
+      "line": 244,
+      "severity": "SHOULD-FIX",
+      "rule": "general#contract-break",
+      "title": "MoE LoRA SWIGLUSTEP still clamps with the pre-SiLU limit",
+      "body": "The PR splits the pre-SiLU swiglu_limit from SWIGLUSTEP's post-SiLU swiglustep_limit and makes the main MoE path use the new field (vllm_ascend/ops/fused_moe/moe_mlp.py:104-107; dataclass/moe_mlp.py:56-57,85-86,116). The MoE-LoRA activation path still passes mlp_compute_input.swiglu_limit (line 244) and clamps SWIGLUSTEP with `swiglu_limit or 7.0` (lines 127-128). The two fields diverge whenever a caller sets them differently, for example the PR's own test input (swiglu_limit=5.0, swiglustep_limit=3.0) in tests/ut/ops/test_moe_mlp.py:606-615, or an explicit layer limit of 0.0, where the main path clamps at 0.0 and LoRA at 7.0. Positive layer limits and None currently coincide, so this is not blocking, but the consumer must move to the new field to keep the contract the PR defines.",
+      "suggestion": "Pass mlp_compute_input.swiglustep_limit into the LoRA activation path and use it directly for SWIGLUSTEP (drop the `or 7.0`, since build_mlp_compute_input already defaults the field to 7.0), so quantized-MoE LoRA and the base MoE MLP clamp identically.",
+      "source": "G1/C1",
+      "id": "F004",
+      "status": "open",
+      "head": "bec58f3b9fd8276538e6c0c5358f9b978e5e681a",
+      "created_round": 1,
+      "comment_id": 503,
+      "anchor_kind": "inline"
+    },
+    {
+      "path": "release_notes/fragments/22405.yaml",
+      "line": 7,
+      "severity": "SHOULD-FIX",
+      "rule": "L2-rn#user-language",
+      "title": "Release note does not name the enable_fused_mc2 behavior change",
+      "body": "The second sentence says only that local fused MC2 falls back to regular MoE and never names the user switch. The code silently changes a user-set value: ascend_config.py:956-958 sets enable_fused_mc2 from 1 to 0 when per-layer limits are detected and logs a warning. docs/source/user_guide/configuration/additional_config.md:69 documents `enable_fused_mc2` as the user-facing key (mode 1 is dispatch-FFN-combine), so a user who passed `--additional-config '{\"enable_fused_mc2\": 1}'` cannot tell from the note that fused MC2 is no longer used and why performance may change. The first sentence's \"Ling routed experts\" is also internal module wording; users run Ling models and see wrong outputs.",
+      "suggestion": "Name `additional_config.enable_fused_mc2=1`, state the old-to-new behavior and that no action is required, and describe the symptom in user terms (wrong or degraded Ling outputs) rather than \"routed experts\".",
+      "source": "G5/C1",
+      "id": "F005",
+      "status": "open",
+      "head": "bec58f3b9fd8276538e6c0c5358f9b978e5e681a",
+      "created_round": 1,
+      "comment_id": 504,
+      "anchor_kind": "inline"
+    }
+  ],
+  "round_history": [
+    {
+      "session": "22405",
+      "label": "R1",
+      "run_url": "https://local.invalid/vllm-project/vllm-ascend/actions/runs/22405",
+      "new": [
+        "F001",
+        "F002",
+        "F003",
+        "F004",
+        "F005"
+      ],
+      "resolved": [],
+      "waived": [],
+      "reopened": [],
+      "open": 5
+    }
+  ],
+  "last_review": {
+    "snapshot": {
+      "base": "b64139a5ec48d36f22c63f5d14e774cc1fcdf644",
+      "head": "bec58f3b9fd8276538e6c0c5358f9b978e5e681a",
+      "merge_base": "b64139a5ec48d36f22c63f5d14e774cc1fcdf644",
+      "head_tree": "190838eaac66aec648a403ef2a7ba31e81310e96",
+      "upstream": "ba15685ab7f4f5fbed8630bbb7441f8837e76fbe",
+      "knowledge_base_revision": "7484fbb36395f00932cdae12fa90ceb77de04abd",
+      "doc_rule_revision": "9b97d74bb8b35746de34f752973ea834478f532f"
+    },
+    "summary": "Five issues are reported. The new fused-MC2 fallback still misses the A5 mode-2 path where MegaMoe is configured but cannot run (EP world size > 64), and its per-layer detection ignores supported models that carry limits in swiglu_limits instead of expert_swiglu_limit_list. The vLLM 0.33.0 Ling rewrite treats a zero limit as configured, the MoE-LoRA SWIGLUSTEP path still reads the pre-SiLU limit, and the release note does not name the enable_fused_mc2 behavior change. Reachability of the 0.33.0 zero-limit case depends on the v0.33.0 model source, which is not in the frozen checkout; NPU end-to-end verification of the per-layer clamp remains open.",
+    "unfinished_work": [
+      {
+        "description": "Inspect the vLLM v0.33.0 tag's model_executor/models/bailing_moe_v3.py (not in the frozen checkout): determine (a) whether zero entries in expert_swiglu_limit_list are converted to None before FusedMoEFactory, and (b) whether activation and swiglu_limit are passed by keyword. This confirms or rejects C1 and the frame/kwargs assumptions of the new branch.",
+        "finding_ids": [],
+        "source": "G4/W1"
+      }
+    ],
+    "coverage_complete": false,
+    "requires_human": false,
+    "run_url": "https://local.invalid/vllm-project/vllm-ascend/actions/runs/22405"
+  },
+  "last_allocated_id": 5
+}

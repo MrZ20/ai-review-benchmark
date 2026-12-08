@@ -1,0 +1,84 @@
+{
+  "session_run_id": "22231",
+  "status": "waiting-human",
+  "base": "4ec1a32e19513cdd8ec033b77a7a7130104f8ca8",
+  "head": "cbec836ad8cbb8b2a58e23b131501d2905fe56ea",
+  "round": 1,
+  "total": 1,
+  "coverage_complete": false,
+  "requires_human": true,
+  "findings": [
+    {
+      "path": "release_notes/fragments/22231.yaml",
+      "line": null,
+      "severity": "SHOULD-FIX",
+      "rule": "L2-rn#fragment-required",
+      "title": "User-facing DP/MTP LM-head fix has no release-note fragment",
+      "body": "This PR fixes a user-visible crash or hang: on an idle data-parallel rank during MTP speculative decoding with finegrained_tp_config.lmhead_tensor_parallel_size > 1 in FULL graph mode, the draft LM head previously sampled fewer rows than the captured graph request bucket, so lmhead_tp_pad_rows raised an error or the LM-head TP collective desynchronized. No release_notes/fragments/22231.yaml is included. The affected switch is documented user configuration, so this is a bug fix a user could have hit and L2-rn#fragment-required applies. The only nearby exemption, L2-rn#cancelled-pr-fragment, would need evidence that the buggy pad never shipped in a release; the frozen history is shallow (merge base 4ec1a32 and head cbec836 only) and no archive entry covers this logic, so that exemption is not established.",
+      "suggestion": "Add release_notes/fragments/22231.yaml with a user-language bugfix entry naming the symptom and switch, e.g. 'Fixed an idle-rank crash during MTP speculative decoding with fine-grained LM-head tensor parallelism (finegrained_tp_config.lmhead_tensor_parallel_size > 1) in full-graph mode: the draft LM head now uses the same padded request count on every rank.' If maintainers can show the buggy pad was never in a released artifact, record that rationale instead.",
+      "source": "G1/C1",
+      "id": "F001",
+      "status": "open",
+      "head": "cbec836ad8cbb8b2a58e23b131501d2905fe56ea",
+      "created_round": 1,
+      "comment_id": 500,
+      "anchor_kind": "file"
+    },
+    {
+      "path": "vllm_ascend/_310p/worker/v2/model_runner.py",
+      "line": 409,
+      "severity": "SHOULD-FIX",
+      "rule": "L2-exec#310p-parity",
+      "title": "310P real batches miss the new graph request bound",
+      "body": "The main stack now stores graph_num_reqs from the DP-synced descriptor on AscendInputBatch, so real and idle-dummy ranks use the same FULL graph request-slot count for the draft LM-head pad. The 310P builder still constructs Ascend310PInputBatch without that field: real 310P batches keep graph_num_reqs=None, while the shared patched make_dummy path sets it for 310P idle dummy batches. In a 310P MTP deployment with LM-head TP enabled, an active rank then pads to max(dp_sync.num_reqs, 0) = dp_sync.num_reqs, while an idle rank pads to the larger captured graph bucket; when the bucket exceeds the synchronized real-request count, the two ranks enter the LM-head all_gather with different row counts, causing a hang or cross-rank mismatch. The same one-line plumbing as the main path fixes it. Whether 310P + MTP + fine-grained LM-head TP is supported end-to-end is still open (see unfinished W1); if it is unsupported, the divergence is latent, but the parity plumbing should still be added.",
+      "suggestion": "Pass graph_num_reqs=batch_desc.num_reqs in the _prepare_inputs_310p input_batch_kwargs, matching the main stack (None for PIECEWISE).",
+      "source": "G3/C1",
+      "id": "F002",
+      "status": "open",
+      "head": "cbec836ad8cbb8b2a58e23b131501d2905fe56ea",
+      "created_round": 1,
+      "comment_id": 501,
+      "anchor_kind": "inline"
+    }
+  ],
+  "round_history": [
+    {
+      "session": "22231",
+      "label": "R1",
+      "run_url": "https://local.invalid/vllm-project/vllm-ascend/actions/runs/22231",
+      "new": [
+        "F001",
+        "F002"
+      ],
+      "resolved": [],
+      "waived": [],
+      "reopened": [],
+      "open": 2
+    }
+  ],
+  "last_review": {
+    "snapshot": {
+      "base": "4ec1a32e19513cdd8ec033b77a7a7130104f8ca8",
+      "head": "cbec836ad8cbb8b2a58e23b131501d2905fe56ea",
+      "merge_base": "4ec1a32e19513cdd8ec033b77a7a7130104f8ca8",
+      "head_tree": "044b6e8050a2c000af281e548f6464b3e564d25b",
+      "upstream": "ba15685ab7f4f5fbed8630bbb7441f8837e76fbe",
+      "knowledge_base_revision": "7484fbb36395f00932cdae12fa90ceb77de04abd",
+      "doc_rule_revision": "9b97d74bb8b35746de34f752973ea834478f532f"
+    },
+    "summary": "Two SHOULD-FIX findings remain. The core fix was checked across FULL, eager, PIECEWISE, PCP, dummy and nested-context paths and no DP inconsistency was found: the new max(dp_sync.num_reqs, graph_num_reqs) bound is DP-identical on the main stack, and the added unit tests drive the production pad and propose paths. (1) The user-visible bug fix ships no release_notes/fragments/22231.yaml; the documented finegrained_tp_config.lmhead_tensor_parallel_size switch makes the failure user-reachable, and the frozen shallow history cannot establish that the buggy pad never shipped, so L2-rn#cancelled-pr-fragment is not proven. (2) The main-stack graph_num_reqs plumbing is missing from the 310P real input-batch constructor, while the 310P dummy path does set it, creating a potential active-vs-idle LM-head collective row mismatch. Maintainer decision needed on the 310P scope (W1): if fine-grained LM-head TP + MTP is supported on 310P, this is a hang-class DP mismatch and the one-line parity plumbing is required; if the combination is unsupported end-to-end, the divergence is latent but the same plumbing still keeps the self-contained stack aligned. Runtime/E2E verification is still missing: no accepted test executes a real multi-rank DP/MTP/lmhead-TP FULL step with an idle rank (the unit tests use mocked batches), so the collective shape match on NPU remains unconfirmed; the 310P path likewise needs runtime confirmation.",
+    "unfinished_work": [
+      {
+        "description": "Resolve the 310P support question behind C1: the feature guide says fine-grained TP has no config-enforced hardware restriction, and no validation rejects lmhead TP on 310P, but the 310P sample override does not apply the LM-head row pad and no SIT/UT config enables lmhead TP on 310P. If the combination is supported, C1 is a hang-class DP mismatch; if it is unsupported end-to-end, C1 reduces to parity plumbing that should still be added with the 310P input-batch constructor.",
+        "finding_ids": [
+          "C1"
+        ],
+        "source": "G3/W1"
+      }
+    ],
+    "coverage_complete": false,
+    "requires_human": true,
+    "run_url": "https://local.invalid/vllm-project/vllm-ascend/actions/runs/22231"
+  },
+  "last_allocated_id": 2
+}

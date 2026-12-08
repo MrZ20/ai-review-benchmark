@@ -1,0 +1,36 @@
+{
+  "summary": "Publishes one MUST-FIX routing defect and one SHOULD-FIX release-note wording issue. The new weight-only MXFP4 branch keys off the already-parsed input_quant, which drops an explicit activation recipe when the global format is mxfp4-pack-quantized; a supported checkpoint that declares 4-bit dynamic MXFP4 activations is therefore silently loaded with dynamic MXFP8 activations (W4A8_MXFP) instead of W4A4_MXFP4. The new tests do not cover that shape because test_native_mxfp4_from_checkpoint_config hardcodes input_activations=None. The release note correctly states the A5 scope and MXFP8 effect but describes the internal quantization-format rejection rather than the user-visible startup failure and names no affected model. Runtime gaps: no frozen native Kimi-K3 checkpoint artifact confirms its architecture, format layout or parameter names, and no A5 load/inference was run, so whether a released checkpoint uses the exact global mxfp4-pack-quantized plus 4-bit activation shape remains unverified; the shape is supported by the pinned upstream tests.",
+  "requires_human": false,
+  "unfinished_work": [],
+  "findings": [
+    {
+      "path": "vllm_ascend/quantization/configs/compressed_tensors_config.py",
+      "line": 346,
+      "severity": "MUST-FIX",
+      "rule": "general#silent-corruption",
+      "title": "Explicit MXFP4 activation recipes are silently routed to W4A8",
+      "body": "For a global format of `mxfp4-pack-quantized`, `_quantization_scheme_map_from_config` discards a declared `input_activations` entry because `is_activation_quantization_format()` does not include that format (lines 129-138); the pinned upstream config preserves any declared activation recipe. `_detect_quant_type` therefore sees `input_quant is None`, and the new helper at line 408 classifies the checkpoint as weight-only, returning `W4A8_MXFP` here before the existing `W4A4_MXFP4` branch at line 375 can run. A supported checkpoint with 4-bit dynamic MXFP4 activations (the shape built in upstream `tests/quantization/test_compressed_tensors.py::test_mxfp4_moe_with_mxfp4_inputs_keeps_w4a4_method`) is thus loaded with dynamic MXFP8 activation quantization instead of the declared MXFP4 recipe. Before this PR the same shape raised NotImplementedError, so the change turns a visible rejection into a successful load under a different quantization scheme.",
+      "suggestion": "Do not decide 'weight-only' from the lossy parsed `input_quant`. Either preserve explicit `input_activations` for `mxfp4-pack-quantized` in `_quantization_scheme_map_from_config` (align with upstream's `if act_quant_format or input_activations:`, keeping the existing float-weight guard), or gate `_is_only_weight_mxfp4_packed` on the raw checkpoint config containing no `input_activations` for the matched target. Add a regression test that runs `from_config` on a global `mxfp4-pack-quantized` config with 4-bit dynamic `input_activations` and asserts `W4A4_MXFP4`; the new checkpoint test hardcodes `input_activations=None` and cannot distinguish the two shapes.",
+      "replacement": null,
+      "source": "G2/H1"
+    },
+    {
+      "path": "release_notes/fragments/22426.yaml",
+      "line": 7,
+      "severity": "SHOULD-FIX",
+      "rule": "L2-rn#bugfix-symptom",
+      "title": "Release note describes the internal rejection, not the user-visible failure",
+      "body": "The entry says the fix is for a 'quantization-format rejection' and mentions the 'existing W4A8 MXFP backend', which is internal dispatch narration. A user actually saw model construction fail with NotImplementedError('No compressed-tensors compatible quantization type was found.') from `_detect_quant_type`; the note should state that startup/load failure and when it occurs. The code comment names the affected checkpoints as native Kimi-K3, but the fragment names no model, so users cannot match the fix to their deployment. The A5 scope and the dynamic-MXFP8-activation claim are accurate, so only the wording needs changing (`L2-rn#user-language` applies too).",
+      "suggestion": "Rewrite the entry from the user's side: name the startup/load failure, keep the trigger (native packed MXFP4 checkpoint with no activation quantization) and the A5 scope, and give an affected model example (Kimi-K3). Drop the internal W4A8 MXFP backend name and state dynamic MXFP8 activation quantization as the user-relevant effect.",
+      "replacement": {
+        "start_line": 4,
+        "code": "    text: >-\n      Fixed a startup failure when loading native packed MXFP4 checkpoints\n      that specify no activation quantization (for example, Kimi-K3) on A5.\n      These checkpoints now run with dynamic MXFP8 activation quantization."
+      },
+      "source": "G3/C1",
+      "preview": "-    text: >-\n-      Fixed quantization-format rejection for native packed MXFP4 checkpoints\n-      without an activation recipe on A5. These checkpoints now use dynamic\n-      MXFP8 activations through the existing W4A8 MXFP backend.\n+    text: >-\n+      Fixed a startup failure when loading native packed MXFP4 checkpoints\n+      that specify no activation quantization (for example, Kimi-K3) on A5.\n+      These checkpoints now run with dynamic MXFP8 activation quantization."
+    }
+  ],
+  "updates": [],
+  "responses": [],
+  "coverage_complete": true
+}

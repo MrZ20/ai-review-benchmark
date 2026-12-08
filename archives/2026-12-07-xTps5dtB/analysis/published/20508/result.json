@@ -1,0 +1,73 @@
+{
+  "summary": "Publishes five nonblocking SHOULD-FIX findings: three test-validity gaps in the new replay/async-plan tests and two release-note wording issues. The stream wait/record, plan-key/replay-key isolation, ratio slicing and plan-consumption logic were checked against their consumers and no runtime defect was established. Still unverified on hardware: whether mixed_quant_sparse_flash_mla_metadata accepts the new per-row ori/cmp plans for ratios 0/1/2, whether the real checkpoint's compress_ratios always contain the ratio qsmla requests, and whether the async producer stream yields the claimed performance gain; NPU/E2E validation on the frozen head b69ebe5 remains open.",
+  "requires_human": false,
+  "unfinished_work": [],
+  "findings": [
+    {
+      "path": "tests/ut/models/test_deepseek_v41_decoder_replay_state.py",
+      "line": 147,
+      "severity": "SHOULD-FIX",
+      "rule": "general#test-validity",
+      "title": "First-consumption wait is not asserted through the production path",
+      "body": "The new test claims to cover production and first consumption of the replay metadata, but it drives consumption itself with state.wait_for_metadata() (lines 147-149) and never enters state.forward_context(). The actual first-consumption site is DecoderReplayState.forward_context (vllm_ascend/models/deepseek_v41/decoder_replay_state.py:486), where the wait must happen before set_forward_context(self.metadata, ...) at line 510 and before the row/padding consumers run. The other test that enters forward_context leaves metadata_ready unset, so deleting the wait at line 486 or moving it after set_forward_context would keep every test green while consumers could read replay plans whose producer tasks are still queued. Counterevidence checked: the test does verify main->producer ordering, producer-stream execution, the failure fence and one-shot event clearing, so only this integration point is uncovered.",
+      "suggestion": "Route the consumption assertion through the production path: set metadata_ready to a sentinel event, monkeypatch set_forward_context to record whether wait_event already happened, enter `with state.forward_context():`, and assert main.wait_event was called with the sentinel before set_forward_context runs and that metadata_ready is None afterwards. A variant that skips forward_context should assert the event is still pending until finish_execution/wait consumes it.",
+      "replacement": null,
+      "source": "G2/C1"
+    },
+    {
+      "path": "tests/ut/models/test_engram_v2_model_state.py",
+      "line": 293,
+      "severity": "SHOULD-FIX",
+      "rule": "general#test-validity",
+      "title": "Engram fixture stub leaves the new replay wait and stream wiring untested",
+      "body": "The only change to this file is `state.decoder_replay_state = None` in make_state, while the PR's engram-side additions are the replay-event wait in EngramModelState.finish_execution (vllm_ascend/models/deepseek_v41/engram/model_state.py:130-131) and passing metadata_producer_stream into DecoderReplayState.prepare (engram/model_state.py:248-250). With the field stubbed to None, finish_execution short-circuits the new guard and no test calls prepare_attn, so deleting either new source line would not fail any test. The other engram fixtures also stub the field to None, so the new contract has no coverage at all.",
+      "suggestion": "Keep the None default in make_state but add a dedicated test installing a Mock decoder_replay_state: assert finish_execution(failed=False/True) calls wait_for_metadata() before retire_engram_lookups and still calls super().finish_execution when the wait raises; and assert prepare_attn passes metadata_producer_stream equal to state.device_metadata.executor.stream into DecoderReplayState.prepare (with AscendModelState.prepare_attn patched), so the stream pass-through cannot regress to None unnoticed.",
+      "replacement": null,
+      "source": "G2/C2"
+    },
+    {
+      "path": "tests/ut/models/test_a5_async_plans.py",
+      "line": 14,
+      "severity": "SHOULD-FIX",
+      "rule": "general#test-validity",
+      "title": "Async-plan consumer test fabricates the plan dict and discards the wait stage",
+      "body": "test_attention_only_consumes_correct_builder_plan hand-builds plans = {0: ..., 2: ..., 1: ...} and a SimpleNamespace metadata instead of building SWA metadata through AscendDSAV41SWAMetadataBuilder, then replaces wait_for_device_metadata with a lambda that drops the stage and only asserts the group id. If the builder never prepared the ratio qsmla asks for (the exact case guarded by the new RuntimeError at mixed_quant_attention.py:268-269, e.g. a wrong smla_plan_ratios slice), the test still passes because the test supplied the dict. If the consumer waited on the wrong DeviceMetadataStage, it also still passes, although DeviceMetadataExecutor builds its frontier from (stage, group_id) and the producer published ATTENTION. Builder-side plan keys and production stage are correct, so this is a coverage/linkage gap rather than a live defect.",
+      "suggestion": "Capture (stage, group) in the patched wait and require stage is DeviceMetadataStage.ATTENTION with group == id(plans[ratio]). Add one integrated case that builds metadata with the real AscendDSAV41SWAMetadataBuilder using smla_plan_ratios=(1,) or the default fallback, then calls qsmla with only the attention op patched, so a producer/consumer ratio mismatch or wrong wait frontier fails the test.",
+      "replacement": null,
+      "source": "G3/C1"
+    },
+    {
+      "path": "release_notes/fragments/20508.yaml",
+      "line": 6,
+      "severity": "SHOULD-FIX",
+      "rule": "L2-rn#bugfix-symptom",
+      "title": "Bugfix entry describes internal machinery instead of the user-visible symptom",
+      "body": "The bugfix text reads as implementation notes ('A5 mixed-quant MLA plans', 'actual KV visibility', 'bounded replay planners that share scratch storage') and names neither the symptom nor when it occurs. A user-visible symptom exists: the commit states that planning from cache capacity or an unclipped compressed length produced an incorrect plan, and in the frozen base the plan is built from an uninitialized length-row buffer, so A5 attention results can be wrong. The existing 21952 fragment already phrases this failure class for users, showing the symptom and conditions are describable. The model/hardware fields identify the scope but do not tell a user what was broken.",
+      "suggestion": "Rewrite as a user sentence naming the wrong output, the affected model/hardware and the trigger (prefix-cache hit with SWA bounded replay), keeping the internal cause to one short recognition clause. Confirm the exact observed symptom with the author or an A5 run before finalizing.",
+      "replacement": {
+        "start_line": 4,
+        "code": "    text: >-\n      Fixed incorrect or off-topic answers for DeepSeek V4.1 on A5 after a\n      prefix-cache hit when SWA bounded replay is enabled: A5 MLA plans could be\n      built from a KV range that did not match the rows visible to the request."
+      },
+      "source": "G5/C1",
+      "preview": "-    text: >-\n-      Build A5 mixed-quant MLA plans asynchronously from actual KV visibility\n-      and serialize bounded replay planners that share scratch storage.\n+    text: >-\n+      Fixed incorrect or off-topic answers for DeepSeek V4.1 on A5 after a\n+      prefix-cache hit when SWA bounded replay is enabled: A5 MLA plans could be\n+      built from a KV range that did not match the rows visible to the request."
+    },
+    {
+      "path": "release_notes/fragments/20508.yaml",
+      "line": 14,
+      "severity": "SHOULD-FIX",
+      "rule": "L2-rn#perf-scenario",
+      "title": "Performance entry lists implementation steps without a scenario or effect",
+      "body": "The performance text only lists what the code now does: overlap metadata preparation, share masks/plans across cache groups, build A5 plans for replay ratios. It names no workload (the overlap runs on the compact prefix-cache replay path), no hardware (the producer stream exists only when the A5 packed cache is used), and no effect. No number is invented, but no isolated measurement is available either: the PR body is empty and the commit states that performance acceptance remains open and reports throughput for a combined-source image that is explicitly not attributable to this PR. The entry also omits the `hardware: [A5]` metadata that would identify the A5-gated path.",
+      "suggestion": "State the scenario (DeepSeek V4.1 long-context prefill on A5 with the packed KV cache and SWA bounded replay) and the qualitative effect (compact replay metadata and A5 plan work move off the critical path and are reused across cache groups when KV visibility matches, removing repeated per-step planning). State that no configuration change is required, do not add an unmeasured benchmark number, and add `hardware: [A5]`.",
+      "replacement": {
+        "start_line": 10,
+        "code": "    text: >-\n      Improved DeepSeek V4.1 long-context prefill performance on A5 with the\n      packed KV cache and SWA bounded replay: compact replay metadata is now\n      prepared on a separate stream and overlapped with model execution, and\n      replay masks and A5 MLA plans are reused across cache groups when their KV\n      visibility matches, removing repeated per-step planning work. No\n      configuration change is required.\n    model: deepseek-v4.1\n    hardware: [A5]"
+      },
+      "source": "G5/C2",
+      "preview": "-    text: >-\n-      Overlap compact V4.1 bounded replay metadata preparation with model\n-      execution, share compatible replay masks and plans across cache groups,\n-      and build A5 plans for the compression ratios used by replay layers.\n-    model: deepseek-v4.1\n+    text: >-\n+      Improved DeepSeek V4.1 long-context prefill performance on A5 with the\n+      packed KV cache and SWA bounded replay: compact replay metadata is now\n+      prepared on a separate stream and overlapped with model execution, and\n+      replay masks and A5 MLA plans are reused across cache groups when their KV\n+      visibility matches, removing repeated per-step planning work. No\n+      configuration change is required.\n+    model: deepseek-v4.1\n+    hardware: [A5]"
+    }
+  ],
+  "updates": [],
+  "responses": [],
+  "coverage_complete": true
+}

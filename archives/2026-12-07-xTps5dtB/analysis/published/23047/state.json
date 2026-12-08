@@ -1,0 +1,59 @@
+{
+  "session_run_id": "23047",
+  "status": "passed",
+  "base": "932adce74eef76376f9a88cb80c29c6773c422d9",
+  "head": "22eb59993f67b8dd812c26c9c84a115216d3b279",
+  "round": 1,
+  "total": 1,
+  "coverage_complete": true,
+  "requires_human": false,
+  "findings": [
+    {
+      "path": "vllm_ascend/worker/worker.py",
+      "line": null,
+      "severity": "SHOULD-FIX",
+      "rule": "general",
+      "title": "Removing the reset_weights override drops the weight_nz_mode reset advisory",
+      "body": "The deleted NPUWorker.reset_weights override did more than delegate: when get_ascend_config().weight_nz_mode was truthy (the default is 1, vllm_ascend/ascend_config.py:750), it logged that weight-transfer update is unavailable and that reset weights can only be restored via reload_weights before zeroing the model. The inherited GPUWorker.reset_weights (pinned vllm/v1/worker/gpu_worker.py:409-410) only calls zero_weights(self.model_runner.get_model()), so a weight-checker reset (POST /weight_checker action=reset, vllm/entrypoints/rl/online/api_router.py:236-243) under the default NZ mode now zeroes weights without that warning. The zeroed bytes and the weight-transfer guard in _check_nz_disabled (vllm_ascend/worker/worker.py:469-476) are unchanged, so this is a diagnostics regression rather than corruption; however, the advisory was the only signal that the reset cannot be recovered by weight transfer, and the deleted test was the only coverage for it. tests/ut/worker/test_worker_inheritance.py:74-85 now asserts NPUWorker.reset_weights is GPUWorker.reset_weights, which would block restoring a thin advisory override. If dropping the advisory is intentional, it should be recorded as an intentional user-visible logging change rather than treated as a no-op deduplication.",
+      "suggestion": "Preserve the advisory with a thin override that reads get_ascend_config().weight_nz_mode, logs the same message, then delegates to super().reset_weights(). If class identity is deliberate, relax the reset_weights assertion in test_model_accessors_are_inherited to assert behavior instead of identity, and document the intentional logging change.",
+      "source": "G1/C1",
+      "id": "F001",
+      "status": "open",
+      "head": "22eb59993f67b8dd812c26c9c84a115216d3b279",
+      "created_round": 1,
+      "comment_id": 500,
+      "anchor_kind": "file"
+    }
+  ],
+  "round_history": [
+    {
+      "session": "23047",
+      "label": "R1",
+      "run_url": "https://local.invalid/vllm-project/vllm-ascend/actions/runs/23047",
+      "new": [
+        "F001"
+      ],
+      "resolved": [],
+      "waived": [],
+      "reopened": [],
+      "open": 1
+    }
+  ],
+  "last_review": {
+    "snapshot": {
+      "base": "932adce74eef76376f9a88cb80c29c6773c422d9",
+      "head": "22eb59993f67b8dd812c26c9c84a115216d3b279",
+      "merge_base": "932adce74eef76376f9a88cb80c29c6773c422d9",
+      "head_tree": "439f7afd9c7eee435be0e9e38b97e1db544b0802",
+      "upstream": "c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15",
+      "knowledge_base_revision": "7484fbb36395f00932cdae12fa90ceb77de04abd",
+      "doc_rule_revision": "9b97d74bb8b35746de34f752973ea834478f532f"
+    },
+    "summary": "Published one diagnostics finding (G1/C1): deleting the NPUWorker.reset_weights override also deletes the Ascend-specific weight_nz_mode advisory that fired before zero_weights(). Under the default weight_nz_mode=1, and via the dev-only /weight_checker reset action, users are no longer told that reset weights can only be restored by reloading the checkpoint. The zeroing behavior itself is unchanged and weight-transfer starts are still guarded by _check_nz_disabled, so this is graded SHOULD-FIX as a meaningful nonblocking observability regression, not a data-path defect. All other removed overrides (model access, multimodal/encoder cache reset, checksums, LoRA, supported tasks, draft tokens) were confirmed to match the pinned upstream delegations, and the .model fallback was dead for every runner NPUWorker can host. The new inheritance/draft-model tests and the remaining weight-checker tests were verified to bind real upstream code and to have teeth; no test-validity candidate survived. Runtime gaps: the added/modified unit tests were reviewed statically only and were not executed; cpu-ut also runs the v0.34.0 release-tag lane whose sources are outside the frozen tree, so get_draft_model/DraftModelSpeculator availability there is not independently verified; and no e2e lane exercises the weight_nz_mode=1 reset/checksum path. No rechecks, pending developer replies or unfinished reviewer work items exist in this round.",
+    "unfinished_work": [],
+    "coverage_complete": true,
+    "requires_human": false,
+    "run_url": "https://local.invalid/vllm-project/vllm-ascend/actions/runs/23047"
+  },
+  "last_allocated_id": 1
+}

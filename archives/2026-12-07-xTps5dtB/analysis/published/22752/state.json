@@ -1,0 +1,76 @@
+{
+  "session_run_id": "22752",
+  "status": "passed",
+  "base": "2dad709bfa86ea7f4a3ddb050ee83adc7c2442a4",
+  "head": "c64ace678d12d5a48671d929c76f723f8158876c",
+  "round": 1,
+  "total": 1,
+  "coverage_complete": true,
+  "requires_human": false,
+  "findings": [
+    {
+      "path": "vllm_ascend/worker/v2/spec_decode/target_dependent_ar/speculator.py",
+      "line": 174,
+      "severity": "SHOULD-FIX",
+      "rule": "L2-rn#fragment-required",
+      "title": "Add the missing release-note fragment for this user-visible bug fix",
+      "body": "This PR changes only speculator.py and adds no release_notes/fragments/22752.yaml, yet its commit message describes restoring HTTP 200 for a first-prefill stall observed with EAGLE3, four pipeline stages and expert parallelism, which is a user-visible hang. The L2-rn#cancelled-pr-fragment exemption is not established by the frozen evidence: the failure is reported for vLLM 0.33.0 and that support is unreleased, but the frozen sources do not show whether vLLM 0.32.0 already returned the target config directly from attn_vllm_config. Similar dependency-driven fixes in this cycle carry fragments (for example release_notes/fragments/22530.yaml), so add one here unless a maintainer confirms the bug never reached a released artifact.",
+      "suggestion": "Add release_notes/fragments/22752.yaml following release_notes/TEMPLATE.yaml with a bugfix entry describing the user-visible symptom (first prefill stalling with EAGLE3 draft models when pipeline parallelism and expert parallelism are enabled) and stating that no configuration change is required.",
+      "source": "G1/C1",
+      "id": "F001",
+      "status": "open",
+      "head": "c64ace678d12d5a48671d929c76f723f8158876c",
+      "created_round": 1,
+      "comment_id": 500,
+      "anchor_kind": "inline"
+    },
+    {
+      "path": "vllm_ascend/worker/v2/spec_decode/target_dependent_ar/speculator.py",
+      "line": 175,
+      "severity": "SHOULD-FIX",
+      "rule": "L2-speculative-decoding#regression-assertion",
+      "title": "Cover attn_vllm_config isolation with a regression test",
+      "body": "The head diff adds no test, and the PR checklist leaves the regression-test item unchecked. tests/ut/worker/v2/test_speculator.py:128-151 only covers the load_draft_model config swap, and no unit test reads attn_vllm_config (grep over tests/ut finds no reference), so the vLLM 0.33.0 branch where super().attn_vllm_config returns the speculator's own target config is never exercised. A test that reads the property and asserts the target's pipeline_parallel_size and enable_expert_parallel are unchanged would fail on the pre-PR code and would guard this fix against a future upstream behavior change.",
+      "suggestion": "Add a unit test in tests/ut/worker/v2/test_speculator.py that patches the parent attn_vllm_config to return the speculator's target config (simulating vLLM 0.33.0), reads speculator.attn_vllm_config, and asserts the returned config carries draft_vllm_config.parallel_config while speculator.vllm_config.parallel_config still has the target's pipeline_parallel_size and enable_expert_parallel values.",
+      "source": "G1/C2",
+      "id": "F002",
+      "status": "open",
+      "head": "c64ace678d12d5a48671d929c76f723f8158876c",
+      "created_round": 1,
+      "comment_id": 501,
+      "anchor_kind": "inline"
+    }
+  ],
+  "round_history": [
+    {
+      "session": "22752",
+      "label": "R1",
+      "run_url": "https://local.invalid/vllm-project/vllm-ascend/actions/runs/22752",
+      "new": [
+        "F001",
+        "F002"
+      ],
+      "resolved": [],
+      "waived": [],
+      "reopened": [],
+      "open": 2
+    }
+  ],
+  "last_review": {
+    "snapshot": {
+      "base": "2dad709bfa86ea7f4a3ddb050ee83adc7c2442a4",
+      "head": "c64ace678d12d5a48671d929c76f723f8158876c",
+      "merge_base": "2dad709bfa86ea7f4a3ddb050ee83adc7c2442a4",
+      "head_tree": "495f4e46e59ae7ba326a768bd7f74e4bed988711",
+      "upstream": "c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15",
+      "knowledge_base_revision": "7484fbb36395f00932cdae12fa90ceb77de04abd",
+      "doc_rule_revision": "9b97d74bb8b35746de34f752973ea834478f532f"
+    },
+    "summary": "The config-isolation fix itself is sound: both attention consumers see the draft parallel topology, the target's own parallel_config is no longer written, and the 310P subclass inherits the corrected behavior. Two SHOULD-FIX process gaps remain: the bug fix ships no release-note fragment (C1) and adds no regression test for the target-config preservation (C2). The fragment's applicability has one unresolved fact: the corruption is reported against vLLM 0.33.0, whose support is itself unreleased, but the frozen evidence does not show whether vLLM 0.32.0 already returned the target config directly, so the never-released exemption cannot be confirmed and the project's current-cycle convention is to add the fragment. Runtime confirmation that the EAGLE3/four-stage/expert-parallel first-prefill stall is gone still requires an A3 NPU run; the frozen evidence contains only the manual test claim from commit 71ffe0c92. No previous findings, rechecks or pending comments exist in this initial round.",
+    "unfinished_work": [],
+    "coverage_complete": true,
+    "requires_human": false,
+    "run_url": "https://local.invalid/vllm-project/vllm-ascend/actions/runs/22752"
+  },
+  "last_allocated_id": 2
+}

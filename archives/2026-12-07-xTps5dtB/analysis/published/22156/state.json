@@ -1,0 +1,110 @@
+{
+  "session_run_id": "22156",
+  "status": "reviewing",
+  "base": "8cd3c3762d8a10cd9bd814110c5a3b69999b6269",
+  "head": "cb66e726a96c94763a19463326b5cb327e80dea6",
+  "round": 1,
+  "total": 1,
+  "coverage_complete": true,
+  "requires_human": false,
+  "findings": [
+    {
+      "path": "vllm_ascend/worker/v2/spec_decode/dspark/speculator.py",
+      "line": 402,
+      "severity": "MUST-FIX",
+      "rule": "general#runtime-crash",
+      "title": "FULL-graph DSpark with the CANN FlashAttn backend crashes on None metadata fields",
+      "body": "The GQA branch now assumes seq_lens_list and seq_lens_cpu are populated. On the supported A5 device-length CANN FlashAttn draft path, AscendFlashAttentionMetadataBuilder.build (vllm_ascend/attention/fa_v1.py:28-52) never sets those fields, so they remain None from AscendMetadata (vllm_ascend/attention/attention_v1.py:192-193); the backend still subclasses AscendAttentionBackend, so set_attn classifies it as GQA and no Ascend backend sets supports_draft_decode_metadata_update, meaning a FULL propose rebuilds metadata through this override. Line 402 evaluates None[:num_reqs_padded] and raises TypeError. Before this PR only actual_seq_lengths_q was assigned, so the crash is newly introduced. The selector admits DSpark without requiring enforce_eager (vllm_ascend/platform.py:1777-1782), and the docs document GLM targets with Qwen3DSparkModel GQA drafts on this backend. Guard the slices with getattr/None checks for the FA metadata, or populate seq_lens_list/seq_lens_cpu in AscendFlashAttentionMetadataBuilder.build; add a FULL-graph DSpark test that runs an AscendFlashAttentionMetadata instance through _build_attn_metadata.",
+      "suggestion": "Only slice the GQA list fields when they are present (or fill them in the FA builder), and add a FULL-graph DSpark test covering AscendFlashAttentionMetadata.",
+      "source": "G4/H1",
+      "id": "F001",
+      "status": "open",
+      "head": "cb66e726a96c94763a19463326b5cb327e80dea6",
+      "created_round": 1,
+      "comment_id": 500,
+      "anchor_kind": "inline"
+    },
+    {
+      "path": "release_notes/fragments/22156.yaml",
+      "line": null,
+      "severity": "SHOULD-FIX",
+      "rule": "L2-rn#fragment-required",
+      "title": "Missing release-note fragment for a user-visible speculative-decoding bug fix",
+      "body": "This bugfix PR changes FULL-graph DSpark/DFlash decoding behavior but adds no release_notes/fragments/22156.yaml, and the changed-file list contains no fragment. The L2-rn#cancelled-pr-fragment exemption is not established: DSpark draft FlashAttention support on A5 is already archived in release_notes/archive/v0.32.0rc1/19537.yaml (only DFlash2's FULL-graph feature fragment 19512 is still unarchived), so users of the DSpark FULL-graph path could have hit the mismatch. The frozen shallow history cannot confirm whether the exact pre-PR code shipped, but the rule's 'when in doubt, write one' guidance applies. Add a bugfix fragment that states the symptom and trigger (padded-request FULL-graph DSpark/DFlash decoding) in user-facing terms; if the misalignment only exists on unreleased main, say so so the release manager can drop it.",
+      "suggestion": "Add release_notes/fragments/22156.yaml with a bugfix entry describing the user-visible symptom and the FULL-graph padded-batch condition, or explicitly note that the affected path is unreleased.",
+      "source": "G1/C1",
+      "id": "F002",
+      "status": "open",
+      "head": "cb66e726a96c94763a19463326b5cb327e80dea6",
+      "created_round": 1,
+      "comment_id": 501,
+      "anchor_kind": "file"
+    },
+    {
+      "path": "tests/ut/spec_decode/test_draft_metadata_alignment.py",
+      "line": 47,
+      "severity": "SHOULD-FIX",
+      "rule": "general#test-validity",
+      "title": "MLA alignment test fabricates a row the draft MLA builder never emits",
+      "body": "The dspark_mla parametrizations pass extra_row=True, adding a fifth row in _metadata. But AscendMLAMetadataBuilder.build_decode_metadata sizes seq_lens/seq_lens_list/block_table to num_reqs_padded and only adds rows when graph_pad_size > num_reqs; the draft build path never supplies graph_pad_size and the default is -1 (vllm_ascend/attention/utils.py:363), so the MLA slices at dspark/speculator.py:404-405 are runtime no-ops. The assertions at lines 66-78 therefore only fail because the test itself injected the row, and the case does not cover the claimed MLA mismatch. The same fabricated five-row fixture is reused for architecture='MLA' in test_dspark_graph_contract.py:94-101 and asserted at :134-137. Ground the MLA fixture in real builder output (exactly num_reqs_padded rows and assert they are unchanged), or drive graph_pad_size > num_reqs through the real builder and assert the trim there; adjust the DSpark graph-contract MLA expectation accordingly.",
+      "suggestion": "Build the MLA fixture from the real builder contract (num_reqs_padded rows, no synthetic tail) or exercise graph_pad_size > num_reqs through the real builder; adjust test_dspark_graph_contract.py's MLA case in the same way.",
+      "source": "G3/C1",
+      "id": "F003",
+      "status": "open",
+      "head": "cb66e726a96c94763a19463326b5cb327e80dea6",
+      "created_round": 1,
+      "comment_id": 502,
+      "anchor_kind": "inline"
+    },
+    {
+      "path": "tests/ut/worker/test_dcp_speculator_metadata_v2.py",
+      "line": 416,
+      "severity": "SHOULD-FIX",
+      "rule": "general#test-validity",
+      "title": "DCP FULL-graph alignment assertions pass without the production trim",
+      "body": "The added FULL block runs against RecordingBuilder, whose build copies the already-padded common views (block_table_tensor, seq_lens_cpu, query_start_loc_cpu), so the fake metadata has exactly num_reqs_padded rows before _update_draft_attn_metadata. With num_reqs=2, padded=4, width=3 and num_tokens=12, the real AscendAttentionMetadataBuilder appends a synthetic FIA row because num_input_tokens (12) exceeds query_start_loc_cpu[-1] (6) and pads to five rows (vllm_ascend/attention/attention_v1.py:383-432) - exactly what dspark/speculator.py:400-409 trims. Removing the new slices leaves the assertions at :419-423 true, so the block does not assert the alignment it claims. It also asserts the CPU-bound lengths for GQA seq_lens, whereas the real builder selects the device seq_lens through _select_seq_lens for this lane. Make the fake append the synthetic row (value 1, zero block row) as the real builder does and assert the post-trim row count and values, or drive the real builder in the test.",
+      "suggestion": "Mirror the real GQA builder in the fake (append the synthetic FIA tail when num_input_tokens > query_start_loc_cpu[-1]) and assert the trimmed row count and values, or use the real AscendAttentionMetadataBuilder.",
+      "source": "G4/C1",
+      "id": "F004",
+      "status": "open",
+      "head": "cb66e726a96c94763a19463326b5cb327e80dea6",
+      "created_round": 1,
+      "comment_id": 503,
+      "anchor_kind": "inline"
+    }
+  ],
+  "round_history": [
+    {
+      "session": "22156",
+      "label": "R1",
+      "run_url": "https://local.invalid/vllm-project/vllm-ascend/actions/runs/22156",
+      "new": [
+        "F001",
+        "F002",
+        "F003",
+        "F004"
+      ],
+      "resolved": [],
+      "waived": [],
+      "reopened": [],
+      "open": 4
+    }
+  ],
+  "last_review": {
+    "snapshot": {
+      "base": "8cd3c3762d8a10cd9bd814110c5a3b69999b6269",
+      "head": "cb66e726a96c94763a19463326b5cb327e80dea6",
+      "merge_base": "8cd3c3762d8a10cd9bd814110c5a3b69999b6269",
+      "head_tree": "da65bda1b5fd80b6bb05c11eca58b811cae62e24",
+      "upstream": "ba15685ab7f4f5fbed8630bbb7441f8837e76fbe",
+      "knowledge_base_revision": "7484fbb36395f00932cdae12fa90ceb77de04abd",
+      "doc_rule_revision": "9b97d74bb8b35746de34f752973ea834478f532f"
+    },
+    "summary": "Published four findings: one MUST-FIX production regression and three SHOULD-FIX items (one missing release-note fragment, two test-validity gaps). The DFlash/DFlash2 production hunk is consistent with the real GQA builder and is not reported. The DSpark GQA branch now unconditionally slices fields that the A5 CANN FlashAttn metadata class leaves as None, so a supported FULL-graph DSpark configuration crashes at propose time; NPU confirmation of that lane is still needed. Test coverage: the new MLA alignment cases fabricate a synthetic extra row that the draft MLA builder cannot produce (graph_pad_size stays -1), and the DCP FULL-graph assertion runs against a fake builder that already emits the post-trim shape, so neither would fail if the corresponding slice were removed. Release note: DSpark A5 FlashAttn support is already archived in v0.32.0rc1 (release_notes/archive/v0.32.0rc1/19537.yaml), so the L2-rn#cancelled-pr-fragment exemption for an unreleased bug is not established for the DSpark half of this fix; the shallow history cannot confirm whether the exact pre-PR metadata mismatch shipped, so this remains a SHOULD-FIX with that uncertainty.",
+    "unfinished_work": [],
+    "coverage_complete": true,
+    "requires_human": false,
+    "run_url": "https://local.invalid/vllm-project/vllm-ascend/actions/runs/22156"
+  },
+  "last_allocated_id": 4
+}

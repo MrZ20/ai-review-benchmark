@@ -1,0 +1,99 @@
+{
+  "summary": "Two merge-blocking issues and five nonblocking defects. Deleting HardwareCapability.POOL_KEY_INDEXER_FP8 leaves a live nightly e2e reference that raises AttributeError at import/collection (G4/C1). The new INT8 KPool path is accepted on every non-310P device although the PR's tutorial, release note, operator doc, e2e skip and A3-only NATIVE_INT8_SPARSE capability define it as A3-only; platform.py:684 still gates only FP8 (G2/C1; G6/H1 is folded in because G4 showed the surviving FP8_ATTENTION assert keeps the FP8 doc consistent). Nonblocking: the new INT8 unit/e2e coverage does not execute the production dispatch, binding or spec path; the operator doc states the wrong INT8 scale shape; the graph-mode page test can pass without replay; the tutorial's specific CANN build is unlinked; the new e2e operator test passes int32 metadata where production uses int64. Runtime verification is outstanding: no A3 NPU run was possible, so CANN quant_mode=2 behavior on A2/A5, the named ops-transformer build, graph capture/replay and the byte-exact page test remain unverified. The A3-only claim in the tutorial also conflicts with the A2 Prefill/Decode examples that set int8.",
+  "requires_human": false,
+  "unfinished_work": [],
+  "findings": [
+    {
+      "path": "tests/e2e/nightly/single_node/ops/singlecard_ops/triton/test_glm5next_cann_keypool.py",
+      "line": 79,
+      "severity": "MUST-FIX",
+      "rule": "general#contract-break",
+      "title": "Deleted POOL_KEY_INDEXER_FP8 capability still breaks the nightly keypool test at import",
+      "body": "This PR deletes HardwareCapability.POOL_KEY_INDEXER_FP8, but the nightly module still reads that member inside a pytest.mark.skipif argument at line 79. Decorator arguments are evaluated while the module imports, so AttributeError is raised before collection; the module-level skip cannot prevent it. The A3 and A5 nightly singlecard-ops jobs select this directory, so both suites lose the remaining BF16/FP8 cache-write coverage. It is the only remaining reference in the tree. The production FP8 KPool path is still gated by HardwareCapability.FP8_ATTENTION at platform.py:684 (A5-only), so replacing the deleted member with FP8_ATTENTION preserves the prior A5-only execution.",
+      "suggestion": "Use the still-existing A5 gate HardwareCapability.FP8_ATTENTION (the capability platform.py uses to reject indexer_kv_dtype='fp8' on A2/A3) or an explicit A5 device check instead of the deleted member. If FP8 KPool is intentionally allowed on more hardware, change the platform.py gate and this skip condition together.",
+      "replacement": {
+        "start_line": 79,
+        "code": "                not get_current_hardware_profile().supports(HardwareCapability.FP8_ATTENTION),"
+      },
+      "source": "G4/C1",
+      "preview": "-                not get_current_hardware_profile().supports(HardwareCapability.POOL_KEY_INDEXER_FP8),\n+                not get_current_hardware_profile().supports(HardwareCapability.FP8_ATTENTION),"
+    },
+    {
+      "path": "vllm_ascend/attention/indexer_kpool.py",
+      "line": 814,
+      "severity": "MUST-FIX",
+      "rule": "general#runtime-crash",
+      "title": "INT8 KPool is accepted on non-A3 devices despite the A3-only operator contract",
+      "body": "The PR enables INT8 KPool from the cache dtype alone: kpool_int8 is set here from Glm5NextIndexerCache.dtype, attention.py/kv_cache.py accept int8 on any device, and this constructor only rejects the 310P COMPATIBILITY family (line 794). platform.py:684 still gates indexer_kv_dtype='fp8' with FP8_ATTENTION but has no INT8 check. The new tutorial section, release note, operator doc ('INT8 requires Ascend A3'), e2e skip and A3-only HardwareCapability.NATIVE_INT8_SPARSE all define this as an A3 contract, yet _forward_cann dispatches the raw CANN op with quant_mode=2 on A2/A5. The tutorial's A2 Prefill/Decode templates (lines 1136/1275) set indexer_kv_dtype=int8, so users can reach this configuration; startup succeeds and failure (or an unsupported ABI) appears at the first decode. Whether the CANN op actually rejects A2/A5 could not be verified without hardware, but the documented A3-only boundary is not enforced. Either gate INT8 on NATIVE_INT8_SPARSE (or add the equivalent platform.py validation) or correct the A3-only docs and the A2 examples if A2/A5 are supported.",
+      "suggestion": "Reject INT8 KPool unless the A3 INT8 sparse contract is available, for example after deriving kpool_int8 raise NotImplementedError when not get_current_hardware_profile().supports(HardwareCapability.NATIVE_INT8_SPARSE). Alternatively add the check next to platform.py:684. If INT8 remains A3-only, also remove the switch from the A2 tutorial examples at lines 1136/1275; if A2/A5 are supported, update the tutorial and release note instead.",
+      "replacement": null,
+      "source": "G2/C1"
+    },
+    {
+      "path": "vllm_ascend/ops/triton/docs/glm5_next_cann_keypool.md",
+      "line": 86,
+      "severity": "SHOULD-FIX",
+      "rule": "L2-triton#delivery-evidence",
+      "title": "Operator doc states the wrong INT8 scale_cache shape",
+      "body": "Line 86 says an INT8 scale_cache must have shape cache.shape[:-1], which is [Ncache,B,1] for a [Ncache,B,1,D] cache. The wrapper requires exactly (*cache.shape[:-1], 1) = [Ncache,B,1,1] (glm5_next_cann_keypool.py:89-92), matching the managed scale view from cache_views.py and the PR's own unit test, which asserts scales.shape == (...,32,1,1). A caller written against the documented 3-D shape receives the 'INT8 KPool scales must match physical cache slots and pooled rows' ValueError even though it followed the operator document. This is documentation-facing: the production binder passes the required 4-D view.",
+      "suggestion": "Document scale_cache as [Ncache,B,1,1] (cache.shape[:-1] plus the managed scale slot) for a [Ncache,B,1,D] cache, and update the parameter table row at line 59 the same way.",
+      "replacement": {
+        "start_line": 86,
+        "code": "- INT8 `scale_cache` must have shape `cache.shape[:-1] + (1,)` (that is, `[Ncache,B,1,1]` for a `[Ncache,B,1,D]` cache; the last dimension is the managed scale slot), and `pooled_scales` must have one value per pooled row. Both must be supplied together; the FP16 scales use the managed cache page stride, so a P/D cache transfer carries keys and scales together. The kernel copies already quantized values and does not compute scales."
+      },
+      "source": "G3/C2",
+      "preview": "-- INT8 `scale_cache` must have shape `cache.shape[:-1]`, and `pooled_scales` must have one value per pooled row. Both must be supplied together; the FP16 scales use the managed cache page stride, so a P/D cache transfer carries keys and scales together. The kernel copies already quantized values and does not compute scales.\n+- INT8 `scale_cache` must have shape `cache.shape[:-1] + (1,)` (that is, `[Ncache,B,1,1]` for a `[Ncache,B,1,D]` cache; the last dimension is the managed scale slot), and `pooled_scales` must have one value per pooled row. Both must be supplied together; the FP16 scales use the managed cache page stride, so a P/D cache transfer carries keys and scales together. The kernel copies already quantized values and does not compute scales."
+    },
+    {
+      "path": "tests/e2e/nightly/single_node/ops/singlecard_ops/triton/test_glm5next_int8_kpool_cache.py",
+      "line": 70,
+      "severity": "SHOULD-FIX",
+      "rule": "general#test-validity",
+      "title": "Graph-mode write test can pass without replaying the captured graph",
+      "body": "The eager run() at line 65 already writes every valid slot into raw. The graph is then captured and replayed at lines 66-70 without clearing raw, and the only assertion compares raw against expected_raw, which was captured before the eager run. Deleting graph.replay() (or capturing a graph that records no work) therefore leaves the whole-page comparison passing, so the graph-mode parametrization does not prove replay output. The existing per-operator e2e test shows the required pattern: after capture it refills the backing storage with a guard value, then replays and only then asserts.",
+      "suggestion": "Clear or refill the backing buffer after capture and before replay (for example raw.fill_(77)) so the assertion can only pass on replay output.",
+      "replacement": {
+        "start_line": 70,
+        "code": "        raw.fill_(77)\n        graph.replay()"
+      },
+      "source": "G5/C1",
+      "preview": "-        graph.replay()\n+        raw.fill_(77)\n+        graph.replay()"
+    },
+    {
+      "path": "tests/ut/models/test_glm5next_int8_kpool.py",
+      "line": 43,
+      "severity": "SHOULD-FIX",
+      "rule": "general#test-validity",
+      "title": "New INT8 unit tests never execute the production INT8 dispatch or spec path",
+      "body": "The new module builds the backend from a SimpleNamespace k_cache and stubs _init_cann_ops, so the real Glm5NextIndexerCache, _bound_caches and _forward_cann are never invoked; the page test hand-builds AscendMLAAttentionSpec with page_size_padded=8192*blocks_per_page instead of calling Glm5NextIndexerCache.get_kv_cache_spec/_align_glm5_next_cache_specs. Repo-wide, no test reaches the new INT8 branch at indexer_kpool.py:1146-1150: the only _forward_cann test parametrizes fp8/bf16, tests/ut/ops/test_cann_keypool_adapters.py still builds only bf16/fp8 caches and asserts args[25] (the new INT8 flag) is False, and tests/ut/models/test_glm5next_kv_cache.py:285 parametrizes only bf16/fp8, so the int8 scale_dim=1/scale_dtype=torch.float16 mapping is untested. These tests would stay green if the INT8 dispatch, binding or writer branch regressed.",
+      "suggestion": "Add an int8 case to the existing _forward_cann test that asserts the raw _cann_pool_key_indexer is called with an int8 query/key, FP16 q_descale/weights, k_descale=scale_cache[...,0] and quant_mode=2; add an int8 case to tests/ut/ops/test_cann_keypool_adapters.py (int8 cache, FP16 scale_cache, pooled_scales) and assert args[25] is True; add torch.int8 to test_model_cache_layers_publish_source_compatible_specs and assert scale_dim==1 and scale_dtype==torch.float16; build the spec through Glm5NextIndexerCache(dtype=torch.int8).get_kv_cache_spec() rather than a hard-coded page_size_padded.",
+      "replacement": null,
+      "source": "G2/C2"
+    },
+    {
+      "path": "docs/source/tutorials/models/GLM5.3-Flash.md",
+      "line": 53,
+      "severity": "SHOULD-FIX",
+      "rule": "L2-doc-quality#upstream-rule",
+      "title": "Tutorial requires an unlinked 2026-10-31 CANN ops-transformer build",
+      "body": "Lines 53-54 make INT8 KPool depend on 'The 2026-10-31 A3 CANN 9.3.0 ops-transformer build' but give no link, image tag, package name or check. The repository pins CANN 9.3.0 as builds such as 9.3.0_20261113161300-* (Dockerfile.a3:18), and _init_cann_ops only checks import/attribute presence, so a user cannot tell whether the shipped A3 image contains the required operator; no other repository file references a 2026-10-31 build. The page therefore provides no route to the required artifact and no fallback verification.",
+      "suggestion": "Name and link the actual validated image/build (or the section-4 A3 image tag), state it as a minimum requirement, and add the import/attribute check that _init_cann_ops uses so users can verify their installation.",
+      "replacement": null,
+      "source": "G6/C2"
+    },
+    {
+      "path": "tests/e2e/nightly/single_node/ops/singlecard_ops/triton/test_glm5next_int8_kpool_cache.py",
+      "line": 106,
+      "severity": "SHOULD-FIX",
+      "rule": "general#test-validity",
+      "title": "INT8 operator test uses int32 metadata while production passes int64",
+      "body": "The test builds actual_seq_q/actual_seq_k at lines 106-107 and tail at line 117 as int32. Production allocates seq_lens/cum_query_lens/pool_tail as int64 (indexer_kpool.py:409-418) and passes them unchanged to the operator at lines 1158-1161; the operator document also specifies int64 for these tensors. The test therefore does not reproduce the production ABI and may fail on the operator or miss a dtype-specific contract. block_table int32 matches the documented table, and the int8 query/scale shapes and quant_mode=2 do match production, so this is the single input mismatch.",
+      "suggestion": "Build actual_seq_q, actual_seq_k and tail with dtype=torch.int64 to reproduce the production call, and add a non-degeneracy assertion on the selected indices so the parity comparison cannot pass on identical empty results.",
+      "replacement": null,
+      "source": "G5/C2"
+    }
+  ],
+  "updates": [],
+  "responses": [],
+  "coverage_complete": true
+}

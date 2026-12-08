@@ -1,0 +1,9 @@
+{
+  "mode": "coordinated",
+  "groups": 5,
+  "duration_seconds": {
+    "preprocessor": 63.6,
+    "lead_and_reviewers": 1342.0,
+    "reporter": 180.5
+  }
+}

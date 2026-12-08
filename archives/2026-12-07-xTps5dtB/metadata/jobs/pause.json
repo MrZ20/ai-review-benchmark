@@ -1,0 +1,11 @@
+{
+  "paused_at": "2026-12-08T01:56:07.896134+00:00",
+  "reason": "user_requested",
+  "interrupted_job": {
+    "pr": 23537,
+    "round": "R1",
+    "status": "running",
+    "attempt": 1,
+    "max_attempt": 3
+  }
+}

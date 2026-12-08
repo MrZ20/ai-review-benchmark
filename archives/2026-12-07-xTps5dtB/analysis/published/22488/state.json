@@ -1,0 +1,87 @@
+{
+  "session_run_id": "22488",
+  "status": "reviewing",
+  "base": "e614b429d8993d3ad26d8b888b461331c5d0634e",
+  "head": "d0be70bd3d5d35ba7824ae80be59974f53402577",
+  "round": 1,
+  "total": 1,
+  "coverage_complete": false,
+  "requires_human": false,
+  "findings": [
+    {
+      "path": "vllm_ascend/distributed/kv_transfer/kv_pool/ascend_store/pool_worker.py",
+      "line": 1808,
+      "severity": "MUST-FIX",
+      "rule": "general#concurrency-order",
+      "title": "Zeroing fence skips the supported kv_consumer lookup path",
+      "body": "The new guard at line 1808 requires `self.kv_role in (\"kv_producer\", \"kv_both\")`, but the two native GETs it fences (lines 1660 and 1835) are role-agnostic: they run whenever the scheduler produced a load spec. A kv_consumer worker with `enable_lookup: true` (documented and unit-tested as supported) and the default `load_async: false` on Mooncake still gets its external blocks zeroed, because core populates `skip_zeroing_group_ids` only for async loads. The guard therefore skips the wait, and the pending zeroing can overwrite the restored prefix exactly as the PR describes, producing incorrect responses. The same condition also over-synchronizes: when `needs_kv_cache_zeroing` is false (dense, single-precision), no zeroing is enqueued, yet every synchronous Mooncake GET takes a full compute-stream barrier, repeated once per request in the `start_load_kv` loop. Counterevidence considered: the fragment and test matrix scope the fix to prefill, but the hazard has no role condition and the consumer configuration is supported. Key the fence to the actual hazard instead.",
+      "suggestion": "Gate on `not self.load_async`, `self.backend_name == \"mooncake\"` and `getattr(self.kv_cache_config, \"needs_kv_cache_zeroing\", False)`, independent of `kv_role` (the helper is only reached just before a GET, so dropping the role clause adds no wait when no GET is issued; alternatively include the documented `enable_lookup=true` consumer case). Also hoist the wait out of the per-request loop so `start_load_kv` synchronizes at most once per step.",
+      "source": "G1/C1",
+      "id": "F001",
+      "status": "open",
+      "head": "d0be70bd3d5d35ba7824ae80be59974f53402577",
+      "created_round": 1,
+      "comment_id": 500,
+      "anchor_kind": "inline"
+    },
+    {
+      "path": "tests/ut/distributed/ascend_store/test_pool_worker.py",
+      "line": 4308,
+      "severity": "NIT",
+      "rule": "general#test-validity",
+      "title": "No test pins the Mooncake-only backend branch of the fence",
+      "body": "The new role/`load_async` matrix at lines 4308-4313 covers only two of the three conjuncts in `_wait_for_block_zeroing_before_get`. Both matrices and `_make_strided_worker` hard-code the Mooncake backend, and the cpu-ut conftest installs an `_NpuStreamStub` whose `synchronize()` is a no-op, so deleting the `backend_name == \"mooncake\"` conjunct would leave every test green while memcache/yuanrong synchronous GETs silently gain a full current-stream barrier per request. This is a minor coverage gap rather than a correctness miss, hence NIT. Negative coverage for the role and async branches is otherwise sound.",
+      "suggestion": "Parameterize the matrix by backend, or add one memcache producer + `load_async=False` row to `test_start_load_kv_sync` that asserts `operations.method_calls == [call.get(ANY, ANY, ANY)]` with no `synchronize`, pinning the Mooncake-only gate.",
+      "source": "G2/C1",
+      "id": "F002",
+      "status": "open",
+      "head": "d0be70bd3d5d35ba7824ae80be59974f53402577",
+      "created_round": 1,
+      "comment_id": 501,
+      "anchor_kind": "inline"
+    }
+  ],
+  "round_history": [
+    {
+      "session": "22488",
+      "label": "R1",
+      "run_url": "https://local.invalid/vllm-project/vllm-ascend/actions/runs/22488",
+      "new": [
+        "F001",
+        "F002"
+      ],
+      "resolved": [],
+      "waived": [],
+      "reopened": [],
+      "open": 2
+    }
+  ],
+  "last_review": {
+    "snapshot": {
+      "base": "e614b429d8993d3ad26d8b888b461331c5d0634e",
+      "head": "d0be70bd3d5d35ba7824ae80be59974f53402577",
+      "merge_base": "e614b429d8993d3ad26d8b888b461331c5d0634e",
+      "head_tree": "c5224fe2fb2319c1f4c6b47c5c7d9fc3e02a743d",
+      "upstream": "c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15",
+      "knowledge_base_revision": "7484fbb36395f00932cdae12fa90ceb77de04abd",
+      "doc_rule_revision": "9b97d74bb8b35746de34f752973ea834478f532f"
+    },
+    "summary": "Published one correctness finding and one test finding. The new fence only synchronizes for kv_producer/kv_both, but both native GET sites run for any role with a load spec, so the documented kv_consumer + enable_lookup=true + load_async=false + Mooncake configuration still races block zeroing against the GET and can return a corrupted prefix. The same guard also drains the compute stream when no zeroing was enqueued and repeats the wait per request. The new tests pin the role/async conjuncts but not the Mooncake-only backend gate, so removing that gate would leave every test green while memcache/yuanrong sync GETs gain a full barrier. The release-note fragment is valid and needs no change. Static checks W1 (Layerwise single-group mixed-precision restore) and W2 (memcache/yuanrong native GET transports) remain open. Runtime verification still needed on Ascend hardware: reproduce the kv_consumer corruption after this change and quantify the added synchronize cost; the frozen sources cannot measure either.",
+    "unfinished_work": [
+      {
+        "description": "Decide whether Mooncake block-key layerwise restores (use_layerwise=true) need the same fence for a single-group mixed-precision KV cache: LayerwiseKVPoolScheduler forces load_async=False (layerwise/pool_scheduler.py:51), so core never skips zeroing, while the layerwise read-window fence at layerwise/pool_worker.py:1700-1717 only runs when block_key_hybrid (layerwise/pool_worker.py:120 = use_block_key_layerwise and use_hybrid) is true. use_hybrid requires len(kv_cache_groups) > 1 and a non-FullAttentionSpec group (metadata.py:261-267), but has_mixed_precision_kv_cache can also be true inside a single UniformTypeKVCacheSpecs group (kv_cache_planning.py:1196-1198 path), which use_hybrid treats as one group. Check whether such a config is realizable with Mooncake layerwise and, if so, extend the ordering fix to that path.",
+        "finding_ids": [],
+        "source": "G1/W1"
+      },
+      {
+        "description": "Check whether the Memcache (m_store.get -> batch_get_into_layers with MmcDirect.COPY_G2L, memcache_backend.py:509-540) and Yuanrong (mget_h2d_from_multi_buffers, yuanrong_backend.py:149-176) native GETs are ordered against the NPU compute stream. If they are not, the backend_name == 'mooncake' gate leaves the same zeroing race for those documented backends. The frozen sources do not contain these client transports, so the check needs the installed client libraries or vendor documentation.",
+        "finding_ids": [],
+        "source": "G1/W2"
+      }
+    ],
+    "coverage_complete": false,
+    "requires_human": false,
+    "run_url": "https://local.invalid/vllm-project/vllm-ascend/actions/runs/22488"
+  },
+  "last_allocated_id": 2
+}

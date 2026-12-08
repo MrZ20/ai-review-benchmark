@@ -1,0 +1,9 @@
+{
+  "summary": "No findings. The PR removes five stale catalog comment blocks from vllm_ascend/patch/__init__.py and renumbers platform/patch_torch_utils.py from 21b to 22; the diff touches only comment lines, and the removed patch files are absent at both base and head. The remaining 50 File: entries all resolve to existing patch files, the renumbering introduces no duplicate section number, and deletion boundaries keep intact headings and separators. The internal-change exemption applies, so no release-note fragment is needed. The commit message's claim that section numbering is preserved is inaccurate for the 21b -> 22 rename, but it is a wording issue with no code impact.",
+  "requires_human": false,
+  "unfinished_work": [],
+  "findings": [],
+  "updates": [],
+  "responses": [],
+  "coverage_complete": true
+}

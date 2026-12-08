@@ -1,0 +1,114 @@
+{
+  "summary": "Eight issues remain: the user-facing HC execution change has no release-note fragment, the new Triton operator's required document was deleted, and the gamma buffer is rebound instead of refilled after a weight refit, which can leave captured decode graphs on stale weights. The new combine kernel uses int32 row offsets, and its wrapper silently accepts a non-divisible width and leaves a tail uninitialized. The added nightly test skips entirely when the vendor package is absent and otherwise bypasses the production constructor and model hooks. The MTP wrapper can also leave its final mixer on the upstream class when the MTP module is imported before the target wrapper. The actual CANN TextGatedResidual operator, its graph behavior and A5 support could not be executed in this static environment; those runtime points remain unverified.",
+  "requires_human": false,
+  "unfinished_work": [],
+  "findings": [
+    {
+      "path": "release_notes/fragments/22517.yaml",
+      "line": null,
+      "severity": "SHOULD-FIX",
+      "rule": "L2-rn#fragment-required",
+      "title": "The user-facing HC performance change has no release-note fragment",
+      "body": "This PR changes the default HyperConnection execution path for Qwen3.8-Flash-Next and introduces a mandatory external TextGatedResidual CANN package/Torch extension, but the frozen head has no release_notes/fragments/22517.yaml. The fragment added in commit 159ecbd was deleted by 441c6f6, and the PR description is empty, so users of the released wheel/image get neither the measured performance scenario nor the installation requirement. The docstring in hc_fused.py:5-7 still states that the package is required, so this is not an internal-only refactor.",
+      "suggestion": "Restore release_notes/fragments/22517.yaml with a Qwen3.8-Flash-Next performance entry that states the validated A3 scenario and measured effect and the requirement to install the matching TextGatedResidual CANN package and Torch adapter. Also restore the installation note that was removed from the model tutorial.",
+      "replacement": null,
+      "source": "G2/H1"
+    },
+    {
+      "path": "vllm_ascend/models/qwen4_exp/hc_fused.py",
+      "line": 94,
+      "severity": "MUST-FIX",
+      "rule": "general#state-lifecycle",
+      "title": "A weight refit leaves captured decode graphs on the old gamma tensor",
+      "body": "prepare_textgr_weights runs again after a supported weight refit, but line 94 allocates a new float32 gamma tensor and rebinds _textgr_gamma. Decode graphs captured before the refit still reference the previous buffer, so replay reads stale gamma and the HC norm silently returns wrong mixed states. The down/up/gate views remain attached to the loaded parameter storage; the newly allocated gamma is the stale derived tensor. vLLM's refill_derived and the repository's own reload hooks copy_ into the existing buffer precisely to preserve captured-graph addresses.",
+      "suggestion": "Refill the existing gamma buffer in place when its shape, dtype and device still match, and only rebind when they change. Apply the same in-place discipline to the other derived views so a future parameter replacement cannot stale them either.",
+      "replacement": {
+        "start_line": 94,
+        "code": "        gamma = gamma.contiguous()\n        if (\n            self._textgr_gamma is not None\n            and self._textgr_gamma.shape == gamma.shape\n            and self._textgr_gamma.dtype == gamma.dtype\n            and self._textgr_gamma.device == gamma.device\n        ):\n            self._textgr_gamma.copy_(gamma)\n        else:\n            self._textgr_gamma = gamma"
+      },
+      "source": "G1/C2",
+      "preview": "-        self._textgr_gamma = gamma.contiguous()\n+        gamma = gamma.contiguous()\n+        if (\n+            self._textgr_gamma is not None\n+            and self._textgr_gamma.shape == gamma.shape\n+            and self._textgr_gamma.dtype == gamma.dtype\n+            and self._textgr_gamma.device == gamma.device\n+        ):\n+            self._textgr_gamma.copy_(gamma)\n+        else:\n+            self._textgr_gamma = gamma"
+    },
+    {
+      "path": "vllm_ascend/ops/triton/docs/combine_final.md",
+      "line": null,
+      "severity": "SHOULD-FIX",
+      "rule": "L2-triton#delivery-evidence",
+      "title": "The new Triton operator's required document was deleted",
+      "body": "The Triton operator contribution guide requires an operator document at vllm_ascend/ops/triton/docs/<operator>.md. Commit 0c83a66 added combine_final.md, but head commit 441c6f6 deletes it. That document was the only record of the required cann_ops_transformer_custom package/adapter revision, the manual install step, the A3-only validation scope, and the test entry point. Without it, builders and device owners cannot reproduce the dependency or know which hardware was validated.",
+      "suggestion": "Restore the operator document from commit 0c83a66, or obtain an explicit maintainer exemption for this model-specific operator. Keep the dependency and device-support statements consistent with the release note and tutorial.",
+      "replacement": null,
+      "source": "G2/C1"
+    },
+    {
+      "path": "tests/e2e/nightly/single_node/ops/singlecard_ops/triton/test_qwen4_exp_hc_fused.py",
+      "line": 19,
+      "severity": "SHOULD-FIX",
+      "rule": "general#test-validity",
+      "title": "The only new test bypasses the production constructor and model hooks",
+      "body": "make_hc uses __new__ and plain nn.Linear layers and then calls prepare_textgr_weights directly. The file therefore never exercises the model.py rebindings, the process_weights_after_loading hooks, or the __init__-only skip_weight_nz_conversion protection that keeps the vendor weights ND. Its oracle also reads the prepared _textgr_down/_textgr_gate/_textgr_up views, so a shifted merged-row slice would compare equal. Removing or mis-ordering the production integration would still leave this test green.",
+      "suggestion": "Add model-level assertions: import vllm_ascend.models.qwen4_exp.model, assert the GatedResidual bindings resolve to AscendTextGatedResidual, construct the module through its real __init__ (or a padded MergedColumnParallelLinear), and verify the sliced views and skip_weight_nz_conversion against an independently supplied weight layout.",
+      "replacement": null,
+      "source": "G2/C2"
+    },
+    {
+      "path": "tests/e2e/nightly/single_node/ops/singlecard_ops/triton/test_qwen4_exp_hc_fused.py",
+      "line": 13,
+      "severity": "SHOULD-FIX",
+      "rule": "general#test-validity",
+      "title": "A module-level importorskip can skip the whole nightly file",
+      "body": "The importorskip at line 13 skips every case when cann_ops_transformer_custom is unavailable, including test_combine_uses_final_weights, which calls only combine_final and needs no vendor operator. No repository install step adds that package, and PR test selection does not scan this nightly directory. On an image without the package the A3/A5 nightly lanes can therefore report green while covering none of the new operator or kernel.",
+      "suggestion": "Gate only the cases that use the vendor operator, keep the combine_final cases runnable without it, and install the validated package/adapter in the nightly image. If the package is intentionally absent, fail or hard-skip with a tracking issue instead of silently skipping the file.",
+      "replacement": null,
+      "source": "G2/C3"
+    },
+    {
+      "path": "vllm_ascend/models/qwen4_exp/hc_fused.py",
+      "line": 29,
+      "severity": "MUST-FIX",
+      "rule": "L2-triton#indexing",
+      "title": "Int32 row offsets overflow on large prefill chunks",
+      "body": "row is the default int32 tl.program_id(0), and it is multiplied by the runtime stride before the pointer additions at lines 34-35 and 39. At the Qwen4Exp width of 10,240, row * residual_stride exceeds 2^31 - 1 at row 209,716; larger chunks wrap the offsets and read or write the wrong memory. max_num_batched_tokens can be as large as the 262,144-token model limit, so this is a supported configuration, and the pinned upstream kernel deliberately casts row to int64 for the same arithmetic.",
+      "suggestion": "Cast the row program ID to int64, matching the upstream kernel, and add a large-row test or document a supported row bound.",
+      "replacement": {
+        "start_line": 29,
+        "code": "    row = tl.program_id(0).to(tl.int64)"
+      },
+      "source": "G2/C4",
+      "preview": "-    row = tl.program_id(0)\n+    row = tl.program_id(0).to(tl.int64)"
+    },
+    {
+      "path": "vllm_ascend/models/qwen4_exp/hc_fused.py",
+      "line": 50,
+      "severity": "SHOULD-FIX",
+      "rule": "L2-triton#indexing",
+      "title": "combine_final silently leaves a non-divisible tail uninitialized",
+      "body": "combine_final computes hidden = dim // channels without checking channels > 0 or dim % channels. For residual width 10,242 and four channels, hidden becomes 2,560, the block-output shape check passes, and the kernel writes only 4 * 2,560 = 10,240 elements. torch.empty_like then returns the two-element tail uninitialized with no error. The previous Ascend implementation rejected this case, and the new test does not cover it.",
+      "suggestion": "Reject non-positive channels and widths that are not divisible by the channel count before computing hidden, and add the case to test_reject_incompatible_inputs.",
+      "replacement": {
+        "start_line": 49,
+        "code": "    rows, dim = residual.shape\n    if channels <= 0 or dim % channels:\n        raise ValueError(\"HC residual width must be divisible by the channel count\")\n    hidden = dim // channels"
+      },
+      "source": "G2/C5",
+      "preview": "-    rows, dim = residual.shape\n-    hidden = dim // channels\n+    rows, dim = residual.shape\n+    if channels <= 0 or dim % channels:\n+        raise ValueError(\"HC residual width must be divisible by the channel count\")\n+    hidden = dim // channels"
+    },
+    {
+      "path": "vllm_ascend/models/qwen4_exp/mtp.py",
+      "line": 231,
+      "severity": "SHOULD-FIX",
+      "rule": "general#contract-break",
+      "title": "Importing MTP first leaves its final mixer on the upstream class",
+      "body": "mtp.py imports upstream_mtp at line 24 before importing the target wrapper at line 30. The upstream amd.mtp module resolves GatedResidual into its own namespace at import time, and Qwen4ExpMultiTokenPredictor builds its final mixer from that binding. If the MTP module is imported first, the later model.py rebinding does not update amd.mtp, so the mixer uses the upstream GatedResidual and applies 2 * sigmoid again to an injection that AscendTextGatedResidual.mix already returned as a final weight. Draft logits are silently corrupted; the normal target-first engine load avoids the path, but direct MTP imports (as used by tests) do not.",
+      "suggestion": "Rebind upstream_mtp.GatedResidual to the Ascend adapter together with the predictor class, and add a small assertion that importing the MTP module first still resolves the mixer to AscendTextGatedResidual.",
+      "replacement": {
+        "start_line": 231,
+        "code": "upstream_mtp.Qwen4ExpMultiTokenPredictor = AscendQwen4ExpMultiTokenPredictor\n# The MTP final mixer is built inside the upstream amd.mtp module from the\n# module-global name, which is bound when that module is first imported.\nupstream_mtp.GatedResidual = _model.AscendTextGatedResidual"
+      },
+      "source": "G3/C1",
+      "preview": "-upstream_mtp.Qwen4ExpMultiTokenPredictor = AscendQwen4ExpMultiTokenPredictor\n+upstream_mtp.Qwen4ExpMultiTokenPredictor = AscendQwen4ExpMultiTokenPredictor\n+# The MTP final mixer is built inside the upstream amd.mtp module from the\n+# module-global name, which is bound when that module is first imported.\n+upstream_mtp.GatedResidual = _model.AscendTextGatedResidual"
+    }
+  ],
+  "updates": [],
+  "responses": [],
+  "coverage_complete": true
+}

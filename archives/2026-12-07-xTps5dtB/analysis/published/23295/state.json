@@ -1,0 +1,40 @@
+{
+  "session_run_id": "23295",
+  "status": "passed",
+  "base": "fad63fad60cd2070481b39c67e9e665af0ac27b3",
+  "head": "7248db1ad87655fd842f8ea196d07e294f378ea7",
+  "round": 1,
+  "total": 1,
+  "coverage_complete": true,
+  "requires_human": false,
+  "findings": [],
+  "round_history": [
+    {
+      "session": "23295",
+      "label": "R1",
+      "run_url": "https://local.invalid/vllm-project/vllm-ascend/actions/runs/23295",
+      "new": [],
+      "resolved": [],
+      "waived": [],
+      "reopened": [],
+      "open": 0
+    }
+  ],
+  "last_review": {
+    "snapshot": {
+      "base": "fad63fad60cd2070481b39c67e9e665af0ac27b3",
+      "head": "7248db1ad87655fd842f8ea196d07e294f378ea7",
+      "merge_base": "fad63fad60cd2070481b39c67e9e665af0ac27b3",
+      "head_tree": "d864d7dda5f5731f3d950ebb2fd2fdb0dc7663cc",
+      "upstream": "c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15",
+      "knowledge_base_revision": "7484fbb36395f00932cdae12fa90ceb77de04abd",
+      "doc_rule_revision": "9b97d74bb8b35746de34f752973ea834478f532f"
+    },
+    "summary": "The PR only re-indents existing zh_CN GLM5.3-Flash msgstr continuation lines so the decoded Markdown list structure matches the English source. All changed entries were checked against their msgids and the English tutorial: the first entry's 7-space continuation matches a numbered list item whose content column is 7, the remaining entries' 4-space continuations match their base-level source paragraphs, and meaning, placeholders, inline code and link targets are unchanged. No unindented or under-indented continuation remains in section 5.4. The documentation-only change is exempt from a release-note fragment. No defects were found. One gap remains: the rendered MkDocs output was not independently built because tools/generate_zh_docs.py needs polib and mkdocs and review rules forbid running tests or installing dependencies; static evidence and the PR-reported mkdocs build --strict pass support the fix.",
+    "unfinished_work": [],
+    "coverage_complete": true,
+    "requires_human": false,
+    "run_url": "https://local.invalid/vllm-project/vllm-ascend/actions/runs/23295"
+  },
+  "last_allocated_id": 0
+}

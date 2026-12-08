@@ -1,0 +1,76 @@
+{
+  "session_run_id": "22574",
+  "status": "passed",
+  "base": "20663f9da03a79548a979c90e609d013f26c3c2a",
+  "head": "623fd9f9cbe4fc94dd8a4b0e7ea523017ed1be1f",
+  "round": 1,
+  "total": 1,
+  "coverage_complete": true,
+  "requires_human": false,
+  "findings": [
+    {
+      "path": ".github/workflows/bot_ci_gate_comment.yaml",
+      "line": 197,
+      "severity": "SHOULD-FIX",
+      "rule": "general#logic-boundary",
+      "title": "A no-CI notice is later rewritten as a resolved ci-gate failure",
+      "body": "When a reviewed commit has no E2E run, refresh_ci_gate.py now emits conclusion `notice` (refresh_ci_gate.py:271-274), and that notice is posted through the non-success body path using the shared marker. A later `/run` starts E2E on the same head; when it succeeds, the success branch finds that marker and patches the notice with the fixed body at lines 193-201, including `~~ci-gate failed~~ **Resolved: the ci-gate passed**` at line 197. The gate never failed for this commit, so the notice's guidance is replaced by a false failure history, and the new freshness stamp makes the false statement look like the latest verdict. Keep the notice state explicit when resolving: write a machine-readable token into the notice/failure body and emit a neutral passed body for a notice, or at minimum suppress the strikethrough when the old body is the no-CI notice. The replacement shows the minimal suppression while preserving the real failure-to-resolved path. This departure from the rule's MUST-FIX default reflects that only the PR comment narrative is affected; the gate verdict and mergeability are not.",
+      "suggestion": "Track the notice state explicitly, preferably with a hidden state token, and render a neutral passed body instead of the `~~ci-gate failed~~` template when resolving a notice. The minimal replacement suppresses the strikethrough when the old body is the no-CI notice.",
+      "source": "G3/C1",
+      "id": "F001",
+      "status": "open",
+      "head": "623fd9f9cbe4fc94dd8a4b0e7ea523017ed1be1f",
+      "created_round": 1,
+      "comment_id": 500,
+      "anchor_kind": "inline"
+    },
+    {
+      "path": ".github/workflows/scripts/test_refresh_ci_gate.py",
+      "line": 246,
+      "severity": "SHOULD-FIX",
+      "rule": "general#test-validity",
+      "title": "The no-error check reads an already-drained output buffer",
+      "body": "The first `capsys.readouterr()` at line 245 drains the captured output from `main()`. The second call at line 246 therefore sees an empty string, so `\"::error::\" not in capsys.readouterr().out` is always true. A regression that prints both `::notice::` and `::error::` while still exiting 0 would pass this test, even though the PR's contract is a clean green notice with no error annotation. Capture the output once and assert both the notice presence and error absence against that snapshot. The exit-code assertion at line 241 and the notice assertion at line 245 still catch a straight revert to `fail()`, so this is a narrower coverage gap rather than a wholesale loss of the removed failure-case coverage.",
+      "suggestion": "Read the captured output into a variable once, then assert both facts against it.",
+      "source": "G4/C1",
+      "id": "F002",
+      "status": "open",
+      "head": "623fd9f9cbe4fc94dd8a4b0e7ea523017ed1be1f",
+      "created_round": 1,
+      "comment_id": 501,
+      "anchor_kind": "inline"
+    }
+  ],
+  "round_history": [
+    {
+      "session": "22574",
+      "label": "R1",
+      "run_url": "https://local.invalid/vllm-project/vllm-ascend/actions/runs/22574",
+      "new": [
+        "F001",
+        "F002"
+      ],
+      "resolved": [],
+      "waived": [],
+      "reopened": [],
+      "open": 2
+    }
+  ],
+  "last_review": {
+    "snapshot": {
+      "base": "20663f9da03a79548a979c90e609d013f26c3c2a",
+      "head": "623fd9f9cbe4fc94dd8a4b0e7ea523017ed1be1f",
+      "merge_base": "20663f9da03a79548a979c90e609d013f26c3c2a",
+      "head_tree": "17c85ea71222dd5e13226ceca60f95c31a69f9f8",
+      "upstream": "c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15",
+      "knowledge_base_revision": "7484fbb36395f00932cdae12fa90ceb77de04abd",
+      "doc_rule_revision": "9b97d74bb8b35746de34f752973ea834478f532f"
+    },
+    "summary": "The green no-CI notice path is wired correctly, but the notice reuses the failure marker and is later rewritten as a resolved ci-gate failure, producing a false history. One added test also has an assertion that can never fail because it reads an already-drained capture buffer. Both are static findings; the GitHub Actions no-CI-to-comment runtime path was not executed and still needs a live repository-context run.",
+    "unfinished_work": [],
+    "coverage_complete": true,
+    "requires_human": false,
+    "run_url": "https://local.invalid/vllm-project/vllm-ascend/actions/runs/22574"
+  },
+  "last_allocated_id": 2
+}

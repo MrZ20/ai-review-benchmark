@@ -1,0 +1,76 @@
+{
+  "summary": "Publishes six findings. The load-balance handler reads expert_load_pass after upstream has already zeroed it on balancedness log steps, so the feature's samples are 0.0, and it also performs a per-step blocking device-to-host read on rank 0. The transfer handler cannot observe send-side transfers in the default receiver-initiated HIXL path (send_experts is permanently 0) and omits the model label, so main and draft series collide; those two are graded SHOULD-FIX because they affect metrics only, not model output. The only added load-balance test stubs the wrapped step and masks the zeroing defect, and the release note misstates both the per-rank scope and the 'no configuration' requirement. Runtime verification on Ascend hardware (actual emitted values, the size of the D2H stall, and main+draft series) was not possible in this review and remains open. There are no rechecks, pending replies or unfinished work items this round.",
+  "requires_human": false,
+  "unfinished_work": [],
+  "findings": [
+    {
+      "path": "vllm_ascend/observability/ms_metrics/handlers/eplb_load_balance.py",
+      "line": 76,
+      "severity": "MUST-FIX",
+      "rule": "general#silent-corruption",
+      "title": "Load-balance metrics read expert_load_pass after upstream zeroes it",
+      "body": "The handler runs only after AscendEplbState.step returns and then reads model_state.expert_load_pass here. On a balancedness log step, upstream first copies that tensor into the load window and then calls expert_load_pass.zero_() in the same call. The caller passes log_stats=config.log_balancedness on every step, and steps_until_next_log is 0 on such a step, so the handler records avg_tokens=max_tokens=balancedness=0.0 on exactly the samples the feature claims to capture. On other steps the value is only a rank-0-local, non-all-reduced cumulative count because the Ascend record op fills just the local expert slice. The reshape/mean/max arithmetic and the rank-0/model labels match upstream, but the input tensor is wrong. Sample the synced load data instead (for example hook _sync_load_pass or re-all-reduce the just-copied window slot), gate on the real log interval and dummy/profile flags, and keep the rank-0 guard after the collective so all ranks participate.",
+      "suggestion": "Read the same all-reduced data upstream logs rather than post-step expert_load_pass, and gate sampling on expert_rearrangement_step % log_balancedness_interval == 0 and non-dummy/non-profile steps.",
+      "replacement": null,
+      "source": "G1/C1"
+    },
+    {
+      "path": "vllm_ascend/observability/ms_metrics/handlers/eplb_load_balance.py",
+      "line": 96,
+      "severity": "MUST-FIX",
+      "rule": "L1#no-item-sync",
+      "title": "Per-step .tolist() blocks the decode loop on a device-to-host read",
+      "body": "expert_load_pass is an NPU tensor, so the torch.stack(...).tolist() at lines 91-96 is a blocking device-to-host copy that waits for the queued forward. It runs on every step where log_stats is true; the caller passes the log_balancedness config bool on every step, and with the default interval every decode step is a log step. Upstream deliberately avoids this stall for the same sample by using to('cpu', non_blocking=True) plus a torch.Event and consuming the values later. safe_recording prevents a step failure but not the hot-path stall. Reuse the non-blocking copy/event pattern or keep the comparison on device, and sample only on real log steps.",
+      "suggestion": "Avoid .tolist()/float() on the NPU tensor per step; move the scalars asynchronously with a torch.Event (as upstream _maybe_log_balancedness does) or compute on device.",
+      "replacement": null,
+      "source": "G1/C2"
+    },
+    {
+      "path": "vllm_ascend/observability/ms_metrics/handlers/eplb_transfer.py",
+      "line": 78,
+      "severity": "SHOULD-FIX",
+      "rule": "general#silent-corruption",
+      "title": "eplb:transfer:send_experts is permanently 0 in the default HIXL path",
+      "body": "The send total is fed only by add_send. HIXL is receiver-initiated and its add_send is a no-op, and in the default stair policy the explicit-transfer path iterates only the destination rank, making its add_send guard unreachable. The slot's send set therefore stays empty and every executed layer records send_experts 0 even on a rank whose weights peers are reading. The same root cause drops send-side bytes and operations: ops and bytes are incremented only in the receive hook, so a pure source rank records recv_experts=comm_ops=est_bytes=0. The added test hand-calls add_send, so it never exercises the production path. Count the distinct experts and tensor bytes from the transfer plan where it is built (stage_explicit_layer_transfer or the wrapped transfer helper), or remove the send metric and the send-side claim. Graded SHOULD-FIX because only observability data is affected, not model output.",
+      "suggestion": "Derive send-side counts and bytes from the explicit transfer plan and feed them into the per-layer accumulator; if HIXL cannot expose them, drop eplb:transfer:send_experts instead of emitting a permanent 0.",
+      "replacement": null,
+      "source": "G2/C1"
+    },
+    {
+      "path": "vllm_ascend/observability/ms_metrics/handlers/eplb_transfer.py",
+      "line": 107,
+      "severity": "SHOULD-FIX",
+      "rule": "general#logic-boundary",
+      "title": "Transfer series omit the model label, so main and draft collide",
+      "body": "All four transfer specs label only rank and layer, and this recording dict is built from those two values. A V2 EPLB state can own more than one model (main and drafter); when both move layer L, both communicators emit the same series eplb:transfer:*{rank=R,layer=L} with different values, and a gauge cannot distinguish them, so one model's numbers overwrite or are attributed to the other. The sibling load-balance handler added in this PR already labels each sample with model_name. Add a model label populated from the model that owns the communicator and include it in label_names. Graded SHOULD-FIX because only observability data is affected.",
+      "suggestion": "Add a model label to the four transfer specs and populate it from model_state.model_name/model_key when the HIXL session and communicators are built.",
+      "replacement": null,
+      "source": "G2/C2"
+    },
+    {
+      "path": "tests/ut/observability/test_ms_metrics_provider.py",
+      "line": 535,
+      "severity": "SHOULD-FIX",
+      "rule": "general#test-validity",
+      "title": "Load-balance unit test stubs step and cannot catch the zeroing defect",
+      "body": "test_eplb_load_balance_handler_records_rank_zero replaces the wrapped step with a lambda returning 'stepped' and never touches expert_load_pass, then asserts 4.0/5.0/0.8 on a hand-built non-zero tensor. Real AscendEplbState.step zeroes expert_load_pass on the accepted log_stats step, so the current handler records zeros and this test still passes with the claimed behavior broken. It is the only coverage for the new handler, so the regression is invisible. Make the stub reproduce the real post-step state (copy the pass into the load window and then zero it) and assert the intended values, and add a non-log-step case so the two branches are distinguished.",
+      "suggestion": "Drive the test with a step stub whose post-state matches real EplbState.step on a log_stats step, pass log_stats as a keyword, and add a surviving-non-zero non-log-step case.",
+      "replacement": null,
+      "source": "G3/C1"
+    },
+    {
+      "path": "release_notes/fragments/22248.yaml",
+      "line": 4,
+      "severity": "SHOULD-FIX",
+      "rule": "L2-rn#user-language",
+      "title": "Release note misstates rank scope and configuration prerequisites",
+      "body": "The fragment says load balance is 'reported per rank' and that both series 'require no configuration'. The handler returns on every EP rank except 0 and records rank='0', and its values are cross-rank aggregates computed from the all-reduced clone, so no per-rank series exist. Load-balance samples also require --eplb-config.log_balancedness true (default false; it adds communication and is intended for temporary debugging), and all series require the MS Service Metric integration to be installed and enabled before they record or export; only the basic-level claim is accurate. The unconditional 'distinct experts sent and received' wording should also be qualified until the send-side value is actually populated. Reword line 4 to state that EP rank 0 reports the average/max expert-token load and balancedness ratio per model, name the exact eplb:load_balance:* and eplb:transfer:* series, and list the prerequisites.",
+      "suggestion": "Rewrite the text to say rank 0 reports cross-rank aggregate load per model, name the metric series, require the MS Service Metric integration plus --eplb-config.log_balancedness true for load balance, and reconcile the send/receive wording with the transfer finding.",
+      "replacement": null,
+      "source": "G4/C1"
+    }
+  ],
+  "updates": [],
+  "responses": [],
+  "coverage_complete": true
+}

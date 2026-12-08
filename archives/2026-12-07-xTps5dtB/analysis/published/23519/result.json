@@ -1,0 +1,9 @@
+{
+  "summary": "Both groups verified that the new '!vllm_ascend/patch/__init__.py' exclusion in the src filters of pr_test.yaml and _selected_tests.yaml is safe. The file is comment-only at the head (0 executable lines), dorny/paths-filter@v4 applies excludes after positive globs so a catalog-plus-source diff still yields src=true, the ci_pipeline category still escalates a PR that edits either workflow, and pre-commit/mypy continue to run on every PR. No candidate, handoff or recheck was raised, so no findings, updates or replies are published. The only remaining item is runtime confirmation that a live pull_request run reports src='false' for a catalog-only diff and src='true' when source files are also changed; this review validated the per-file filtering algorithm statically from the actions source and did not execute it. No release fragment is required for this CI-only change.",
+  "requires_human": false,
+  "unfinished_work": [],
+  "findings": [],
+  "updates": [],
+  "responses": [],
+  "coverage_complete": true
+}

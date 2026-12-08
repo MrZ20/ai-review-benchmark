@@ -1,0 +1,88 @@
+{
+  "summary": "Published six findings: two MUST-FIX security/correctness issues in the new download workflow (PR-controlled workflow executes with cross-repo PATs; manual cluster selection is ignored for dataset runs), one MUST-FIX false-success reporting bug on timeout/non-success, one SHOULD-FIX validation gap for PR-supplied ids, one SHOULD-FIX checkout hardening issue shared by G1/C5 and G2/H1, and one SHOULD-FIX documentation regression that drops the AI-review permission rows. The /download slash-command gating, BOM, deleted-workflow parity and zh_CN translation hunks were checked and produced no finding; no release-note fragment is required because this is CI/dev tooling and a community reference page. Unverified runtime facts: whether MODEL_SYNC_PAT exists and has cross-repo dispatch plus actions:read (it is referenced by no other workflow; the existing sync-tools secret is SYNC_TOOLS_TOKEN), whether sync-tools names jobs exactly '<...> <- api#<request_id>' and honors the payload/routing, and whether the zh_CN site build and the next scheduled auto-translate PR render the new /download entries as expected. The C4 downstream impact depends on how sync-tools consumes the forwarded organization/model_name strings, which is outside the frozen evidence; that is why it is graded SHOULD-FIX rather than MUST-FIX.",
+  "requires_human": false,
+  "unfinished_work": [],
+  "findings": [
+    {
+      "path": ".github/workflows/pr_download_command.yml",
+      "line": 24,
+      "severity": "MUST-FIX",
+      "rule": "L2-ci#untrusted-code-isolation",
+      "title": "PR-controlled workflow runs with cross-repo PATs",
+      "body": "The `pull_request` trigger (lines 23-28) includes this workflow file in its paths, so for a same-repository PR branch the job executes the PR's version of this workflow. That job checks out the PR head (lines 72-79) and then uses `secrets.MODEL_SYNC_PAT` (lines 186 and 240) and `secrets.PAT_TOKEN` (lines 230, 241 and 377). A write collaborator can open a same-repo PR, get the `model-dataset-download` label applied (write includes label permission), and on a later `synchronize` push have the modified workflow run with those PATs; labels persist across pushes. The deleted `labeled_download_model_dataset.yaml` used `pull_request` but referenced no repository secrets, so this PR newly exposes a cross-repo PAT and an issues PAT to PR-defined code. Fork PRs do not receive secrets, so the direct exfiltration requires a same-repo branch, but the documented exception does not make the privileged-credential-in-PR-workflow pattern safe. Fix by keeping secret-bearing dispatch on triggers whose workflow definition comes from main: either move the label path to a separate main-defined `pull_request_target` workflow that reads `model_dataset_list.json` through the API or `git show` without executing PR content, or drop the label path and require `/download`. Do not reference these PATs from a `pull_request`-triggered job.",
+      "suggestion": "Move the label-triggered download to a main-defined workflow that never executes PR content (for example `pull_request_target` reading the list via the API), or remove the `pull_request` trigger and rely on `/download`; never expose MODEL_SYNC_PAT/PAT_TOKEN to a workflow whose definition can come from the PR head.",
+      "replacement": null,
+      "source": "G1/C1"
+    },
+    {
+      "path": ".github/workflows/pr_download_command.yml",
+      "line": 329,
+      "severity": "MUST-FIX",
+      "rule": "general#silent-corruption",
+      "title": "Timed-out or non-success downloads are reported as success",
+      "body": "When the 3-hour deadline expires the wait loop only warns and breaks (lines 328-330). The aggregation at lines 335-339 checks only `result=failed`; requests still pending have an empty result, and a sync-tools run concluded `cancelled` or `skipped` is mapped to `warn` (lines 315-316), so both are ignored. The step exits 0, the job concludes success, the Compose step emits 'finished, downloaded for: <clusters>' (lines 349-355), and the final comment gets a hooray reaction (line 381). The per-cluster pending/warn marks written earlier are overwritten by that success comment. This is reachable when a large model takes more than 3 hours, when the job-name match at line 297 fails, or when sync-tools returns a non-success conclusion, and it tells the maintainer the cache is populated when it may not be. Treat pending-at-timeout and warn as non-success: surface a distinct timed-out/not-all-finished state (and a non-success reaction), keep the per-cluster marks in the final comment, and fail the job or at least avoid the unconditional success text.",
+      "suggestion": "Treat pending-at-timeout and warn as non-success: emit a distinct timed-out/not-all-clusters-finished message, preserve the per-cluster pending/warn marks in the final comment, and use a neutral or confused reaction instead of the success template.",
+      "replacement": null,
+      "source": "G1/C3"
+    },
+    {
+      "path": ".github/workflows/pr_download_command.yml",
+      "line": 168,
+      "severity": "MUST-FIX",
+      "rule": "general#logic-boundary",
+      "title": "Manual dataset runs ignore the selected cluster",
+      "body": "In the `workflow_dispatch` branch models are copied only when `want` is `all` or equals the current cluster (lines 158-161), but the cluster-inclusion test at line 168 uses the shared `/tmp/plan/datasets` file, which is non-empty for any dataset input. A manual run with, say, `cluster=a2` and at least one dataset therefore passes line 168 for all four CLUSTERS entries, and the dispatch loop sends the dataset to `a2`, `a3`, `a3-560t` and `a5`. The input description says 'Cluster to populate' (line 42) and the docs promise that only the selected clusters are requested, so the three unselected clusters are unintended. Models-only manual runs are gated correctly; the failure needs a dataset id, which is a supported input combination. Skip unselected clusters before applying the dataset-inclusion test.",
+      "suggestion": "Skip unselected clusters before the dataset-inclusion test, or keep per-cluster dataset files and read the matching one in the plan entry.",
+      "replacement": {
+        "start_line": 168,
+        "code": "            if [ \"${EVENT_NAME}\" = \"workflow_dispatch\" ] && [ \"$want\" != \"all\" ] && [ \"$want\" != \"$cluster\" ]; then\n              continue\n            fi\n            [ -s \"$models\" ] || [ -s /tmp/plan/datasets ] || continue"
+      },
+      "source": "G1/C2",
+      "preview": "-            [ -s \"$models\" ] || [ -s /tmp/plan/datasets ] || continue\n+            if [ \"${EVENT_NAME}\" = \"workflow_dispatch\" ] && [ \"$want\" != \"all\" ] && [ \"$want\" != \"$cluster\" ]; then\n+              continue\n+            fi\n+            [ -s \"$models\" ] || [ -s /tmp/plan/datasets ] || continue"
+    },
+    {
+      "path": ".github/workflows/pr_download_command.yml",
+      "line": 136,
+      "severity": "SHOULD-FIX",
+      "rule": "general#logic-boundary",
+      "title": "PR-supplied model and dataset ids are not validated",
+      "body": "The conservative charset and `..` validation is applied only in the `workflow_dispatch` branch (lines 110-135). The pull_request/repository_dispatch branch (lines 136-149) reads `model_dataset_list.json` from `/tmp/head.json` and `/tmp/base.json` with only a top-level schema check, then lines 199-220 split each entry on `/` and forward the resulting `organization`/`model_name` (or `dataset_name`) strings to `ascend-gha-runners/sync-tools`. A PR adding an entry such as `../../x` is therefore forwarded unvalidated even though the code comment at lines 123-124 states the ids cross into another repository's workflow and only a conservative charset without `..` is accepted. The `/download` path is the documented way to handle fork PRs, so this path is reachable with a PR-controlled list and a maintainer trigger. Apply the same validation to every id read from the JSON lists before building the payload and reject the run with a clear error. The downstream consequence depends on how sync-tools consumes the forwarded strings, which is outside the frozen evidence.",
+      "suggestion": "Validate every id from `/tmp/head.json` and `/tmp/base.json` (charset and no `..`) before constructing the sync-tools payload, just as for manual inputs, and abort on invalid entries.",
+      "replacement": null,
+      "source": "G1/C4"
+    },
+    {
+      "path": ".github/workflows/pr_download_command.yml",
+      "line": 76,
+      "severity": "SHOULD-FIX",
+      "rule": "L2-ci#persist-credentials-false",
+      "title": "Checkout persists the GITHUB_TOKEN unnecessarily",
+      "body": "The PR-head checkout (lines 72-79) sets `fetch-depth: 1` but not `persist-credentials: false`, so actions/checkout leaves the job's GITHUB_TOKEN in the workspace `.git/config`. The job never pushes; its later git use is the read-only fetch/show in the plan step (lines 137-140), and the repository is public, so that fetch can run anonymously. The same job later handles `MODEL_SYNC_PAT` and `PAT_TOKEN` (lines 186, 240-241) while the workspace contains PR-controlled files, so the persisted token is unnecessary attack surface. The repository already uses `persist-credentials: false` in hardened checkouts. G2/H1 raised the same issue; merge this as one fix. Consider also declaring a least-privilege `permissions: contents: read` block for the job.",
+      "suggestion": "Add persist-credentials: false to the checkout; if the later fetch must authenticate, use an explicit narrowly scoped token in a separate step instead of persisting credentials in the workspace.",
+      "replacement": {
+        "start_line": 76,
+        "code": "          fetch-depth: 1\n          persist-credentials: false"
+      },
+      "source": "G1/C5",
+      "preview": "-          fetch-depth: 1\n+          fetch-depth: 1\n+          persist-credentials: false"
+    },
+    {
+      "path": "docs/source/community/slash-commands.md",
+      "line": 348,
+      "severity": "SHOULD-FIX",
+      "rule": "L2-doc-quality#upstream-rule",
+      "title": "AI review permission rows were dropped from the table",
+      "body": "The diff replaces the existing `/ai-review`, `/ai-review-waive` and `/ai-review-stop` Permission-table rows with only the new `/download` row (line 348). The page intro (line 3) sends readers to the Permission section for who can trigger each command, and the Scope table (lines 332-334) and `/ai-review` family section (lines 305-313) still list all three commands, so the authoritative permission table is now incomplete and internally inconsistent. In particular the explicit write-permission requirement for `/ai-review-waive` and `/ai-review-stop` is no longer stated anywhere; only '(reviewer only)' remains. This is upstream 正确性 clause 1.2 (command preconditions, including permissions, must be stated), which the scoring rules place at S. Restore the three deleted rows and keep the new `/download` row.",
+      "suggestion": "Restore the three deleted AI review rows in the Permission table and keep the new /download row.",
+      "replacement": {
+        "start_line": 348,
+        "code": "| `/ai-review` | PR author (once the PR is allowlisted and labeled) |\n| `/ai-review-waive` | Users with write permission on the repository |\n| `/ai-review-stop` | Users with write permission on the repository |\n| `/download` | Users with triage+ permission on the repository only |"
+      },
+      "source": "G3/C1",
+      "preview": "-| `/download` | Users with triage+ permission on the repository only |\n+| `/ai-review` | PR author (once the PR is allowlisted and labeled) |\n+| `/ai-review-waive` | Users with write permission on the repository |\n+| `/ai-review-stop` | Users with write permission on the repository |\n+| `/download` | Users with triage+ permission on the repository only |"
+    }
+  ],
+  "updates": [],
+  "responses": [],
+  "coverage_complete": true
+}

@@ -1,0 +1,104 @@
+{
+  "session_run_id": "21678",
+  "status": "reviewing",
+  "base": "dc4a17472478881fa47590ffa8da6d803fd536e1",
+  "head": "78093b5811cbbab15149a776d7fa1d9b305c9125",
+  "round": 1,
+  "total": 1,
+  "coverage_complete": false,
+  "requires_human": false,
+  "findings": [
+    {
+      "path": "tests/ut/ops/test_gdn_layout.py",
+      "line": 78,
+      "severity": "SHOULD-FIX",
+      "rule": "general#test-validity",
+      "title": "No-copy layout guarantee is no longer asserted",
+      "body": "The rewrite of test_head_first_l2norm_fallback_accepts_multiple_heads removed the old data_ptr checks (base lines 68-69 and 82-83) and now asserts only layout, contiguity and values (head lines 74-78). A reintroduced x.transpose(1, 2).contiguous() copy in BaseDeviceAdaptor.fla_gdn_prefill would still satisfy all three, even though avoiding that copy is the PR's stated optimization. The same gap exists in tests/ut/device/test_fla_gdn_prefill.py:111-133, whose test name claims 'without_copying' but never checks storage. Add pointer-identity checks for the unsliced/head-first case in both tests.",
+      "suggestion": "In the unsliced branch, assert that each forwarded tensor shares storage with the corresponding head-first view of the input, so reintroducing a copy fails the test. Add the same data_ptr check to the new test_fla_gdn_prefill case.",
+      "source": "G3/C1",
+      "id": "F001",
+      "status": "open",
+      "head": "78093b5811cbbab15149a776d7fa1d9b305c9125",
+      "created_round": 1,
+      "comment_id": 500,
+      "anchor_kind": "inline"
+    },
+    {
+      "path": "tests/ut/device/test_fla_gdn_prefill.py",
+      "line": 166,
+      "severity": "SHOULD-FIX",
+      "rule": "general#test-validity",
+      "title": "State passthrough test cannot detect a transposed state",
+      "body": "test_recurrent_state_is_passed_through_untransposed builds a square, constant-filled state (make_state(fill=7.0)), so a transposed view has both the same data pointer and the same values. The data_ptr check at line 173 and torch.equal at line 178 would both pass if device_op.py:1037 reintroduced initial_state.transpose(-1, -2), silently swapping the Dk/Dv axes the kernel sees. Use non-symmetric content so a transpose changes the values, and correct the documented caller layout to [N, Hv, Dv, Dk].",
+      "suggestion": "Build the passthrough state from a non-symmetric pattern (arange or randn instead of a constant fill), keep the data_ptr check, and fix the [N, Hv, Dk, Dv] docstrings to the caller's [N, Hv, Dv, Dk] order.",
+      "source": "G2/C2",
+      "id": "F002",
+      "status": "open",
+      "head": "78093b5811cbbab15149a776d7fa1d9b305c9125",
+      "created_round": 1,
+      "comment_id": 501,
+      "anchor_kind": "inline"
+    },
+    {
+      "path": "release_notes/fragments/21678.yaml",
+      "line": 5,
+      "severity": "SHOULD-FIX",
+      "rule": "L2-rn#perf-scenario",
+      "title": "Performance entry omits scenario, measurement and fla_npu prerequisite",
+      "body": "The entry claims improved A2/A3 GDN prefill performance and that long-context prefill benefits most, but names no model, workload shape, batch/parallelism or measured effect; the frozen PR supplies none (empty description, and the commit lists per-layer latency numbers as outstanding). It also omits the prerequisite: the change depends on the fla_npu 26.10.0 wrapper, while mkdocs.yml still pins 26.9.1 and the install guide tells users to install it, so a stock pairing may not deliver the advertised path. The text also narrates in-kernel normalization and layout mechanics instead of the user-visible effect (L2-rn#user-language). Add the affected GDN model/workload and a measured A2/A3 delta or explicitly mark the entry qualitative, state the required fla_npu version or coordinate a dependency fragment, and rewrite the first sentences around user-visible latency. Drop 'benefits most' unless measured.",
+      "suggestion": "State the affected GDN model(s) and workload (long-context prefill, batch/sequence shape, TP/parallelism) plus a measured A2/A3 effect with its conditions, or note that the entry is qualitative. State that fla_npu 26.10.0 or later is required, and rewrite the mechanism sentences as user-visible latency or TTFT impact.",
+      "source": "G4/C1",
+      "id": "F003",
+      "status": "open",
+      "head": "78093b5811cbbab15149a776d7fa1d9b305c9125",
+      "created_round": 1,
+      "comment_id": 502,
+      "anchor_kind": "inline"
+    }
+  ],
+  "round_history": [
+    {
+      "session": "21678",
+      "label": "R1",
+      "run_url": "https://local.invalid/vllm-project/vllm-ascend/actions/runs/21678",
+      "new": [
+        "F001",
+        "F002",
+        "F003"
+      ],
+      "resolved": [],
+      "waived": [],
+      "reopened": [],
+      "open": 3
+    }
+  ],
+  "last_review": {
+    "snapshot": {
+      "base": "dc4a17472478881fa47590ffa8da6d803fd536e1",
+      "head": "78093b5811cbbab15149a776d7fa1d9b305c9125",
+      "merge_base": "dc4a17472478881fa47590ffa8da6d803fd536e1",
+      "head_tree": "5acb38550edd727b296e589a43b94354641fa841",
+      "upstream": "c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15",
+      "knowledge_base_revision": "7484fbb36395f00932cdae12fa90ceb77de04abd",
+      "doc_rule_revision": "9b97d74bb8b35746de34f752973ea834478f532f"
+    },
+    "summary": "Round 1 has three actionable defects: two new/rewritten unit tests do not actually lock the copy-avoidance and untransposed-state guarantees they claim, and the performance fragment lacks the scenario, measurement and fla_npu prerequisite needed for its user-facing claim. Static review found no confirmed defect in the adaptor shim itself, but two runtime facts remain unverified: whether the installed fla_npu a2/a3 wrapper accepts use_beta_sigmoid_in_kernel (W1), and whether in-kernel Q/K normalization and the V-first state round trip are numerically equivalent on NPU for BNSD, BSND and keep_meta-compacted inputs (W2). The release pairing also remains unresolved: mkdocs still pins fla_npu 26.9.1 while the change is reported to require 26.10.0, so whether a stock wheel delivers the advertised path is not established; the fragment should state the prerequisite or the PR should coordinate the pairing bump.",
+    "unfinished_work": [
+      {
+        "description": "Read the installed fla_npu a2/a3 26.10.0+feature wrapper (or run a one-call NPU probe of chunk_gated_delta_rule_fwd) to confirm it declares use_beta_sigmoid_in_kernel and honors False; a TypeError here would break every bf16 GDN prefill on A2/A3, and neither the frozen snapshot nor the mocked CPU tests can settle it.",
+        "finding_ids": [],
+        "source": "G1/W1"
+      },
+      {
+        "description": "On NPU, compare the fused prefill output and final_state against the previous external-l2norm path for the common BNSD case and for the token-sliced BSND case (gdn.py:819-823), including a GQA shape with Dk != Dv and a keep_meta-compacted batch, to confirm the in-kernel norm and the V-first state round trip are numerically equivalent.",
+        "finding_ids": [],
+        "source": "G1/W2"
+      }
+    ],
+    "coverage_complete": false,
+    "requires_human": false,
+    "run_url": "https://local.invalid/vllm-project/vllm-ascend/actions/runs/21678"
+  },
+  "last_allocated_id": 3
+}

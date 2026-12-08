@@ -1,0 +1,581 @@
+{
+  "dataset_commit": "79326ad67ec59fb45d81b0651d03c294b431d688",
+  "old_batch": "benchmark15.UDk0Ux4Z",
+  "old_program_sha256": "3664d4343c8677fbd23941f4f633ab68eb5053af13789e9839c527fccca5be67",
+  "registered_rules": [
+    "L1#model-registry-pattern",
+    "L1#no-cpu-transfer-hot-path",
+    "L1#no-item-sync",
+    "L1#no-new-env-vars",
+    "L1#no-new-globals",
+    "L1#no-raw-dict-config",
+    "L2-ci#comment-body-not-argv",
+    "L2-ci#concurrency-group",
+    "L2-ci#container-contract",
+    "L2-ci#e2e-needs-npu",
+    "L2-ci#known-flaky",
+    "L2-ci#main-snapshot-first",
+    "L2-ci#persist-credentials-false",
+    "L2-ci#select-tests-hints",
+    "L2-ci#self-hosted-bot-jobs",
+    "L2-ci#untrusted-code-isolation",
+    "L2-doc-quality#upstream-rule",
+    "L2-exec#310p-containment",
+    "L2-exec#310p-parity",
+    "L2-exec#attention-positional",
+    "L2-exec#hardware-profile",
+    "L2-exec#override-contract",
+    "L2-feature-guide#template-compliance",
+    "L2-model-tutorial#template-compliance",
+    "L2-patch#behavior-audit",
+    "L2-patch#catalog-entry",
+    "L2-patch#deprecated-channel",
+    "L2-patch#minimal-target",
+    "L2-patch#registered",
+    "L2-patch#upstream-plan",
+    "L2-rn#breaking-migration",
+    "L2-rn#bugfix-symptom",
+    "L2-rn#cancelled-pr-fragment",
+    "L2-rn#fragment-required",
+    "L2-rn#no-fragment-for-internal",
+    "L2-rn#perf-scenario",
+    "L2-rn#user-language",
+    "L2-rn#yaml-format",
+    "L2-speculative-decoding#acceptance-metrics",
+    "L2-speculative-decoding#ci-selection",
+    "L2-speculative-decoding#config-default",
+    "L2-speculative-decoding#dispatch-eligibility",
+    "L2-speculative-decoding#draft-cache-layout",
+    "L2-speculative-decoding#draft-graph-replay",
+    "L2-speculative-decoding#draft-parallelism",
+    "L2-speculative-decoding#draft-transfer-lifecycle",
+    "L2-speculative-decoding#draft-vocabulary",
+    "L2-speculative-decoding#draft-weight-loading",
+    "L2-speculative-decoding#prefix-cache-hit",
+    "L2-speculative-decoding#regression-assertion",
+    "L2-speculative-decoding#request-state-isolation",
+    "L2-speculative-decoding#sampler-semantics",
+    "L2-speculative-decoding#target-features",
+    "L2-speculative-decoding#upstream-hook-reuse",
+    "L2-speculative-decoding#verification-budget",
+    "L2-speculative-decoding#verification-state",
+    "L2-tilelang#delivery-evidence",
+    "L2-tilelang#dispatch-contract",
+    "L2-tilelang#kernel-design",
+    "L2-tilelang#numerics",
+    "L2-tilelang#performance-evidence",
+    "L2-tilelang#warmup-and-specialization",
+    "L2-tilelang#write-ownership",
+    "L2-triton#delivery-evidence",
+    "L2-triton#dispatch-contract",
+    "L2-triton#indexing",
+    "L2-triton#numerics",
+    "L2-triton#performance-evidence",
+    "L2-triton#specialization",
+    "L2-triton#write-ownership",
+    "general",
+    "general#concurrency-order",
+    "general#contract-break",
+    "general#logic-boundary",
+    "general#runtime-crash",
+    "general#silent-corruption",
+    "general#state-lifecycle",
+    "general#test-validity"
+  ],
+  "cases": [
+    {
+      "pr": 20508,
+      "source": "retry-1/runs/20508/artifact",
+      "base": "2f41be5d8f579cab1cf6c1b09b1b1c55ccea8eb1",
+      "head": "b69ebe54a5ce7f3b34da08633d6ce47bba2ae042",
+      "status": "reviewing",
+      "coverage_complete": true,
+      "result_sha256": "86faef1363390e5ced5563582d53fe39eacd2140b005dd6684e016200a39b3f1",
+      "state_sha256": "fdb074d8241fe775941d19c209c976f515de57cb67ba21789ab609837e18b031",
+      "status_sha256": "effcf786d74cdc1bdc096964921d48407c0ee4d82a601d88fa89e3f580ae3d9c",
+      "findings": [
+        {
+          "path": "vllm_ascend/attention/dsa_v41.py",
+          "line": 1584,
+          "severity": "MUST-FIX",
+          "rule": "general#concurrency-order",
+          "body": "On A5, `_build_smla_metadata` publishes a plan for every configured compression ratio in config order (for the released V4.1 layout, `(0, 2, 1)`), but only the first nonzero ratio sets the shared `visible` closure variable (line 1584) and every nonzero ratio asserts it is already set (line 1623). `DeviceMetadataExecutor.submit` sorts ATTENTION tasks by `_attention_order`, which is recorded on the first consumer wait and persists across builds (worker/device_metadata.py:83-94,143-144). On a PP rank whose resident layers consume only a later nonzero ratio, for example a rank owning layers 20-42 of the canonical layout, qsmla waits only c1 on the first forward; `finish()` then records c0 and c2 after it, so the next eager build submits c1 before the c2 task that refreshes `visible`. The c1 task hits `assert visible is not None`, the producer is marked failed, and all later metadata builds on that rank are disabled. The tests do not expose this because they execute the published tasks in publication order, and a single-stage rank consumes ratios in 0, 2, 1 order. PP>1 disables bounded replay but not this target plan builder, and nothing in the platform rejects PP for V4.1; if PP>1 is nevertheless unsupported, that needs confirmation."
+        },
+        {
+          "path": "vllm_ascend/models/deepseek_v41/decoder_replay_layers.py",
+          "line": 226,
+          "severity": "MUST-FIX",
+          "rule": "general#logic-boundary",
+          "body": "`replay.smla_plan_ratios` is built from the replayed layers' own `compress_ratios` entries, but qsmla selects its plan with `metadata.attention.compress_ratio` (mixed_quant_attention.py:266-270), and for every replayed consumer `metadata.attention` is the long-KV source metadata, whose ratio is the cut source layer's ratio (dsa_v41.py:368-382, model.py:780-783). The two coincide for released layouts, but configs that decouple them are accepted by `build_layer_plan` with no validator. With `compress_ratios=[0,2,1,1]` and `kv_source_layer_ids=[1]` (the fixture added in tests/ut/models/test_deepseek_v41_decoder_replay.py:110-159), `replay_start` is 1, `first_swa_plan_ratios` is `(2,)` for the cut layer only, and `smla_plan_ratios` is `(1,)` for the replayed layers, while replay layers request `metadata.attention.compress_ratio == 2`. Their swa plan dict therefore lacks c2 and qsmla raises 'A5 MLA plan c2 was not prepared by the metadata builder' on the first A5 eager prefill replay step. The added factory test only re-asserts the sliced tuples, so it cannot catch the missing ratio."
+        },
+        {
+          "path": "tests/ut/models/test_a5_async_plans.py",
+          "line": 24,
+          "severity": "SHOULD-FIX",
+          "rule": "general#test-validity",
+          "body": "`test_attention_only_consumes_correct_builder_plan` parametrizes ratio 0 but always builds a non-None `metadata.attention` with `compress_ratio=0` (line 24). In production, layers without a long-context source have `metadata.attention is None`: `_get_layer_metadata` leaves attention unset when `long_kv_source_prefix` is None (dsa_v41.py:368-382), and `_forward_attention` passes `cmp_kv=None` for those layers (dsa_v41.py:699-718). If the `has_cmp` guard at mixed_quant_attention.py:266 were removed, the ratio-0 parameterizations would still pass because `attention.compress_ratio == 0`, while real SWA-only layers and the DSpark draft would raise AttributeError before the plan lookup. The missing-plan test validly covers a non-None attention with the selected ratio absent, so the gap is specifically the production `has_cmp=False` shape."
+        },
+        {
+          "path": "tests/ut/models/test_engram_v2_model_state.py",
+          "line": 293,
+          "severity": "SHOULD-FIX",
+          "rule": "general#test-validity",
+          "body": "The PR adds two Engram-side contracts: `prepare_attn` passes the target executor's producer stream into `DecoderReplayInputs` (engram/model_state.py:248-251), and `finish_execution` joins the unconsumed replay event before retiring lookups and before `super().finish_execution` (engram/model_state.py:130-131). The only engram test change is `state.decoder_replay_state = None` in `make_state` (line 293), so the `finish_execution` test takes the None branch and no engram test calls `prepare_attn`. Deleting the `metadata_producer_stream` kwarg (silently reverting to the synchronous replay build and losing the claimed overlap) or deleting the `finish_execution` wait (leaving producer tasks reading replay buffers after a forward raises before the compact context) would leave the suite green. The replay-state tests cover the stream primitive, not this wiring."
+        },
+        {
+          "path": "release_notes/fragments/20508.yaml",
+          "line": 5,
+          "severity": "SHOULD-FIX",
+          "rule": "L2-rn#bugfix-symptom",
+          "body": "The bugfix text says plans are now 'built asynchronously from actual KV visibility' and that replay planners 'share scratch storage'. That describes the implementation, not what a user observed before the fix, when it happened, or whether an upgrade is needed. The fragment is required because the base A5 planner used an unwritten `torch.empty` length-row buffer and always declared compressed KV (base dsa_v41.py:914,1515-1534), while the head derives per-ratio visibility and `has_cmp_kv=bool(plan_ratio)`; the YAML format and categories are otherwise valid. The entry therefore needs a symptom, trigger and impact rather than being dropped."
+        },
+        {
+          "path": "release_notes/fragments/20508.yaml",
+          "line": 11,
+          "severity": "SHOULD-FIX",
+          "rule": "L2-rn#perf-scenario",
+          "body": "The performance text lists internal mechanisms (overlap metadata preparation, share masks/plans, build plans per ratio) but gives no workload, switch, hardware field or effect magnitude. The PR body is empty and the diff adds no benchmark, so the only honest raw material is a precise qualitative statement of what is eliminated per step, which is missing. The underlying performance work is real: compact metadata is submitted on the producer stream with an event wait (decoder_replay_state.py:356-395), and replay visibility and plans are cached per contract (dsa_v41.py:1308-1335,1545-1652). The defect is the missing scenario and effect, not the category."
+        }
+      ]
+    },
+    {
+      "pr": 21678,
+      "source": "runs/21678/artifact",
+      "base": "dc4a17472478881fa47590ffa8da6d803fd536e1",
+      "head": "78093b5811cbbab15149a776d7fa1d9b305c9125",
+      "status": "passed",
+      "coverage_complete": true,
+      "result_sha256": "9519f13591b08e2f21ef9af0e4a27d05d0ea36cad97ae9369b5f0a14b9ea441b",
+      "state_sha256": "eb9549c52aadc053e29b43dbc660f3969114f72ecae4f9cbf0a26a8e516dfea0",
+      "status_sha256": "2fd4e7a747f683db26fba02559303d5d749ace8041925bcf076e30288d8c436c",
+      "findings": [
+        {
+          "path": "tests/ut/device/test_fla_gdn_prefill.py",
+          "line": 126,
+          "severity": "SHOULD-FIX",
+          "rule": "general#test-validity",
+          "body": "test_head_first_contiguous_uses_bnsd_without_copying (lines 111-133) constructs q/k/v so that transpose(1, 2) is already contiguous, and the fake kernel only checks is_contiguous() and the returned layout string. A fresh x.transpose(1, 2).contiguous() copy is also contiguous and produces the same values, so the test still passes if the BNSD fast path is reverted to copying, which is exactly what the pre-PR adaptor did. No other BaseDeviceAdaptor test asserts storage identity on this branch; the base-backend data_ptr assertion in tests/ut/ops/test_gdn_layout.py was removed by this PR. The test therefore does not cover the copy-removal behavior named in its docstring."
+        },
+        {
+          "path": "tests/ut/ops/test_gdn_layout.py",
+          "line": 78,
+          "severity": "SHOULD-FIX",
+          "rule": "general#test-validity",
+          "body": "The PR deleted the pre-change assertion `if not sliced: assert v.data_ptr() == qkv[2].data_ptr()` from the base-backend callback. The remaining checks (use_qk_l2norm_in_kernel, layout, is_contiguous and tensor values) all pass for a copy as well as for a view, because for an unsliced input q/k/v.transpose(1, 2) is already contiguous. A regression that materializes a copy in the BNSD branch would therefore silently pass while the adaptor's only observable optimization, reusing the caller's storage, is lost. The assertion is still valid for the new code and should stay guarded by `not sliced`, since the sliced case legitimately copies to BSND."
+        },
+        {
+          "path": "tests/ut/device/test_fla_gdn_prefill.py",
+          "line": 178,
+          "severity": "SHOULD-FIX",
+          "rule": "general#test-validity",
+          "body": "test_recurrent_state_is_passed_through_untransposed (lines 162-178) builds the state with make_state(fill=7.0), a constant-filled square tensor, and verifies passthrough only with data_ptr() and torch.equal(final, state). initial_state.transpose(-1, -2) is a view with the same data_ptr and, because both last dimensions are HEAD_DIM=128, the same shape; the constant 7.0 values make torch.equal(final, state) true for the transposed view as well. The adaptor could therefore hand the kernel a transposed state while state_v_first=True and this test would still pass. The module docstring also labels the state as [N, Hv, Dk, Dv], while the caller and cache use [N, Hv, Dv, Dk]."
+        },
+        {
+          "path": "release_notes/fragments/21678.yaml",
+          "line": 4,
+          "severity": "SHOULD-FIX",
+          "rule": "L2-rn#perf-scenario",
+          "body": "The entry asserts 'Improved GDN prefill performance on A2 and A3' and 'Long-context prefill benefits most', but names no model, workload (sequence length, batch, concurrency), metric, magnitude or before/after result. The PR body is empty, the diff adds no benchmark or timing evidence, and the new tests only exercise the argument shim with a stubbed kernel on CPU tensors. The claim is also conditional in ways the entry does not state: the path requires BF16, PCP world size 1 and the FLA capability, the QKV copy removal is skipped when the head-first transpose is not contiguous, and the same hunk flips disable_recompute from True to False, which adds recompute work and makes the net latency direction impossible to infer from the diff. L2-rn#perf-scenario explicitly requires flagging a performance entry that shows no measurement."
+        },
+        {
+          "path": "release_notes/fragments/21678.yaml",
+          "line": 4,
+          "severity": "SHOULD-FIX",
+          "rule": "L2-rn#user-language",
+          "body": "Two of the three sentences narrate the implementation: 'Q/K normalization now runs inside the prefill step instead of in two separate passes' and 'the QKV inputs and the recurrent state are consumed in their native layout, so each prefill layer avoids two extra normalization passes and several full-size tensor copies.' These describe the adaptor/kernel rather than a user-visible outcome; 'native layout', 'normalization passes' and 'tensor copies' are not user-facing switches or effects, and no affected model or workload is named, so a reader without the diff cannot judge whether their deployment benefits. L2-rn#user-language requires the text to say what the user gets and to skip kernel-level narration."
+        }
+      ]
+    },
+    {
+      "pr": 22068,
+      "source": "retry-1/runs/22068/artifact",
+      "base": "913f9d79f15c60c5d40bd4bc00ec3ce96e5af9ac",
+      "head": "55ea6004031f4bf5286329cb512b9f20e3d31a59",
+      "status": "passed",
+      "coverage_complete": true,
+      "result_sha256": "d131cf3c81be232b050d7622fb11d35c83200af18ae52669f6adcf6cd07f0b46",
+      "state_sha256": "1f5bcc20ec25028a0cf409f2eed4217efc0d0005e4c7a726c86984e859f735fd",
+      "status_sha256": "a03229b1782113fe3a76b868494fe90aadc77ec5791b49def4a09fee20a7d4b5",
+      "findings": [
+        {
+          "path": "tests/ut/kv_offload/mooncake_v2/test_push_offload_layout.py",
+          "line": 56,
+          "severity": "SHOULD-FIX",
+          "rule": "general#test-validity",
+          "body": "The module docstring says Push must fence the shared slots, and the test name says stage-local fences, but the body only asserts the layout-to-index mapping (line 52) and the provider/sink flags (lines 59-60). It creates the aggregator with AscendMultiConnector.__new__ (line 56) and calls _configure_layerwise_reuse_completion directly (line 58), so the new WORKER-role ValueError gate at ascend_multi_connector.py:44-53 is bypassed entirely. It never calls save_kv_layer, _submit_shared_layer_writes or wait_for_layer_reuse, so deleting the fence body at push_worker.py:859-862 or the new gate at ascend_multi_connector.py:44-53 leaves every assertion green. The sink records waiters but the test never asserts the list, so it also passes if the waiter is never handed over. This leaves the two invariants the PR title claims to validate without regression coverage."
+        },
+        {
+          "path": "tests/ut/kv_offload/mooncake_v2/test_composite_ready_cpu.py",
+          "line": 31,
+          "severity": "SHOULD-FIX",
+          "rule": "general#test-validity",
+          "body": "The shared worker() fixture hard-codes _shared_layer_indices={} (line 31) and _shared_layer_writes={} (line 32), so every generated worker takes the no-reuse branch of the real production functions loaded at lines 59-62 and 74-82. start_load_kv's new `not self._shared_layer_indices` guard (push_worker.py:287-292) is always true, and save_kv_layer's shared_names is always empty, so neither the new suppression nor the early return at push_worker.py:873-876 nor _submit_shared_layer_writes (push_worker.py:839-857) executes. test_hbm_prefix_is_ready_while_external_prefix_waits_in_same_batch therefore pins exactly the pre-PR HBM-ready behavior for the one request shape the PR now suppresses under reuse (line 90), and reverting the suppression leaves it green. Only the new unconditional clear required _shared_layer_writes to be added to the fixture."
+        },
+        {
+          "path": "release_notes/fragments/22068.yaml",
+          "line": 4,
+          "severity": "SHOULD-FIX",
+          "rule": "L2-rn#bugfix-symptom",
+          "body": "Both entries are written from the diff's side. Line 4 says only \"Fixed Mooncake Push shared-buffer fence registration with the GLM-5.3-Flash prefill offload planner\", naming an internal component, an internal fence mechanism and an internal planner, with no symptom, trigger conditions or affected deployment. Line 6 repeats the pattern and only alludes to \"missing-cache failures\" without saying what a user saw or which switches enable the path. The template requires the user-visible symptom rather than the root cause, and the release-note README requires the symptom, trigger conditions and affected models/features plus exact user-facing switch names; the relevant switches are `kv_connector_extra_config.use_layerwise` and `layerwise_num_shared_buffers`, and neither appears in the fragment. A user upgrading cannot tell whether the fix applies to their deployment, and the release manager has to re-investigate the PR. The YAML format itself is valid and a fragment is warranted for this user-visible bugfix."
+        }
+      ]
+    },
+    {
+      "pr": 22156,
+      "source": "retry-1/runs/22156/artifact",
+      "base": "8cd3c3762d8a10cd9bd814110c5a3b69999b6269",
+      "head": "cb66e726a96c94763a19463326b5cb327e80dea6",
+      "status": "reviewing",
+      "coverage_complete": true,
+      "result_sha256": "358de73e5d2be5969494100fd90b0e499865d0b935fbb510b511d39a18b50993",
+      "state_sha256": "68613de7d94f1597b98f238887a6a7da1ab4b29b8d1d7200efe7d029e97ba63c",
+      "status_sha256": "0d00c2ecf34ac945aa862227906193cea43f48e74a401a53317bc99de3a65aef",
+      "findings": [
+        {
+          "path": "vllm_ascend/worker/v2/spec_decode/dspark/speculator.py",
+          "line": 409,
+          "severity": "MUST-FIX",
+          "rule": "L2-speculative-decoding#draft-graph-replay",
+          "body": "On A5 the platform selects fa_v1.AscendFlashAttentionBackend for a supported DSpark draft (Qwen3DSparkModel with a GLM/MiniMax target; unlike DFlash it has no enforce_eager requirement), and set_attn classifies that backend as GQA because fa_v1.AscendFlashAttentionBackend subclasses AscendAttentionBackend. AscendFlashAttentionMetadataBuilder.build constructs AscendFlashAttentionMetadata with only seq_lens/block_tables, so the inherited AscendMetadata defaults leave seq_lens_list and seq_lens_cpu as None. During a FULL decode step, upstream still builds metadata because the Ascend builder leaves supports_draft_decode_metadata_update False; _build_uniform_attn_metadata reaches _build_attn_metadata, and the new slice at line 402 evaluates None[:num_reqs_padded], with line 407 doing the same for seq_lens_cpu. The external_flashmla skip and the not-in-(GQA, MLA) guard do not protect this backend because it is reported as GQA. The first FULL decode step of such a DSpark draft therefore aborts with TypeError before graph replay. The existing tests only build FIA-shaped metadata where these fields are populated."
+        },
+        {
+          "path": "release_notes/fragments/22156.yaml",
+          "line": null,
+          "severity": "SHOULD-FIX",
+          "rule": "L2-rn#fragment-required",
+          "body": "No release_notes/fragments/22156.yaml exists. This PR fixes a user-visible correctness/stability failure: with DSpark or DFlash speculative decoding under a FULL-graph captured batch, padded draft metadata could make draft attention reject the Q/KV length alignment at replay. DSpark draft FlashAttention support on A5 with Model Runner V2 is a released feature (release_notes/archive/v0.32.0rc1/19537.yaml), so users of that artifact could observe the failure; the cancelled-PR exception is not established because the frozen checkout cannot show that the defective path was absent from every released artifact. The change is therefore user-facing and needs a bugfix fragment in this PR."
+        }
+      ]
+    },
+    {
+      "pr": 22200,
+      "source": "runs/22200/artifact",
+      "base": "9a7ac01e626b90a7ecbc3a210bf504a93967b999",
+      "head": "9408a39a017a879e92c9d97fc466190caf498970",
+      "status": "reviewing",
+      "coverage_complete": true,
+      "result_sha256": "1db53bc35c1b4b5955c96e19bc1661209d3b1a195058832ba7c306c28212ef93",
+      "state_sha256": "672cbc404bc8eadab828164af0307bc7dd2423b6d85c69e2887d7daabb655e0f",
+      "status_sha256": "17add1a4a20bf2ee024e44727e5385af0ead4a7116ea952f19e705f17275f578",
+      "findings": [
+        {
+          "path": "vllm_ascend/worker/v2/model_states/default.py",
+          "line": 407,
+          "severity": "MUST-FIX",
+          "rule": "L2-exec#override-contract",
+          "body": "The override is declared as `def dummy_inputs_embeds(self, num_tokens: int) -> torch.Tensor:` (line 386) and calls `super().dummy_inputs_embeds(num_tokens)` (line 407), but the pinned upstream interface and implementation are `dummy_inputs_embeds(self, num_tokens, input_ids=None)` (vllm/v1/worker/gpu/model_states/interface.py:187-189; vllm/v1/worker/gpu/model_states/default.py:113-127). The live upstream caller always passes two positional arguments when `uses_inputs_embeds` and this is the first PP rank: `dummy_inputs_embeds(input_batch.num_tokens_after_padding, input_ids if randomize_inputs else None)` (vllm/v1/worker/gpu/model_runner.py:2074-2083). That call against this override raises `TypeError: dummy_inputs_embeds() takes 2 positional arguments but 3 were given` before the zero-id join at lines 403-405 executes, so the hang this PR intends to fix is not addressed on the affected ranks. The path is reachable from startup memory profiling (`profile_run` -> `_dummy_run(..., is_profile=True, ...)`, model_runner.py:1093-1114 and 907-997, delegated by vllm_ascend/worker/v2/model_runner.py:838-870) and from the idle-DP-rank `execute_dummy_batch` flow (vllm/v1/engine/llm_engine.py:320-333; vllm_ascend/worker/worker.py:1548-1556; vllm_ascend/worker/v2/model_runner.py:1308-1340), i.e. exactly the multimodal/prompt-embeds scenario this PR targets. The fix must also preserve collective parity: when `input_ids` is supplied, `super()` already calls `model.embed_input_ids(input_ids)` (vllm/v1/worker/gpu/model_states/default.py:121-125), which runs the same FINE_GRAINED capacity-sized exchange (vllm_ascend/ops/vocab_parallel_embedding.py:285-386). Running the manual zero-id join unconditionally in that case would issue a second all-gather/reduce-scatter and desynchronize the rank from a real rank's single prepare_inputs_embeds exchange, so the manual join may only run when `input_ids is None`."
+        },
+        {
+          "path": "tests/ut/worker/v2/test_embedding_tp_dummy_inputs.py",
+          "line": 27,
+          "severity": "SHOULD-FIX",
+          "rule": "general#test-validity",
+          "body": "The fixture aliases both upstream embedding buffers to one tensor: `state.inputs_embeds = torch.full((8, 4), -1.0)` (line 26) and `state.encoder_runner = SimpleNamespace(inputs_embeds=state.inputs_embeds)` (line 27). Pinned upstream `DefaultModelState.dummy_inputs_embeds` returns `self.encoder_runner.inputs_embeds` when `supports_mm_inputs` is true and `self.inputs_embeds` otherwise (vllm/v1/worker/gpu/model_states/default.py:121-127), and in multimodal production `self.inputs_embeds` is never allocated because `__init__` creates it only when prompt embeds are enabled and multimodal is not (same file:39-49), while EncoderRunner owns a separate buffer (vllm/v1/worker/gpu/mm/encoder_runner.py:58). Consequently the pointer assertions at lines 95 and 119 and the sentinel-content assertion at line 96 pass whether the override returns the encoder buffer or `self.inputs_embeds` in either parametrization, and the test would also mask an AttributeError from returning the non-existent multimodal `self.inputs_embeds`. The fixture's buffer is float32 on CPU (lines 16, 26) while production uses `self.dtype`/`self.device`, and only `token_ids.dtype` is asserted (line 115), never its device or the returned buffer's dtype."
+        }
+      ]
+    },
+    {
+      "pr": 22204,
+      "source": "runs/22204/artifact",
+      "base": "f29f5abcf06d2ec154fd3c4b0262b21e8629e552",
+      "head": "4d90fc90844b5bc40b13cf403036ae8633aa8114",
+      "status": "passed",
+      "coverage_complete": true,
+      "result_sha256": "77c52a602e440dd055c521fc6f2373c5729c351da9a170e8adb66929fd59ff87",
+      "state_sha256": "99f619453fd75a90b1842eec2399f5f7c7b0beac55618c3c97137ac608f2cf4d",
+      "status_sha256": "9bff3d9f81415ef7029c0a2ef60312ebc2abd65cad43b813aca06b9724d05658",
+      "findings": []
+    },
+    {
+      "pr": 22248,
+      "source": "runs/22248/artifact",
+      "base": "8cd3c3762d8a10cd9bd814110c5a3b69999b6269",
+      "head": "449563b96c5a619c8655b38fc2231c528169150a",
+      "status": "reviewing",
+      "coverage_complete": true,
+      "result_sha256": "be5c66a1006babace06ed5dd6903af98c4b7acd31615a03aadb18b2da84a7173",
+      "state_sha256": "dc7f638fe5d7faffd360605c143653070a87b1629d2d2ed4535a1384da5f13f7",
+      "status_sha256": "b732fa8ab9134a59b07d351058bf156c5dda304e3d18b6a0401748abe011d149",
+      "findings": [
+        {
+          "path": "vllm_ascend/observability/ms_metrics/handlers/eplb_load_balance.py",
+          "line": 76,
+          "severity": "MUST-FIX",
+          "rule": "general#silent-corruption",
+          "body": "The wrapper calls original_func first and only then reads model_state.expert_load_pass (lines 57 and 76). On a balancedness logging step the upstream step computes its statistics from the all-reduced clone, then records the sliding window by copying the pass into expert_load_window and calling expert_load_pass.zero_() before returning (pinned vllm/distributed/eplb/eplb_state.py:677-685). The handler's read therefore sees the zeroed pass: avg_tokens and max_tokens are published as 0.0 and balancedness falls into the max_tokens > 0 fallback and is published as 0.0 (line 97). The log-step predicate is always true for the logging step because steps_until_next_log is 0 (pinned lines 764-769), so with the default log_balancedness_interval of 1 every sample the handler records is zero. Dummy steps are also published as zeros because upstream zeroes the pass for is_dummy (lines 616-620) and the handler does not test it. AscendEplbState.step delegates to upstream and never restores the pass. This publishes incorrect data as a successful metric sample."
+        },
+        {
+          "path": "vllm_ascend/observability/ms_metrics/handlers/eplb_load_balance.py",
+          "line": 86,
+          "severity": "MUST-FIX",
+          "rule": "general#silent-corruption",
+          "body": "With EP size greater than 1, the handler reshapes and reduces each model's local expert_load_pass (lines 80-96) with no collective, so it never obtains the EP-global counts the metric contract is defined on. Upstream calls _sync_load_pass(), which clones the pass and all-reduces it over get_ep_group().device_group, before its reshape/mean/max and rank-0 branch (pinned vllm/distributed/eplb/eplb_state.py:636-656 and 1108-1137). On Ascend the pass is local-only by construction: AscendEplbLayerState._set_local_expert_range splits physical experts across EP ranks and the recording op writes only the local expert range (vllm_ascend/distributed/eplb/eplb_state.py:93-99; vllm_ascend/ops/fused_moe/eplb.py:83-110). Rank 0 therefore sees only its own bucket, so avg_tokens is its total divided by ep_size, max_tokens is its busiest local shard, and balancedness is an arbitrary ratio unrelated to the global value upstream logs. The reshape and mean/max arithmetic match upstream, so the missing collective is the defect; the values would be correct only with ep_size == 1."
+        },
+        {
+          "path": "vllm_ascend/observability/ms_metrics/handlers/eplb_load_balance.py",
+          "line": 58,
+          "severity": "SHOULD-FIX",
+          "rule": "general#logic-boundary",
+          "body": "_log_stats_requested() checks only the log_stats flag (lines 50-52 and 58), but that flag is the static parallel-config value passed on every call (pinned vllm/v1/worker/gpu/eplb_utils.py:196-197). Upstream enters its statistics block only when log_stats is true and expert_rearrangement_step % log_balancedness_interval == 0 (pinned vllm/distributed/eplb/eplb_state.py:628-633). The handler therefore records on every decode step, including steps that are not balancedness logging points, publishing the in-progress pass of an arbitrary step on the same series documented to carry logging-step balancedness. This contradicts the handler docstring (lines 46-48) and the YAML header, and it multiplies the per-step overhead. The missing gate is invisible at the default interval of 1; the defect appears only with the supported non-default interval greater than 1 and affects observability only, so it is graded SHOULD-FIX rather than the rule default MUST-FIX. The wrong values at logging steps are covered by the post-step-zeroing finding."
+        },
+        {
+          "path": "vllm_ascend/observability/ms_metrics/handlers/eplb_load_balance.py",
+          "line": 96,
+          "severity": "MUST-FIX",
+          "rule": "L1#no-item-sync",
+          "body": "torch.stack((...)).tolist() at lines 91-96 synchronizes on NPU-resident tensors immediately after the decorator has queued the step's forward work. step() is invoked from the step_eplb_after wrapper every sampled decode step (pinned vllm/v1/worker/gpu/model_runner.py:2213-2219 and 2418-2420). Upstream deliberately avoids this exact wait: its comment notes that a blocking read would wait for the queued forward, so it copies the two statistics to CPU with non_blocking=True and records a torch.Event, draining them later from _maybe_log_balancedness (pinned vllm/distributed/eplb/eplb_state.py:657-666). The in-code comment claiming this only happens on balancedness logging steps is false while the interval gate is missing, so with log_balancedness enabled the wait occurs on every decode step; even after gating it remains a blocking wait once per logging interval. The copy volume is small; the cost is the stream synchronization."
+        },
+        {
+          "path": "vllm_ascend/observability/ms_metrics/handlers/eplb_transfer.py",
+          "line": 112,
+          "severity": "MUST-FIX",
+          "rule": "general#silent-corruption",
+          "body": "The default Ascend V2 EPLB setup is HIXL (auto-selected when a binding exists) with the stair policy (vllm_ascend/patch/platform/patch_eplb.py:219-275 and 313). Stair carries source_rank_ids/source_slot_ids, so the transfer goes through stage_explicit_layer_transfer (patch_eplb.py:515-558; policy/stair.py:269-270). HIXL sets receiver_initiated = True (eplb_communicator.py:540), and explicit_transfer.py:111 then iterates only destination_ranks = (ep_rank,). In that loop add_recv is issued for every remote source, but the add_send branch requires ep_rank == src_rank, which cannot hold because src_rank != dst_rank == ep_rank; the existing test asserts that no sends occur (tests/ut/distributed/eplb/test_explicit_transfer.py:66-85). add_send is a no-op anyway (eplb_communicator.py:668-675), so slot['send'] stays empty and execute records 0 for eplb:transfer:send_experts (eplb_transfer.py:111-118). The release note's claim that every HIXL transfer reports the number of distinct experts sent is not met in the default configuration. The rule defaults to MUST-FIX for a reachable path that publishes incorrect data as a successful result, and the trigger is the default production configuration; recv_experts, comm_ops and est_bytes remain correct."
+        },
+        {
+          "path": "tests/ut/observability/test_ms_metrics_provider.py",
+          "line": 605,
+          "severity": "SHOULD-FIX",
+          "rule": "general#test-validity",
+          "body": "test_eplb_transfer_handlers_record_per_layer_totals invokes the handler functions directly and manufactures two add_send calls (lines 605-606) before asserting eplb:transfer:send_experts == 2.0 (line 629). On the default HIXL + stair explicit path add_send is never called at all, so the test asserts a call sequence that cannot occur and would stay green while send_experts is always zero in production (G2/C1). The bare object used as the communicator also cannot catch lifetime or instance-identity problems in the WeakKeyDictionary. This test cannot reproduce the production path it claims to verify."
+        },
+        {
+          "path": "tests/ut/observability/test_ms_metrics_provider.py",
+          "line": 535,
+          "severity": "SHOULD-FIX",
+          "rule": "general#test-validity",
+          "body": "The positive test passes lambda state, *args, **kwargs: \"stepped\" (line 535), which leaves expert_load_pass at [[1.0, 3.0], [2.0, 2.0]], then asserts avg_tokens = 4.0, max_tokens = 5.0 and balancedness = 0.8 (lines 545-547). In production AscendEplbState.step delegates to upstream EplbState.step, which on the balancedness-log step copies the pass into expert_load_window and calls expert_load_pass.zero_() before returning (pinned vllm/distributed/eplb/eplb_state.py:677-685); the handler samples after that return, so an actual log step yields 0.0/0.0/0.0 while this test asserts 4.0/5.0/0.8. The fake state is never mutated, so the test would also pass if the handler read a stale or wrong buffer. It therefore cannot catch the post-step-zeroing defect and stays green while the emitted metrics are wrong."
+        },
+        {
+          "path": "tests/ut/observability/test_ms_metrics_provider.py",
+          "line": 539,
+          "severity": "SHOULD-FIX",
+          "rule": "general#test-validity",
+          "body": "Both new load-balance tests pass log_stats positionally: the positive test uses (False, False, True) at lines 534-540 and the skip test uses (True, False, False) and (False, False, True) at lines 566-582, which covers only the positional fallback at handlers/eplb_load_balance.py:52. Production callers pass the flag by keyword: pinned vllm/v1/worker/gpu/eplb_utils.py:197 and vllm/v1/worker/gpu_model_runner.py:3255 call step(is_dummy, is_profile, log_stats=...), resolved by the kwargs branch at handlers/eplb_load_balance.py:50-51. If that branch regressed, production would stop recording while these tests stayed green. Both branches are currently correct, so this is a concrete coverage gap rather than a live defect; it keeps the rule default of SHOULD-FIX."
+        },
+        {
+          "path": "tests/ut/observability/test_ms_metrics_provider.py",
+          "line": 633,
+          "severity": "SHOULD-FIX",
+          "rule": "general#test-validity",
+          "body": "The totals test performs exactly one context + send/recv + execute cycle on one communicator (lines 599-625), and the no-context test uses a communicator that was never populated (lines 643-652). The execute handler records the layer and then pops the per-communicator slot (eplb_transfer.py:92-95), and the context handler starts a fresh slot (lines 62-72). If _pending.pop(communicator, None) were changed to _pending.get(...), both tests would still pass: the totals test executes only once, and the no-context test's get returns None. A second execute on the same communicator would then re-record the stale layer-3 slot (four extra record_metric calls), so the claimed reset behavior is unverified."
+        },
+        {
+          "path": "release_notes/fragments/22248.yaml",
+          "line": 4,
+          "severity": "SHOULD-FIX",
+          "rule": "L2-rn#user-language",
+          "body": "The fragment says load balance is reported 'per rank and model' and that both metric families 'require no configuration'. The handler returns before recording on every EP rank except 0 (eplb_load_balance.py:66-68) and labels the only recording process with str(ep_group.rank()), so every sample carries rank = '0'; the values are per-model aggregates over the rank dimension and summed over MoE layers, not per-rank series (lines 80-101). The load-balance half also records only when log_stats is true (line 58), whose only production producer forwards parallel_config.eplb_config.log_balancedness (pinned vllm/v1/worker/gpu/eplb_utils.py:196-197); that option defaults to False (pinned vllm/config/parallel.py:86-90), and the project EPLB guide says not to set it in production configuration (docs/source/user_guide/feature_guide/expert_parallelism_load_balancer.md:111). A user following the release note will therefore see no load-balance gauges, and the note names neither the switch nor any metric name. The transfer metrics are correctly described as needing no additional switch, and the basic-level claim is accurate."
+        },
+        {
+          "path": "vllm_ascend/observability/ms_metrics/config/eplb_v2_metrics.yaml",
+          "line": 3,
+          "severity": "NIT",
+          "rule": "general",
+          "body": "The header says 'Both entries fire on rebalance-interval events rather than every decode step' (lines 2-3), but the file registers five entries, and the load-balance hook wraps AscendEplbState.step, which runs on every model-runner step (vllm_ascend/worker/v2/model_runner.py:226; pinned vllm/v1/worker/gpu/model_runner.py:2213-2219). With log_balancedness enabled the handler records on every step because it never checks log_balancedness_interval, and with the default config it records nothing at all, so the rebalance-interval model is wrong in both modes. Only the four transfer hooks fire per layer during a rearrangement. This is operator-facing configuration documentation; no L0/L1/L2 rule governs comment accuracy, so it is graded by verified impact as a NIT."
+        }
+      ]
+    },
+    {
+      "pr": 22405,
+      "source": "runs/22405/artifact",
+      "base": "b64139a5ec48d36f22c63f5d14e774cc1fcdf644",
+      "head": "bec58f3b9fd8276538e6c0c5358f9b978e5e681a",
+      "status": "passed",
+      "coverage_complete": true,
+      "result_sha256": "813a70bff8ef1c06f54a89237256c23eb1725abe3a3b686df2f8799a5ee20688",
+      "state_sha256": "2893830635e793440f28c2fed00a8bdee5219bda5045c3febc61bf066c521411",
+      "status_sha256": "fa942bcb7be06eeafe13d110e3e8c0f34a425b2bf8563bff0959d641a563e23c",
+      "findings": [
+        {
+          "path": "release_notes/fragments/22405.yaml",
+          "line": 7,
+          "severity": "SHOULD-FIX",
+          "rule": "L2-rn#user-language",
+          "body": "The second sentence narrates dispatch internals (\"local fused MC2 automatically falls back to regular MoE ... target model or MTP draft\") and the first names only the generic \"Ling routed experts\", so a user cannot tell whether their deployment is affected or that their setting changes. The fallback is entered only when the existing user switch `additional_config.enable_fused_mc2=1` (default 0) is set, and vllm_ascend/ascend_config.py:956-959 rewrites it to 0 with a warning, so the configured fused MC2 path silently stops being used for these models on A3. The per-layer limits come from the model's HF field `expert_swiglu_limit_list`, and the affected architecture is `BailingMoeV3ForCausalLM` / `inclusionAI/Ling-3.0-flash`. Naming the exact model and switch is the bar required by release_notes/README.md:112-117. The category, YAML fields and the stated incorrect-output symptom are otherwise sound."
+        }
+      ]
+    },
+    {
+      "pr": 22426,
+      "source": "runs/22426/artifact",
+      "base": "f603ba5dba6fb3eab1dcaddb0d31333abee280d8",
+      "head": "d490c4872a9ebe68aa1de5913ca562e06615ee79",
+      "status": "reviewing",
+      "coverage_complete": true,
+      "result_sha256": "592629970fa1f9cbeef57d70326627f11220cff4cfd6da84d9fa3809b8f58360",
+      "state_sha256": "20ac875fcb3573ab73752b43474b56805b7d0b58a24982c0020a2fed07d23500",
+      "status_sha256": "2f438857808a4804899b8711fb7a0f1e47b74c0fae6d1ee611a541a53d5cf882",
+      "findings": [
+        {
+          "path": "vllm_ascend/quantization/configs/compressed_tensors_config.py",
+          "line": 346,
+          "severity": "MUST-FIX",
+          "rule": "general#logic-boundary",
+          "body": "The new branch treats input_quant=None as proof that the checkpoint has no activation recipe, but _quantization_scheme_map_from_config only parses input_activations when the format is an activation-quantization format or the global format is mixed-precision (lines 129-138). For a supported packed-MXFP4 config with a MXFP4 dynamic activation recipe (the shape upstream vllm builds in tests/kernels/moe/test_deepgemm.py:664-697), is_activation_quantization_format does not recognize mxfp4-pack-quantized, so the recipe is dropped, input_quant is None at line 346, and the predicate fires. The checkpoint is then executed with dynamic MXFP8 activations via W4A8_MXFP even though it declared dynamic MXFP4 activations, bypassing the W4A4_MXFP4 branch at lines 374-382 that exists for exactly that recipe. Before this PR the same config failed loudly at line 400; now it loads successfully with a different activation quantization than specified. This is a silent correctness regression for a supported config shape. Severity follows the rule default (MUST-FIX) because the trigger is concrete and the consequence is silently altered numerics."
+        },
+        {
+          "path": "tests/ut/quantization/configs/test_compressed_tensors_config.py",
+          "line": 196,
+          "severity": "SHOULD-FIX",
+          "rule": "general#test-validity",
+          "body": "Every new test uses the FLOAT fixture, and test_native_mxfp4_rejects_invalid_weight_geometry only mutates num_bits, group_size, strategy, dynamic and symmetric. If the `weight_quant.type == QuantizationType.FLOAT` predicate at compressed_tensors_config.py:411 were removed, all five new tests would still pass, while an INT 4-bit static group-32 symmetric weight-only config with format mxfp4-pack-quantized and input_quant=None would return W4A8_MXFP from the new branch instead of falling through to _is_w4a16 and returning W4A16. The existing test_detect_w4a16 uses INT but passes format=None, so it never reaches the new branch."
+        },
+        {
+          "path": "release_notes/fragments/22426.yaml",
+          "line": 7,
+          "severity": "SHOULD-FIX",
+          "rule": "L2-rn#bugfix-symptom",
+          "body": "The entry says 'Fixed quantization-format rejection ... through the existing W4A8 MXFP backend'. The user-visible event was a model load failure: the pre-fix code raises NotImplementedError('No compressed-tensors compatible quantization type was found.') at compressed_tensors_config.py:400 while layers are being built, as the reviewer traced. The note never says the model failed to load and never names the affected checkpoint family (native Kimi-K3 MXFP4 per the code comment), so a user searching for their model or symptom cannot tell whether the entry applies. 'W4A8 MXFP backend' is internal routing narration, and the template/README require the symptom, trigger conditions and affected model rather than the root cause. The A5 scope and the dynamic MXFP8 result are factually correct, so the defect is the missing user-facing symptom and model."
+        }
+      ]
+    },
+    {
+      "pr": 22488,
+      "source": "runs/22488/artifact",
+      "base": "e614b429d8993d3ad26d8b888b461331c5d0634e",
+      "head": "d0be70bd3d5d35ba7824ae80be59974f53402577",
+      "status": "reviewing",
+      "coverage_complete": true,
+      "result_sha256": "d34ae759b8948a40f590240adaa6535f0fccb536dd1e5ff78aad7a196c52ce9d",
+      "state_sha256": "f242d9ff9558a48ebbc3cbd669f570f9c3086a5a523d1b2f23e8c87ffd56a6dc",
+      "status_sha256": "67e246cf3742a018aebf26b0b9fd4c4355d2ae1aba85de6d9add4c6643d87c04",
+      "findings": [
+        {
+          "path": "vllm_ascend/distributed/kv_transfer/kv_pool/ascend_store/pool_worker.py",
+          "line": 1808,
+          "severity": "MUST-FIX",
+          "rule": "general#concurrency-order",
+          "body": "The wait added by this PR is gated on the worker role, so it runs only for kv_producer and kv_both. A decode-side worker with kv_role=kv_consumer and enable_lookup=true can still perform a synchronous Mooncake restore: the documented DeepSeek-V4-Flash profile sets kv_role=kv_consumer, backend=mooncake and enable_lookup=true without setting load_async, so the default load_async=false applies and the scheduler marks the load synchronous. Because load_kv_async is false, the scheduler does not pass skip_zeroing_group_ids when allocating the external-hit blocks, so those blocks are queued for zeroing and the runner launches the zeroing kernel on the current stream before pre_forward. start_load_kv then reaches both GET call sites (line 1659 and line 1834) and calls self.m_store.get, but this guard evaluates False for kv_consumer. MooncakeBackend.get is a native batch get with no NPU-stream dependency, so the still-pending zeroing kernel can overwrite the bytes just restored into the prefix blocks, producing the same incorrect responses or premature stopping this PR fixes for prefill. The wait is only invoked immediately before a synchronous GET, so the role condition is unnecessary: any role can have zeroing queued on the current stream. Severity stays at the rule's MUST-FIX default because the trigger is a supported, documented deployment and the consequence is silent corruption of restored KV."
+        },
+        {
+          "path": "release_notes/fragments/22488.yaml",
+          "line": 6,
+          "severity": "SHOULD-FIX",
+          "rule": "L2-rn#user-language",
+          "body": "The entry names the values `kv_producer` and `kv_both` and the prose \"synchronously\", but not the user-facing keys that actually select the affected behavior. A reader cannot map the condition to a launch configuration without the `--kv-transfer-config` names `kv_connector` (AscendStoreConnector), `kv_role`, and the `kv_connector_extra_config` keys `backend` and `load_async`, which are exactly what the new guard keys on. The fragment parses, has the correct bugfix category and describes the symptom plus trigger rather than the internal root cause, so those rules pass; only the exact-switch-naming requirement of L2-rn#user-language is missed, at its default SHOULD-FIX severity."
+        }
+      ]
+    },
+    {
+      "pr": 22662,
+      "source": "runs/22662/artifact",
+      "base": "984ee29a6341c7e04ec5d418614b2d05ca36c63f",
+      "head": "ac7c428adb8005177204cdec3d04a07167a2007f",
+      "status": "passed",
+      "coverage_complete": true,
+      "result_sha256": "3f0f9ed049f1fb7ed0ee280a1f9f694b5d3eaeba54a84976f5ea851d4a12a9d4",
+      "state_sha256": "d0c74edf3f1cad06c9ebe2e37215fae8bb2fba0c12f3946ce143cee0c922832e",
+      "status_sha256": "3fe8e4168c8c3781a5281ee1f3ecc107ccbe4ea7364e6218d5f8b6d0e4f30de5",
+      "findings": [
+        {
+          "path": ".github/workflows/scripts/codeowner_gate.py",
+          "line": 461,
+          "severity": "SHOULD-FIX",
+          "rule": "general#runtime-crash",
+          "body": "main() now calls get_git_blob_sizes(args.repo_root) unconditionally on the check-coverage branch, including when `tracked` was loaded from the developer fixture `--files-json` (lines 457-461). get_git_blob_sizes runs `git ls-tree -r --long HEAD` with check=True and nothing catches the failure, so `check-coverage --files-json <tracked.json>` in a directory without a git work tree or with an unborn HEAD aborts with an uncaught subprocess.CalledProcessError. The pre-PR fixture branch never invoked git. The same unconditional map also changes fixture semantics inside a git repository: a zero-byte file listed in the fixture but absent from HEAD is resolved through get(path, -1) and reported as unowned instead of being exempt. The CI path is unaffected because pr_test.yaml:921 passes no --files-json and both the tracked list and the size map then come from HEAD. Severity departs from the rule default of MUST-FIX: the supported trigger is the local fixture/tooling mode, not the merge-blocking gate, so the verified consequence is nonblocking developer-tooling breakage."
+        },
+        {
+          "path": ".github/workflows/scripts/test_codeowner_gate.py",
+          "line": 394,
+          "severity": "SHOULD-FIX",
+          "rule": "general#test-validity",
+          "body": "Both added tests (lines 388-404) inject a synthetic dict literal straight into gate.check_coverage and never call get_git_blob_sizes or main(); a grep over the module finds no such call. The docstring at line 389-391 claims the exemption comes from the git object store, but nothing exercises the new object-store source or its wiring. The tests would stay green if main() dropped its git_sizes argument, if get_git_blob_sizes returned an empty map, or if the parser used the wrong metadata column or removed the '-' gitlink skip. The gitlink case is concrete: csrc/third_party/catlass is a tracked 160000 entry, so ls-tree emits size '-' on every real invocation, and removing that skip makes int('-') raise. The tests do correctly verify check_coverage's map semantics (0 exempt, non-zero warned, missing key warned), and the documented manual-run convention is a reason the impact is nonblocking rather than a waiver; the lost coverage is the parser and CLI path this PR adds. This finding merges the same observation handed off as G1/H1."
+        },
+        {
+          "path": ".github/workflows/scripts/test_codeowner_gate.py",
+          "line": 388,
+          "severity": "SHOULD-FIX",
+          "rule": "L2-ci#select-tests-hints",
+          "body": "No workflow, path filter, curated suite or selector target references .github/workflows/scripts/test_codeowner_gate.py. pr_test.yaml runs the UT matrix on tests/ut, the paths-filter categories match neither codeowner_gate.py nor its test file, and pyproject.toml sets no testpaths/norecursedirs while pytest excludes dot-directories by default, so a repo-root collection skips .github. The only way these tests run is an explicit `pytest .github/workflows/scripts/test_codeowner_gate.py`. Consequently the added regression tests provide no automatic signal for the sparse-checkout exemption or for future parser/wiring breakage. The documented manual-only convention (docs/source/developer_guide/contribution/testing.md:473-477) and the fact that the gate script itself runs on every PR limit the impact but do not make the tests reachable by the select-tests machinery."
+        }
+      ]
+    },
+    {
+      "pr": 22742,
+      "source": "runs/22742/artifact",
+      "base": "6326de1753c4bed9b4673d8000379de6642e0ac2",
+      "head": "45f5fc4c037cdd649898283933b0b4bef0c2a2c0",
+      "status": "waiting-human",
+      "coverage_complete": true,
+      "result_sha256": "691c95639083032da7e7b085cadbe480f62add63a23d51a659024dae45658d72",
+      "state_sha256": "04f7b63791000efb1e078ef083f57eefba8d2f0b5316ba2806547d39e5f8580a",
+      "status_sha256": "7d805495ab1c5394eaec045803d815b619286d89490e8c7fa88d8d1681d22b00",
+      "findings": [
+        {
+          "path": "vllm_ascend/worker/v2/attn_utils.py",
+          "line": 1553,
+          "severity": "MUST-FIX",
+          "rule": "general#runtime-crash",
+          "body": "This PR's new GLM_DSA reuse rules (cache_planner.py:31, models/glm5next/cache_reuse.py:27-32) enable the layerwise gate at attn_utils.py:1551-1561 for glm_moe_dsa. When VLLM_KV_CACHE_LAYOUT resolves to a block-outermost layout (BLHNC, BLNHC or BHLNC), the upstream materializer sets block_stride to bytes_per_block (all layer pages in the group) and layer_stride to one page_size (upstream vllm/v1/core/kv_cache_planning.py:722,746-771). plan_layerwise_cache_reuse then records cache_view_sizes[name] = min(start + num_blocks*block_stride, tensor.size) - start (cache_planner.py:150-155), which for a layer at ordinal i is num_blocks*bytes_per_block - i*page_size, not a whole number of pages. allocate_cache_backing hands that span to the new gate, and both view hooks assume whole-page slots: the indexer computes divmod(raw_cache.numel(), spec.page_size_bytes) and asserts the remainder is zero (attention/indexer.py:356-357), while the SFA hook floors num_blocks and calls raw_cache.split((nope_bytes, rope_bytes)) (attention/sfa_v1.py:435-437), which raises when the sizes do not sum to numel. Because the gate runs during initialize_from_config, worker startup fails on every rank. For GLM-5.3 both bf16 and FP8 C8 geometries have a non-zero remainder per block. These layouts are accepted upstream: an explicit VLLM_KV_CACHE_LAYOUT is honored when in the candidate set (upstream vllm/v1/attention/backends/utils.py:407-419), validate_kv_cache_layout permits block-compact layouts for mixed pages, and no Ascend code rejects them for glm_moe_dsa; block-outermost layouts are used elsewhere on Ascend. Counterevidence checked: the default LBNHC layout and the documented GLM-5.3 HND alias are layer-compact, so the tested normal path is exact; glm_next_text uses model-specific page-strided descriptors and is unaffected; the new unit test pins LBNHC and does not cover these layouts."
+        },
+        {
+          "path": "vllm_ascend/distributed/kv_transfer/kv_pool/ascend_store/layerwise/cache_planner.py",
+          "line": 31,
+          "severity": "SHOULD-FIX",
+          "rule": "L2-rn#fragment-required",
+          "body": "Adding the glm_moe_dsa row to SPEC_REUSE_RULES (cache_planner.py:31) and GLM_DSA_SPEC_REUSE_RULES marking AscendMLAAttentionSpec and AscendSFAIndexerCacheSpec reusable (models/glm5next/cache_reuse.py:27-32) makes layerwise/prefill KV offload available to users of GLM-5.3 through the existing AscendStoreConnector use_layerwise=true plus layerwise_num_shared_buffers switches; before this PR get_spec_reuse_rules returned None for glm_moe_dsa and no shared-buffer layout was built. This is a user-facing new model capability, not an internal refactor, so L2-rn#fragment-required (default SHOULD-FIX) requires release_notes/fragments/22742.yaml in the same PR. The frozen head has 158 fragments but no 22742.yaml, and the layerwise feature guide's supported-model list does not mention GLM-5.3. Comparable layerwise feature PRs carry fragments (for example 21254.yaml, 19361.yaml and 22216.yaml)."
+        }
+      ]
+    },
+    {
+      "pr": 22752,
+      "source": "runs/22752/artifact",
+      "base": "2dad709bfa86ea7f4a3ddb050ee83adc7c2442a4",
+      "head": "c64ace678d12d5a48671d929c76f723f8158876c",
+      "status": "passed",
+      "coverage_complete": true,
+      "result_sha256": "d9b0f78c462be7402923c12653a3c3557807432765c27e6a75494fa6295c854f",
+      "state_sha256": "543eb504cc40d5ac3b0b76864dcd3c32e5fbd79beb0add9a8ae8b34f16c715cc",
+      "status_sha256": "feb2e589a52c0ff15c057f9b6cd16b7580f14f733b23bba88bd90ef7b178370a",
+      "findings": [
+        {
+          "path": "vllm_ascend/worker/v2/spec_decode/target_dependent_ar/speculator.py",
+          "line": 174,
+          "severity": "SHOULD-FIX",
+          "rule": "L2-speculative-decoding#regression-assertion",
+          "body": "The PR changes only speculator.py:171-176 and adds no test, so reverting line 174 to the old in-place assignment would leave the suite green. Nothing in tests/ exercises AscendTargetDependentARSpeculator.attn_vllm_config: tests/ut/worker/v2/test_speculator.py:581-610 drives set_attn with set_current_vllm_config patched and asserts only the selected backend, and tests/ut/worker/test_dcp_manager.py:46-83 monkeypatches only AscendDSparkSpeculator's property. The core guarantees of this fix — the returned parallel_config is the draft's, the target vllm_config.parallel_config is unchanged, and upstream override sub-configs survive the shallow copy — are therefore unasserted on either supported vLLM lane."
+        },
+        {
+          "path": "release_notes/fragments/22752.yaml",
+          "line": null,
+          "severity": "SHOULD-FIX",
+          "rule": "L2-rn#fragment-required",
+          "body": "The diff and git show c64ace6 modify only vllm_ascend/worker/v2/spec_decode/target_dependent_ar/speculator.py, and release_notes/fragments/ has no 22752.yaml. The commit's user-facing section describes a hang on the first prefill request with EAGLE3, four pipeline stages and expert parallelism, which is a bug a user could hit and therefore fragment-worthy. The only archived release, release_notes/archive/v0.32.0rc1, has dependency fragment 19516.yaml aligning vLLM to v0.32.0 rather than the v0.33.0 lane this fix targets, so it is not established that the bug never reached a released artifact; the cancelled-PR exception does not clearly apply, and repository guidance prefers writing the fragment at merge time because a release may be cut in between."
+        }
+      ]
+    },
+    {
+      "pr": 23158,
+      "source": "runs/23158/artifact",
+      "base": "54fc0131a7f081b186f6aec310303d596a279819",
+      "head": "f328153a9ba1cff2f53c11e302b3696bb02ff05d",
+      "status": "passed",
+      "coverage_complete": true,
+      "result_sha256": "7c69eafa1faa54c7827f3082514a408064f4842e16f4c7f55655c635c1c69932",
+      "state_sha256": "e32c3c522aff6927ee2e9925a61003cc8540d80dcebf0691accaec4d33343fe3",
+      "status_sha256": "2a12235a82038983a4d132c460a90b3dbe0fb992dfd5272c7f4deee2586f8ba8",
+      "findings": [
+        {
+          "path": "tests/ut/patch/platform/test_patch_speculative_config_dspark.py",
+          "line": 450,
+          "severity": "SHOULD-FIX",
+          "rule": "L2-speculative-decoding#regression-assertion",
+          "body": "The four deleted MiniMax DSpark tests included the only assertion that a draft with an MXFP8 weight header resolves to `draft_model_config.quantization == \"ascend\"` (base revision, tests/ut/patch/platform/test_patch_speculative_config_dspark.py:504). The PR retains the Ascend-specific weight-header quantization derivation, but the explicit post-init pin is deleted (vllm_ascend/patch/platform/patch_speculative_config.py:212-224), so the result now depends on `draft_config_from_file` emitting `quant_method: ascend` from the header (vllm_ascend/models/minimax_m3/minimax_m3_dspark.py:236-245) and `ModelConfig._verify_quantization` deriving the method (pinned vllm/config/model.py:1420-1488).\n\nThat retained behavior is currently unasserted. The surviving short-circuit test replaces `draft_hf_override` with a lambda (tests/ut/patch/platform/test_patch_speculative_config_dspark.py:440-445); the adapter HF-override test uses a BF16 header (tests/ut/models/minimax_m3/test_minimax_dspark_adapter.py:119-145), and its MXFP8 case covers only weight iteration and loading (:228-257). Upstream's MiniMax override test exercises the upstream hook that the Ascend branch at patch_speculative_config.py:106-115 bypasses, and it asserts `quantization is None` (pinned tests/config/test_speculative_draft_hf_overrides.py:211). A regression that dropped `quant_method: ascend` or the per-layer `W8A8_MXFP8` entries would therefore pass both local and upstream tests.\n\nCounterevidence: the static trace still shows `ModelConfig` deriving 'ascend' from `model_arch_config.quantization_config`, so this is a missing regression assertion, not a proven production defect."
+        }
+      ]
+    },
+    {
+      "pr": 23519,
+      "source": "runs/23519/artifact",
+      "base": "ea4c070690699211bc29d16fdc874e490689b0a9",
+      "head": "90f2e7b9114a0708b1b5e559a8d10e472aaac88c",
+      "status": "passed",
+      "coverage_complete": true,
+      "result_sha256": "b468c37794ab17ae2b1f190afe65bbe30543b11da47798eff4d2932bc1d28da6",
+      "state_sha256": "86e34b20638dd38435070bb43bf64271691f8172d48dcae4e3079ec01ba88e00",
+      "status_sha256": "6decbd0d002027810f53ddec55a8a95795c2fc6ba5f2358c9d8c965a45f00588",
+      "findings": []
+    }
+  ]
+}

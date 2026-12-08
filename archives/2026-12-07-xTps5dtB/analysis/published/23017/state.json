@@ -1,0 +1,59 @@
+{
+  "session_run_id": "23017",
+  "status": "passed",
+  "base": "2b1a0514511b67b751580cef0fa11c9b053bce65",
+  "head": "0a91e40c6a489368f14fa55d0e2a6ea73aa969be",
+  "round": 1,
+  "total": 1,
+  "coverage_complete": true,
+  "requires_human": false,
+  "findings": [
+    {
+      "path": "release_notes/fragments/23017.yaml",
+      "line": 7,
+      "severity": "SHOULD-FIX",
+      "rule": "L2-rn#bugfix-symptom",
+      "title": "Bugfix fragment describes the buffer reuse, not the user-visible symptom or trigger",
+      "body": "The entry says only that the draft \"reuses the target MegaMoE communication buffer\", which is the internal fix rather than what a user experienced. The user-visible consequence is that DeepSeek V4.1 DSpark on Atlas A5 reserved a second MegaMoE communication buffer, leaving less HBM for the KV cache and potentially causing startup OOM; the test models exactly that single-window HBM limit. The conditional clause also hides the real trigger: sharing requires the A5 CANN_MEGAMOE_MXFP capability and FUSED_MC2 selection through `additional_config.enable_fused_mc2=2` or `3` (not plain `1`), one routed layout per model, a draft with fewer experts, compatible quantization/hidden/top-k/intermediate width and token limits, and a final window that fits. The missing symptom fails `L2-rn#bugfix-symptom`, and the unnamed switch/incomplete condition fails `L2-rn#user-language`. Rewrite the entry from the user's side so readers can recognize whether they were affected and what improves.",
+      "suggestion": "State the symptom (a second MegaMoE window reducing KV-cache HBM and potentially causing startup OOM), the affected scenario (DeepSeek V4.1 DSpark on Ascend A5 with MegaMoE enabled via additional_config.enable_fused_mc2=2 or 3), and the layout prerequisites. If no user-visible symptom was observed, reclassify as a performance entry with the scenario and measured effect per L2-rn#perf-scenario.",
+      "source": "G5/C1",
+      "id": "F001",
+      "status": "open",
+      "head": "0a91e40c6a489368f14fa55d0e2a6ea73aa969be",
+      "created_round": 1,
+      "comment_id": 500,
+      "anchor_kind": "inline"
+    }
+  ],
+  "round_history": [
+    {
+      "session": "23017",
+      "label": "R1",
+      "run_url": "https://local.invalid/vllm-project/vllm-ascend/actions/runs/23017",
+      "new": [
+        "F001"
+      ],
+      "resolved": [],
+      "waived": [],
+      "reopened": [],
+      "open": 1
+    }
+  ],
+  "last_review": {
+    "snapshot": {
+      "base": "2b1a0514511b67b751580cef0fa11c9b053bce65",
+      "head": "0a91e40c6a489368f14fa55d0e2a6ea73aa969be",
+      "merge_base": "2b1a0514511b67b751580cef0fa11c9b053bce65",
+      "head_tree": "7ff4c6fe8662b3738ad08bb2837f1860e6ee5233",
+      "upstream": "c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15",
+      "knowledge_base_revision": "7484fbb36395f00932cdae12fa90ceb77de04abd",
+      "doc_rule_revision": "9b97d74bb8b35746de34f752973ea834478f532f"
+    },
+    "summary": "The only publishable defect is in the release-note fragment: its bugfix entry narrates the internal buffer mechanism instead of the user-visible symptom, and it omits the user-facing enable_fused_mc2 switch and the narrower layout prerequisites. The buffer-sharing, parameter-contract, speculator-gate and test groups found no actionable static defect. Runtime-only verification remains open: the installed CANN factory signature and SymmBuffer attribute surface, cross-server window sizing, sleep/wake restore of the shared window, and whether an A5 DeepSeek V4.1 DSpark checkpoint actually enters the sharing probe and removes the duplicate HBM allocation.",
+    "unfinished_work": [],
+    "coverage_complete": true,
+    "requires_human": false,
+    "run_url": "https://local.invalid/vllm-project/vllm-ascend/actions/runs/23017"
+  },
+  "last_allocated_id": 1
+}
