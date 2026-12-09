@@ -12,7 +12,7 @@ import pytest
 
 from bench.git_utils import collect_valid_rule_ids, parse_diff_right_lines, snapshot_workspace
 from bench.report import render_report, render_unmatched_audit
-from bench.runner import load_ai_review_module, run_case
+from bench.runner import build_case_provenance, load_ai_review_module, run_case
 from bench.schema import (
     BenchmarkCase,
     FollowupRound,
@@ -173,6 +173,9 @@ def test_end_to_end_mock_perfect_and_noisy(mini_repo):
         timeout=60,
         fetch_missing=False,
     )
+    run_perfect["provenance"] = build_case_provenance(
+        repo, case, {"run_fingerprint": "perfect-fixture", "mode_flags": {"max_diff_chars": 80000}}, 1, 80000,
+    )
     sc_perfect = score_case(case, run_perfect, repo, valid_rules, matcher="heuristic")
     agg_perfect = aggregate_scores([sc_perfect])
 
@@ -194,6 +197,9 @@ def test_end_to_end_mock_perfect_and_noisy(mini_repo):
         kb_source_repo=repo,
         timeout=60,
         fetch_missing=False,
+    )
+    run_noisy["provenance"] = build_case_provenance(
+        repo, case, {"run_fingerprint": "noisy-fixture", "mode_flags": {"max_diff_chars": 80000}}, 1, 80000,
     )
     sc_noisy = score_case(case, run_noisy, repo, valid_rules, matcher="heuristic")
     agg_noisy = aggregate_scores([sc_noisy])
