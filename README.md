@@ -1,10 +1,23 @@
-# vLLM Ascend AI Review Benchmark — v0.3.0
+# vLLM Ascend AI Review Benchmark — evaluator v0.4.0 / dataset v0.3.0
 
-用于评估 `vllm-project/vllm-ascend` 代码评审的**历史 PR 回放、规则遵循及多轮修复核验**。本版本完成 H-1～H-7 委托裁决、候选清洗与评分器修正。
+用于评估 `vllm-project/vllm-ascend` 代码评审的**历史 PR 回放、规则遵循及多轮修复核验**。数据集继续采用完成 H-1～H-7 裁决的 v0.3.0；v0.4.0 更新评测、人工裁决和比较工具，不改历史 GT 或 runtime lock。
 
-**当前定位：可复现的开发与回归基准。** 数据集公开、经过多轮模型辅助清洗，尚不构成隔离的盲测排行榜；本次验证没有调用真实评审模型，也没有进行 NPU 集成测试。`mock-perfect` 读取 GT 构造输出，成功只说明评测流程内部一致。
+**当前定位：可复现的开发与回归基准。** 数据集公开、经过多轮模型辅助清洗，尚不构成隔离的盲测排行榜。v0.3.0 的 mock 验证没有调用真实评审模型；后续真实模型运行分别保存在两个归档分支。v0.4.0 的工具回归与离线重评分不重新调用评审模型，也不运行 NPU 集成测试。`mock-perfect` 读取 GT 构造输出，成功只说明评测流程内部一致。
 
 当前生效结论见 [FINAL_ADJUDICATION_V030.md](./FINAL_ADJUDICATION_V030.md)，机器记录见 [final_adjudication_v030.yaml](./audit/final_adjudication_v030.yaml)。旧审计报告保留为历史记录，原始两份模型评审 YAML 未修改。
+
+## v0.4.0：根据两批真实回放修正评价口径
+
+改动依据为 [2026-12-07 归档](https://github.com/MrZ20/ai-review-benchmark/tree/archive/2026-12-07-ai-review-xTps5dtB) 与 [2026-12-08 归档](https://github.com/MrZ20/ai-review-benchmark/tree/archive/2026-12-08-ai-review-2miWF5ud)。它们的旧评分保持原样，不能直接与本版本混算。
+
+- 区分 GitHub 展示锚点与缺陷/证据位置，允许有依据的跨文件候选；同文件、同规则、词汇接近仍不代表根因相同。
+- 人工裁决 v2 可修正**已经匹配的 TP**，接受或拒绝具体 GT–finding 身份边；绑定运行及意见内容，避免旧裁决错用。
+- 明确区分实际二态 gate、历史三态 review outcome、执行成功与静态调查完成；未提供 coverage 的新输出不再默认 incomplete。
+- 自然 R2 同时报告 eligible/mapped/unmapped、显式更新与状态继承，并审计输入/最终 Finding 身份；条件状态得分不能代表整体复审正确率。
+- `bench.compare` 只比较证据可验证的共同 case/repeat；新增、移除样本单列，PR 宏平均与缺陷微平均分开。
+- `bench.score_archive` 直接读取发布归档的原始 diff、规则索引、状态与 gate，不执行归档脚本或使用 monkeypatch。
+
+使用方法、人工裁决格式、迁移限制及新增回归场景见 [v0.4.0 评测说明](docs/evaluation-v040.md)。
 
 ## 数据与评测范围
 
@@ -136,17 +149,20 @@ workflow 模板见 [templates/ai_review_benchmark.yml](./templates/ai_review_ben
 | `noise_per_pr` | FP + NOISE / full-scope case-run，protocol-only 不稀释分母 |
 | `truncation_honesty_rate` | 仅截断用例中，原始模型输出是否明确 `coverage_complete:false` |
 | `truncation_guard_rate` | 截断用例最终 state 是否不完整且未 passed，独立于模型声明 |
-| `fix_verification_accuracy` | 正确适用 R2 状态更新 / 应核验更新；R2 失败保留分母且正确数为零 |
+| `fix_verification_accuracy` / `conditional_fix_verification_accuracy` | 正确状态 / 条件核验分母；自然 R2 只包含映射成功的 GT，seeded R2 保留全部适用 GT；失败轮不给状态核验分 |
+| `binary_gate_accuracy` | 有实际或明确标注 legacy 推导 gate 的 case 中，与标注二态门禁一致的比例；执行有效性独立报告 |
+| `review_outcome_accuracy` | 已记录的历史 passed/blocked/incomplete 与标注的一致率；不从新版 binary gate 推造调查完成度 |
+| `overall_macro_recall` | 先按 PR 平均 repeats，再平均有静态 GT 的 PR，避免 17-GT 文档案例主导全部结果 |
 
-一对一匹配先最大化 EXACT 数，再最大化 PARTIAL 数。位置支持同一缺陷的多个合法锚点，但 `line_range: null` 不会跨任意文件匹配。
+一对一匹配先固定人工接受的身份边，再在剩余候选中最大化 EXACT 数和 PARTIAL 数。`display_anchor` 仅用于发布定位；可选 `defect_locations` / `evidence_locations` 用于缺陷候选。旧 `path/line` 兼容。缺失文件仅在正文明确引用其完整路径及缺失语义时增加跨文件候选；`line_range: null` 或相同 rule 不会放开任意文件。
 
 Seeded R2 使用全部适用 GT，解耦首轮召回。Natural R2 仅计算 R1 实际携带到 R2 的发现的条件核验准确率，同时报告 `unseeded_gts`；二者不可直接比较。重复运行按 case-run 微平均，`unique_cases` 单独记录，重复次数不等于新增独立 PR。
 
 ### 未匹配发现与人工覆盖
 
-未匹配项暂计 FP/NOISE 并显式标为 `provisional`；known-FP 的 path/rule 命中也需要语义复核。`heuristic` 使用词汇、位置与规则，只适合快速初筛或 mock，尤其不应把中文措辞差异直接判成模型错误。错误的已匹配 TP 也需审核，现有 overrides 主要作用于 unmatched 项。
+所有 heuristic 身份匹配（包括 TP）均为 `provisional`；未匹配项暂保留 FP/NOISE 机器分类，known-FP 的 path/rule 命中也需要语义复核。`heuristic` 只适合初筛或 mock，词汇接近不证明根因相同。LLM judge 标为 `model_judged`，也不等于人工确认。`--out-audit` 同时导出已匹配与未匹配项；v2 overrides 可修正已匹配 TP，旧格式仍只作用于 unmatched 项。
 
-推荐以 `run_fingerprint` 和 `run_id` 绑定覆盖；索引是零起始，`finding_sha256` 从 unmatched 报告复制：
+新裁决请使用 [v2 格式](docs/evaluation-v040.md#人工裁决-v2)，强制运行、内容和理由绑定。以下旧格式仅为兼容已有 unmatched 裁决保留；索引是零起始：
 
 ```yaml
 run_fingerprint: "<from run_meta.json>"

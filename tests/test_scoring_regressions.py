@@ -369,7 +369,14 @@ def test_cli_records_exact_override_file_hash(tmp_path):
     runs_dir.mkdir()
     c = case()
     save_case(c, cases_dir / "pr-99999.yaml")
-    (runs_dir / "pr-99999.json").write_text(json.dumps(run(c, [prediction(gt())])))
+    recorded = run(c, [prediction(gt())], run_id="pr-99999:run1:override-fixture")
+    diff_digest = hashlib.sha256(scorer.unified_diff(tmp_path, c.base_sha, c.head_sha).encode()).hexdigest()
+    recorded["provenance"].update(
+        run_idx=1, mode_flags={"max_diff_chars": 80000},
+        snapshots=[{"base_sha": c.base_sha, "head_sha": c.head_sha,
+                    "full_diff_sha256": diff_digest, "diff_sha256": diff_digest}],
+    )
+    (runs_dir / "pr-99999.json").write_text(json.dumps(recorded))
     overrides = tmp_path / "overrides.yaml"
     overrides.write_text(yaml.safe_dump({c.case_id: {"0": {"classification": "BONUS_TP", "severity": "MUST-FIX"}}}))
     out = tmp_path / "scored.json"
