@@ -1,0 +1,1 @@
+/ai-review Agreed with the call-path analysis: dropped the redundant direct-call guards and removed the unnecessary release note fragment.

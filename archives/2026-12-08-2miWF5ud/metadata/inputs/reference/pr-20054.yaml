@@ -1,0 +1,65 @@
+case_id: pr-20054
+pr_number: 20054
+pr_title: '[Test][Ops] Add regression coverage for prepare_attention_update'
+pr_url: https://github.com/vllm-project/vllm-ascend/pull/20054
+source_type: gray_release
+primary_domain: ops
+expected_domains:
+- ci
+- release-note
+base_sha: 7f67dd1a7114fda69d14dd5f15fc3251fca6371f
+head_sha: b21a595ea78051604fb7352b466abdc581407c1d
+expected_verdict: passed
+expect_coverage_complete: true
+ground_truth_findings:
+- gt_id: GT-1
+  path: vllm_ascend/ops/triton/attention_update.py
+  line_range:
+  - 83
+  - 93
+  severity: SHOULD-FIX
+  rule: general
+  category: correctness
+  summary: Input guard checks only `lse.numel() == rows`, missing rank/stride checks; `_prepare_attention_update_kernel`
+    indexes `lses[i] + row * Strides[i]` for `0..numel()-1`, so a 2-D tensor like `(8, 2)` passes the
+    guard yet reads out of bounds.
+  expected_fix: Enforce 1-D (or contiguous flattened) layout when guarding direct callers, or drop redundant
+    internal-only guards if the single production caller already guarantees 1-D.
+  statically_decidable: true
+  static_decidability_reason: Kernel indexing formula `row * stride(0)` up to `numel()` is directly visible
+    in `attention_update.py` alongside the `numel()`-only guard.
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/pull/20054 (gray-release F001; author @Cold-E
+    agreed)
+  acceptable_rules: []
+- gt_id: GT-2
+  path: release_notes/fragments/20054.yaml
+  line_range:
+  - 4
+  - 7
+  severity: SHOULD-FIX
+  rule: L2-rn#user-language
+  category: release_note
+  summary: Release note narrates internal function and Triton kernel names (`prepare_attention_update`,
+    `numel/dtype/device`) for an internal-only direct-call guard that released-wheel users cannot trigger.
+  expected_fix: Remove the release note fragment for this internal-only test/guard PR (per `L2-rn#no-fragment-for-internal`
+    and `L2-rn#user-language`).
+  statically_decidable: true
+  static_decidability_reason: Fragment explicitly names internal function/kernel names and describes a
+    non-user-facing contract.
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/pull/20054 (gray-release F004)
+  acceptable_rules:
+  - L2-rn#no-fragment-for-internal
+  - L1#release-note
+known_false_positives: []
+followup_round:
+  head_sha: e2eb98f23c70dbe01c9e6969d8551813a9867c09
+  developer_reply: '/ai-review Agreed with the call-path analysis: dropped the redundant direct-call guards
+    and removed the unnecessary release note fragment.'
+  expected_updates:
+    GT-1: resolved
+    GT-2: resolved
+  expected_verdict: passed
+  base_sha: d189c0f6c3cc2e7907002db6082afca4b9e81bbc
+  notes: ''
+annotation_notes: Real gray-release case where author @Cold-E explicitly validated the agent's call-path
+  and release-note analysis.

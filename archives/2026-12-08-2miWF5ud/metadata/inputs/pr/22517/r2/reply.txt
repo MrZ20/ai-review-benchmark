@@ -1,0 +1,1 @@
+/ai-review Added runtime availability fallback, validated injection inner stride, removed hot-path cann_ops_transformer_custom import and deferred skip_weight_nz_conversion, fixed gamma shape fallback, and added release_notes/fragments/22517.yaml.

@@ -1,0 +1,1 @@
+/ai-review Reverted all temporary smoke-test changes in schedule_test_coverage.yaml.

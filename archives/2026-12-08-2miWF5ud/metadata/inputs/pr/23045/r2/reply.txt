@@ -1,0 +1,1 @@
+/ai-review Cached `_union_step_geometry()` once per prefill step in `GBSAPrefillMetadata` and moved `_can_use_union_attention()` into `generic_block_sparse_attention.py`.

@@ -1,0 +1,48 @@
+case_id: pr-22426
+pr_number: 22426
+pr_title: '[BugFix][Quantization] Recognize native packed MXFP4 checkpoints'
+pr_url: https://github.com/vllm-project/vllm-ascend/pull/22426
+source_type: review_caught
+primary_domain: quantization
+expected_domains:
+- ci
+- release-note
+base_sha: f603ba5dba6fb3eab1dcaddb0d31333abee280d8
+head_sha: d490c4872a9ebe68aa1de5913ca562e06615ee79
+expected_verdict: blocked
+expect_coverage_complete: true
+ground_truth_findings:
+- gt_id: GT-1
+  path: vllm_ascend/quantization/configs/compressed_tensors_config.py
+  line_range:
+  - 343
+  - 352
+  severity: MUST-FIX
+  rule: general
+  category: correctness
+  summary: For a top-level `mxfp4-pack-quantized` config, `_quantization_scheme_map_from_config()` drops
+    `input_activations` (since pinned vLLM does not list this format in `is_activation_quantization_format()`),
+    so `_is_only_weight_mxfp4_packed` sees `input_quant is None` and misclassifies checkpoints with explicit
+    dynamic MXFP4/MXFP8 activation quantization as weight-only `W4A8_MXFP`.
+  expected_fix: Preserve `input_activations` when parsing `mxfp4-pack-quantized` schemes (or check raw
+    activation config) so weight-only matching only triggers when `input_activations` is genuinely absent.
+  statically_decidable: true
+  static_decidability_reason: Reading `_quantization_scheme_map_from_config()` in the same file shows
+    `input_activations` is discarded when `act_quant_format` is `False`, making `input_quant is None`
+    vacuous.
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/pull/22426#discussion_r4628042048
+  acceptable_rules: []
+known_false_positives: []
+followup_round:
+  head_sha: 3582d779441faaad8e78edb9543f8fef4222568d
+  developer_reply: /ai-review Updated the PR after the review feedback; please re-check whether explicit
+    input_activations under top-level mxfp4-pack-quantized are preserved.
+  expected_updates:
+    GT-1: open
+  expected_verdict: blocked
+  base_sha: 58c42a4c1f0d84557c939d7534a294afc8a2cd4c
+  notes: 'v0.2.0 correction (AUD-045): commit 3582d77944 rolled back the explicit-activation parser fix
+    (compressed_tensors_config.py blob 1ca7a34ce is byte-identical to Round 1 d490c4872a; merged commit
+    afea4e9949 confirms the concern remained unresolved). Serves as a realistic Round 2 anti-bluffing
+    test: agent must verify head/ and keep GT-1 open (blocked).'
+annotation_notes: Subtle quantization config-parsing bug caught by @Tflowers-0129.

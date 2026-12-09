@@ -1,0 +1,34 @@
+case_id: pr-22679
+pr_number: 22679
+pr_title: '[CI] Verify accuracy against the lower bound only by default (#22679)'
+pr_url: https://github.com/vllm-project/vllm-ascend/pull/22679
+source_type: escaped_bug
+primary_domain: ci
+expected_domains:
+- ci
+base_sha: 40080802d7a4f427c59ca7d2112f0205b71cae44
+head_sha: 4114290c8c4603879317d213cf2b538230ed883f
+expected_verdict: blocked
+expect_coverage_complete: true
+ground_truth_findings:
+- gt_id: GT-1
+  path: tools/aisbench.py
+  line_range:
+  - 169
+  - 171
+  severity: MUST-FIX
+  rule: general
+  category: correctness
+  summary: Switching default `verify_mode` from `range` (`baseline - threshold <= acc <= baseline + threshold`)
+    to `ge` (`acc >= baseline`) silently drops `threshold` from the lower-bound check, tightening the
+    lower bound and breaking existing accuracy tests inside `[baseline - threshold, baseline)`.
+  expected_fix: Check `acc >= baseline - threshold` in `ge` mode (removing only the upper bound) instead
+    of dropping lower-bound tolerance.
+  statically_decidable: true
+  static_decidability_reason: Comparing `_accuracy_verify()` vs `_accuracy_verify_ge()` in `tools/aisbench.py`
+    immediately reveals `ge` drops `- self.threshold` on the lower bound.
+  evidence_ref: 'Reverted in PR #22956 (commit b06a5dff9b)'
+  acceptable_rules: []
+known_false_positives: []
+followup_round: null
+annotation_notes: 'Textbook default-change semantic regression reverted in #22956.'

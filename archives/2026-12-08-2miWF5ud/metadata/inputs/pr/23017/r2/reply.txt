@@ -1,0 +1,1 @@
+/ai-review Handled draft capacity fallback safely and tracked `_failed_factory_group` to prevent retrying on a tainted group.

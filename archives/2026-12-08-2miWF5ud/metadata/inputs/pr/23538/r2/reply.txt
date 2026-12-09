@@ -1,0 +1,1 @@
+/ai-review I fixed the README links and Chinese translations. Please re-review.

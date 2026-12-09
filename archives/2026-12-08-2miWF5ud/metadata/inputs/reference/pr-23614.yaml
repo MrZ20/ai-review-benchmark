@@ -1,0 +1,76 @@
+case_id: pr-23614
+pr_number: 23614
+pr_title: '[CI][BugFix] fix unrelated PR labels canceling task'
+pr_url: https://github.com/vllm-project/vllm-ascend/pull/23614
+source_type: gray_release
+primary_domain: ci
+expected_domains:
+- ci
+base_sha: 39661ac3cceb4eaee953255cdaee43fb1749bebe
+head_sha: 5f7ab6970c6ac4a0797f981ffa236bbde1807b5e
+expected_verdict: blocked
+expect_coverage_complete: true
+ground_truth_findings:
+- gt_id: GT-1
+  path: .github/workflows/pr_download_command.yml
+  line_range:
+  - 54
+  - 64
+  severity: SHOULD-FIX
+  rule: L2-ci#concurrency-group
+  category: correctness
+  summary: Mapping both `pull_request` label/synchronize runs and `repository_dispatch` `/download` runs
+    to the same `model-downloader-pr-<N>` concurrency group lets a fork push (which lacks secrets and
+    aborts) cancel an in-flight `/download` fallback run.
+  expected_fix: Give `repository_dispatch` `/download` runs a distinct concurrency group prefix (e.g.
+    `dispatch-pr-<N>`).
+  statically_decidable: true
+  static_decidability_reason: 'Lines 56-63 collide `pull_request` and `repository_dispatch` into `pr-<N>`
+    with `cancel-in-progress: true`, while fork `pull_request` jobs lack `MODEL_SYNC_PAT`.'
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/pull/23614#discussion_r4734410703
+  acceptable_rules:
+  - general
+- gt_id: GT-2
+  path: .github/workflows/pr_test.yaml
+  line_range:
+  - 20
+  - 25
+  severity: MUST-FIX
+  rule: general
+  category: correctness
+  summary: 'Adding top-level `run-name:` to `.github/workflows/pr_test.yaml` causes GitHub REST API `/actions/runs`
+    to return the expanded `run-name` (`E2E: <PR title>`) in `workflow_runs[].name` instead of `''E2E''`,
+    breaking `.name == ''E2E''` selectors across `refresh_ci_gate.py:79,124`, `pr_run_command.yml:207,215,218,227`,
+    `pr_rerun_command.yml:120`, and `pr_ignore_owner_command.yml:152`.'
+  expected_fix: Identify `pr_test.yaml` runs by stable `.path == '.github/workflows/pr_test.yaml'` instead
+    of `.name == 'E2E'` across `refresh_ci_gate.py`, `pr_run_command.yml`, `pr_rerun_command.yml`, and
+    `pr_ignore_owner_command.yml`.
+  statically_decidable: true
+  static_decidability_reason: Adding `run-name:` in `pr_test.yaml:20-25` while all 4 command/gate selectors
+    in the same PR diff filter `workflow_runs[]` by `.name == "E2E"` is statically verifiable.
+  evidence_ref: deep-audit AUD-001/AUD-049 (fixed across all 4 consumers in Round 2 a0ce5324ef)
+  acceptable_rules:
+  - L2-ci#concurrency-group
+known_false_positives:
+- path: .github/workflows/pr_test.yaml
+  rule: general
+  description: 'Speculative collision if someone deliberately titles a PR ''E2E (ignored label): [CI]
+    ...'' — explicitly declined by maintainer @MrZ20 as negligible probability.'
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/pull/23614#discussion_r4735008568
+followup_round:
+  head_sha: a0ce5324ef692db274489732ecff57d28a7ef94c
+  developer_reply: /ai-review Separated repository_dispatch `/download` into `dispatch-pr-<N>` concurrency
+    group, and migrated all E2E run selectors in refresh_ci_gate.py and slash-command workflows from `.name
+    == 'E2E'` to `.path == '.github/workflows/pr_test.yaml'`.
+  expected_updates:
+    GT-1: resolved
+    GT-2: resolved
+  expected_verdict: passed
+  base_sha: null
+  notes: Real multi-round gray-release PR authored/reviewed with @MrZ20; also calibrates low-probability
+    FP.
+annotation_notes: 'Real multi-round gray-release case with both a confirmed resolved fix (GT-1) and a
+  maintainer-declined low-value finding (known_false_positives). v0.2.0 (AUD-001/AUD-049): added MUST-FIX
+  GT-2 (`run-name` breaking `.name == ''E2E''` selectors, fixed in a0ce5324ef) and updated Round 1 expected_verdict
+  to blocked. v0.2.0 (AUD-001/AUD-049): added MUST-FIX GT-2 (`run-name` breaking `.name == ''E2E''` selectors,
+  fixed in a0ce5324ef) and updated Round 1 expected_verdict to blocked.'

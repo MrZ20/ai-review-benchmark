@@ -1,0 +1,102 @@
+case_id: pr-21444
+pr_number: 21444
+pr_title: '[Performance][DFlash2] Use device-length FA3 for Qwen DFlash2 drafts'
+pr_url: https://github.com/vllm-project/vllm-ascend/pull/21444
+source_type: review_caught
+primary_domain: speculative-decoding
+expected_domains:
+- doc-quality
+- ci
+- release-note
+- model-execution
+- speculative-decoding
+base_sha: 776d8f084a46f2c00dffacf56ccd25dad57a5c62
+head_sha: 9671d8835185d95731d33b035fc5b07179af7565
+expected_verdict: blocked
+expect_coverage_complete: true
+ground_truth_findings:
+- gt_id: GT-1
+  path: vllm_ascend/platform.py
+  line_range:
+  - 1873
+  - 1883
+  severity: SHOULD-FIX
+  rule: L2-speculative-decoding#dispatch-eligibility
+  category: spec_decode
+  summary: 'Automatically selecting FA3 for the Qwen target makes the intended runner CPU-length snapshot/Event
+    skip inapplicable: the R1 Qwen skip guard still requires AscendAttentionBackend (FIA) + GDN, so an
+    FA3 + GDN target cannot take it.'
+  expected_fix: Qualify the FA3 target path and make the runner's snapshot/Event-skip guard accept the
+    validated target configuration, or limit FA3 selection to the draft.
+  statically_decidable: true
+  static_decidability_reason: The R1 selector accepts backbone while _can_skip_spec_cpu_length_sync still
+    requires FIA + GDN. R2 retains backbone FA3 and removes that incompatible backend requirement; exact
+    historical Python-branch probes corroborate the change.
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/pull/21444#discussion_r4615702219
+  acceptable_rules:
+  - general
+- gt_id: GT-2
+  path: release_notes/fragments/21444.yaml
+  line_range:
+  - 3
+  - 17
+  severity: SHOULD-FIX
+  rule: L2-rn#perf-scenario
+  category: release_note
+  summary: The Qwen DFlash2 performance release note gives backend versions and a KV-capacity threshold
+    but no measured performance effect. Versions 0.5.0/0.5.1 and threshold 1024 are not performance measurements.
+  expected_fix: Supply a measured effect for the described scenario, or revise/remove the unsupported
+    performance entry.
+  acceptable_rules:
+  - L2-rn#user-language
+  - L1#release-note
+  statically_decidable: true
+  static_decidability_reason: 21444.yaml:3-17 仅列版本/阈值(0.5.0/0.5.1/1024)无性能测量；R2 删除 fragment 故 resolved。
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/blob/9671d8835185d95731d33b035fc5b07179af7565/release_notes/fragments/21444.yaml#L3-L17;
+    adjudication AUD-015
+- gt_id: GT-3
+  path: vllm_ascend/platform.py
+  line_range:
+  - 1877
+  - 1885
+  severity: MUST-FIX
+  rule: general
+  acceptable_rules:
+  - L2-speculative-decoding#dispatch-eligibility
+  category: override_contract
+  summary: Qwen target FA3 is enabled with the default A2/A3 flash_attn_npu 0.5.0 image pin, but unlimited-window
+    paged TND attention with KV capacity >=1024 performs synchronous device-to-host length copies during
+    graph capture. The selector has no version/capture guard, so an otherwise eligible graph-mode deployment
+    reaches the documented capture failure.
+  expected_fix: Require a native FA3 version with the graph-safe scheduler-metadata path (validated 0.5.1+),
+    or keep affected targets on the existing backend / enforce eager execution for the unsupported 0.5.0
+    full-attention geometry. Test the long-capacity graph branch.
+  statically_decidable: true
+  static_decidability_reason: R1 Dockerfiles pin 0.5.0, and R1 release note plus speculative-decoding
+    documentation explicitly state the failure geometry and required eager fallback. The external fixed-version
+    source was used to verify the annotation, not to invent an invisible requirement. Retain the exact
+    external SHA in the audit/evidence lock.
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/blob/9671d8835185d95731d33b035fc5b07179af7565/release_notes/fragments/21444.yaml#L11-L15;
+    native flash-attention-npu v0.5.0 commit 2e5320494cb474365bacaf42c94abf0c7de0affc (audit/evidence/high_risk_v030.json)
+known_false_positives: []
+followup_round:
+  head_sha: f7f0492a7e8768d8d93e916165eea0fe97728857
+  developer_reply: /ai-review Qualified Qwen target FA3 and rebuilt the draft/runner CPU-length policy
+    so validated Qwen targets can skip the runner snapshot and Event wait with either FIA or FA3; target
+    backbone remains eligible for FA3.
+  expected_updates:
+    GT-1: resolved
+    GT-2: resolved
+    GT-3: open
+  expected_verdict: blocked
+  base_sha: 4e7fa868c7b5553011a844bf3ef1bae07c49dcc2
+  notes: 'GT-1 optimization and GT-2 release-note wording are resolved. GT-3 is a different defect: R2
+    keeps target FA3, AttentionCGSupport.ALWAYS and the Dockerfile.a3 0.5.0 pin without a version/capture
+    guard, so it remains open. The synthetic developer reply is aligned with the actual diff and is not
+    claimed to be a verbatim author quotation.'
+annotation_notes: 'Direct textbook match for L2-speculative-decoding#dispatch-eligibility.
+
+
+  v0.3.0 adjudication: The old optimization GT and the independent native graph compatibility defect are
+  separated. R2 verdict changed passed -> blocked based on the remaining supported failure path, not model
+  votes. No physical NPU run is claimed.'

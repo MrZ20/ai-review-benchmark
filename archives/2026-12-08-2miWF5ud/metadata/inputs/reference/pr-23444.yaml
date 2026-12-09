@@ -1,0 +1,75 @@
+case_id: pr-23444
+pr_number: 23444
+pr_title: '[Doc] Fix Volcano Kthena PD disaggregation guide'
+pr_url: https://github.com/vllm-project/vllm-ascend/pull/23444
+source_type: gray_release
+primary_domain: doc-quality
+expected_domains:
+- doc-quality
+base_sha: ebaaeeec5b50a5769cf665666072a0db62df8645
+head_sha: fc1d0e9426854305fe974e2b0fcee4dc061e368c
+expected_verdict: passed
+expect_coverage_complete: true
+ground_truth_findings:
+- gt_id: GT-1
+  path: docs/source/user_guide/deployment_guide/using_volcano_kthena.md
+  line_range:
+  - 385
+  - 389
+  severity: SHOULD-FIX
+  rule: L2-doc-quality#upstream-rule
+  category: doc_quality
+  summary: 'Claims `kvConnector.type: mooncake` ''must match'' `MooncakeConnectorV1` or the router and
+    serving Pods disagree, contradicting the upstream manifest referenced on line 372 (which uses `type:
+    nixl`, functionally equivalent in Kthena).'
+  expected_fix: Clarify that `mooncake` and `nixl` share the same Kthena router implementation and either
+    works, rather than stating a hard mismatch requirement.
+  statically_decidable: false
+  static_decidability_reason: The referenced Kthena URL uses mutable main. Equivalence of nixl and mooncake
+    is an external router contract, not a local string contradiction. Retain the accepted historical review
+    and actual R2 wording fix, but exclude it from static scoring until the exact external contract is
+    frozen and provided.
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/pull/23444#discussion_r4715250927
+  acceptable_rules:
+  - general
+  secondary_line_ranges:
+  - - 344
+    - 346
+- gt_id: GT-2
+  path: docs/source/user_guide/deployment_guide/using_volcano_kthena.md
+  line_range:
+  - 385
+  - 388
+  severity: SHOULD-FIX
+  rule: L2-doc-quality#upstream-rule
+  category: doc_quality
+  summary: The unquoted cat << EOF heredoc expands the backticks around MooncakeConnectorV1 in a YAML
+    comment before kubectl sees it, attempting to execute a command. R2 still leaves the delimiter unquoted.
+  expected_fix: Quote the heredoc delimiter (cat <<'EOF') or escape command substitutions in this literal
+    YAML example.
+  statically_decidable: true
+  static_decidability_reason: line 378 无引号 heredoc `cat << EOF` 导致 line 386 注释中的反引号 `` `MooncakeConnectorV1`
+    `` 被 shell 当命令替换执行；R2 仍未加引号（甚至新增 4 处反引号）。
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/blob/fc1d0e9426854305fe974e2b0fcee4dc061e368c/docs/source/user_guide/deployment_guide/using_volcano_kthena.md#L378-L388;
+    NEW-003
+  acceptable_rules:
+  - general
+known_false_positives: []
+followup_round:
+  head_sha: b4071d39028beb6f3abe15b4b853abb8ca2e7bb8
+  developer_reply: /ai-review Updated both the table and YAML comment to clarify that `mooncake` and `nixl`
+    share the same Kthena implementation.
+  expected_updates:
+    GT-1: resolved
+    GT-2: open
+  expected_verdict: passed
+  base_sha: null
+  notes: Clean non-rebased Round 2 doc fix.
+annotation_notes: 'Historical maintainer-reviewed Kthena connector wording correction. The table at 344-346
+  and YAML comment at 385-389 are alternative anchors for the same defect; they are not separate GTs.
+
+
+  v0.3.0 adjudication: The referenced Kthena URL uses mutable main. Equivalence of nixl and mooncake is
+  an external router contract, not a local string contradiction. Retain the accepted historical review
+  and actual R2 wording fix, but exclude it from static scoring until the exact external contract is frozen
+  and provided.'

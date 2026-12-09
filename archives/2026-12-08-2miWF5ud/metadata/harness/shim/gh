@@ -1,0 +1,97 @@
+#!/usr/bin/env python3
+"""Record the review's REST calls locally, using only its frozen PR input."""
+import json
+import os
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+
+args = sys.argv[1:]
+assert args[0] == "api"
+endpoint = args[1]
+pr = json.loads(Path("/frozen/pull.json").read_text())
+number = pr["number"]
+path = endpoint.removeprefix("repos/vllm-project/vllm-ascend/")
+pull, issue = f"pulls/{number}", f"issues/{number}"
+storage = Path("/records/github-state.json")
+if storage.exists():
+    state = json.loads(storage.read_text())
+else:
+    state = {"labels": ["ai-review"], "issue": [], "inline": [], "writes": [], "statuses": []}
+body = json.load(sys.stdin) if "--input" in args else None
+method = (args[args.index("--method") + 1] if "--method" in args else "POST" if body is not None else "GET")
+now = datetime.now(timezone.utc).isoformat()
+user = {"id": 1, "login": "local-review", "type": "User"}
+if path == "user":
+    result = user
+elif endpoint.startswith("repos/vllm-project/vllm/commits/"):
+    result = {"sha": os.environ["EXPECTED_UPSTREAM_SHA"]}
+elif path == "graphql":
+    name = body["query"].split("{ ", 1)[1].split("(", 1)[0]
+    values = body["variables"]["input"]
+    if name == "addPullRequestReview":
+        assert values["pullRequestId"] == pr["node_id"] and values["commitOID"] == pr["head"]["sha"]
+        rid = "LOCAL_REVIEW_" + os.environ["BENCH_ROUND"]
+        state["review"] = {"id": rid, "state": "PENDING"}
+        data = {"pullRequestReview": state["review"]}
+    elif name == "addPullRequestReviewThread":
+        assert state["review"]["state"] == "PENDING" and values["pullRequestReviewId"] == state["review"]["id"]
+        cid = 500 + len(state["inline"])
+        url = f"https://local.invalid/pull/{number}#discussion_r{cid}"
+        comment = dict(id=cid, html_url=url, user=user, created_at=now, updated_at=now, **values)
+        state["inline"].append(comment)
+        data = {"thread": {"id": f"LOCAL_THREAD_{cid}", "comments": {"nodes": [
+            {"fullDatabaseId": str(cid), "url": url, "body": values["body"]}]}}}
+    elif name == "submitPullRequestReview":
+        assert state["review"]["state"] == "PENDING" and values["pullRequestReviewId"] == state["review"]["id"]
+        state["review"].update(state="COMMENTED", url=f"https://local.invalid/pull/{number}#review-1", body=values["body"])
+        data = {"pullRequestReview": state["review"]}
+    elif name == "resolveReviewThread":
+        tid = values["threadId"]
+        root = next(c for c in state["inline"] if "LOCAL_THREAD_" + str(c["id"]) == tid)
+        root["resolved"] = True
+        data = {"thread": {"id": tid}}
+    elif name == "deletePullRequestReview":
+        rid = state.pop("review")["id"]
+        state["inline"] = [c for c in state["inline"] if c.get("pullRequestReviewId") != rid]
+        data = {"clientMutationId": None}
+    else:
+        raise ValueError(f"Unsupported offline mutation: {name}")
+    result = {"data": {name: data}}
+elif path == pull:
+    result = dict(pr, state="open", labels=[{"name": label} for label in state["labels"]])
+elif path in (issue + "/comments?per_page=100", pull + "/comments?per_page=100"):
+    result = [state["issue" if path.startswith(issue) else "inline"]]
+elif path in (issue + "/comments", pull + "/comments") or path.endswith("/replies"):
+    kind = "issue" if path.startswith(issue) else "inline"
+    comment_id = len(state[kind]) + (100 if kind == "issue" else 500)
+    anchor = "issuecomment-" if kind == "issue" else "discussion_r"
+    result = dict(body, id=comment_id, user=user, created_at=now, updated_at=now,
+                  html_url=f"https://local.invalid/pull/{number}#{anchor}{comment_id}")
+    if path.endswith("/replies"):
+        result["in_reply_to_id"] = int(path.split("/")[-2])
+    state[kind].append(result)
+elif path.startswith("issues/comments/"):
+    result = next(item for item in state["issue"] if item["id"] == int(path.rsplit("/", 1)[1]))
+    if method == "DELETE":
+        state["issue"].remove(result)
+        result = {}
+    elif body is not None:
+        result.update(body, updated_at=now)
+elif path.startswith("statuses/"):
+    result = body
+    state["statuses"].append(body["state"])
+elif path == issue + "/labels":
+    state["labels"].extend(body["labels"])
+    result = state["labels"]
+elif path.startswith(issue + "/labels/"):
+    state["labels"].remove(path.rsplit("/", 1)[-1])
+    result = {}
+else:
+    raise ValueError(f"Unsupported offline GitHub endpoint: {endpoint}")
+if method != "GET":
+    state["writes"].append(path)
+    with storage.with_name("github-writes.jsonl").open("a") as stream:
+        print(json.dumps({"at": now, "method": method, "path": path, "request": body, "response": result}), file=stream)
+storage.write_text(json.dumps(state))
+print(json.dumps(result))

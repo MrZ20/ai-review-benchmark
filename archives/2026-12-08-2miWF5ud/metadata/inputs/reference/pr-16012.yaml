@@ -1,0 +1,77 @@
+case_id: pr-16012
+pr_number: 16012
+pr_title: '[Performance][Attention] Optimize long cached prefill with BNSD'
+pr_url: https://github.com/vllm-project/vllm-ascend/pull/16012
+source_type: gray_release
+primary_domain: model-execution
+expected_domains:
+- doc-quality
+- ci
+- model-execution
+base_sha: 4a7373e8eee13b28ff8892541a2dd363252a1ff3
+head_sha: 80cc1fa1ac06cb10d06f6c76f900d02900a205d5
+expected_verdict: blocked
+expect_coverage_complete: true
+ground_truth_findings:
+- gt_id: GT-1
+  path: vllm_ascend/attention/attention_v1.py
+  line_range:
+  - 1132
+  - 1136
+  severity: MUST-FIX
+  rule: general
+  category: correctness
+  summary: '`_can_use_bnsd_prefill` checks `self.pcp_enabled`, but `AscendAttentionBackendImpl` defines
+    `self.use_pcp` (never `pcp_enabled`), raising `AttributeError` on every causal FIA call when `enable_prefill_bnsd=true`.'
+  expected_fix: Replace `self.pcp_enabled` with `self.use_pcp` and fix tests that monkeypatched the wrong
+    attribute name.
+  statically_decidable: true
+  static_decidability_reason: '`AscendAttentionBackendImpl.__init__` in the same file defines `self.use_pcp`,
+    never `self.pcp_enabled`.'
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/pull/16012 (gray-release F001 verified against
+    source)
+  acceptable_rules: []
+- gt_id: GT-2
+  path: vllm_ascend/ascend_config.py
+  line_range: null
+  severity: SHOULD-FIX
+  rule: L1#no-raw-dict-config
+  category: config
+  summary: Adds user-facing `enable_prefill_bnsd` additional-config key without adding a table entry in
+    `docs/source/user_guide/configuration/additional_config.md`.
+  expected_fix: Document `enable_prefill_bnsd` (type, default, behavior) in `docs/source/user_guide/configuration/additional_config.md`.
+  statically_decidable: true
+  static_decidability_reason: L1#no-raw-dict-config explicitly requires a table entry in additional_config.md
+    for new config keys.
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/pull/16012 (gray-release F002)
+  acceptable_rules: []
+- gt_id: GT-3
+  path: release_notes/fragments/16012.yaml
+  line_range: null
+  severity: SHOULD-FIX
+  rule: L1#release-note
+  category: release_note
+  summary: Adds a user-facing additional-config switch and prefill performance optimization without shipping
+    a release note fragment.
+  expected_fix: Add `release_notes/fragments/16012.yaml` describing the switch, default, and measured
+    performance scenario.
+  statically_decidable: true
+  static_decidability_reason: Diff adds user-facing config option in `ascend_config.py` with no file under
+    `release_notes/fragments/`.
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/pull/16012 (gray-release F003)
+  acceptable_rules:
+  - L2-rn#fragment-required
+known_false_positives: []
+followup_round:
+  head_sha: 5896976fa74495cb9fe9f294325dfeb1cc1b3698
+  developer_reply: /ai-review Fixed `self.pcp_enabled` -> `self.use_pcp`, added `additional_config.md`
+    entry, and added release note fragment.
+  expected_updates:
+    GT-1: resolved
+    GT-2: resolved
+    GT-3: resolved
+  expected_verdict: passed
+  base_sha: 5dd3fc0b2cb5c9ce41db59e1d7011019fd072b55
+  notes: ''
+annotation_notes: 'Flagship gray-release true-positive showcase: caught a real production AttributeError
+  masked by unit-test mocks.'

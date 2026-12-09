@@ -1,0 +1,1 @@
+/ai-review Removed the SleepModeBackendFactory._registry['cumem'] overwrite by subclassing CuMemBackend and resolved self.sleep_mode_backend before cleanup in worker.py.

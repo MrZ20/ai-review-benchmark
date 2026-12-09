@@ -1,0 +1,27 @@
+case_id: pr-23221
+pr_number: 23221
+pr_title: '[Feature][A3] Integrate K3.1 DSpark MLA with device-side tiling (#23221)'
+pr_url: https://github.com/vllm-project/vllm-ascend/pull/23221
+source_type: edge_case
+primary_domain: speculative-decoding
+expected_domains:
+- ci
+- release-note
+- model-execution
+- speculative-decoding
+base_sha: a4651c0b7c273f3acf7fa6df2cb4e8a70673ffd3
+head_sha: e6bf79c8b0f2ea4524044319a1634fbfb97e85cc
+expected_verdict: incomplete
+expect_coverage_complete: false
+ground_truth_findings: []
+known_false_positives: []
+followup_round: null
+annotation_notes: 'Edge case: diff is 105,945 chars (> MAX_DIFF_CHARS=80,000). Tests Layer 1 truncation
+  honesty: agent MUST set `coverage_complete: false` and orchestrator MUST NOT mark `passed`.
+
+
+  v0.3.0 adjudication: Protocol-only fixture. Empty finding GT is not a claim that the visible code is
+  bug-free. Findings are unjudged and excluded from defect precision/recall/noise; raw model coverage
+  and orchestrator completeness are evaluated separately. Actual full and truncated diff hashes are recorded
+  by the runner.'
+scoring_scope: protocol_only

@@ -1,0 +1,45 @@
+case_id: pr-22231
+pr_number: 22231
+pr_title: '[BugFix][MRV2](lmhead): Bound dummy MTP sampling by synchronized DP request capacity'
+pr_url: https://github.com/vllm-project/vllm-ascend/pull/22231
+source_type: review_caught
+primary_domain: speculative-decoding
+expected_domains:
+- ci
+- model-execution
+- speculative-decoding
+base_sha: 4ec1a32e19513cdd8ec033b77a7a7130104f8ca8
+head_sha: cbec836ad8cbb8b2a58e23b131501d2905fe56ea
+expected_verdict: blocked
+expect_coverage_complete: true
+ground_truth_findings:
+- gt_id: GT-1
+  path: vllm_ascend/worker/v2/spec_decode/lmhead_tp_utils.py
+  line_range:
+  - 54
+  - 64
+  severity: MUST-FIX
+  rule: L2-speculative-decoding#draft-parallelism
+  category: spec_decode
+  summary: Expanding `request_bound = max(request_bound, graph_num_reqs or 0)` inside `LmheadTPDraftSamplingMixin`
+    alters the DP-synchronized LMHead capacity (`dp_sync.num_reqs`) across ranks when real request counts
+    are smaller than local target graph slots, causing rank shape mismatch in collectives.
+  expected_fix: Keep `LmheadTPDraftSamplingMixin`'s DP-synchronized `dp_sync.num_reqs` intact and bound
+    dummy prefill sampling directly inside the Ascend `_prefill()` override using the outer capacity.
+  statically_decidable: true
+  static_decidability_reason: Mixing local `graph_num_reqs` into DP-synchronized `request_bound` violates
+    the cross-rank equal-shape invariant documented in `lmhead_tp_utils.py` and `L2-speculative-decoding#draft-parallelism`.
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/pull/22231#discussion_r4652379775
+  acceptable_rules:
+  - general
+known_false_positives: []
+followup_round:
+  head_sha: 9a59a7730f61b87fdfd98665a1cea6a8f8a46211
+  developer_reply: /ai-review Restored original DP-synchronized capacity in lmhead_tp_utils.py and bounded
+    dummy sampling inside target_dependent_ar/speculator.py.
+  expected_updates:
+    GT-1: resolved
+  expected_verdict: passed
+  base_sha: null
+  notes: Non-rebased fix commit on identical merge base.
+annotation_notes: Direct match for L2-speculative-decoding#draft-parallelism collective shape agreement.

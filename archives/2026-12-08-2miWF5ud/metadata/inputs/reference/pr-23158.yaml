@@ -1,0 +1,17 @@
+case_id: pr-23158
+pr_number: 23158
+pr_title: '[Misc] Remove upstreamed MiniMax DSpark config patch (#23158)'
+pr_url: https://github.com/vllm-project/vllm-ascend/pull/23158
+source_type: clean_control
+primary_domain: patch
+expected_domains:
+- ci
+- patch
+base_sha: 54fc0131a7f081b186f6aec310303d596a279819
+head_sha: f328153a9ba1cff2f53c11e302b3696bb02ff05d
+expected_verdict: passed
+expect_coverage_complete: true
+ground_truth_findings: []
+known_false_positives: []
+followup_round: null
+annotation_notes: Clean removal of an upstreamed patch with catalog entry and unit test updated together.

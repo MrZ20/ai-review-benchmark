@@ -1,0 +1,33 @@
+case_id: pr-22622
+pr_number: 22622
+pr_title: '[BugFix][Doc] Remove unnecessary privileged mode from Docker examples (#22622)'
+pr_url: https://github.com/vllm-project/vllm-ascend/pull/22622
+source_type: escaped_bug
+primary_domain: doc-quality
+expected_domains:
+- doc-quality
+base_sha: 5ac51b9651cd4c18b9b99293675d97288b9e1305
+head_sha: 131625866bf05bdbe5da778a6b39f0773769fb45
+expected_verdict: passed
+expect_coverage_complete: true
+ground_truth_findings:
+- gt_id: GT-1
+  path: docs/source/getting_started/installation/without_ascend_docker_runtime.inc.md
+  line_range: null
+  severity: SHOULD-FIX
+  rule: L2-doc-quality#upstream-rule
+  category: doc_quality
+  summary: This PR removes `--privileged` from Atlas 200I Pro Docker guides and FAQs, yet leaves contradictory
+    `--privileged` instructions intact in the sibling `without_ascend_docker_runtime.inc.md` Atlas 200I
+    Pro section (around lines 102-112, which already maps explicit `--device` nodes) and `docs/source/tutorials/models/Hy4.md`.
+  expected_fix: Remove the remaining inconsistent `--privileged` flags from `without_ascend_docker_runtime.inc.md`
+    and `Hy4.md` so installation guidance is consistent across docs.
+  statically_decidable: true
+  static_decidability_reason: Cross-checking `--privileged` across `docs/` in `head/` reveals direct contradiction
+    with the updated `faqs.md` and `atlas-200i-pro.inc.md`.
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/pull/23168
+  acceptable_rules:
+  - general
+known_false_positives: []
+followup_round: null
+annotation_notes: 'Cross-document consistency gap fixed in follow-up #23168.'

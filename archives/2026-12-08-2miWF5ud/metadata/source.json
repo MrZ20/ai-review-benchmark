@@ -1,0 +1,32 @@
+{
+  "git_head": "ba1cdbf6f53a0aaeb64dfa8960b2e7283dc177a4",
+  "files": {
+    ".github/agent-review/L0/general.md": "68cbcb3d76422eb2b341bdbb63a729653be631c81e67cf35c845764a3e7c52af",
+    ".github/agent-review/L1/checklist.md": "8312a180781448dfb1be61632aa80fa72207b9a55c2772419d32773704934d19",
+    ".github/agent-review/L2/ci/checklist.md": "c7def0fcee32bd91b75779e8f0972336d915074734b29baa8c9c7707abaa8645",
+    ".github/agent-review/L2/doc-quality/checklist.md": "6bc5e825c4b120f0f27be0b0bf8648be82d481a8418c284f81621417d182d5f7",
+    ".github/agent-review/L2/feature-guide/checklist.md": "cfb5bb5afc004e96df8dcbf2458e0819a2ea44a8d016e0f0d449770eea0525f0",
+    ".github/agent-review/L2/model-execution/checklist.md": "4226529b38f633c2345c023cc57dd7a2b27b033fa412bc7d1dd703fd96b62398",
+    ".github/agent-review/L2/model-tutorial/checklist.md": "0e94c7de47a7d22bcafe2a7eab33c25c57f0379a34305095bd507703bbc69a51",
+    ".github/agent-review/L2/patch/checklist.md": "5730737d1e5307778e986d6c7ceec91ed1d164ef6780bdf380118e24bd038e21",
+    ".github/agent-review/L2/release-note/checklist.md": "2f0f2e507386fdb90a23316da8dea57e135881dea7bea93bcaeb636713e27e7e",
+    ".github/agent-review/L2/speculative-decoding/checklist.md": "8a9848abdce83067112bb5e7e6e3ae6e8fa52a94fc1f61c05ce84597ed739047",
+    ".github/agent-review/L2/tilelang/checklist.md": "60c29c0c963068c41cfe8f7d0515e5d2fbc85e9df7f6739a4367918facf7f9f0",
+    ".github/agent-review/L2/triton/checklist.md": "7478783e16b7101cb13d2bbd410c0dfcfb735bcdc663d197f432bfc32ccce00e",
+    ".github/agent-review/README.md": "e9c80bc728cd6f05cd487db40fbb8bf9cd7cda97daaff8351fb69a714a1f5a4d",
+    ".github/agent-review/allowlist.txt": "80d1b2cc5e6ecc7155a5268181c50f4577a7725810250e4a945fbe7157e1938d",
+    ".github/agent-review/badges/must-fix.svg": "f02e989d97c1c2358cd6c83e37f7d04656fc294277d38bd5848ac2059f57f602",
+    ".github/agent-review/badges/nit.svg": "c0ea4dded54cdb2614c6d6d1eb088557c42dcacad706b0f81f266694544f2e4d",
+    ".github/agent-review/badges/should-fix.svg": "09f80f890225ec542d84b7ce7cd899f3feb0708a22f892ec75d9c6889ade4894",
+    ".github/agent-review/context/architecture.md": "9c1610a6262cdb18e6cba38cd9a13d6a7a330d7329f52db025243a990639f2b8",
+    ".github/agent-review/domains.yaml": "597fdbe5caab3f9652c6f2434376602eb884091bb0c46df5229c899cda9704b3",
+    ".github/agent-review/prompts/common_rules.md": "18ffafcd3aa912593cd2757c1b32328dde2013722fa4a1876ad9a13c3fd4628d",
+    ".github/agent-review/prompts/lead.md": "7aecb3b69962df22ef9f15f43ac87704c612d2745e99a1350fce8f84c292186f",
+    ".github/agent-review/prompts/preprocessor.md": "a49f0d56a82fa2417b83dc6bfd5f3e8089f82975b382b6c52989f642da62e1c4",
+    ".github/agent-review/prompts/reporter.md": "b2d9b4e3eb76b6aac0b462272d64e4eb48970fcef2cf1721fdc13775b192e4ea",
+    ".github/agent-review/prompts/reviewer.md": "30c5fcab266da9d91a64c9999df77b6c307685267e591755649a1d04752c227f",
+    ".github/workflows/scripts/ai_review.py": "22ae13513d027f52f9ad32129acc34475e24b24452b346479cbe3dc3d668a415",
+    "AGENTS.md": "7afde0544ef69ca54bf5ff770a51dd6f71b70d5907a5bc161fb8b1ad68f7f26c"
+  },
+  "archive_sha256": "b171369e39fef560a8527b50a43bfc0bccaac4937800ad9f2219dcb4f98a35cb"
+}

@@ -1,0 +1,1 @@
+/ai-review Separated repository_dispatch `/download` into `dispatch-pr-<N>` concurrency group, and migrated all E2E run selectors in refresh_ci_gate.py and slash-command workflows from `.name == 'E2E'` to `.path == '.github/workflows/pr_test.yaml'`.
