@@ -103,8 +103,8 @@ Startup command:
 
 ```shell
 #!/bin/sh
-# Replace <YOUR_MODEL_PATH> with the path recorded in Section 3.1.
-export MODEL_PATH=<YOUR_MODEL_PATH>
+# Replace <CHECKPOINT_DIR> with the directory recorded in Section 3.1.
+export MODEL_PATH="<CHECKPOINT_DIR>"
 
 vllm serve $MODEL_PATH \
     --served-model-name $MODEL_PATH \
