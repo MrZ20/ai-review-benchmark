@@ -4,16 +4,9 @@
 
 from typing import ClassVar
 
-from vllm.model_executor.models.config import MODELS_CONFIG_MAP, VerifyAndUpdateConfig
 from vllm.transformers_utils.config import _CONFIG_REGISTRY
 from vllm.transformers_utils.configs.kimi_k3 import KimiK3Config
 from vllm.transformers_utils.configs.kimi_linear import KimiLinearConfig
-
-# Keep native MXFP4 weights on Ascend's compressed-tensors path and
-# leave attention and cache defaults to the NPU platform.
-for architecture in ("KimiK3ForConditionalGeneration", "KimiK3MTPModel", "KimiK31ForConditionalGeneration"):
-    MODELS_CONFIG_MAP[architecture] = VerifyAndUpdateConfig
-
 
 class KimiK31TextConfig(KimiLinearConfig):
     # Preserve K3.1 identity when with_hf_config enters the kimi_linear model.
