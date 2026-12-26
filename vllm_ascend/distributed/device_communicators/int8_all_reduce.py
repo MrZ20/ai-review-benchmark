@@ -124,7 +124,7 @@ _MAX_VALID_WORLD_SIZE = 8
 _DEFAULT_MIN_NUMEL_A2: dict[int, int] = {
     2: 8_388_608,
     4: 16_777_216,
-    8: 31_457_280,
+    8: 25_165_824,  # 48 MiB of BF16 per TP rank
 }
 
 
