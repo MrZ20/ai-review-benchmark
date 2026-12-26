@@ -37,6 +37,8 @@ def recoverssm_request_indices(
         raise ValueError(
             f"RecoverSSM: {rows.numel()} spec rows classified, but the builder produced {num_spec_decodes}"
         )
-    if num_spec_decodes == 0 or int(rows[-1]) == num_spec_decodes - 1:
+    if not num_spec_decodes:
+        return None
+    if int(rows[-1]) + 1 == num_spec_decodes:
         return None
     return rows.to(torch.int32).to(device, non_blocking=True)
