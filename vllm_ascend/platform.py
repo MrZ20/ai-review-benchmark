@@ -1846,9 +1846,10 @@ def _get_reduced_cg_cap(vllm_config: VllmConfig) -> int | None:
     `max_cudagraph_capture_size` or `cudagraph_capture_sizes`.
     """
     compilation_config = vllm_config.compilation_config
-    if compilation_config.max_cudagraph_capture_size is not None:
-        return None
-    if compilation_config.cudagraph_capture_sizes is not None:
+    if (
+        compilation_config.max_cudagraph_capture_size is not None
+        or compilation_config.cudagraph_capture_sizes is not None
+    ):
         return None
     if any(
         getattr(compilation_config, name) is not None
