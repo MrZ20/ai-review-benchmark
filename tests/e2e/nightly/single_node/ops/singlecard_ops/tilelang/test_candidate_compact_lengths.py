@@ -40,4 +40,5 @@ def test_candidate_compact_lengths_graph_replay(block_size):
 
         remaining = (lengths_cpu[:, None] - candidates_cpu * block_size).clamp(0, block_size)
         expected_compact = torch.where(candidates_cpu >= 0, remaining, 0).sum(dim=1, dtype=torch.int32)
-        torch.testing.assert_close(compact.cpu(), expected_compact, rtol=0, atol=0)
+        assert compact.dtype == expected_compact.dtype
+        assert torch.equal(compact.cpu(), expected_compact)
