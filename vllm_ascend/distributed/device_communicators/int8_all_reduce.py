@@ -244,7 +244,8 @@ class QuantizedAllReduce:
         # vector_norm(ord=inf) is abs+max fused into one kernel: it avoids the
         # transient abs tensor (80 MiB at an 84 MiB payload) and is ~30% faster.
         amax = torch.linalg.vector_norm(flat, dim=0, ord=float("inf")).float()
-        dist.all_reduce(amax, op=dist.ReduceOp.MAX, group=self.group)
+        scale_group = self.group
+        dist.all_reduce(amax, op=dist.ReduceOp.MAX, group=scale_group)
         # Exact-bound scale: rounding a value <= max_q cannot exceed max_q, so
         # the int8 sum over TP ranks stays in range and no clamp is needed.
         scale = (amax / float(self.max_q)).clamp_min(1e-8)
