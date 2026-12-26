@@ -14,6 +14,8 @@ caches on newer PyTorch releases. Ordinary AOT caching and ACL Graph modes
 remain available; no configuration change is required. Existing Mega AOT
 cache entries are bypassed, so the first startup after upgrading may recompile.
 
+During wheel builds, set `VLLM_ASCEND_EXPORT_COMPILE_COMMANDS=0` to skip the CMake compilation database. The default `1` enables export. Only `0` and `1` are valid. The value is non-sensitive.
+
 **Note:** Some environment variables have been migrated to `--additional-config` options and removed from the runtime. Use `--additional-config` for new deployments. See [Additional Configuration](additional_config.md) for details.
 
 {{ include_code('vllm_ascend/envs.py', start_after='begin-env-vars-definition', end_before='end-env-vars-definition') }}

@@ -74,6 +74,8 @@ env_variables: dict[str, Callable[[], Any]] = {
     "SOC_VERSION": lambda: os.getenv("SOC_VERSION", None),
     # If set, vllm-ascend will print verbose logs during compilation
     "VERBOSE": lambda: _bool_env("VERBOSE", False),
+    # Export the build database. Non-sensitive, accepts 0 or 1, defaults to 1.
+    "VLLM_ASCEND_EXPORT_COMPILE_COMMANDS": lambda: _bool_env("VLLM_ASCEND_EXPORT_COMPILE_COMMANDS", True),
     # The home path for CANN toolkit. If not set, the default value is
     # /usr/local/Ascend/ascend-toolkit/latest
     "ASCEND_HOME_PATH": lambda: os.getenv("ASCEND_HOME_PATH", None),
