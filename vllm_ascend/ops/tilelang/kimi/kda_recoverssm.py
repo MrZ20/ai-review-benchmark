@@ -102,7 +102,9 @@ class VerifyKernel(AscendTileLangJitKernel[VerifyCompileKey]):
         # cached executors still belong to exactly one worker device.
         self._check_device()
         # A missing specialization must never compile while ACL is capturing.
-        if key not in self._compiled_cache and torch.npu.is_current_stream_capturing():
+        if key in self._compiled_cache:
+            return self._compiled_cache[key]
+        if torch.npu.is_current_stream_capturing():
             return None
         return self._get_or_compile(key)
 
