@@ -2168,7 +2168,9 @@ def trans_nd_to_nz(cache_tensor: torch.Tensor):
 def parse_layer_idx(prefix: str) -> int | None:
     """Extract the layer index from a module prefix string like 'model.layers.0.self_attn'."""
     match = re.search(r"layers\.(\d+)", prefix)
-    return int(match.group(1)) if match else None
+    if match is None:
+        return None
+    return int(match.group(1))
 
 
 def is_mtp_layer(hf_config: Any, layer_name: str | None) -> bool:
