@@ -124,9 +124,12 @@ def test_recapture_rebuilds_original_plan_before_replay(recovery, mode):
     assert [call.args[0] for call in runner._dummy_run.call_args_list] == expected
 
 
-def test_eager_fallback_cannot_pass_decode_replay_validation(recovery):
+@pytest.mark.parametrize("partial", [False, True])
+def test_eager_fallback_cannot_pass_decode_replay_validation(recovery, partial):
     ns, worker, _ = recovery
-    worker.model_runner._dummy_run.side_effect = None
+    dummy = worker.model_runner._dummy_run
+    replay = dummy.side_effect
+    dummy.side_effect = (lambda n, **kw: replay(n, **kw) if n == 8 else None) if partial else None
     with pytest.raises(RuntimeError, match="did not replay"):
         ns["recover_acl_graphs"](worker, "round")
     assert worker.model_runner.cudagraph_manager.recovery_replayed_graphs is None
