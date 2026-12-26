@@ -1190,8 +1190,7 @@ class NPUModelRunner(GPUModelRunner):
                 uniform_query_len=batch_desc.uniform_token_count,
             )
 
-        query_start_loc = self.input_buffers.query_start_loc
-        async_copy_to_gpu(query_start_loc_np, out=query_start_loc)
+        query_start_loc = async_copy_to_gpu(query_start_loc_np, device=self.device)
 
         if adaptive_verification_active:
             num_scheduled_draft_tokens = total_num_draft_tokens
