@@ -362,13 +362,15 @@ class AscendTargetDependentARSpeculator(LmheadTPDraftSamplingMixin, TargetDepend
         Copy only the changed metadata: target graph updates still need the
         original padded offsets, while KV slots and sequence lengths stay shared.
         """
-        draft_metadata = attn_metadata.copy()
+        draft_metadata = attn_metadata
         for name, metadata in attn_metadata.items():
             if not isinstance(metadata, AscendMLAMetadata) or metadata.decode is None:
                 continue
             query_ends = metadata.decode.actual_seq_lengths_q
             if not query_ends or query_ends[-1] <= metadata.num_decode_tokens:
                 continue
+            if draft_metadata is attn_metadata:
+                draft_metadata = attn_metadata.copy()
             draft_metadata[name] = copy(metadata)
             draft_metadata[name].decode = copy(metadata.decode)
             draft_metadata[name].decode.actual_seq_lengths_q = [
