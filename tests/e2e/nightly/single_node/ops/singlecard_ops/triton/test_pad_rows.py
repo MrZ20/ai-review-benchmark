@@ -21,6 +21,7 @@ pytestmark = pytest.mark.skipif(not HAS_TRITON, reason="requires Triton")
         (7, 3584, 16, torch.float16, False),
         (17, 6144, 32, torch.bfloat16, False),
         (3, 1303, 7, torch.float16, True),
+        (1, 4097, 2, torch.bfloat16, True),
         (2, 8192, 8, torch.bfloat16, False),
     ],
 )
