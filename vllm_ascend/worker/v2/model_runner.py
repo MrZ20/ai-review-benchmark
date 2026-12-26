@@ -1698,6 +1698,7 @@ class NPUModelRunner(GPUModelRunner):
                 non_blocking=True,
             )
             self.num_computed_tokens_event.record()
+        self._sync_num_computed_tokens()
 
     def _sync_num_computed_tokens(self):
         """Block until the num_computed_tokens D2H copy has landed.
