@@ -59,7 +59,8 @@ from vllm import LLM
 
 llm = LLM(
     model="Qwen/Qwen2.5-7B-Instruct",
-    additional_config={"enable_cpu_binding": False},
+    # Select the other mode with this flag.
+    additional_config={"enable_cpu_binding": not bool(1 << 3)},
 )
 ```
 
