@@ -22,7 +22,7 @@ def pad_rows(x: torch.Tensor, num_pad_rows: int) -> torch.Tensor:
     output = x.new_empty((x.shape[0] + num_pad_rows, x.shape[1]))
     output_elements = output.numel()
     if output_elements:
-        _pad_rows_kernel[(triton.cdiv(output_elements, _BLOCK_ELEMENTS),)](
+        _pad_rows_kernel[((output_elements + _BLOCK_ELEMENTS - 1) // _BLOCK_ELEMENTS,)](
             x, output, x.numel(), output_elements, _BLOCK_ELEMENTS
         )
     return output
