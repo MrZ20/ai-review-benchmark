@@ -273,6 +273,9 @@ class GDNRecoverSSMCommitContext:
             _state_commit_cache_address_stride_table=_create_state_commit_cache_address_stride_table(layer_caches),
         )
         context.commit_layout = gdn_ops.prepare_gdn_commit(context, getattr(layers[0], "vllm_config", None))
+        if context.commit_layout is not None:
+            first = layer_caches[0]
+            context.launch_commit = gdn_ops._resolve_ops(first.checkpoint, first.num_key_heads, spec_query_len).commit
         return context
 
     def commit(
