@@ -107,7 +107,8 @@ vllm serve "$MODEL_PATH" \
     --served-model-name muse-glimmer \
     --host 127.0.0.1 --port 8000 \
     --language-model-only --dtype bfloat16 \
-    --tensor-parallel-size 4 --enforce-eager \
+    --tensor-parallel-size 4 \
+    --enforce-eager \
     --block-size 128 --no-enable-prefix-caching --enable-chunked-prefill \
     --max-num-batched-tokens 2048 --max-num-seqs 32 \
     --max-model-len 131072 --gpu-memory-utilization 0.8
