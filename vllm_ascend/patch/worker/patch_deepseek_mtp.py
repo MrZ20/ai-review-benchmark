@@ -5,6 +5,7 @@ from functools import wraps
 from inspect import signature
 
 from vllm.model_executor.layers.fused_moe import fused_moe_make_expert_params_mapping
+from vllm.model_executor.layers import fused_moe
 from vllm.model_executor.models import deepseek_mtp
 
 _mapping_signature = signature(fused_moe_make_expert_params_mapping)
@@ -20,3 +21,4 @@ def _make_mtp_expert_params_mapping(model, *args, **kwargs):
 
 # DeepSeekMTP.load_weights imports this helper into its own module.
 deepseek_mtp.fused_moe_make_expert_params_mapping = _make_mtp_expert_params_mapping
+fused_moe.fused_moe_make_expert_params_mapping = _make_mtp_expert_params_mapping
