@@ -87,7 +87,7 @@ vLLM 昇腾插件 (`vllm-ascend`) 是一个由社区维护的让vLLM在 Huawei A
 
 如果您需要访问昇腾NPU算力资源进行开发或测试，请进入HiDevLab平台的[HiDevLab-在线开发](https://hidevlab.huawei.com/online-develop-intro) 页面申请并使用算力。
 
-## 开始使用
+## 开始使用 vLLM Ascend
 
 推荐您使用以下版本快速开始使用：
 
