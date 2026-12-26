@@ -202,7 +202,7 @@ def _mx_quantize(resolved: torch.Tensor, scale_alg: int) -> tuple[torch.Tensor, 
         dst_type=BLOCK_FP8_WEIGHT_DTYPE,
         scale_alg=scale_alg,
     )
-    return quantized, scale.flatten(-2)
+    return quantized, scale.transpose(-2, -1).flatten(-2)
 
 
 def _supports_mx_regroup(in_features: int, group_size: int) -> bool:
