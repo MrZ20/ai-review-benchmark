@@ -57,7 +57,8 @@ class BreakableACLGraphWrapper(BreakableCUDAGraphWrapper):
         kwargs: dict[str, Any],
     ) -> Any:
         forward_context = get_forward_context()
-        is_full_capture = forward_context.cudagraph_runtime_mode == CUDAGraphMode.FULL
+        mode = forward_context.cudagraph_runtime_mode
+        is_full_capture = mode == CUDAGraphMode.FULL
         if is_full_capture:
             # Ascend FULL graph attention creates task groups and records the
             # mutable graph parameters only while this flag is set.
