@@ -28,6 +28,7 @@ class KimiK31TextConfig(KimiLinearConfig):
         self.index_topk = dsa_config["index_topk"]
         self.index_n_heads = dsa_config["index_num_heads"]
         self.index_head_dim = dsa_config["index_head_dim"]
+        # A checkpoint without rotary index dimensions uses the full non-rotary projection.
         self.index_rope_dim = dsa_config.get("index_rope_dim", 0)
         self.index_topk_freq = dsa_config.get("index_topk_freq", 1)
         self.index_skip_topk_offset = dsa_config.get("index_skip_topk_offset", 1)
