@@ -1223,29 +1223,7 @@ use the default `xhigh`. The model officially supports these levels:
 - `medium`: balances accuracy and speed.
 - `low`: prioritizes speed and cost.
 
-Expected Result: The service returns HTTP 200 OK. The JSON response contains the `choices` field with generated text. Example output for the completions API (content truncated for brevity):
-
-```json
-{
-    "id": "cmpl-xxxxxxxxxxxxx",
-    "object": "text_completion",
-    "created": 1780971952,
-    "model": "qwen3.8",
-    "choices": [
-        {
-            "index": 0,
-            "text": "The future of AI is a rapidly evolving landscape with breakthroughs in natural language understanding, multimodal reasoning, and autonomous agents. As models grow more capable and efficient...",
-            "logprobs": null,
-            "finish_reason": "length"
-        }
-    ],
-    "usage": {
-        "prompt_tokens": 4,
-        "total_tokens": 54,
-        "completion_tokens": 50
-    }
-}
-```
+Expect HTTP 200 and generated text in `choices[0].text` for completions or `choices[0].message.content` for chat completions.
 
 ## 7 Accuracy Evaluation
 
