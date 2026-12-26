@@ -31,7 +31,7 @@ def _pack_sampling_mask_kernel_ascend(
     req_idx = output_row // ROWS_PER_REQUEST
     slot_idx = output_row % ROWS_PER_REQUEST
     is_active = slot_idx < tl.load(num_sampled_tokens_ptr + req_idx)
-    source_row = tl.load(cu_num_logits_ptr + req_idx) + slot_idx
+    source_row = req_idx * ROWS_PER_REQUEST + slot_idx
     count = tl.zeros((), dtype=tl.int32)
 
     for start_idx in range(0, vocab_size, BLOCK_SIZE):
