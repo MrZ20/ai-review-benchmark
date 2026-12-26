@@ -657,7 +657,7 @@ class NPUWorker(GPUWorker):
         gc.collect()
         torch.npu.empty_cache()
 
-        if get_current_hardware_profile().supports(HardwareCapability.LOCAL_KV_COMM_RESOURCE):
+        if is_950():
             setup_ascend_local_comm_res(visible_device_index, self.vllm_config.kv_transfer_config)
 
         # take current memory snapshot
