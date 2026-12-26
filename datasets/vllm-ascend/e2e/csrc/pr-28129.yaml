@@ -1,0 +1,51 @@
+pr_number: 28129
+url: https://github.com/vllm-project/vllm-ascend/pull/28129
+title: '[BugFix][Batch Invariance] Fix batch_invariant_ops installation with PyTorch 2.13'
+base_sha: e0e04e7136193eda105cf01aaf59dbf787480953
+head_sha: 6d6b477f957d07b56ad9f89207029278c6e4e00f
+upstream_sha: c966421b26cc6fbb0bbaffdd97eaf24235f0a099
+paths:
+- csrc/build_batch_invariant_ops.sh
+- tests/ut/core/test_batch_invariant.py
+- vllm_ascend/batch_invariant.py
+lines: 26
+id: pr-28129
+domain: csrc
+domains:
+- ci
+- rl
+defects:
+- id: F001
+  rule: L2-rn#fragment-required
+  severity: SHOULD-FIX
+  path: vllm_ascend/batch_invariant.py
+  line: 124
+  description: The batch-invariant reduction compatibility fix lacks a release fragment.
+  suggestion: Add a release note describing the affected user-visible behavior.
+  evidence: The package install path changes for PyTorch 2.13 and the active torch.sum override uses the Python wrapper
+    to handle the changed dimension type. Users of batch invariance encounter this path.
+body: Fix batch-invariant operator installation for PyTorch 2.13 and route ReduceSum through the package wrapper to
+  support scalar axes. The author reports 15/15 ReduceSum and Softmax checks on A3 and A5, and exact token IDs and
+  FP32 log probabilities across batch sizes in Qwen full-weight end-to-end tests.
+commit_metadata:
+- sha: 6d6b477f957d07b56ad9f89207029278c6e4e00f
+  subject: 'docs: clarify the PyTorch 2.13 ReduceSum parameter change'
+  signed: true
+- sha: 6f354c7fe38af31c0afba273277912c099b37879
+  subject: 'docs: explain why ReduceSum uses the batch-invariant Python wrapper'
+  signed: true
+- sha: 8a25be6da47a9420c03b9296979c49083b9ef295
+  subject: 'fix: call the batch-invariant ReduceSum Python wrapper'
+  signed: true
+- sha: fe997b6e2fe3cc762f62550e406895e3b7ec4544
+  subject: 'fix: use the vLLM-Ascend OBS mirror for the PyTorch 2.13 extension'
+  signed: true
+- sha: 51a1b53f32935b057d6822dbd7ec5849630cd484
+  subject: 'fix: install the batch-invariant extension with PyTorch 2.13'
+  signed: true
+repo_release_tag: v0.35.0
+release_tag: v0.35.0
+release_sha: 4cc0dd4cb95e7cbe783e2532778520cfda95b914
+as_of: '2026-12-24T11:27:14Z'
+body_revision: '2026-12-24T09:01:12Z'
+body_source: historical PR description, condensed

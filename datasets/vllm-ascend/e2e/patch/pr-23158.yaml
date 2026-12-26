@@ -1,0 +1,31 @@
+pr_number: 23158
+url: https://github.com/vllm-project/vllm-ascend/pull/23158
+title: '[Misc] Remove upstreamed MiniMax DSpark config patch'
+base_sha: 22eb59993f67b8dd812c26c9c84a115216d3b279
+head_sha: 8e60fb1365362d977a7c7b0d0aa6e8a5b4351f26
+upstream_sha: c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15
+paths:
+- tests/ut/patch/platform/test_patch_speculative_config_dspark.py
+- vllm_ascend/patch/__init__.py
+- vllm_ascend/patch/platform/patch_speculative_config.py
+lines: 210
+id: pr-23158
+domain: patch
+domains:
+- ci
+- patch
+defects: []
+body: Remove MiniMax DSpark checkpoint path, architecture and quantization compatibility logic now supplied upstream
+  in vLLM v0.34.0 and verified main, while retaining Ascend-specific draft configuration and weight-header normalization.
+  The author reports 61 focused CPU tests passed and mypy passed on Python 3.10–3.12; no local NPU validation was
+  run.
+commit_metadata:
+- sha: 8e60fb1365362d977a7c7b0d0aa6e8a5b4351f26
+  subject: 'refactor: remove upstreamed MiniMax DSpark post-init patch'
+  signed: true
+repo_release_tag: v0.34.0
+release_tag: v0.34.0
+release_sha: 62d4bc3c7e33b1b6c906e233e6af2d3506c482ca
+as_of: '2026-11-25T03:42:49Z'
+body_revision: '2026-11-25T03:37:25Z'
+body_source: historical PR description, condensed

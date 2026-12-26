@@ -1,0 +1,222 @@
+{
+  "adjudication": {
+    "decisions": {
+      "GT-1": {
+        "decision": "accept",
+        "finding": "F001",
+        "reason": "The patch installs the fused class for both model paths. The first forward imports the optional custom package before any availability check or fallback."
+      },
+      "GT-2": {
+        "decision": "exclude",
+        "reason": "The input comes from the fused operator, not an arbitrary strided view. No production producer violates the internal geometry or device contract."
+      },
+      "GT-3": {
+        "decision": "exclude",
+        "reason": "The supported Qwen4Exp model and MTP constructors set hc_per_branch_norm=True. A shorter shared gamma is not reached."
+      },
+      "GT-4": {
+        "decision": "exclude",
+        "reason": "The missing custom package is already tracked in GT-1. Optional extension loading is deliberately lazy."
+      },
+      "GT-5": {
+        "decision": "accept",
+        "finding": "F002",
+        "reason": "The operator visibly accelerates the supported inference path and the PR has no release note."
+      },
+      "sol:A1": {
+        "decision": "accept",
+        "finding": "F003",
+        "reason": "With BF16 and weight_nz_mode=2, AscendUnquantizedLinearMethod reads the flag before maybe_trans_nz, during the quantized-layer pass. The upstream loader only runs the parent preparation hook afterward. The fused path then reads the converted weights without restoring ND."
+      }
+    },
+    "reply_sources": [
+      {
+        "created_at": "2026-11-23T02:39:11Z",
+        "id": "C001",
+        "parent": "https://github.com/vllm-project/vllm-ascend/pull/22517#discussion_r4651212742",
+        "url": "https://github.com/vllm-project/vllm-ascend/pull/22517#discussion_r4661315884"
+      }
+    ]
+  },
+  "leads": [
+    {
+      "id": "GT-1",
+      "line": 48,
+      "path": "vllm_ascend/models/qwen4_exp/model.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/22517#discussion_r4651212742"
+      ],
+      "votes": {
+        "astra": {
+          "r2": "resolved",
+          "reason": "R1 unconditionally substitutes AscendTextGatedResidual. Its first mix imports an optional extension even on installations where the E2E test skips. R2 probes at preparation and delegates to the upstream path if unavailable.",
+          "rule": "general#runtime-crash",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "resolved",
+          "reason": "Both model registrations replace GatedResidual unconditionally. In a deployment with the ordinary CANN package but no custom companion, mix imports the missing module before executing any operation. R2 probes the operator during preparation and routes unavailable cases to the parent methods.",
+          "rule": "general#runtime-crash",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "r2": "resolved",
+          "reason": "The model globally selects AscendTextGatedResidual and mix unconditionally imports an optional extension, so a Qwen model on an installation without it fails. R2 catches missing extension and falls back.",
+          "rule": "general#runtime-crash",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        }
+      }
+    },
+    {
+      "id": "GT-2",
+      "line": 49,
+      "path": "vllm_ascend/models/qwen4_exp/hc_fused.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/22517#discussion_r4651212750"
+      ],
+      "votes": {
+        "astra": {
+          "reason": "The internal call uses the fused operator's squeezed injection and model-derived hyper width, not an arbitrary strided or cross-device argument. No production caller introducing these unsupported layouts was found.",
+          "vote": "reject"
+        },
+        "sol": {
+          "r2": "resolved",
+          "reason": "The standalone helper accepts a [M,4] view of a [M,8] injection sliced with step two. Its kernel reads channel offsets 0,1,2,3 instead of 0,2,4,6. It also accepts a residual width of 10242 with a 2560-wide block and leaves two elements unwritten. R2 rejects both and checks device equality in the NPU wrapper.",
+          "rule": "L2-triton#indexing",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "reason": "The helper assumes the tensors produced by its model/operator path; no supported source for a nonunit injection stride or invalid geometry/device was established. Missing guards on arbitrary direct calls do not establish a production regression.",
+          "vote": "reject"
+        }
+      }
+    },
+    {
+      "id": "GT-3",
+      "line": 90,
+      "path": "vllm_ascend/models/qwen4_exp/hc_fused.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/22517#discussion_r4651212754"
+      ],
+      "votes": {
+        "astra": {
+          "reason": "Although the generic class can construct a shorter gamma, the pinned AMD model sites and MTP explicitly set hc_per_branch_norm=True. The claimed false configuration was not reached by the patched model.",
+          "vote": "reject"
+        },
+        "sol": {
+          "reason": "The general HC config permits shared normalization, but all pinned AMD Qwen4Exp model and MTP constructors explicitly pass hc_per_branch_norm=True. No changed production path to a shorter gamma is shown.",
+          "vote": "reject"
+        },
+        "terra": {
+          "r2": "resolved",
+          "reason": "Pinned upstream initializes hc_norm at hidden_size when hc_per_branch_norm is false; prepare_textgr_weights requires hyper_hidden_size, so that valid configuration raises ValueError. R2 removes the assertion.",
+          "rule": "general#runtime-crash",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        }
+      }
+    },
+    {
+      "id": "GT-4",
+      "line": 105,
+      "path": "vllm_ascend/models/qwen4_exp/hc_fused.py",
+      "references": [],
+      "votes": {
+        "astra": {
+          "r2": "resolved",
+          "reason": "R1 mix executes extension registration inside forward and uses the custom namespace unlike adjacent CANN ops. R2 uses cann_ops_transformer and moves registration into the optional extension probe during preparation.",
+          "rule": "L1#top-level-imports",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "reason": "The import failure duplicates GT-1. A distinct failure from the ND flag is not established: the vendor ABI requires ND, and the optional registration import is deliberately lazy. R2 uses the standard package namespace and moves the check to preparation.",
+          "vote": "reject"
+        },
+        "terra": {
+          "r2": "resolved",
+          "reason": "The forward imports cann_ops_transformer_custom whereas the followup imports cann_ops_transformer; the eager replacement also sets ND-only flags before determining extension availability. R2 moves registration/selection outside mix.",
+          "rule": "general#runtime-crash",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        }
+      }
+    },
+    {
+      "id": "GT-5",
+      "line": null,
+      "path": "release_notes/fragments/22517.yaml",
+      "references": [],
+      "votes": {
+        "astra": {
+          "r2": "resolved",
+          "reason": "R1 has no feature performance note. R2 adds the Qwen3.8-Flash-Next A3 128K/1K scenario, TPOT constraint and measured throughput change.",
+          "rule": "L2-rn#fragment-required",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "resolved",
+          "reason": "Qwen3.8-Flash-Next gains an accelerated inference path. R1 omits the fragment. R2 adds the benchmark scenario, throughput change and dependency to 22517.yaml.",
+          "rule": "L2-rn#fragment-required",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "r2": "resolved",
+          "reason": "This user-facing model performance optimization has no fragment in the first head; R2 adds one including a measured scenario.",
+          "rule": "L2-rn#fragment-required",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        }
+      }
+    }
+  ],
+  "pr": 22517,
+  "r1": {
+    "base_sha": "2f41be5d8f579cab1cf6c1b09b1b1c55ccea8eb1",
+    "head_sha": "441c6f6b2ebd0f016a5509229e9403cc115eaa2a",
+    "lines": 262,
+    "upstream_sha": "c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15"
+  },
+  "r2": {
+    "base_sha": "45f5fc4c037cdd649898283933b0b4bef0c2a2c0",
+    "head_sha": "d7402078ac1ad8c08417b648074dbd8bd2ba70e7",
+    "lines": 456,
+    "upstream_sha": "c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15"
+  },
+  "reviews": {
+    "astra": {
+      "additional": [],
+      "assessment": "Inspected the actual AMD Qwen4Exp backbone and MTP constructors used by Ascend. Both force per-branch normalization. The text-gated extension was optional in the test but mandatory at runtime in R1.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [
+        {
+          "description": "R2 sets the ND conversion exemption after the linear weights have already been processed.",
+          "evidence": "With BF16 and weight_nz_mode=2, AscendUnquantizedLinearMethod reads the flag before maybe_trans_nz, during the quantized-layer pass. The upstream loader only runs the parent preparation hook afterward. The fused path then reads the converted weights without restoring ND.",
+          "id": "A1",
+          "introduced": "r2",
+          "line": 52,
+          "path": "vllm_ascend/models/qwen4_exp/hc_fused.py",
+          "rule": "general#contract-break",
+          "severity": "MUST-FIX",
+          "suggestion": "Choose the fused path and exempt its linear weights before the layer pass, or explicitly prepare ND weights for the vendor ABI."
+        }
+      ],
+      "assessment": "Checked the AMD Qwen4Exp model and MTP constructors, the optional package registration, the per-layer load order, and both versions of combine_final. R2 moves the kernel into ops/triton and adds a release fragment.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "Qwen HyperConnections are replaced with an AscendC integration that imports an extension at first use and prepares raw normalization weights; followup adds extension fallback and a measured release fragment.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/22517"
+}

@@ -1,0 +1,63 @@
+{
+  "leads": [
+    {
+      "id": "T1",
+      "line": 125,
+      "path": "vllm_ascend/attention/backend_selector.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/27961#discussion_r5029890643"
+      ],
+      "votes": {
+        "astra": {
+          "reason": "The outer Step3p7 architecture alone passes the new set intersection. No supported Step3.7 config requiring only a dict-valued text_config is identified.",
+          "vote": "reject"
+        },
+        "sol": {
+          "reason": "The supported outer Step3.7 architecture matches directly. The upstream model consumes text_config as an object with hidden_size and passes it to the language-model constructor. Its MTP override calls update on that config. A raw dictionary is not established as a valid runtime input to this selector.",
+          "vote": "reject"
+        },
+        "terra": {
+          "reason": "The proposed dictionary case is not tied to a supported Step3.7 configuration or production caller; the selector reads the model configuration object already supplied by vLLM, so speculative defensive branching is not a demonstrated defect.",
+          "vote": "reject"
+        }
+      }
+    }
+  ],
+  "pr": 27961,
+  "r1": {
+    "base_sha": "cf80a9eeafe0a81ef7404af6f3b253b1ecef4cbb",
+    "head_sha": "05223087f2e62f5442e2855e0b307110e95c5c1d",
+    "lines": 27,
+    "upstream_sha": "f990bbe307ffeeecf9cdcde976cbbed038ed6cf1"
+  },
+  "reserve": "Serve as a reserve case for release-note scope. Another new backend case already checks visible backend changes and the alleged text-config failure could not be reproduced.",
+  "reviews": {
+    "astra": {
+      "additional": [
+        {
+          "description": "The newly eligible Step attention backend lacks a release fragment.",
+          "evidence": "The selector newly routes supported A5 Step3.5/3.7 speculative configurations to FlashAttention. Only backend_selector.py changed.",
+          "id": "A1",
+          "introduced": "r1",
+          "path": "release_notes/fragments/27961.yaml",
+          "rule": "L2-rn#fragment-required",
+          "severity": "SHOULD-FIX",
+          "suggestion": "Describe the supported models, hardware and conditions in a feature fragment."
+        }
+      ],
+      "assessment": "The A5 selector recognizes the registered Step3p7ForConditionalGeneration outer architecture and still checks speculation, dtype, cache and head size.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [],
+      "assessment": "Checked the selector and upstream Step3.7 text construction and MTP override. The added names cover Step3p5ForCausalLM, Step3p7ForConditionalGeneration and Step3p5MTP. Existing speculative-config and hardware checks still govern this path.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "FA_v1 selection now recognizes Step3.5/3.7 model architectures in top-level and nested text configuration.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/27961"
+}

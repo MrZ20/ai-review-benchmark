@@ -1,0 +1,90 @@
+{
+  "adjudication": {
+    "decisions": {
+      "GT-1": {
+        "decision": "exclude",
+        "reason": "Both real_page_size_bytes and the SFA and indexer builders use num_kv_heads for storage. The disputed query-head count does not enter the identified stride calculation."
+      },
+      "GT-2": {
+        "decision": "accept",
+        "finding": "F001",
+        "reason": "The change makes prefill KV offload newly available to GLM-5.3 deployments without a corresponding release fragment."
+      }
+    }
+  },
+  "leads": [
+    {
+      "id": "GT-1",
+      "line": null,
+      "path": "vllm_ascend/attention/mla_v1.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/23484"
+      ],
+      "votes": {
+        "astra": {
+          "reason": "AscendMLAAttentionSpec.real_page_size_bytes multiplies by num_kv_heads, and the added SFA and indexer view builders use num_kv_heads as well. No block_stride calculation using the disputed num_heads field was identified.",
+          "vote": "reject"
+        },
+        "sol": {
+          "reason": "The pinned MLA layer supplies num_kv_heads=1. AscendMLAAttentionSpec uses num_heads for query-head metadata, while real_page_size_bytes and the new SFA view use num_kv_heads. The planner reads native block_stride. No mismatched byte count follows from the query count.",
+          "vote": "reject"
+        },
+        "terra": {
+          "reason": "AscendMLAAttention publishes self.num_heads except for kimi_linear, but I could not establish from the pinned planner and allocator that this value differs from the physical storage head contract on the supported GLM offload path.",
+          "vote": "uncertain"
+        }
+      }
+    },
+    {
+      "id": "GT-2",
+      "line": null,
+      "path": "release_notes/fragments/22742.yaml",
+      "references": [],
+      "votes": {
+        "astra": {
+          "reason": "cache_planner now registers glm_moe_dsa for layerwise buffer reuse. This enables prefill KV offload for an additional model family without a release fragment.",
+          "rule": "L2-rn#fragment-required",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "reason": "The new glm_moe_dsa rules enable offload of both MLA and SFA indexer caches for GLM-5.3. The changed paths include no user-facing fragment.",
+          "rule": "L2-rn#fragment-required",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "reason": "Prefill KV offload for GLM-5.3 is a user-facing capability and no 22742 fragment appears in the diff.",
+          "rule": "L2-rn#fragment-required",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        }
+      }
+    }
+  ],
+  "pr": 22742,
+  "r1": {
+    "base_sha": "4e7fa868c7b5553011a844bf3ef1bae07c49dcc2",
+    "head_sha": "a2c42e54913e511fe5d9119ce44f675cd1305aa6",
+    "lines": 350,
+    "upstream_sha": "c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15"
+  },
+  "reviews": {
+    "astra": {
+      "additional": [],
+      "assessment": "The new GLM DSA planner rules admit AscendMLAAttentionSpec and AscendSFAIndexerCacheSpec, with separate shared views for cache components.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [],
+      "assessment": "Checked GLM DSA registration, native cache descriptor planning and SFA/indexer component views. Tests simulate distinct producer and consumer mappings and exercise component-wise copies on both floating and packed pages.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "The patch registers GLM DSA reuse and adds shared layerwise cache view construction and tests; no release fragment accompanies the feature.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/22742"
+}

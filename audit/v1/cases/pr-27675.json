@@ -1,0 +1,151 @@
+{
+  "adjudication": {
+    "decisions": {
+      "T1": {
+        "decision": "accept",
+        "finding": "F001",
+        "reason": "Both fixtures provide object() as pcp_manager. The truthy needs_capture mock reaches wait_for_target_capture on that sentinel and raises AttributeError before the assertions."
+      },
+      "T2": {
+        "decision": "accept",
+        "finding": "F002",
+        "reason": "Dummy preparation infers target capture by comparing data pointers and stores a stream that the speculator must consume. The target graph manager already holds capture_stream at this point."
+      },
+      "T3": {
+        "decision": "exclude",
+        "reason": "Same capture-stream ownership issue as T2. The requested TODO is not an independent finding."
+      }
+    },
+    "reply_sources": [
+      {
+        "created_at": "2026-12-24T02:35:40Z",
+        "id": "C001",
+        "parent": "https://github.com/vllm-project/vllm-ascend/pull/27675#discussion_r5029502548",
+        "url": "https://github.com/vllm-project/vllm-ascend/pull/27675#discussion_r5041197771"
+      },
+      {
+        "created_at": "2026-12-24T02:35:42Z",
+        "id": "C002",
+        "parent": "https://github.com/vllm-project/vllm-ascend/pull/27675#discussion_r5029502558",
+        "url": "https://github.com/vllm-project/vllm-ascend/pull/27675#discussion_r5041197983"
+      }
+    ]
+  },
+  "leads": [
+    {
+      "id": "T1",
+      "line": 442,
+      "path": "vllm_ascend/worker/v2/spec_decode/target_dependent_ar/speculator.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/27675#discussion_r5029502548"
+      ],
+      "votes": {
+        "astra": {
+          "r2": "resolved",
+          "reason": "test_capture_follows_upstream_contract sets pcp_manager=object() and uses a truthy MagicMock for needs_capture. Both MTP and EAGLE reach a missing wait_for_target_capture. R2 removes that speculator call.",
+          "rule": "general#runtime-crash",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "resolved",
+          "reason": "Both MTP and EAGLE fixtures supply object() as the PCP manager. A truthy needs_capture mock reaches the new wait_for_target_capture call on that sentinel, raising AttributeError. R2 removes the call from speculator.capture.",
+          "rule": "general#test-validity",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "r2": "resolved",
+          "reason": "test_capture_follows_upstream_contract constructs pcp_manager=object() and a truthy mocked needs_capture, so the added method call raises before either parametrized MTP/EAGLE assertion. Follow-up removes that call from the speculator.",
+          "rule": "general#test-validity",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        }
+      }
+    },
+    {
+      "id": "T2",
+      "line": 599,
+      "path": "vllm_ascend/worker/v2/pcp_manager.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/27675#discussion_r5029502558"
+      ],
+      "votes": {
+        "astra": {
+          "r2": "resolved",
+          "reason": "R1 infers target capture by comparing data pointers on each dummy preparation. The existing capture_stream supplies the actual stream. R2 uses it directly when draft prefill reuses PCP inputs.",
+          "rule": "L2-graph-mode#graph-hooks",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "resolved",
+          "reason": "The target graph manager already records the capture stream. R1 separately records it in PCP by comparing dummy tensor addresses and requires draft capture to consume that state. R2 waits on the existing stream after target capture and tests the shared-input case.",
+          "rule": "L2-graph-mode#graph-hooks",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "reason": "Reusing the graph manager capture stream is an alternative synchronization design; no failure of the proposed one-shot stream ordering is demonstrated.",
+          "vote": "reject"
+        }
+      }
+    },
+    {
+      "id": "T3",
+      "line": 599,
+      "path": "vllm_ascend/worker/v2/pcp_manager.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/27675#discussion_r5031819867"
+      ],
+      "votes": {
+        "astra": {
+          "r2": "resolved",
+          "reason": "Same lifecycle issue as T2. A second stream field and its consumption span PCP and speculator despite an existing graph-manager capture stream. R2 centralizes the wait.",
+          "rule": "L2-graph-mode#ownership",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "reason": "This repeats the stream ownership issue in T2. The requested future-version TODO does not identify a separate defect.",
+          "vote": "reject"
+        },
+        "terra": {
+          "reason": "The comment requests the same alternative design and a TODO without identifying a concrete failure in the candidate.",
+          "vote": "reject"
+        }
+      }
+    }
+  ],
+  "pr": 27675,
+  "r1": {
+    "base_sha": "60eefc2ac81d8a907aa4bee3c2fc4047f2082037",
+    "head_sha": "9a24aef4c7efad58c0adc7578e523ea1804cc489",
+    "lines": 60,
+    "upstream_sha": "99330f377dc502ffdfeec5a9912aa884f61cf871"
+  },
+  "r2": {
+    "base_sha": "8b10471307e2145a2411a8c57e8d4318c960afd9",
+    "head_sha": "4d0cd8b7a048f7a47e80b72057f052ac7356a8dc",
+    "lines": 49,
+    "upstream_sha": "c966421b26cc6fbb0bbaffdd97eaf24235f0a099"
+  },
+  "reviews": {
+    "astra": {
+      "additional": [],
+      "assessment": "The inherited capture stream is available to the graph manager. The R1 speculator adds a call that breaks an existing CPU fixture. R2 places the wait in the graph manager.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [],
+      "assessment": "The upstream runner captures the target using PCP-local buffers, then captures the speculator. Ascend passes PCP into the draft capture as well. R2 moves the wait to ModelAclGraphManager and guards it by the actual draft type and prefill capture requirement.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "PCP manager records the target capture stream; the target-dependent draft waits before prefill capture.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/27675"
+}

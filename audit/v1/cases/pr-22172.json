@@ -1,0 +1,246 @@
+{
+  "adjudication": {
+    "decisions": {
+      "GT-1": {
+        "decision": "accept",
+        "finding": "F001",
+        "reason": "With a preconfigured BLHNC layout in a standalone setup and NHD in the environment, the allocator honors the preconfigured layout but the implementation consults only the environment. Scatter and the forward transpose then disagree with the allocated axes."
+      },
+      "GT-2": {
+        "decision": "exclude",
+        "reason": "No proof that glm5_next is impossible in hf_text_config. Other config readers explicitly accept this spelling; removing the branch does not prove it was wrong."
+      },
+      "GT-3": {
+        "decision": "accept",
+        "finding": "F002",
+        "reason": "The PR newly enables GLM-5.3-Flash DFlash2 graph selection for serving without a corresponding release fragment."
+      },
+      "GT-4": {
+        "decision": "accept",
+        "finding": "F003",
+        "reason": "The new active_layer_names filter changes the eager draft cache initialization patch. Its catalog entry covers only flattening and replay tracking."
+      },
+      "GT-5": {
+        "decision": "accept",
+        "finding": "F004",
+        "reason": "The new _FA3_WARMUP_KEYS module-level set persists across callers. No lifecycle or ownership justification accompanies it."
+      },
+      "GT-6": {
+        "decision": "accept",
+        "finding": "F005",
+        "reason": "Changing the existing positive to enforce_eager=False removes coverage of the eager selector, which adjacent graph-only tests do not restore."
+      }
+    },
+    "reply_sources": [
+      {
+        "created_at": "2026-11-20T06:30:18Z",
+        "id": "C001",
+        "parent": "https://github.com/vllm-project/vllm-ascend/pull/22172#discussion_r4631366048",
+        "url": "https://github.com/vllm-project/vllm-ascend/pull/22172#discussion_r4639235317"
+      }
+    ]
+  },
+  "leads": [
+    {
+      "id": "GT-1",
+      "line": 324,
+      "path": "vllm_ascend/attention/flash_attention_v3.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/22172#discussion_r4631366048"
+      ],
+      "votes": {
+        "astra": {
+          "r2": "resolved",
+          "reason": "get_kv_cache_shape prefers resolved BLHNC but the implementation reads only the environment. With an NHD environment the scatter flag and forward transpose disagree with allocation. R2 shares the resolved layout check.",
+          "rule": "general#contract-break",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "resolved",
+          "reason": "R1 get_kv_cache_shape prefers the resolved layout, whereas the implementation reads only the environment at construction. Resolved BLHNC with NHD in the environment allocates head-first storage but omits the corresponding scatter flag and transpose. R2 uses _uses_hnd_kv_cache for both and binds the allocation config in the builder.",
+          "rule": "general#contract-break",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "r2": "resolved",
+          "reason": "get_kv_cache_shape prefers resolved BLHNC but the implementation caches a boolean from the NHD environment, causing scatter and attention views to interpret different axes. R2 centralizes resolved-layout selection.",
+          "rule": "general#contract-break",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        }
+      }
+    },
+    {
+      "id": "GT-2",
+      "line": 1769,
+      "path": "vllm_ascend/platform.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/22172#discussion_r4627479063"
+      ],
+      "votes": {
+        "astra": {
+          "r2": "resolved",
+          "reason": "The pinned sources do not establish that hf_text_config can never report glm5_next. recoverssm_config.py also explicitly accepts both spellings on that field. R2 removes the alternative.",
+          "vote": "uncertain"
+        },
+        "sol": {
+          "reason": "The R1 selector accepts glm5_next as a text type. Other Ascend consumers, including recoverssm_config.py, explicitly check both spellings on hf_text_config. The available config code does not establish that glm5_next is exclusive to an outer wrapper. R2 removes it from this selector.",
+          "vote": "uncertain"
+        },
+        "terra": {
+          "reason": "A redundant model type in a membership condition has no shown behavioral defect, and the baseline excludes refactoring preferences.",
+          "vote": "reject"
+        }
+      }
+    },
+    {
+      "id": "GT-3",
+      "line": null,
+      "path": "release_notes/fragments/22172.yaml",
+      "references": [],
+      "votes": {
+        "astra": {
+          "r2": "open",
+          "reason": "Both revisions enable a new GLM DFlash2 graph selection for serving without a 22172 fragment.",
+          "rule": "L2-rn#fragment-required",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "open",
+          "reason": "The GLM DFlash2 selector now supports graph-mode deployments, a user-visible change. Neither revision includes 22172.yaml.",
+          "rule": "L2-rn#fragment-required",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "r2": "open",
+          "reason": "Enabling graph execution for GLM DFlash in PD serving changes user-facing supported behavior; neither reviewed head contains a 22172 fragment.",
+          "rule": "L2-rn#fragment-required",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        }
+      }
+    },
+    {
+      "id": "GT-4",
+      "line": 80,
+      "path": "vllm_ascend/patch/worker/patch_model_runner.py",
+      "references": [],
+      "votes": {
+        "astra": {
+          "r2": "resolved",
+          "reason": "The new eager draft active_layer_names filter changes initialize_kv_cache behavior but the catalog only covers flattening and replay tracking. R2 removes that patch change.",
+          "rule": "L2-patch#catalog-entry",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "resolved",
+          "reason": "R1 adds active_layer_names filtering for eager DFlash in initialize_kv_cache. The catalog describes cache flattening and replay tracking only. R2 drops this patch change.",
+          "rule": "L2-patch#catalog-entry",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "r2": "resolved",
+          "reason": "The existing worker model runner patch changes its eager DFlash filtering behavior without updating its catalog entry; followup removes that added behavior.",
+          "rule": "L2-patch#catalog-entry",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        }
+      }
+    },
+    {
+      "id": "GT-5",
+      "line": 97,
+      "path": "vllm_ascend/attention/flash_attention_v3.py",
+      "references": [],
+      "votes": {
+        "astra": {
+          "r2": "open",
+          "reason": "R1 adds a mutable module-wide set keyed by device, specs and block size without describing ownership across worker lifetimes or synchronization. The same global persists in the R2 source.",
+          "rule": "L1#no-new-globals",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "open",
+          "reason": "The new module-level set records completed scheduler warmups by device and spec. The source explains synchronization before registration but omits cache lifetime and concurrent check/add behavior. R2 retains the set and moves registration to construction.",
+          "rule": "L1#no-new-globals",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "r2": "open",
+          "reason": "_FA3_WARMUP_KEYS is a new mutable process-global set with no documented concurrency or reset lifecycle; the followup keeps it.",
+          "rule": "L1#no-new-globals",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        }
+      }
+    },
+    {
+      "id": "GT-6",
+      "line": 106,
+      "path": "tests/ut/attention/test_minimax_dspark_integration.py",
+      "references": [],
+      "votes": {
+        "astra": {
+          "r2": "resolved",
+          "reason": "The integration positive now sets enforce_eager=False and the adjacent selector tests also use graph mode. R2 parameterizes selection with False, True and None.",
+          "rule": "L2-speculative-decoding-common#test-reuse",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "resolved",
+          "reason": "R1 switches the existing DFlash selector fixture to enforce_eager=False. The new GLM routing tests also force false. The eager warmup test exercises a different helper. R2 adds True, False and None to the selector tests and both eager modes to the local routing matrix.",
+          "rule": "L2-speculative-decoding-common#test-reuse",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "r2": "uncertain",
+          "reason": "The prior GLM eager selector positive is removed and replacements only set enforce_eager=False, leaving the previously supported eager selection without its regression assertion.",
+          "rule": "L2-speculative-decoding#regression-assertion",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        }
+      }
+    }
+  ],
+  "pr": 22172,
+  "r1": {
+    "base_sha": "74180c8ee5045ed3bb5638cbbd50e9beee81c260",
+    "head_sha": "a4c1d4fae8e153d7a684e91faaac303af74d71f2",
+    "lines": 489,
+    "upstream_sha": "ba15685ab7f4f5fbed8630bbb7441f8837e76fbe"
+  },
+  "r2": {
+    "base_sha": "7a7ed073c481d5e3a2fc2194c5b879efb2d373c0",
+    "head_sha": "1d68eec1e4cf016b9769b4488d4ca0bfce9a2dad",
+    "lines": 144,
+    "upstream_sha": "c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15"
+  },
+  "reviews": {
+    "astra": {
+      "additional": [],
+      "assessment": "Compared the FA3 layout resolver, implementation flags, GLM selection tests and worker patch catalog. R2 no longer modifies the worker patch.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [],
+      "assessment": "R1 broadens the GLM DFlash2 selector and changes eager draft metadata creation. R2 removes the runner patch change, keeps graph routing and binds FA3 cache layout to the worker allocation config.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "The PR expands GLM DFlash backend selection and adds FA3 cache layout and warmup paths. The followup changes resolved-layout handling and removes the added model-runner patch behavior.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/22172"
+}

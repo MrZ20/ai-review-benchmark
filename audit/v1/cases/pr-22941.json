@@ -1,0 +1,237 @@
+{
+  "adjudication": {
+    "decisions": {
+      "T2": {
+        "decision": "accept",
+        "finding": "F001",
+        "reason": "Hardware profiles enable WeightFormat.MXFP8 on A5. The Qwen HCCL test has no is_950 guard and no A5 curated entry."
+      },
+      "T3": {
+        "decision": "exclude",
+        "reason": "Requesting more local combinations is not proof of a defect in this supported transfer path."
+      },
+      "T4": {
+        "decision": "reject",
+        "reason": "In R1 restore_weights_for_rl_loading still checks _mxfp8_transformed on both quantization paths. Removing the flag independently of those consumers would break their state checks."
+      },
+      "T5": {
+        "decision": "accept",
+        "finding": "F002",
+        "reason": "make_weight_source handles mxfp8 or raises for any other nonempty format before consulting the registered weight_source_factory. The case-specific provider is bypassed."
+      },
+      "T6": {
+        "decision": "reject",
+        "reason": "The generation_signature primitive is already shared. capture_quantized_result also acquires per-rank mxfp8_snapshot values for comparison with fresh loads. A helper used once is not a duplicated transaction."
+      },
+      "astra:A1": {
+        "decision": "accept",
+        "finding": "F004",
+        "reason": "The existing MXFP8 guard can skip transformation after layerwise reload on Ascend 950. The user-visible fix has no release fragment."
+      },
+      "r1:subject": {
+        "decision": "accept",
+        "finding": "F005",
+        "reason": "The affected commits are 795d59e8f."
+      },
+      "sol:A1": {
+        "decision": "accept",
+        "finding": "F003",
+        "reason": "An ordinary Linear projection can own an NZ buffer after initial load. The new reload path can provide ND data because it casts only for single-group GMM, despite the NZ destination copy constraint."
+      }
+    },
+    "reply_sources": [
+      {
+        "created_at": "2026-11-28T07:52:11Z",
+        "id": "C001",
+        "parent": "https://github.com/vllm-project/vllm-ascend/pull/22941#discussion_r4716895501",
+        "url": "https://github.com/vllm-project/vllm-ascend/pull/22941#discussion_r4726090175"
+      }
+    ]
+  },
+  "leads": [
+    {
+      "id": "T2",
+      "line": 26,
+      "path": "tests/e2e/pull_request/two_card/rlhf/weight_transfer/hccl/test_qwen_hccl.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/22941#discussion_r4716895501"
+      ],
+      "votes": {
+        "astra": {
+          "r2": "resolved",
+          "reason": "The new MXFP8 case is placed in the ordinary HCCL file without is_950 gating or a curated A5 entry. R2 supplies dedicated MXFP files with is_950 skip conditions and A5 selection.",
+          "rule": "L2-ci#select-tests-hints",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "resolved",
+          "reason": "The MXFP8 methods require WeightFormat.MXFP8 and hardware_profile.py only advertises it on A5. The R1 Qwen HCCL test has no guard or A5 entry. R2 guards both new files with is_950 and lists them in curated_tests.a5.",
+          "rule": "L2-ci#e2e-needs-npu",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "r2": "resolved",
+          "reason": "The new MXFP8 test has no 950 guard or A5 curated entry at the candidate head, so the normal A3 route can run unsupported hardware. Follow-up adds a 950 guard and A5 routing.",
+          "rule": "L2-ci#select-tests-hints",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        }
+      }
+    },
+    {
+      "id": "T3",
+      "line": 25,
+      "path": "tests/e2e/pull_request/two_card/rlhf/weight_transfer/hccl/test_qwen_hccl.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/22941#discussion_r4716919497"
+      ],
+      "votes": {
+        "astra": {
+          "reason": "The request for all four local transport/packing combinations and a preferred IPC default does not itself identify a wrong transaction or a broken supported combination.",
+          "vote": "reject"
+        },
+        "sol": {
+          "r2": "resolved",
+          "reason": "R1 exercises packed HCCL alone, bypassing the common packed-lane skip. R2 selects unpacked IPC and HCCL through pytest_model_cases, preserving the known packed-transfer skip. Full matrix execution is unverified.",
+          "rule": "L2-rl#e2e-transaction-reuse",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "reason": "The request for a broader transport matrix and local hardware report does not establish a defect in this specific packed HCCL case.",
+          "vote": "reject"
+        }
+      }
+    },
+    {
+      "id": "T4",
+      "line": 521,
+      "path": "vllm_ascend/quantization/methods/w8a8/w8a8_mxfp8.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/22941#discussion_r4716951600"
+      ],
+      "votes": {
+        "astra": {
+          "reason": "In R1 restore_weights_for_rl_loading still checks _mxfp8_transformed on both quantization paths. Removing the flag independently of those consumers would break their state checks.",
+          "vote": "reject"
+        },
+        "sol": {
+          "reason": "Both restore_weights_for_rl_loading implementations still read _mxfp8_transformed and the R1 audit worker checks it. R2 changes the consumers to the shared guard or buffer presence before deleting the attribute.",
+          "vote": "reject"
+        },
+        "terra": {
+          "reason": "The comment proposes deleting a flag but does not establish an incorrect behavior.",
+          "vote": "reject"
+        }
+      }
+    },
+    {
+      "id": "T5",
+      "line": 821,
+      "path": "tests/e2e/common/rlhf/weight_transfer/weight_source.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/22941#discussion_r4717233423"
+      ],
+      "votes": {
+        "astra": {
+          "r2": "resolved",
+          "reason": "make_weight_source handles mxfp8 or raises for a nonempty quantization value before consulting case.weight_source_factory. A custom quantized provider cannot be selected. R2 dispatches through the factory first.",
+          "rule": "L2-rl#e2e-model-registration",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "resolved",
+          "reason": "make_weight_source gives a format string priority over the case factory. Any other nonempty format raises before the factory, while the shared audit always calls MXFP8 methods. R2 moves source choice to the factory and supplies a snapshot method to HCCL.",
+          "rule": "L2-rl#e2e-model-registration",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "reason": "The factory is bypassed when weight_quantization is set, but no existing supported case combining both is identified; extension to other formats is a design request.",
+          "vote": "reject"
+        }
+      }
+    },
+    {
+      "id": "T6",
+      "line": 471,
+      "path": "tests/e2e/common/rlhf/weight_transfer/reference_check.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/22941#discussion_r4717393776"
+      ],
+      "votes": {
+        "astra": {
+          "reason": "The generation_signature primitive is already shared. capture_quantized_result also acquires per-rank mxfp8_snapshot values for comparison with fresh loads. A helper used once is not a duplicated transaction.",
+          "vote": "reject"
+        },
+        "sol": {
+          "reason": "The separate helper wraps the same generation_signature call with tensor snapshots. Its sole quantized case uses text prompts, so the omitted image argument has no effect. Merging the helpers is a refactoring preference.",
+          "vote": "reject"
+        },
+        "terra": {
+          "reason": "Merging a single-caller helper is a refactoring preference.",
+          "vote": "reject"
+        }
+      }
+    }
+  ],
+  "pr": 22941,
+  "r1": {
+    "base_sha": "9b8c54e0d189f34259ab5112f2378ccf558a4e18",
+    "head_sha": "accb360cfa1056c1a0e4d85bae2143c956f75ce8",
+    "lines": 468,
+    "upstream_sha": "c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15"
+  },
+  "r2": {
+    "base_sha": "03ae2adf189356c33e21775b21f67ad6053097af",
+    "head_sha": "2c7f4e3529287e2441ba145fbba63ba07454bb82",
+    "lines": 622,
+    "upstream_sha": "cd32c411e0366decdf6bfd28e821072977a9b4e2"
+  },
+  "reviews": {
+    "astra": {
+      "additional": [
+        {
+          "description": "A user-facing change lacks a release fragment.",
+          "evidence": "The existing MXFP8 post-load guard could skip transformation after a weight reload. The patch changes observable reload behavior on Ascend 950 and neither revision includes a release note.",
+          "id": "A1",
+          "introduced": "r1",
+          "path": "release_notes/fragments/22941.yaml",
+          "r2": "open",
+          "rule": "L2-rn#fragment-required",
+          "severity": "SHOULD-FIX",
+          "suggestion": "Document the affected workload and user-visible effect in a release fragment."
+        }
+      ],
+      "assessment": "The update switches MXFP8 post-load checking to the upstream resettable guard. R1 also adds quantized A/B/A generation plus tensor snapshots. R2 separates hardware-specific entries and restores factory-based weight source selection.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [
+        {
+          "description": "The first guarded reload can copy ND data into a cached NZ projection.",
+          "evidence": "Ordinary Linear can allocate an NZ buffer at first load. The reload branch only casts for single-group GMM despite the local NZ-only copy constraint. R2 compares the destination format and casts before copy_.",
+          "id": "A1",
+          "introduced": "r1",
+          "line": 300,
+          "path": "vllm_ascend/quantization/methods/w8a8/w8a8_mxfp8.py",
+          "r2": "resolved",
+          "rule": "L2-rl#quantized-update",
+          "severity": "MUST-FIX",
+          "suggestion": "Match the buffer format for every NPU reload and exercise ordinary Linear."
+        }
+      ],
+      "assessment": "R1 adds a packed HCCL test using an independent quantized checkpoint and A/B/A snapshots. R2 adds a separate IPC test, reuses the source factory and switches to the shared direct-reload path.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "Adds quantized Qwen MXFP8 HCCL coverage and updates weight reload handling.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/22941"
+}

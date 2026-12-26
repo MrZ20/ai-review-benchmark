@@ -1,0 +1,29 @@
+{
+  "leads": [],
+  "pr": 28512,
+  "r1": {
+    "base_sha": "e1dd2eb6250fc662fd3fbdcef688461a1819b3b8",
+    "head_sha": "56c017593dc2b1066ac271c9b52521c324dc02ad",
+    "lines": 24,
+    "upstream_sha": "cd32c411e0366decdf6bfd28e821072977a9b4e2"
+  },
+  "reserve": "Package availability and compatibility depend on live external artifacts. The date substitution is a weak standalone source check.",
+  "reviews": {
+    "astra": {
+      "additional": [],
+      "assessment": "The six root Dockerfiles update both architectures to the December 24 ops-transformer build while retaining the same 9.3.0 package names and SoC selection. Artifact availability was not tested.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [],
+      "assessment": "The nightly matrix selects the six updated Ubuntu and openEuler Dockerfiles. Both architecture branches in each variant switch only the dated directory to 20261224, retaining the matching 910B, A3 or 950 package and its CANN 9.3.0 filename. Package availability is external.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "Three A2/A3/A5 Dockerfiles update ops-transformer installer URLs from the December 14 to December 24 build for both supported architectures; package availability cannot be checked offline.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/28512"
+}

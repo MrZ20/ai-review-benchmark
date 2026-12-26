@@ -1,0 +1,123 @@
+{
+  "leads": [
+    {
+      "id": "T4",
+      "line": 553,
+      "path": "vllm_ascend/ops/triton/kda/recoverssm.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/23429#discussion_r4841765774"
+      ],
+      "votes": {
+        "astra": {
+          "r2": "resolved",
+          "reason": "Verify indexes decay and normalized keys by record*K+offset, and create captures raw addresses without enforcing dense layout, shape or dtype. A strided view passes the existing key_gate checks and writes to incorrect positions. R2 validates the record pair in both paths.",
+          "rule": "L2-replay-ssm#state-contract",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "resolved",
+          "reason": "Standalone Verify accepts a same-shape slice from a twice-wide buffer while the kernel uses dense offsets. Commit casts both addresses to BF16 without dtype validation. R2 checks shape, dtype, device and contiguity before launch and address capture.",
+          "rule": "L2-replay-ssm#state-contract",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "reason": "The low-level operator documentation requires both record buffers contiguous BF16; the supported allocator constructs them that way. The lead supplies an invalid strided input, not a reachable production contract violation.",
+          "vote": "reject"
+        }
+      }
+    },
+    {
+      "id": "T5",
+      "line": 842,
+      "path": "vllm_ascend/ops/triton/kda/recoverssm.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/23429#discussion_r4841765792"
+      ],
+      "votes": {
+        "astra": {
+          "r2": "open",
+          "reason": "Both pid_v==0 branches still write k into kg_ptr after Commit drops kg_cache pointers for normalized keys. The remaining kg_caches reads are shape/identity checks. The Kimi and GLM paths still reserve 2*K entries and pay the raw-key stores in R2.",
+          "rule": "L2-replay-ssm#added-complexity",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "resolved",
+          "reason": "The Kimi and GLM callers supply key_gate, but only Verify writes raw keys and Commit only checks identity. R2 documents the upstream allocation requirement and quantifies the retained allocation and full-window writes. The upstream field alone does not require a raw-key store.",
+          "rule": "L2-speculative-decoding-common#minimal-change",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "reason": "No distinct consumer failure or measured memory/performance regression is provided for the retained raw-key records.",
+          "vote": "reject"
+        }
+      }
+    },
+    {
+      "id": "T6",
+      "line": 102,
+      "path": "vllm_ascend/ops/triton/docs/kda_recoverssm.md",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/23429#discussion_r4841765808"
+      ],
+      "votes": {
+        "astra": {
+          "r2": "resolved",
+          "reason": "kda_recoverssm.md still requires A_log, dt_bias, gate_lower_bound and layer dimensions for create after the constructor stops reading those fields. R2 updates the table to kv_cache and recoverssm_records.",
+          "rule": "general#claim-mismatch",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "resolved",
+          "reason": "The create table lists three fields removed from the constructor and its kernel arguments. R2 removes these rows and explains their Verify role.",
+          "rule": "general#claim-mismatch",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "r2": "resolved",
+          "reason": "The create() implementation now reads only kv_cache and recoverssm_records, but the required-fields table still says it stacks A_log and dt_bias and requires gate_lower_bound. Follow-up corrects the table.",
+          "rule": "general#claim-mismatch",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        }
+      }
+    }
+  ],
+  "pr": 23429,
+  "r1": {
+    "base_sha": "8409f73f83748fa5500a237ccc990d6ca0b42314",
+    "head_sha": "053ef11537d82cab3fd64c0d47d6d7fcbb5fa52e",
+    "lines": 462,
+    "upstream_sha": "c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15"
+  },
+  "r2": {
+    "base_sha": "ae91cdc6b3f0571e11ee9baa3052ea9406afb1ad",
+    "head_sha": "9fa55da50fabdd1796201353bc2f0d99809806db",
+    "lines": 497,
+    "upstream_sha": "5799338f25e53178765f3878425e29b81eedd6ad"
+  },
+  "reserve": "The standalone operator accepts strided buffers but the supported allocator produces dense BF16 and the documented contract requires it. The benefit of retaining raw-key writes is also disputed. Prefer a case with an established caller.",
+  "reviews": {
+    "astra": {
+      "additional": [],
+      "assessment": "The A3 path replaces Commit recomputation with decay and normalized-key reads. The model call sites still allocate and pass key_gate. The performance fragment is present.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [],
+      "assessment": "AscendKDARecords now allocates both BF16 records on A3. Commit uses dense address tables for normalized keys and decay. The pinned upstream KDARecoverSSMRecords still requires key_gate.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "KDA verify writes normalized records for the A3 commit path and updates documentation.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/23429"
+}

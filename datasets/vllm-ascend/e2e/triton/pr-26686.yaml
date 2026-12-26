@@ -1,0 +1,45 @@
+pr_number: 26686
+url: https://github.com/vllm-project/vllm-ascend/pull/26686
+title: '[BugFix][HiSparse] Fix recycled block launches with tuple-aware Triton Ascend'
+base_sha: 957536a33495f1dfaced371a2a512f91324e8bf9
+head_sha: 2e08b7e1e95acf2c15b873fba7be45d688b4e8b4
+upstream_sha: c5e0ae883657bf60ef160c7bbd2f49a244a0fb51
+paths:
+- release_notes/fragments/26686.yaml
+- tests/ut/model_executor/warmup/test_hisparse_recycled_invalidate.py
+- vllm_ascend/hisparse/recycled_invalidate.py
+- vllm_ascend/ops/triton/docs/hisparse.md
+lines: 60
+id: pr-26686
+domain: triton
+domains:
+- doc-quality
+- ci
+- release-note
+- triton
+defects:
+- id: F001
+  rule: L1#workaround-sunset
+  severity: MUST-FIX
+  path: vllm_ascend/hisparse/recycled_invalidate.py
+  line: 104
+  description: The legacy flat-argument workaround lacks a removal condition.
+  suggestion: Mark the probe for removal once all supported Triton Ascend launchers unpack tuple arguments.
+  evidence: The launcher probe handles an older flat calling convention by checking a 31-argument delta. The comment
+    explains the difference but gives no TODO or removal condition.
+body: Fix HiSparse recycled-block launches after Triton Ascend changed how a tuple of 32 block IDs is unpacked. Warmup
+  tries the tuple form and retries individual IDs only for the specific missing-argument error, then decode reuses
+  the selected form; 80 isolated CPU tests are reported.
+commit_metadata:
+- sha: 2e08b7e1e95acf2c15b873fba7be45d688b4e8b4
+  subject: 'docs: note the HiSparse worker startup fix for A3 and A5'
+  signed: true
+- sha: f251bb97ce845daa800e449f9feca8b415d78511
+  subject: 'fix: support tuple and flat HiSparse recycled block launches'
+  signed: true
+repo_release_tag: v0.35.0
+release_tag: v0.35.0
+release_sha: 4cc0dd4cb95e7cbe783e2532778520cfda95b914
+as_of: '2026-12-17T06:44:06Z'
+body_revision: '2026-12-17T06:43:51Z'
+body_source: historical PR description, condensed

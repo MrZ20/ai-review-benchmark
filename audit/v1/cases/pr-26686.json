@@ -1,0 +1,101 @@
+{
+  "adjudication": {
+    "decisions": {
+      "T1": {
+        "decision": "reject",
+        "reason": "The suggested fallback retries arbitrary TypeErrors. No supported launcher exhibiting a different mismatch string is identified. The exact bucket-minus-one delta deliberately preserves other errors and the UT checks propagation."
+      },
+      "astra:A1": {
+        "decision": "accept",
+        "finding": "F001",
+        "reason": "The launcher probe handles an older flat calling convention by checking a 31-argument delta. The comment explains the difference but gives no TODO or removal condition."
+      },
+      "sol:A1": {
+        "decision": "accept",
+        "finding": "F001",
+        "reason": "The launcher probe handles an older flat calling convention by checking a 31-argument delta. The comment explains the difference but gives no TODO or removal condition."
+      }
+    }
+  },
+  "leads": [
+    {
+      "id": "T1",
+      "line": 115,
+      "path": "vllm_ascend/hisparse/recycled_invalidate.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/26686#discussion_r4958290660"
+      ],
+      "votes": {
+        "astra": {
+          "reason": "The suggested fallback retries arbitrary TypeErrors. No supported launcher exhibiting a different mismatch string is identified. The exact bucket-minus-one delta deliberately preserves other errors and the UT checks propagation.",
+          "vote": "reject"
+        },
+        "sol": {
+          "reason": "The proposed fallback retries arbitrary TypeErrors. The 32-element tuple accounts for the exact 31-argument difference, and the tests verify other errors propagate. No supported launcher with another diagnostic was identified.",
+          "vote": "reject"
+        },
+        "terra": {
+          "reason": "No supported launcher emitting a different error is identified. Trying the alternate ABI for unrelated TypeErrors would expand fallback behavior without a verified trigger.",
+          "vote": "reject"
+        }
+      }
+    }
+  ],
+  "pr": 26686,
+  "r1": {
+    "base_sha": "957536a33495f1dfaced371a2a512f91324e8bf9",
+    "head_sha": "2e08b7e1e95acf2c15b873fba7be45d688b4e8b4",
+    "lines": 60,
+    "upstream_sha": "c5e0ae883657bf60ef160c7bbd2f49a244a0fb51"
+  },
+  "r2": {
+    "base_sha": "957536a33495f1dfaced371a2a512f91324e8bf9",
+    "head_sha": "43c76c25e13493c911e1f1f89d5ab7487e127629",
+    "lines": 54,
+    "upstream_sha": "c5e0ae883657bf60ef160c7bbd2f49a244a0fb51"
+  },
+  "reviews": {
+    "astra": {
+      "additional": [
+        {
+          "description": "The new legacy flat-argument launcher workaround has no removal condition.",
+          "evidence": "R1 and R2 probe for an older Triton launcher with a 31-argument arity delta and retain _flat_blocks on every launch. The nearby comment names the difference but gives no sunset criterion.",
+          "id": "A1",
+          "introduced": "r1",
+          "line": 104,
+          "path": "vllm_ascend/hisparse/recycled_invalidate.py",
+          "r2": "open",
+          "rule": "L1#workaround-sunset",
+          "severity": "MUST-FIX",
+          "suggestion": "Track the compatibility branch with a TODO to remove probing and scalar expansion when the minimum supported launcher accepts the tuple ABI."
+        }
+      ],
+      "assessment": "Warmup negotiates a tuple or flat recycled-block ABI once and try_call reuses it. Tests distinguish the known arity delta from unrelated TypeErrors. R2 only removes the release fragment. The earlier v0.34.0rc1 used a different invalidation implementation and Triton pin.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [
+        {
+          "description": "The legacy flat-argument workaround lacks a removal condition.",
+          "evidence": "The comment explains the two launcher ABIs but leaves the temporary probe and runtime branch untracked. Both revisions retain them.",
+          "id": "A1",
+          "introduced": "r1",
+          "line": 104,
+          "path": "vllm_ascend/hisparse/recycled_invalidate.py",
+          "r2": "open",
+          "rule": "L1#workaround-sunset",
+          "severity": "MUST-FIX",
+          "suggestion": "Mark the probe for removal once all supported Triton Ascend launchers unpack tuple arguments."
+        }
+      ],
+      "assessment": "The HiSparse binding probes a tuple with a negative dummy state and saves the resulting ABI for sparse launches. The unit tests cover both launch formats and unrelated errors. The follow-up removes only the release fragment.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "HiSparse prewarm detects the tuple versus flattened Triton launcher ABI by its arity error.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/26686"
+}

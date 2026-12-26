@@ -1,0 +1,106 @@
+{
+  "adjudication": {
+    "decisions": {
+      "GT-1": {
+        "decision": "exclude",
+        "reason": "The rank-two counterexample is outside the vector contract. The production caller in mla_v1.py reshapes both LSEs to num_tokens * H and the indexed access predates the patch."
+      },
+      "GT-2": {
+        "decision": "accept",
+        "finding": "F001",
+        "reason": "The production caller already supplies flattened score vectors. The change covers internal error handling and test cases, not an observable change to released model execution."
+      },
+      "r1:subject": {
+        "decision": "accept",
+        "finding": "F002",
+        "reason": "The affected commits are 50ab6a74f."
+      }
+    }
+  },
+  "leads": [
+    {
+      "id": "GT-1",
+      "line": 83,
+      "path": "vllm_ascend/ops/triton/attention_update.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/20054"
+      ],
+      "votes": {
+        "astra": {
+          "reason": "The 2-D counterexample violates the documented vector contract. mla_v1.py reshapes prefix and chunk LSEs to num_tokens * H before merge_prefill_chunks. The kernel indexing already exists in base and the new guard exposes no new 2-D path.",
+          "vote": "reject"
+        },
+        "sol": {
+          "reason": "The out-of-bounds offset is possible for an unsupported matrix. The wrapper documents score vectors, and mla_v1.py reshapes each LSE to num_tokens * H before merge_prefill_chunks. The stride calculation predates R1 and the new checks only target mismatched inputs. R2 restores that original wrapper.",
+          "vote": "reject"
+        },
+        "terra": {
+          "reason": "A multidimensional direct invocation does not establish a production path: the helper documents vectors and its only production caller is merge_prefill_chunks. The stride addressing predates this PR; the added guard does not introduce that unsupported input.",
+          "vote": "reject"
+        }
+      }
+    },
+    {
+      "id": "GT-2",
+      "line": 4,
+      "path": "release_notes/fragments/20054.yaml",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/20054"
+      ],
+      "votes": {
+        "astra": {
+          "r2": "resolved",
+          "reason": "Only the internal wrapper gains direct misuse checks. Serving already builds equal-length vectors and limits group count. R2 removes both these checks and the internal-only fragment.",
+          "rule": "L2-rn#no-fragment-for-internal",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "resolved",
+          "reason": "Only merge_prefill_chunks calls this helper in production. It bounds the list to 2–16 entries, and mla_v1.py supplies equally sized FP32 vectors. The fragment describes misuse of the internal helper. R2 deletes 20054.yaml.",
+          "rule": "L2-rn#no-fragment-for-internal",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "r2": "resolved",
+          "reason": "The fragment describes internal argument validation and helper names; the PR adds tests and internal guards rather than a released user-facing feature. The followup removes the fragment.",
+          "rule": "L2-rn#no-fragment-for-internal",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        }
+      }
+    }
+  ],
+  "pr": 20054,
+  "r1": {
+    "base_sha": "7f67dd1a7114fda69d14dd5f15fc3251fca6371f",
+    "head_sha": "b21a595ea78051604fb7352b466abdc581407c1d",
+    "lines": 235,
+    "upstream_sha": "c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15"
+  },
+  "r2": {
+    "base_sha": "d189c0f6c3cc2e7907002db6082afca4b9e81bbc",
+    "head_sha": "e2eb98f23c70dbe01c9e6969d8551813a9867c09",
+    "lines": 155,
+    "upstream_sha": "c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15"
+  },
+  "reviews": {
+    "astra": {
+      "additional": [],
+      "assessment": "The R1 guard is removed entirely in R2. The remaining nightly tests exercise vector LSEs, prior anchors, infinite history and empty rows.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [],
+      "assessment": "The nightly test compares relative LSEs and anchors with an independent PyTorch baseline, including empty rows and an infinite history value. R2 retains those tests and removes the direct-call guards and their negative cases.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "The production change adds validation to the internal attention-update helper; its only production caller is merge_prefill_chunks. The kernel already used row times stride before this change.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/20054"
+}

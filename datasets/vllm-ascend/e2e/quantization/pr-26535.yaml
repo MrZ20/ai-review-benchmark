@@ -1,0 +1,140 @@
+pr_number: 26535
+url: https://github.com/vllm-project/vllm-ascend/pull/26535
+title: '[BugFix][Quantization] Route Ascend MX scale weight loaders through copy_weight_'
+base_sha: eaa7dffa07ec217b32d28cd979cc3c68c974b1c0
+head_sha: 04dbf4366c5867215d64a44241595ab9cea7f1f7
+upstream_sha: ebf0f0c00ceaff5d77d097b8aedd73dfe8d06c71
+paths:
+- release_notes/fragments/26535.yaml
+- tests/ut/models/minimax_m3/test_msa_m3.py
+- tests/ut/quantization/methods/test_mxfp_c8.py
+- tests/ut/quantization/test_method_adapters.py
+- tests/ut/quantization/test_weight_switch.py
+- vllm_ascend/models/minimax_m3/msa_m3.py
+- vllm_ascend/quantization/method_adapters.py
+- vllm_ascend/quantization/methods/kv_cache/mxfp_c8.py
+- vllm_ascend/weight_switch/linear.py
+lines: 352
+id: pr-26535
+domain: quantization
+domains:
+- ci
+- release-note
+defects:
+- id: F001
+  rule: general#test-validity
+  severity: SHOULD-FIX
+  reference: https://github.com/vllm-project/vllm-ascend/pull/26535#discussion_r4955948376
+  path: tests/ut/quantization/test_weight_switch.py
+  line: 215
+  description: The byte-preservation test cannot distinguish the selected input rows.
+  suggestion: Vary the bytes by shard and row, then compare the exact selected view.
+  evidence: A 256-byte row pitch with a modulo-256 pattern yields identical values in columns 64 through 127 for each
+    row. A loader repeating the first row would pass.
+- id: F002
+  rule: general#test-validity
+  severity: SHOULD-FIX
+  reference: https://github.com/vllm-project/vllm-ascend/pull/26535#discussion_r4955948379
+  path: tests/ut/quantization/test_method_adapters.py
+  line: 110
+  description: A conversion regression can make the byte-copy test skip itself.
+  suggestion: Test availability independently and require exact bytes whenever E8M0 is supported.
+  evidence: The E8M0 support probe requires the same copy helper under test to preserve byte 128. An incorrect numeric
+    conversion disables the assertion.
+- id: F003
+  rule: general#claim-mismatch
+  severity: SHOULD-FIX
+  reference: https://github.com/vllm-project/vllm-ascend/pull/26535#discussion_r4955948387
+  path: release_notes/fragments/26535.yaml
+  line: 9
+  description: The release note overstates which device-to-device updates the loader fix covers.
+  suggestion: Scope the claim to writes that actually use these loaders.
+  evidence: The direct load_planned path batches copies via _copy_all. Only fallback entries reach the changed model
+    loaders. The note promises correction across updates generally.
+- id: F004
+  rule: general#claim-mismatch
+  severity: SHOULD-FIX
+  path: release_notes/fragments/26535.yaml
+  line: 7
+  description: The fragment describes packed FP4 weights as scales.
+  suggestion: Describe the two checkpoint tensors separately.
+  evidence: The W4A8 MXFP4 method stores two FP4 weights per byte in weight and a separate scale per group in weight_scale.
+    The fragment calls both scales.
+followup:
+  base_sha: 4cefcee3e3935b376ccfb1dec70278561b294886
+  head_sha: ac172ae91dedba9936ed24262fca10b4b9b4b1bf
+  upstream_sha: 1d22502093e57b0b8edbe2a4ee9d5c5ad42c80c2
+  paths:
+  - release_notes/fragments/26535.yaml
+  - tests/ut/models/minimax_m3/test_msa_m3.py
+  - tests/ut/quantization/methods/test_mxfp_c8.py
+  - tests/ut/quantization/test_method_adapters.py
+  - tests/ut/quantization/test_weight_switch.py
+  - vllm_ascend/models/minimax_m3/msa_m3.py
+  - vllm_ascend/quantization/method_adapters.py
+  - vllm_ascend/quantization/methods/kv_cache/mxfp_c8.py
+  - vllm_ascend/weight_switch/linear.py
+  lines: 237
+  updates:
+  - id: F001
+    status: resolved
+    reason: The fixtures now vary both shard and row patterns.
+  - id: F002
+    status: resolved
+    reason: The test uses an explicit E8M0 parameter and unconditional byte checks.
+  - id: F003
+    status: resolved
+    reason: The fragment now describes byte-preserving loader writes without a general direct-update claim.
+  - id: F004
+    status: resolved
+    reason: The note distinguishes E8M0 scales from packed FP4 weights.
+  defects: []
+  comments:
+  - id: C001
+    finding_id: F001
+    author: pr-author
+    body: I changed the byte-pattern tests to use distinct row values and sentinel bytes around the slice.
+  - id: C002
+    finding_id: F002
+    author: pr-author
+    body: I replaced the behavioral skip probe with a version and dtype marker so byte-preservation regressions fail
+      on supported builds.
+  - id: C003
+    finding_id: F003
+    author: pr-author
+    body: I narrowed the release note to the changed loaders and documented the remaining noncontiguous device-to-device
+      direct reload limitation.
+  title: '[BugFix][Quantization] Route Ascend MX scale weight loaders through copy_weight_'
+  body: Use upstream byte-preserving copy_weight_ for Ascend MX scale loaders, including row-parallel, nested weight-switch,
+    MiniMax and C8 paths; C8 uses explicit shapes for LoadPlan tracing. The author limits the claim to loader writes
+    and notes separate MXFP8 layout and MXFP4 padding issues, plus an earlier A3 failure for noncontiguous device-to-device
+    direct reload.
+  commit_metadata:
+  - sha: ac172ae91dedba9936ed24262fca10b4b9b4b1bf
+    subject: 'fix: preserve E8M0 and packed FP4 bytes in Ascend weight loaders'
+    signed: true
+  repo_release_tag: v0.35.0
+  release_tag: v0.35.0
+  release_sha: 4cc0dd4cb95e7cbe783e2532778520cfda95b914
+  domains:
+  - ci
+  - release-note
+  as_of: '2026-12-24T03:35:18Z'
+  body_revision: '2026-12-22T04:07:30Z'
+  body_source: historical PR description, condensed
+body: Route Ascend MX scale weight loaders through upstream copy_weight_ so same-width one-byte container dtypes preserve
+  raw bytes and direct reload can trace the copies. The change covers quantization adapters, weight switching, MiniMax
+  indexer loaders and C8 scale loading.
+commit_metadata:
+- sha: 04dbf4366c5867215d64a44241595ab9cea7f1f7
+  subject: 'docs: add release note fragment for PR #26535'
+  signed: true
+- sha: 669b1a76c33f10fd76d5b78fe816d682177176e7
+  subject: 'fix: route Ascend MX scale weight loaders through copy_weight_'
+  signed: true
+repo_release_tag: v0.35.0
+release_tag: v0.35.0
+release_sha: 4cc0dd4cb95e7cbe783e2532778520cfda95b914
+as_of: '2026-12-16T09:31:16Z'
+body_revision: '2026-12-16T09:30:33Z'
+body_source: historical PR description, condensed

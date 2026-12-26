@@ -1,0 +1,123 @@
+{
+  "adjudication": {
+    "decisions": {
+      "T1": {
+        "decision": "accept",
+        "finding": "F001",
+        "reason": "With EP off, TP=1, DP=3 and PCP=1 the code floor-divides 16 partitions into five columns per rank. The weight loader assigns only 15 and the bias reduction cannot recover column 15."
+      },
+      "astra:A1": {
+        "decision": "accept",
+        "finding": "F002",
+        "reason": "The existing ModelSlim loader accounts only for ordinary TP. The change alters partitioning and the SiLU fallback for EP-disabled serving without a release note."
+      },
+      "r1:subject": {
+        "decision": "accept",
+        "finding": "F003",
+        "reason": "The affected commits are 47e67f3c8."
+      },
+      "sol:A1": {
+        "decision": "accept",
+        "finding": "F002",
+        "reason": "The existing ModelSlim loader accounts only for ordinary TP. The change alters partitioning and the SiLU fallback for EP-disabled serving without a release note."
+      }
+    },
+    "reply_sources": [
+      {
+        "created_at": "2026-12-13T20:55:26Z",
+        "id": "C001",
+        "parent": "https://github.com/vllm-project/vllm-ascend/pull/25901#discussion_r4905897248",
+        "url": "https://github.com/vllm-project/vllm-ascend/pull/25901#discussion_r4906184382"
+      }
+    ]
+  },
+  "leads": [
+    {
+      "id": "T1",
+      "line": 151,
+      "path": "vllm_ascend/quantization/methods/w4a8/w4a8.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/25901#discussion_r4905897248"
+      ],
+      "votes": {
+        "astra": {
+          "r2": "resolved",
+          "reason": "TP=1, DP=3, PCP=1 passes the upper bound but 16 // 3 allocates five partitions per rank, covering only fifteen. R2 explicitly requires divisibility and tests this case.",
+          "rule": "general#logic-boundary",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "resolved",
+          "reason": "With TP1 DP3 PCP1 and EP off, R1 allocates five W2 bias columns per rank. RoutedExperts._load_w2 uses the same floor division, leaving column 15 unassigned. The local bias reduction cannot recover it. R2 rejects non-divisors of 16 and adds a DP3 test.",
+          "rule": "general#silent-corruption",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "r2": "resolved",
+          "reason": "With ModelSlim TP=1, DP=3, PCP=1 the effective size is 3, passing the >16 guard while w2_scale_bias uses 16 // 3 partitions, leaving an unrepresentable shard. Follow-up requires TP to divide 16 and tests DP=3.",
+          "rule": "general#logic-boundary",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        }
+      }
+    }
+  ],
+  "pr": 25901,
+  "r1": {
+    "base_sha": "f88154b34f7b82769292c6c7bcf9f263c90b20c3",
+    "head_sha": "47e67f3c80696a58f0af8cd7baa4c9a7e3d3d54a",
+    "lines": 73,
+    "upstream_sha": "9d86a6a39254f81fc16a0d45b6c1c4c6162f9d27"
+  },
+  "r2": {
+    "base_sha": "bba96d32bf3e0d94643ad789e1068295d8061f8e",
+    "head_sha": "49feb9b8eb86167b906eb2fa31cde50e006ce928",
+    "lines": 94,
+    "upstream_sha": "99330f377dc502ffdfeec5a9912aa884f61cf871"
+  },
+  "reviews": {
+    "astra": {
+      "additional": [
+        {
+          "description": "A user-facing change lacks a release fragment.",
+          "evidence": "The changed EP-disabled W4A8 sharding and fused activation fallback affect distributed MoE users.",
+          "id": "A1",
+          "introduced": "r1",
+          "path": "release_notes/fragments/25901.yaml",
+          "r2": "open",
+          "rule": "L2-rn#fragment-required",
+          "severity": "SHOULD-FIX",
+          "suggestion": "Document the affected workload and user-visible effect in a release fragment."
+        }
+      ],
+      "assessment": "R1 computes the effective MoE tensor-parallel size from TP, DP and PCP with EP disabled. That result sizes the ModelSlim scale-bias partition.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [
+        {
+          "description": "The W4A8 correction lacks a user-facing fragment.",
+          "evidence": "The v0.34.0rc1 implementation sizes the bias using only ordinary TP. Both revisions correct the partition count and disable fused SiLU for multi-rank MoE TP without a fragment.",
+          "id": "A1",
+          "introduced": "r1",
+          "line": 151,
+          "path": "vllm_ascend/quantization/methods/w4a8/w4a8.py",
+          "r2": "open",
+          "rule": "L2-rn#fragment-required",
+          "severity": "SHOULD-FIX",
+          "suggestion": "Describe the corrected ModelSlim serving path with EP off and the supported partition sizes."
+        }
+      ],
+      "assessment": "The method now uses the flattened TP×DP×PCP size when EP is disabled, matching upstream FusedMoEParallelConfig. The SiLU selection falls back to separate GMM and activation for multiple MoE TP ranks. R2 retains the fusion-enable gate and adds the divisor check.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "W4A8 MoE flattens DP and PCP into effective TP when EP is disabled.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/25901"
+}

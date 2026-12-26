@@ -1,0 +1,137 @@
+pr_number: 22248
+url: https://github.com/vllm-project/vllm-ascend/pull/22248
+title: '[Feature][Observability] Report EPLB V2 expert load balance and weight transfer metrics'
+base_sha: 8cd3c3762d8a10cd9bd814110c5a3b69999b6269
+head_sha: 449563b96c5a619c8655b38fc2231c528169150a
+upstream_sha: ba15685ab7f4f5fbed8630bbb7441f8837e76fbe
+paths:
+- release_notes/fragments/22248.yaml
+- tests/ut/observability/test_ms_metrics_provider.py
+- vllm_ascend/observability/ms_metrics/config/eplb_v2_metrics.yaml
+- vllm_ascend/observability/ms_metrics/handlers/__init__.py
+- vllm_ascend/observability/ms_metrics/handlers/eplb_load_balance.py
+- vllm_ascend/observability/ms_metrics/handlers/eplb_transfer.py
+lines: 434
+id: pr-22248
+domain: release-note
+domains:
+- ci
+- release-note
+defects:
+- id: F001
+  rule: general#silent-corruption
+  severity: MUST-FIX
+  reference: https://github.com/vllm-project/vllm-ascend/pull/22248#discussion_r4611270345
+  path: vllm_ascend/observability/ms_metrics/handlers/eplb_load_balance.py
+  line: 55
+  description: '`eplb_load_balance_handler` calls `original_func(state, *args, **kwargs)` (`step()`) BEFORE reading
+    `expert_load_pass`, but upstream `step()` clears `expert_load_pass` before returning on a logging step, causing
+    the handler to record an all-zero/cleared buffer.'
+  suggestion: Clone/capture the expert load snapshot before invoking `original_func(state, ...)` and perform global
+    reduction across EP ranks.
+  evidence: On a recorded step, upstream step copies expert_load_pass into the sliding window and zeroes it. The new
+    observer reads the tensor after that call, exporting zero rather than the true load.
+- id: F002
+  rule: general#claim-mismatch
+  severity: SHOULD-FIX
+  path: release_notes/fragments/22248.yaml
+  line: 4
+  description: The note promises per-rank reporting without configuration.
+  suggestion: State the rank and balancedness logging prerequisite.
+  evidence: The balance handler returns on nonzero EP ranks and requires log_stats. The upstream logging setting gates
+    collection.
+- id: F003
+  rule: L1#codeowners-new-files
+  severity: SHOULD-FIX
+  path: vllm_ascend/observability/ms_metrics/config/eplb_v2_metrics.yaml
+  line: 1
+  description: The new metrics YAML and two new handler files have no owner mapping.
+  suggestion: Reuse the existing owned files or add matching entries.
+  evidence: CODEOWNERS lists only eplb_metrics.yaml and handlers/eplb.py in this area, with the parent path commented.
+followup:
+  base_sha: 29150fec95e1a769f03415ac0f24836389f546f6
+  head_sha: c0285c892f7c6d961ee40a31defcf3919279a844
+  upstream_sha: c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15
+  paths:
+  - tests/ut/observability/test_ms_metrics_provider.py
+  - vllm_ascend/distributed/eplb/eplb_state.py
+  - vllm_ascend/observability/ms_metrics/config/eplb_metrics.yaml
+  - vllm_ascend/observability/ms_metrics/handlers/__init__.py
+  - vllm_ascend/observability/ms_metrics/handlers/eplb.py
+  lines: 644
+  updates:
+  - id: F001
+    status: resolved
+    reason: The revised observer consumes reduced loads returned by _sync_load_pass before clearing.
+  - id: F002
+    status: resolved
+    reason: The misleading note is removed. The need for a note is tracked separately.
+  - id: F003
+    status: resolved
+    reason: The original unowned paths disappear or receive ownership in the revised tree.
+  defects:
+  - id: F004
+    rule: L2-rn#fragment-required
+    severity: SHOULD-FIX
+    path: vllm_ascend/distributed/eplb/eplb_state.py
+    line: null
+    description: The exported load and transfer metrics still need a user-facing release note.
+    suggestion: Add a user-facing fragment with the prerequisites and reporting scope.
+    evidence: The change retains new gauges for reduced expert loads and HIXL transfers. Operators can read these
+      on the service metrics endpoint.
+    defect_path: release_notes/fragments/22248.yaml
+  comments:
+  - id: C001
+    finding_id: F001
+    author: pr-author
+    body: I confirmed the original buffer was cleared and its reduction was missing; I changed the handler to snapshot
+      it before the upstream call.
+  title: '[Feature][Observability] Report EPLB V2 expert load balance and weight transfer metrics'
+  body: Replace obsolete V1 EPLB hooks with V2 load-balance and HIXL transfer metrics in the existing observability
+    files. The sync-load hook exposes globally reduced load on logging steps, allowing EP rank zero to record average
+    and maximum without another collective; balancedness is derived in the dashboard rather than emitted. Per-communicator
+    transfer accumulators record expert counts, operations and estimated bytes.
+  commit_metadata:
+  - sha: c0285c892f7c6d961ee40a31defcf3919279a844
+    subject: 'test: pin EPLB metric tests to production paths'
+    signed: true
+  - sha: eb704945f318f7e92a29379be3e2003ab8b0c169
+    subject: 'test: relax provider metric config count assertions'
+    signed: true
+  - sha: 116ef5cc9dcd397a0c0841999ca1fee0fc42b622
+    subject: 'chore: drop retired EPLB V1 metric hooks'
+    signed: true
+  - sha: feebe2a743d1cdcb2d682cf4f13d3455c4ca828e
+    subject: 'feat: report EPLB V2 weight transfer metrics'
+    signed: true
+  - sha: 683e5067454089fc3e0eff2bb0a44b034e914e42
+    subject: 'feat: report EPLB V2 expert load balance metrics'
+    signed: true
+  repo_release_tag: v0.34.0
+  release_tag: v0.34.0
+  release_sha: 62d4bc3c7e33b1b6c906e233e6af2d3506c482ca
+  domains:
+  - ci
+  as_of: '2026-11-27T10:46:51Z'
+  body_revision: '2026-11-27T08:14:45Z'
+  body_source: historical PR description, condensed
+body: Add Model Runner V2 EPLB load-balance and HIXL weight-transfer metrics through service metric hooks because
+  the existing V1 hooks no longer describe the active path. The description says the load handler reads expert_load_pass
+  after step returns, and transfer metrics accumulate per communicator and layer; Gloo communicator coverage is limited.
+  The intent is observability without business-logic changes.
+commit_metadata:
+- sha: 449563b96c5a619c8655b38fc2231c528169150a
+  subject: 'docs: add release note fragment for EPLB V2 metrics'
+  signed: true
+- sha: cb20a8065c514ff66dfd497d5099c61edc186c7c
+  subject: 'feat: report EPLB V2 weight transfer metrics'
+  signed: true
+- sha: 7ea2872bbcc3a0c42751204cc0fe68689de4f544
+  subject: 'feat: report EPLB V2 expert load balance metrics'
+  signed: true
+repo_release_tag: v0.33.0
+release_tag: v0.33.0
+release_sha: 4ba787ec9959e566d3b587a796dff07673324da5
+as_of: '2026-11-18T03:21:33Z'
+body_revision: '2026-11-18T03:20:17Z'
+body_source: historical PR description, condensed

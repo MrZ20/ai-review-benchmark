@@ -1,0 +1,71 @@
+{
+  "adjudication": {
+    "decisions": {
+      "T1": {
+        "decision": "reject",
+        "reason": "The suggested compression preserves the same compatibility and migration guidance. No false instruction or broken target was identified."
+      },
+      "r1:subject": {
+        "decision": "accept",
+        "finding": "F001",
+        "reason": "The affected commits are 767ab4060."
+      }
+    },
+    "notes": "The historical description distinguishes V1 from V2 and links to the current PCP instructions. Shortening it is an editorial choice."
+  },
+  "leads": [
+    {
+      "id": "T1",
+      "line": 41,
+      "path": "docs/source/user_guide/feature_guide/context_parallel.md",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/27013#discussion_r4993599375"
+      ],
+      "votes": {
+        "astra": {
+          "reason": "The suggested compression preserves the same compatibility and migration guidance. No false instruction or broken target was identified.",
+          "vote": "reject"
+        },
+        "sol": {
+          "reason": "The R1 note marks the older model list as historical, clearly excludes V2 and gives a valid migration link. Shortening it is an editorial preference.",
+          "vote": "reject"
+        },
+        "terra": {
+          "reason": "The note explicitly states V2 does not support DSA-CP and directs migration to PCP; shortening the historical examples is an editorial preference.",
+          "vote": "reject"
+        }
+      }
+    }
+  ],
+  "pr": 27013,
+  "r1": {
+    "base_sha": "b628232487bbf90355d97827643b739d882982fa",
+    "head_sha": "767ab4060facda022298ddccf3c227c74d8454c7",
+    "lines": 11,
+    "upstream_sha": "d85892a64f90a9df1c03af975ee7010fee535c6d"
+  },
+  "r2": {
+    "base_sha": "b628232487bbf90355d97827643b739d882982fa",
+    "head_sha": "467b5dfab98c3ea9147c1b3a4a378afd1718e384",
+    "lines": 6,
+    "upstream_sha": "d85892a64f90a9df1c03af975ee7010fee535c6d"
+  },
+  "reviews": {
+    "astra": {
+      "additional": [],
+      "assessment": "The migration note distinguishes the legacy V1 feature from V2 and points users to the PCP setup. R2 shortens its introduction.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [],
+      "assessment": "The migration note is inside the PCP support section and links to the explicit pcp-usage anchor. The current SFA context-parallel path marks legacy TP-based DSA-CP as removed. R2 shortens the historical context while preserving the migration instructions.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "Context-parallel guide adds a legacy DSA-CP migration note.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/27013"
+}

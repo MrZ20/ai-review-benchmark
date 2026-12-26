@@ -1,0 +1,128 @@
+{
+  "leads": [
+    {
+      "id": "GT-1",
+      "line": 343,
+      "path": "vllm_ascend/models/step5/ops/generic_block_sparse_attention.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/23045#discussion_r4677812921"
+      ],
+      "votes": {
+        "astra": {
+          "r2": "resolved",
+          "reason": "Both scheduling and each layer reconstruct query lengths, maxima and group totals from unchanged host lists. R2 computes _union_step_geometry in gbsa_prefill_metadata and consumes metadata.union_geometry per layer.",
+          "rule": "L1#reuse-upstream",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "resolved",
+          "reason": "R1 computes geometry from the same host lengths in gbsa_union_sparse_metadata and again on every layer in gbsa_union_sparse_attention. The selector output width is the configured topk. R2 carries one geometry through the prefill metadata.",
+          "rule": "L1#reuse-upstream",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "reason": "The host geometry is indeed recomputed per layer, but no measured material performance regression or violated concrete contract is established; the rules do not report unmeasured optimization preferences.",
+          "vote": "reject"
+        }
+      }
+    },
+    {
+      "id": "GT-2",
+      "line": 490,
+      "path": "vllm_ascend/models/step5/sparse_attention.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/23045#discussion_r4677613814"
+      ],
+      "votes": {
+        "astra": {
+          "reason": "The placement alone is a refactoring preference. The eligibility helper is shared between metadata and execution in a Step5-specific module, and no inconsistent selection or incompatible output was demonstrated.",
+          "vote": "reject"
+        },
+        "sol": {
+          "reason": "The R1 check sits in the Step5-specific model backend and the cached predicate selects both matching branches. Moving dispatch to the operator in R2 simplifies the code, but the location alone establishes no boundary violation.",
+          "vote": "reject"
+        },
+        "terra": {
+          "reason": "The dispatch location is a module organization preference without a demonstrated behavior or ownership-contract violation in the frozen rules.",
+          "vote": "reject"
+        }
+      }
+    },
+    {
+      "id": "GT-4",
+      "line": null,
+      "path": "release_notes/fragments/23045.yaml",
+      "references": [],
+      "votes": {
+        "astra": {
+          "r2": "open",
+          "reason": "Both revisions add a Step5 union sparse attention performance path without a release fragment.",
+          "rule": "L2-rn#fragment-required",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "open",
+          "reason": "Both revisions introduce a new performance path for Step5 prefill without a release note describing its scenario and effect.",
+          "rule": "L2-rn#fragment-required",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "r2": "open",
+          "reason": "The user-visible Step5 attention performance change has no release fragment in either reviewed head.",
+          "rule": "L2-rn#fragment-required",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        }
+      }
+    }
+  ],
+  "pr": 23045,
+  "r1": {
+    "base_sha": "fc871e304c2440be79a880d5f83cd0fd8f47e6f6",
+    "head_sha": "3948e4ec0376673e9cb1e4ae59b21d1a5fabe12a",
+    "lines": 309,
+    "upstream_sha": "c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15"
+  },
+  "r2": {
+    "base_sha": "fc871e304c2440be79a880d5f83cd0fd8f47e6f6",
+    "head_sha": "555ca0df7d3af5b1f64718d7182ba0fbd28d7449",
+    "lines": 292,
+    "upstream_sha": "c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15"
+  },
+  "reserve": "The model test accepts a region size of 64, but the Step5 kernel guide fixes it at 8. No independent prefill evidence demonstrates support for the alternate geometry. Retain for domain-owner review.",
+  "reviews": {
+    "astra": {
+      "additional": [],
+      "assessment": "The new union schedule and per-layer execution use the same host-side request geometry. R2 creates a per-step GBSAPrefillMetadata object for this information.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [
+        {
+          "description": "The union probe can select a path that rejects a configured non-eight-token region.",
+          "evidence": "Step5 passes sparse_config.region_block_size to the backend. The existing constructor tests use 64 with a 128-token block, and the baseline checks divisibility. R1 selects solely by package availability, then rejects region_size != 8. R2 moves the same check into gbsa_prefill_metadata without guarding selection.",
+          "id": "A1",
+          "introduced": "r1",
+          "line": 490,
+          "path": "vllm_ascend/models/step5/sparse_attention.py",
+          "r2": "open",
+          "rule": "general#runtime-crash",
+          "severity": "MUST-FIX",
+          "suggestion": "Include region_size == 8 in the prefill selection predicate and retain ordinary GBSA for other supported widths."
+        }
+      ],
+      "assessment": "Compared the prefill builder, union kernel launch and legacy sparse path. R2 carries union geometry in GBSAPrefillMetadata and dispatches by its presence. Decode retains its own schedule.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "Step5 prefill adds union sparse routing and computes host geometry in both metadata construction and per-layer execution; R2 caches the geometry and relocates routing.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/23045"
+}

@@ -1,0 +1,41 @@
+pr_number: 24908
+url: https://github.com/vllm-project/vllm-ascend/pull/24908
+title: '[BugFix][Worker] Account for resident buffers in KV cache sizing'
+base_sha: 1f89693c70504c8aea9a25842dfd3480448323a8
+head_sha: e75338342a79c656619235d0d029e3ccb4e74bb0
+upstream_sha: f990bbe307ffeeecf9cdcde976cbbed038ed6cf1
+paths:
+- release_notes/fragments/24908.yaml
+- tests/ut/worker/test_full_sliding_kv_cache.py
+- tests/ut/worker/test_worker_multi_instance.py
+- tests/ut/worker/test_worker_v1.py
+- vllm_ascend/worker/worker.py
+lines: 143
+id: pr-24908
+domain: model-execution
+domains:
+- ci
+- release-note
+- model-execution
+- rl
+- graph-mode
+defects: []
+body: Correct automatic KV cache sizing to include persistent model-runner buffers while adding transient headroom
+  from the pre-capture Torch peak. The author reports 13 memory and startup tests and an eight-plus-eight-card 950DT
+  GLM-5.4 deployment check, with a 128K-input median TTFT of 18.15 seconds.
+commit_metadata:
+- sha: e75338342a79c656619235d0d029e3ccb4e74bb0
+  subject: 'fix: log the non-KV totals used for startup sizing'
+  signed: true
+- sha: a8cdde562626fdf2104593fb911390ee4040bc44
+  subject: 'docs: note the NPU KV cache memory budget fix'
+  signed: true
+- sha: bde0fc2142422b3c612ed04a5d9bc709e7361275
+  subject: 'fix: count resident buffers in NPU KV cache sizing'
+  signed: true
+repo_release_tag: v0.35.0
+release_tag: v0.35.0
+release_sha: 4cc0dd4cb95e7cbe783e2532778520cfda95b914
+as_of: '2026-12-23T07:05:51Z'
+body_revision: '2026-12-23T06:32:09Z'
+body_source: historical PR description, condensed

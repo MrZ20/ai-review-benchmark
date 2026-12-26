@@ -1,0 +1,201 @@
+{
+  "leads": [
+    {
+      "id": "T3",
+      "line": 2909,
+      "path": "tests/ut/worker/test_attn_utils_v2.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/23674#discussion_r4996590021"
+      ],
+      "votes": {
+        "astra": {
+          "reason": "The paired-SFA characterization pins aggregate tensor layout. The rewritten case separately checks BF16 and int8 indexer sizes, including scale bytes. Placement in a different test file is discretionary.",
+          "vote": "reject"
+        },
+        "sol": {
+          "r2": "resolved",
+          "reason": "The worker test calls only AscendKVCacheConfigBuilder. test_paired_sfa_builder_characterization already pins separate component strides. The BF16 and INT8 inputs could extend that fixture. R2 removes the extra test.",
+          "rule": "L1#no-bloated-ut",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "reason": "The rewritten Kimi test exercises the builder, but its BF16/INT8 parameter pair includes geometry not conclusively shown to be fully covered by sibling tests.",
+          "vote": "uncertain"
+        }
+      }
+    },
+    {
+      "id": "T4",
+      "line": 3931,
+      "path": "tests/ut/worker/test_attn_utils_v2.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/23674#discussion_r4996590026"
+      ],
+      "votes": {
+        "astra": {
+          "r2": "resolved",
+          "reason": "The rewritten Step5 test calls the builder directly and repeats main/summary size and grouping coverage from test_step5_builder_characterization. R2 removes the duplicate.",
+          "rule": "L1#no-bloated-ut",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "reason": "The sibling Step5 builder fixture uses four sliding heads and an already matching page. The new two-head fixture specifically checks doubling the sliding block size, which the sibling does not assert.",
+          "vote": "reject"
+        },
+        "terra": {
+          "r2": "resolved",
+          "reason": "The rewritten Step5 test only calls the config builder for summary and sliding cache behavior already characterized in test_step5_cache_config.py. R2 removes the duplicate and its local helper.",
+          "rule": "L1#no-bloated-ut",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        }
+      }
+    },
+    {
+      "id": "T5",
+      "line": 4559,
+      "path": "tests/ut/worker/test_attn_utils_v2.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/23674#discussion_r4996590028"
+      ],
+      "votes": {
+        "astra": {
+          "r2": "resolved",
+          "reason": "The HiSparse resolver is mocked to an identity and the collector no longer handles a HiSparse exemption. Both None checks just reproduce the native fixtures. R2 removes this case.",
+          "rule": "L1#no-bloated-ut",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "resolved",
+          "reason": "The removed padding exemption leaves this test checking two default None values with HiSparse resolution stubbed out. The real collector characterization already checks HiSparse pages. R2 drops the stubbed case.",
+          "rule": "L1#no-bloated-ut",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "r2": "resolved",
+          "reason": "The old HiSparse exception test now asserts only unpadded passthrough after mocking out HiSparse resolution; end-to-end HiSparse collection remains separately covered. R2 removes this stale duplicate.",
+          "rule": "L1#no-bloated-ut",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        }
+      }
+    },
+    {
+      "id": "T6",
+      "line": 1132,
+      "path": "tests/ut/worker/test_model_runner_v2_mamba.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/23674#discussion_r4996590032"
+      ],
+      "votes": {
+        "astra": {
+          "reason": "Despite its outdated name the test observes collector order and independent core page-size unification. The neighboring Mamba presence test alone does not cover these checks.",
+          "vote": "reject"
+        },
+        "sol": {
+          "r2": "resolved",
+          "reason": "Three fixtures repeat Mamba pass-through setup and two directly assert upstream unification. R2 consolidates native order and page preservation in test_get_kv_cache_spec_preserves_order_and_owner_pages.",
+          "rule": "L1#no-bloated-ut",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "r2": "resolved",
+          "reason": "Three Mamba collector cases repeat unmodified spec passthrough and additional planner assertions; R2 consolidates them into one collector case.",
+          "rule": "L1#no-bloated-ut",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        }
+      }
+    },
+    {
+      "id": "T7",
+      "line": 1307,
+      "path": "tests/ut/worker/test_model_runner_v2_mamba.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/23674#discussion_r4996590034"
+      ],
+      "votes": {
+        "astra": {
+          "reason": "The final block_size assertion is unchanged context and can check input preservation. Removing it is optional.",
+          "vote": "reject"
+        },
+        "sol": {
+          "r2": "resolved",
+          "reason": "The literal 128 is checked on the original frozen sliding spec, while the tested outputs are in specs. R2 drops that assertion.",
+          "rule": "L1#no-bloated-ut",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "r2": "resolved",
+          "reason": "The final assertion checks sliding.block_size against its literal constructor value on an unchanged frozen input; it cannot exercise collector behavior. R2 removes it.",
+          "rule": "L1#no-bloated-ut",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        }
+      }
+    },
+    {
+      "id": "T8",
+      "line": 436,
+      "path": "tests/ut/models/test_glm5next_cache_config.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/23674#discussion_r4996590037"
+      ],
+      "votes": {
+        "astra": {
+          "reason": "The test still verifies worker-native declarations before planning. The suggested rename is a clarity preference.",
+          "vote": "reject"
+        },
+        "sol": {
+          "reason": "The test still exercises both collection and planning with an oversized draft page. The suggested rename and comment edit concern wording.",
+          "vote": "reject"
+        },
+        "terra": {
+          "r2": "resolved",
+          "reason": "The modified test retains a comment claiming the draft exposes generic pre-alignment even though this PR removes collector-side pre-alignment. R2 updates the name and comment.",
+          "rule": "general#claim-mismatch",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        }
+      }
+    }
+  ],
+  "pr": 23674,
+  "r1": {
+    "base_sha": "b876a9af72460f760c7c4509c840942b63571e2f",
+    "head_sha": "792b46e4a7d010a3b65e674bde823423b74e7890",
+    "lines": 264,
+    "upstream_sha": "d85892a64f90a9df1c03af975ee7010fee535c6d"
+  },
+  "r2": {
+    "base_sha": "bde002ec9a60b8327b106ac1af48b5a8bdc67d3e",
+    "head_sha": "f4006e2987dd75cef08e67109ca055f5d11e3b8c",
+    "lines": 391,
+    "upstream_sha": "99330f377dc502ffdfeec5a9912aa884f61cf871"
+  },
+  "reserve": "Reviewers disagreed about which builder fixtures add independent coverage. Retain separately for a future test-maintenance study.",
+  "reviews": {
+    "astra": {
+      "additional": [],
+      "assessment": "The collector now preserves native page declarations and layer order. Compared the rewritten worker tests with the existing paired-SFA and Step5 planner assertions, and with the consolidated follow-up.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [],
+      "assessment": "_collect_cache_layouts now retains layer order and native geometry. Indexer, GLM5Next and QSA flags removed by the patch have no remaining Ascend readers. The ownership test still checks draft tagging and native sizes.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "The collector now preserves owner cache specs and leaves alignment to the planner; several changed tests check planner behavior or repeat pass-through cases. Followup consolidates those tests.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/23674"
+}

@@ -1,0 +1,29 @@
+{
+  "leads": [],
+  "pr": 23221,
+  "r1": {
+    "base_sha": "d86f630b2292ded348ffcfe20050ea338698f384",
+    "head_sha": "19b58f8be75700573b9dc00dac1ec6884bb321bc",
+    "lines": 1737,
+    "upstream_sha": "c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15"
+  },
+  "reserve": "Large overlapping speculative-decoding integration. Reserve to avoid over-representing this domain. All judges inspected the refreshed head.",
+  "reviews": {
+    "astra": {
+      "additional": [],
+      "assessment": "The original head imports AscendDeviceType through device_config and hardware, which expose the same enum. RecoverSSMState exists on v0.33.0 and main. The Kimi path gates host-copy removal on builder types, topology and a stream drain. The new tests exercise layout and fallback decisions.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [],
+      "assessment": "Reviewed the refreshed head, including its device import, A3 provider checks, MLA schedule and output-mask reuse, Kimi length guards, Mooncake single-child gate and DSpark graph refresh. Main and v0.33.0 discard the eager metadata result during FULL replay. The A3 provider is excluded on DCP without split-query support, and corresponding DCP tests are explicitly skipped.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "The original head adds an A3 MLA adapter, metadata, Kimi-specific sync eligibility and component-major PD handling. The changed worker import of target_attn_groups_without_draft_flashmla resolves to its implementation at this head. Hardware behavior cannot be independently executed.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/23221"
+}

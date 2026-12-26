@@ -42,10 +42,19 @@ def target_text(db: Dataset, rid: str) -> str:
     # A single-rule task has only the referenced bullet and its exclusions.
     if rule.domain in {"replay-ssm", "speculative-decoding", "speculative-decoding-common"}:
         intro = page.splitlines()[0]
+    if rule.domain == "rl":
+        # The full rollout workflow also delegates to L0/L1 and writes a
+        # separate coverage record. Neither is part of a single-rule task.
+        intro = intro.split("\n\nUse [L0]")[0] + (
+            "\n\nTrace the rollout to its consumer. Cite the decisive call order, state or assertion "
+            "in the finding evidence. Distinguish pre-existing behavior from the PR's changes."
+        )
+    if rule.domain == "doc-quality":
+        return page
     parts = [intro, rule.text]
     if "## Evidence bar & Do Not Report" in page:
         parts.append(page[page.index("## Evidence bar & Do Not Report") :].strip())
-    return "\n\n".join(parts) + "\n"
+    return "\n\n".join(parts).replace("../../../../docs/", "../head/docs/") + "\n"
 
 
 def prepare_policy(db: Dataset, info: dict, dest: Path, skills: Path | None):
@@ -56,6 +65,11 @@ def prepare_policy(db: Dataset, info: dict, dest: Path, skills: Path | None):
         (dest / "target.md").write_text(text)
     else:
         shutil.copytree(db.kb, dest)
+        # These guides were linked relative to .github/agent-review in the source tree.
+        for checklist in (dest / "L2").glob("*/checklist.md"):
+            text = checklist.read_text()
+            if "../../../../docs/" in text:
+                checklist.write_text(text.replace("../../../../docs/", "../../../head/docs/"))
     for domain in active.intersection(db.lock["skill_dirs"]):
         if not skills:
             raise ValueError(
@@ -63,10 +77,9 @@ def prepare_policy(db: Dataset, info: dict, dest: Path, skills: Path | None):
             )
         prefix = db.lock["skill_dirs"][domain]
         revision = f"{db.lock['skills_sha']}:{prefix}"
-        location = dest / "L2" / domain / "upstream"
-        checkout(skills, revision, location)
-        if target:
-            (location.parent / "checklist.md").write_text(text)
+        # Relative upstream/ references are resolved from the active checklist.
+        location = dest if target else dest / "L2" / domain
+        checkout(skills, revision, location / "upstream")
 
 
 def diff(repo, base, head, fixture=False, paths=()):
@@ -127,11 +140,16 @@ def prepare(
         commits = snapshot.get("commits") or git(
             repo, "log", "--no-merges", "--format=%B%x00", f"{base}..{head}"
         ).decode().strip("\0\n").split("\0\n")
+    # UT keys are generated from fixture names, some of which encode polarity.
+    # Keep those keys in the runner. Only a PR-specific fragment needs its original number.
+    number = case["pr_number"]
+    if ut and f"release_notes/fragments/{number}.yaml" not in paths:
+        number = 100000 + int(head[:8], 16) % 900000
     info = {
-        "id": case["id"],
+        "id": f"review-{head[:12]}" if ut else case["id"],
         "suite": suite,
         "round": round_no,
-        "pr": {"number": case["pr_number"], "title": title, "body": body, "commits": commits},
+        "pr": {"number": number, "title": title, "body": body, "commits": commits},
         "target_rule": case["rule"] if ut else None,
         "clause": case.get("clause"),
         "base_sha": base,
@@ -142,6 +160,8 @@ def prepare(
         "policy_sha": db.lock["source_sha"],
         "skills_sha": db.lock["skills_sha"],
     }
+    if "commit_metadata" in snapshot:
+        info["pr"]["commit_oids"] = [c["sha"] for c in snapshot["commit_metadata"]]
     dest.mkdir(parents=True, exist_ok=True)
     if round_no == 2:
         info["previous_pr"] = {"title": case["title"], "body": case.get("body", "")}
@@ -168,6 +188,9 @@ def prepare(
     checkout(sources.upstream, upstream, dest / "vllm")
     if release := snapshot.get("release_sha"):
         info["release_sha"] = release
+        for label in ("release_tag", "repo_release_tag", "release_basis"):
+            if label in snapshot:
+                info[label] = snapshot[label]
         checkout(sources.upstream, release, dest / "vllm-release")
     dump(dest / "input.json", info)
     dump(dest / "history.json", history or {"findings": [], "comments": []})

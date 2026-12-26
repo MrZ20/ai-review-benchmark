@@ -1,0 +1,31 @@
+{
+  "adjudication": {
+    "notes": "Chat endpoint, model name, message shape, final content and truncation handling agree with the deployment and the example proxy."
+  },
+  "leads": [],
+  "pr": 28285,
+  "r1": {
+    "base_sha": "e038b09996cf481f66a5c475c62eccfb4d11a7fc",
+    "head_sha": "4380581e7d94e443b7fd7da6343b1b8458146e1a",
+    "lines": 40,
+    "upstream_sha": "c966421b26cc6fbb0bbaffdd97eaf24235f0a099"
+  },
+  "reviews": {
+    "astra": {
+      "additional": [],
+      "assessment": "The new POST uses the served name glm and messages at /v1/chat/completions. Its validation looks for choices[0].message.content and treats a length termination separately.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [],
+      "assessment": "GLM5.3-Flash.md §6 now uses a quoted chat-completions URL, the served name glm, a messages array, and a numeric temperature. The instructions identify the final message content and finish reason, with a retry for length truncation. The chat endpoint is registered by the example proxy.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "GLM-5.3-Flash tutorial replaces a completions smoke test with a chat request and response checks.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/28285"
+}

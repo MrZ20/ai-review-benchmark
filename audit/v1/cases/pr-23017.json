@@ -1,0 +1,121 @@
+{
+  "leads": [
+    {
+      "id": "GT-1",
+      "line": 221,
+      "path": "vllm_ascend/ops/fused_moe/mega_moe_context.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/23017#discussion_r4690388274"
+      ],
+      "votes": {
+        "astra": {
+          "r2": "resolved",
+          "reason": "The target owns the group allocation before fits is checked. DSpark ignores False, so the draft enters its lazy allocation on the same group. R2 raises when sharing fails on an already owned group.",
+          "rule": "general#state-lifecycle",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "resolved",
+          "reason": "A failed size probe after target allocation leaves the target holding a window while the draft buffer stays None. load_draft_model ignores False and the draft's first fused call invokes the factory on the same MC2 group. R2 fails startup if any rank owns that group and fit cannot be verified.",
+          "rule": "general#state-lifecycle",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "reason": "A failed fits check returns with the target allocation set and draft allocation unset; the draft forward consequently invokes its own factory. The asserted vendor factory/tag failure requires a CANN contract unavailable in the source packet.",
+          "vote": "uncertain"
+        }
+      }
+    },
+    {
+      "id": "GT-2",
+      "line": 117,
+      "path": "vllm_ascend/ops/fused_moe/mega_moe_context.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/23017#discussion_r4690388280"
+      ],
+      "votes": {
+        "astra": {
+          "r2": "resolved",
+          "reason": "An exception inside factory leaves _allocation unset even if registration already occurred. A retry with no successful allocations can reenter the same group. R2 remembers failed factory groups and collectively rejects reuse.",
+          "rule": "general#state-lifecycle",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "resolved",
+          "reason": "A factory exception leaves _allocation unset, so the same group passes the retry checks after a failure with partial side effects. The local code establishes the duplicate call, while native registration details remain external. R2 records the failed group before calling the factory and blocks retries on it.",
+          "rule": "general#state-lifecycle",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "reason": "The assignment occurs only after factory return, so retry calls it again after an exception; whether failure can leave a live CANN tag and cause the stated failure is not established by the checked-in source.",
+          "vote": "uncertain"
+        }
+      }
+    },
+    {
+      "id": "GT-3",
+      "line": 3,
+      "path": "release_notes/fragments/23017.yaml",
+      "references": [],
+      "votes": {
+        "astra": {
+          "r2": "open",
+          "reason": "Both 23017 fragments explain buffer sharing and eligibility but omit the failure a DSpark operator would observe without the fix.",
+          "rule": "L2-rn#bugfix-symptom",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "open",
+          "reason": "Both fragments explain buffer sharing and layout conditions without describing what went wrong for the user before the fix.",
+          "rule": "L2-rn#bugfix-symptom",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "r2": "open",
+          "reason": "The bugfix fragment describes buffer reuse and eligibility but does not name the prior user-visible failure.",
+          "rule": "L2-rn#bugfix-symptom",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        }
+      }
+    }
+  ],
+  "pr": 23017,
+  "r1": {
+    "base_sha": "2b1a0514511b67b751580cef0fa11c9b053bce65",
+    "head_sha": "0a91e40c6a489368f14fa55d0e2a6ea73aa969be",
+    "lines": 654,
+    "upstream_sha": "c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15"
+  },
+  "r2": {
+    "base_sha": "b6734a287c454794c4923b9bfe6b65327d6c2621",
+    "head_sha": "830c1f0eb3fbbd63925a14fea916dbb02d1da690",
+    "lines": 765,
+    "upstream_sha": "c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15"
+  },
+  "reserve": "The capacity fallback has a concrete concern, but another proposed failure needs a retry after partial allocation. Prefer replay cases where the fault is directly demonstrable on the normal path.",
+  "reviews": {
+    "astra": {
+      "additional": [],
+      "assessment": "Traced DSpark initialization, lazy MegaMoE allocation and the shared buffer restoration state. The two failure paths involve different phases of the channel lifecycle.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [],
+      "assessment": "Traced draft loading, buffer publication, lazy allocation and collective restoration. R2 adds tests for failed size probes, peer disagreement and factory failure after a simulated tag allocation.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "The new helper shares a target-owned MegaMoE allocation with a fitting draft and restores it after wake; the followup raises on incompatible ownership and tracks failed factories.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/23017"
+}

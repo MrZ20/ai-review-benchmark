@@ -1,0 +1,121 @@
+{
+  "adjudication": {
+    "decisions": {
+      "T1": {
+        "decision": "accept",
+        "finding": "F001",
+        "reason": "The test puts prefill in a separate EplbConfig but compares the raw input to an empty mapping. A write to an existing user phase would pass unnoticed."
+      },
+      "T2": {
+        "decision": "exclude",
+        "reason": "No mutation branch is exercised at a single rank. The positive forced-phase case already covers the input preservation defect."
+      },
+      "sol:A1": {
+        "decision": "exclude",
+        "reason": "The initial claim is specifically about load-collection phase mutation. Earlier path normalization lies outside that claim and does not result from its change."
+      }
+    }
+  },
+  "leads": [
+    {
+      "id": "T1",
+      "line": 2742,
+      "path": "tests/ut/test_ascend_config.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/25030#discussion_r4835031139"
+      ],
+      "votes": {
+        "astra": {
+          "r2": "resolved",
+          "reason": "The forced test checks an empty mapping, missing any regression that rewrites an existing nested prefill key. R2 initializes the original key and compares its value afterwards.",
+          "rule": "general#test-validity",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "resolved",
+          "reason": "The forced-phase test passes prefill only through a separate EplbConfig and compares an empty raw mapping. It would miss code that rewrites an existing input key to all. R2 supplies the populated mapping and asserts it still contains prefill.",
+          "rule": "general#test-validity",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "r2": "resolved",
+          "reason": "The forcing test asserts an empty input that was never populated, so it cannot verify preservation of the original nonempty EPLB config. Follow-up supplies and checks that input.",
+          "rule": "general#test-validity",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        }
+      }
+    },
+    {
+      "id": "T2",
+      "line": 2756,
+      "path": "tests/ut/config/test_ascend_config.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/25030#discussion_r4835031167"
+      ],
+      "votes": {
+        "astra": {
+          "r2": "resolved",
+          "reason": "Single-DP tests only the derived phase and warning. Rewriting a supplied user dictionary would still pass. R2 asserts preservation of the supplied prefill mapping.",
+          "rule": "general#test-validity",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "reason": "The single-rank test explicitly checks that the derived phase stays prefill and no warning fires. It does not claim to verify input mutation and the forcing branch is inactive.",
+          "vote": "reject"
+        },
+        "terra": {
+          "reason": "The single-rank test verifies the derived phase and warning behavior; it does not claim to test input preservation, and the proposed extra assertion alone does not establish a material defect.",
+          "vote": "reject"
+        }
+      }
+    }
+  ],
+  "pr": 25030,
+  "r1": {
+    "base_sha": "3126cdba2e755f95344143a91912b54cda505548",
+    "head_sha": "48eb1702a737364f03923981ea61a23ad531d37b",
+    "lines": 96,
+    "upstream_sha": "bb3c77db33af7fe5117a125bbf138a38099f59bc"
+  },
+  "r2": {
+    "base_sha": "d74134525104d95262a61d1970d44152cb2c281a",
+    "head_sha": "c9d21acbdada38ff076419fc0700657dd89d4917",
+    "lines": 824,
+    "upstream_sha": "9d86a6a39254f81fc16a0d45b6c1c4c6162f9d27"
+  },
+  "reviews": {
+    "astra": {
+      "additional": [],
+      "assessment": "The DP-dependent phase policy moved to derive_and_validate. Both R1 tests construct AscendConfig independently from the original VllmConfig input.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [
+        {
+          "description": "Raw EPLB input is still rewritten during platform validation.",
+          "evidence": "The platform normalizes expert_placement_path by assigning into the user dictionary. The existing static test checks exactly that mutation. Unsupported fields also trigger a replacement of additional_config. R2 moves both transformations to a typed copy.",
+          "id": "A1",
+          "introduced": "r1",
+          "line": 1397,
+          "path": "vllm_ascend/platform.py",
+          "r2": "resolved",
+          "rule": "general#claim-mismatch",
+          "severity": "SHOULD-FIX",
+          "suggestion": "Normalize supported fields in the typed configuration and retain the original input."
+        }
+      ],
+      "assessment": "R1 moves phase forcing into the derived config, which worker EPLB reads. R2 builds a typed copy from the raw input and splits upstream constraints from mode-dependent fixes. Target and draft tests use separate validation contexts.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "The EPLB phase derivation is moved out of mutation of additional_config.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/25030"
+}

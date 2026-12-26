@@ -1,0 +1,94 @@
+pr_number: 26358
+url: https://github.com/vllm-project/vllm-ascend/pull/26358
+title: '[Refactor][SpecDecode] Support upstream fused draft decode graphs for target-dependent AR'
+base_sha: 956ebbde60abe12aeae9d5012953170bd1debe5a
+head_sha: 639609bd90e4e12f342b6f0936c29e1e78923f72
+upstream_sha: ebf0f0c00ceaff5d77d097b8aedd73dfe8d06c71
+paths:
+- tests/ut/worker/test_dcp_speculator_metadata_v2.py
+- tests/ut/worker/test_mtp_pcp_speculator_v2.py
+- tests/ut/worker/v2/test_aclgraph.py
+- tests/ut/worker/v2/test_speculator.py
+- vllm_ascend/worker/v2/spec_decode/target_dependent_ar/aclgraph.py
+- vllm_ascend/worker/v2/spec_decode/target_dependent_ar/speculator.py
+lines: 91
+id: pr-26358
+domain: speculative-decoding
+domains:
+- ci
+- model-execution
+- graph-mode
+- speculative-decoding
+- speculative-decoding-common
+defects:
+- id: F001
+  rule: L2-speculative-decoding#dispatch-eligibility
+  severity: MUST-FIX
+  reference: https://github.com/vllm-project/vllm-ascend/pull/26358#discussion_r4942607042
+  path: vllm_ascend/worker/v2/spec_decode/target_dependent_ar/speculator.py
+  line: 464
+  description: Fused draft replay can reuse stale Ascend QSA metadata.
+  suggestion: Disable that capability for Ascend QSA until the in-place method refreshes its additional metadata.
+  evidence: At DCP=1 the QSA builder inherits an enabled in-place capability backed by a no-op. Ascend builds compressed
+    lengths and prepared plans from live inputs, which the new fused replay skips.
+followup:
+  base_sha: 27601f309c21d0411cd36dda4b30a1962b59ce37
+  head_sha: a582b69f1cbf74400f52215792e2a7e2c747581b
+  upstream_sha: ebf0f0c00ceaff5d77d097b8aedd73dfe8d06c71
+  paths:
+  - tests/ut/models/qwen4_exp/test_attention_dispatch.py
+  - tests/ut/worker/test_dcp_speculator_metadata_v2.py
+  - tests/ut/worker/test_mtp_pcp_speculator_v2.py
+  - tests/ut/worker/v2/test_aclgraph.py
+  - tests/ut/worker/v2/test_speculator.py
+  - vllm_ascend/models/qwen4_exp/qsa.py
+  - vllm_ascend/worker/v2/spec_decode/target_dependent_ar/aclgraph.py
+  - vllm_ascend/worker/v2/spec_decode/target_dependent_ar/speculator.py
+  lines: 100
+  updates:
+  - id: F001
+    status: resolved
+    reason: The builder disables in-place updates for all DCP sizes and the regression test checks this selection.
+  defects: []
+  comments:
+  - id: C001
+    finding_id: F001
+    author: pr-author
+    body: I disabled draft decode metadata updates on the QSA builder and tested the change end to end on A5.
+  title: '[Refactor][SpecDecode] Support upstream fused draft decode graphs for target-dependent AR'
+  body: Use upstream fused autoregressive draft decode graph capture and replay when the attention backend supports
+    in-place decode metadata updates, while retaining the existing Ascend merged graph path for unsupported backends.
+    The change targets Model Runner V2 without a new public configuration. The author also reports an online Qwen3-8B
+    EAGLE3 smoke test with TP1, PCP2 and 76.67% draft acceptance over 30 tokens.
+  commit_metadata:
+  - sha: a582b69f1cbf74400f52215792e2a7e2c747581b
+    subject: 'fix: disable in-place draft metadata updates for Ascend QSA'
+    signed: true
+  - sha: 8e4eda553effed7686c3b680a2fb026da5e119bb
+    subject: 'feat: support upstream fused draft decode graphs for target-dependent AR'
+    signed: true
+  repo_release_tag: v0.35.0
+  release_tag: v0.35.0
+  release_sha: 4cc0dd4cb95e7cbe783e2532778520cfda95b914
+  domains:
+  - ci
+  - model-execution
+  - graph-mode
+  - speculative-decoding
+  - speculative-decoding-common
+  as_of: '2026-12-16T11:16:51Z'
+  body_revision: '2026-12-16T09:37:00Z'
+  body_source: historical PR description, condensed
+body: Use upstream fused autoregressive draft decode graph capture and replay when the attention backend supports
+  in-place decode metadata updates, while retaining the existing Ascend merged graph path for unsupported backends.
+  The change targets Model Runner V2 without a new public configuration.
+commit_metadata:
+- sha: 639609bd90e4e12f342b6f0936c29e1e78923f72
+  subject: 'feat: support upstream fused draft decode graphs for target-dependent AR'
+  signed: true
+repo_release_tag: v0.35.0
+release_tag: v0.35.0
+release_sha: 4cc0dd4cb95e7cbe783e2532778520cfda95b914
+as_of: '2026-12-16T08:09:51Z'
+body_revision: '2026-12-16T08:01:26Z'
+body_source: historical PR description, condensed

@@ -1,0 +1,33 @@
+pr_number: 25067
+url: https://github.com/vllm-project/vllm-ascend/pull/25067
+title: '[BugFix] Synchronize integer grouped matmul SwiGLU quantization on A2 and A3'
+base_sha: 8a8ad1ca8665b6911be857ce4b72720d3af5e0ce
+head_sha: f3e6646470f99181604288ee61377b726498944b
+upstream_sha: 025fef082a7791d391c0943b8f0bce1fbe327cf4
+paths:
+- csrc/gmm/grouped_matmul_swiglu_quant_v2/op_kernel/grouped_matmul_swiglu_quant_spilit_fusion.h
+- csrc/gmm/grouped_matmul_swiglu_quant_v2/op_kernel/grouped_matmul_swiglu_quant_v2_a4w4_post.h
+- csrc/gmm/grouped_matmul_swiglu_quant_v2/op_kernel/grouped_matmul_swiglu_quant_v2_a8w4_msd_post.h
+- csrc/gmm/grouped_matmul_swiglu_quant_v2/op_kernel/grouped_matmul_swiglu_quant_v2_utils.h
+- release_notes/fragments/25067.yaml
+- tests/e2e/nightly/single_node/ops/singlecard_ops/test_grouped_matmul_swiglu_quant_v2.py
+lines: 262
+id: pr-25067
+domain: csrc
+domains:
+- ci
+- release-note
+defects: []
+body: Add synchronization between dependent vector and scalar operations in integer grouped matmul SwiGLU quantization
+  kernels on A2/A3. The author reports that an FP32 reference reproduced incorrect scales and INT8 codes on 910B3
+  and describes ordering fixes for A8W4, A8W8 and A4W4 paths.
+commit_metadata:
+- sha: f3e6646470f99181604288ee61377b726498944b
+  subject: 'fix: synchronize integer MoE SwiGLU quantization on A2 and A3'
+  signed: true
+repo_release_tag: v0.34.0
+release_tag: v0.34.0
+release_sha: 62d4bc3c7e33b1b6c906e233e6af2d3506c482ca
+as_of: '2026-12-09T09:27:49Z'
+body_revision: '2026-12-09T01:51:21Z'
+body_source: historical PR description, condensed

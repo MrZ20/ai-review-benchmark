@@ -1,0 +1,31 @@
+pr_number: 27522
+url: https://github.com/vllm-project/vllm-ascend/pull/27522
+title: '[Doc][PP] Recommend host links above 50 Gbit/s for multi-node pipeline parallelism'
+base_sha: e26b6792ee0aeb61b20120a42f1b3a1b6647e569
+head_sha: a56cd37d91d4e076680cdb9ee6ea944177481b43
+upstream_sha: 99330f377dc502ffdfeec5a9912aa884f61cf871
+paths:
+- docs/source/user_guide/feature_guide/pipeline_parallel.md
+lines: 39
+id: pr-27522
+domain: feature-guide
+domains:
+- feature-guide
+- doc-quality
+defects: []
+body: Recommend a low-latency host link above 50 Gbit/s for multi-node pipeline parallelism and explain how to identify
+  the Gloo interface and physical link, including VLANs. Slower links can work; documentation and read-only container
+  checks are reported.
+commit_metadata:
+- sha: a56cd37d91d4e076680cdb9ee6ea944177481b43
+  subject: 'docs: clarify PP network checks for physical and VLAN interfaces'
+  signed: true
+- sha: 7d130d6484641553aec304690d0155085be01b45
+  subject: 'docs: recommend host links above 50 Gbit/s for multi-node PP'
+  signed: true
+repo_release_tag: v0.35.0
+release_tag: v0.35.0
+release_sha: 4cc0dd4cb95e7cbe783e2532778520cfda95b914
+as_of: '2026-12-22T06:20:18Z'
+body_revision: '2026-12-22T06:12:27Z'
+body_source: historical PR description, condensed

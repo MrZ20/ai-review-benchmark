@@ -1,0 +1,54 @@
+pr_number: 22574
+url: https://github.com/vllm-project/vllm-ascend/pull/22574
+title: '[CI][BugFix] Make the review-triggered ci-gate retrigger''s no-CI-run outcome a green notice, and stamp the
+  gate comment with freshness'
+base_sha: 8f603de4f07b1f60c9486a66f8dc7c09bc765b5f
+head_sha: 1b7d4a228fe91d196699c9638d231d033298b9ab
+upstream_sha: c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15
+paths:
+- .github/workflows/bot_ci_gate_comment.yaml
+- .github/workflows/bot_ci_gate_refresh.yaml
+- .github/workflows/scripts/refresh_ci_gate.py
+- .github/workflows/scripts/test_refresh_ci_gate.py
+lines: 127
+id: pr-22574
+domain: ci
+domains:
+- ci
+defects:
+- id: F001
+  rule: general#test-validity
+  severity: SHOULD-FIX
+  path: .github/workflows/scripts/test_refresh_ci_gate.py
+  line: 245
+  description: Consecutive calls to `capsys.readouterr().out` drain captured stdout on line 245, so line 246 (`assert
+    '::error::' not in capsys.readouterr().out`) always inspects an empty string `''` and can never fail.
+  suggestion: Capture `out = capsys.readouterr().out` once and assert both `'::notice::' in out` and `'::error::'
+    not in out`.
+  evidence: The first readouterr() drains the output. The second assertion on the same stream can no longer detect
+    an error annotation.
+- id: F002
+  rule: L1#commit-format
+  severity: MUST-FIX
+  path: .github/workflows/bot_ci_gate_comment.yaml
+  line: null
+  description: The title uses two change-type tags.
+  suggestion: Retain a single change-type tag.
+  evidence: Both [CI] and [BugFix] count as change types under the frozen checklist.
+  metadata_check: title
+body: Make a review-triggered CI gate refresh without an existing CI run a successful neutral notice, while preserving
+  failures for real rerun errors. Stamp the updated gate comment with UTC time and commit SHA to distinguish fresh
+  verdicts from stale ones. The change is contributor CI only, with unit tests for the outcomes.
+commit_metadata:
+- sha: 1b7d4a228fe91d196699c9638d231d033298b9ab
+  subject: 'fix: stamp the ci-gate failure comment with update time and head commit'
+  signed: true
+- sha: 52decd553369bdd4c5a5da5d4291ca0af46e5cfe
+  subject: 'fix: make CI Gate Refresh no-CI-run outcome a green notice, not a red failure'
+  signed: true
+repo_release_tag: v0.33.0
+release_tag: v0.33.0
+release_sha: 4ba787ec9959e566d3b587a796dff07673324da5
+as_of: '2026-11-20T02:58:28Z'
+body_revision: '2026-11-20T02:58:28Z'
+body_source: historical PR description, condensed

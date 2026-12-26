@@ -1,0 +1,166 @@
+pr_number: 27408
+url: https://github.com/vllm-project/vllm-ascend/pull/27408
+title: '[Performance][DeepSeek-V4.1] Bound paged MQA row specializations and warm them before serving'
+base_sha: 1f6b39791f53cc2cac685bd8cf54e4923b89c31c
+head_sha: 558ff8a028c185e82b71babe752814ed35a0b4e2
+upstream_sha: 99330f377dc502ffdfeec5a9912aa884f61cf871
+paths:
+- release_notes/fragments/27408.yaml
+- tests/e2e/nightly/single_node/ops/singlecard_ops/triton/test_paged_mqa_rows.py
+- tests/ut/model_executor/warmup/test_kernel_warmup.py
+- vllm_ascend/model_executor/warmup/kernel_warmup.py
+- vllm_ascend/ops/triton/docs/paged_mqa_rows.md
+- vllm_ascend/ops/triton/paged_mqa_rows.py
+lines: 342
+id: pr-27408
+domain: triton
+domains:
+- doc-quality
+- ci
+- release-note
+- triton
+- tilelang
+defects:
+- id: F001
+  rule: L2-triton#specialization
+  severity: SHOULD-FIX
+  reference: https://github.com/vllm-project/vllm-ascend/pull/27408#discussion_r5001126207
+  path: vllm_ascend/ops/triton/paged_mqa_rows.py
+  line: 168
+  description: Paged MQA warmup and runtime maintain separate launch argument lists.
+  suggestion: Share the registered launcher and positional contract between warmup and execution, keeping the runtime
+    grid.
+  evidence: build_mqa_rows launches the kernel directly while the registry binds arguments independently through _ROWS.
+    The cache-key assertion cannot detect reordered arguments of the same dtype.
+- id: F002
+  rule: general#test-validity
+  severity: SHOULD-FIX
+  reference: https://github.com/vllm-project/vllm-ascend/pull/27408#discussion_r5001126226
+  path: tests/ut/model_executor/warmup/test_kernel_warmup.py
+  line: 180
+  description: The warmup test can pass when registration occurs outside the active collection window.
+  suggestion: Inspect the real registered layouts before compilation and verify that inactive registration is a no-op.
+  evidence: The worker test mocks both registration and registry.warmup. A misplaced call still satisfies the mocks
+    while leaving the registry empty.
+- id: F003
+  rule: L2-rn#perf-scenario
+  severity: SHOULD-FIX
+  path: release_notes/fragments/27408.yaml
+  line: 5
+  description: The performance entry gives no measured effect.
+  suggestion: Include measured compilation counts or latency for a stated workload and baseline.
+  evidence: The performance fragment describes cache behavior for DeepSeek V4.1 on Ascend 950. A calculated variant
+    bound does not measure the change to startup or serving compilation counts.
+- id: F004
+  path: release_notes/fragments/27408.yaml
+  line: null
+  rule: L1#commit-format
+  metadata_check: subject
+  severity: MUST-FIX
+  description: The PR contains commit subjects outside the permitted Conventional Commits types.
+  evidence: The affected commits are 558ff8a02, cca7f5423, 472b98720, 2af2cb01e, 42685526c.
+  suggestion: Use feat, fix, perf, refactor, test, docs or chore with a description for the affected commits.
+followup:
+  base_sha: cb987b37282155f7aa0306a45f76cfadc84657d8
+  head_sha: ac9760cf17435bda0064e14beb1b0ff9f0d96787
+  upstream_sha: f990bbe307ffeeecf9cdcde976cbbed038ed6cf1
+  paths:
+  - release_notes/fragments/27408.yaml
+  - tests/e2e/nightly/single_node/ops/singlecard_ops/triton/test_paged_mqa_rows.py
+  - tests/ut/model_executor/warmup/test_kernel_warmup.py
+  - vllm_ascend/model_executor/warmup/kernel_warmup.py
+  - vllm_ascend/ops/triton/docs/paged_mqa_rows.md
+  - vllm_ascend/ops/triton/paged_mqa_rows.py
+  lines: 482
+  updates:
+  - id: F001
+    status: resolved
+    reason: Runtime now launches through _ROWS with the same positional contract.
+  - id: F002
+    status: resolved
+    reason: The test now checks both live layouts, 13 keys and the inactive window.
+  - id: F003
+    status: open
+    reason: The release fragment still gives no measured effect for the workload.
+  - id: F004
+    status: open
+    reason: The affected commits are 391eb77cb, 431bfe626, 4a0fcc779, 4220d1582, 7af9918b1.
+  defects: []
+  comments:
+  - id: C001
+    finding_id: F002
+    author: pr-author
+    body: I replaced mocked registration with a test of the real helper and warmup registry, including enabled and
+      disabled paths.
+  - id: C002
+    finding_id: F001
+    author: pr-author
+    body: I consolidated both paths around a registered launcher and added tests of argument identity, values, aliases,
+      and grid limits.
+  title: '[Performance][DeepSeek-V4.1] Bound paged MQA row specializations and warm them before serving'
+  body: Bound DeepSeek V4.1 paged MQA row-kernel specializations by passing token, request and row-offset counts at
+    runtime and sharing the registered launcher and key between execution and optional warmup. Eligible 950 packed-cache
+    indexers register after block-table allocation; layout and other static properties can still specialize. The author
+    reports a bounded scalar dispatch cache and no new persistent tensor workspace.
+  commit_metadata:
+  - sha: ac9760cf17435bda0064e14beb1b0ff9f0d96787
+    subject: 'perf: share the paged MQA launcher between warmup and execution'
+    signed: true
+  - sha: 391eb77cbacbfb31f07eedefa0f19f4ca75b1012
+    subject: Keep paged MQA row warmup with its Triton kernel
+    signed: true
+  - sha: 431bfe62671d30c644b93c23092205f67b1d4ebd
+    subject: Keep paged MQA warmup in the row preparation guide
+    signed: true
+  - sha: 4a0fcc7792effdd8548de4e7277ed270aa45994f
+    subject: Keep one paged MQA warmup test case per missing-table guard
+    signed: true
+  - sha: 4220d1582884d0d7c7bdc21d2b70b3b8285ed9fa
+    subject: Document paged MQA row warmup separately
+    signed: true
+  - sha: 7af9918b1a0ceb9797e50c50af20bce5c941fc17
+    subject: Respect the JIT warmup setting for paged MQA rows
+    signed: true
+  - sha: 31ef7e0b8a6f3d2a8636b01ff1ea781a9dada318
+    subject: 'perf: bound paged MQA row specializations and warm up before serving'
+    signed: true
+  repo_release_tag: v0.35.0
+  release_tag: v0.35.0
+  release_sha: 4cc0dd4cb95e7cbe783e2532778520cfda95b914
+  domains:
+  - doc-quality
+  - ci
+  - release-note
+  - triton
+  - tilelang
+  as_of: '2026-12-22T12:08:11Z'
+  body_revision: '2026-12-21T15:51:48Z'
+  body_source: historical PR description, condensed
+body: Bound paged MQA row-kernel specialization by passing token and request counts at runtime, and register reachable
+  C1/C2 layouts for optional startup JIT warmup. The author reports 5610 binaries created in one hour before the change
+  and notes different layouts, alignments or dtypes can still compile separately.
+commit_metadata:
+- sha: 558ff8a028c185e82b71babe752814ed35a0b4e2
+  subject: Keep paged MQA row warmup with its Triton kernel
+  signed: true
+- sha: cca7f5423eaefb8d4bef96d8294fdfadbfae212b
+  subject: Keep paged MQA warmup in the row preparation guide
+  signed: true
+- sha: 472b9872091300d332c34ccca4449dc0bbde2c1d
+  subject: Keep one paged MQA warmup test case per missing-table guard
+  signed: true
+- sha: 2af2cb01eee15842627ee0ff20da953519da0da2
+  subject: Document paged MQA row warmup separately
+  signed: true
+- sha: 42685526c488dac548a9ef84675674c67aea6a3d
+  subject: Respect the JIT warmup setting for paged MQA rows
+  signed: true
+- sha: 54244a19e4a4e98815b6d7f4f34ed6dfc61d0498
+  subject: 'perf: bound paged MQA row specializations and warm up before serving'
+  signed: true
+repo_release_tag: v0.35.0
+release_tag: v0.35.0
+release_sha: 4cc0dd4cb95e7cbe783e2532778520cfda95b914
+as_of: '2026-12-21T12:31:29Z'
+body_revision: '2026-12-21T08:20:08Z'
+body_source: historical PR description, condensed

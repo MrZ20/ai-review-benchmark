@@ -1,0 +1,41 @@
+pr_number: 23203
+url: https://github.com/vllm-project/vllm-ascend/pull/23203
+title: '[Feature][Multimodal] Share encoder ACL graph buffers across token budgets'
+base_sha: 9b7a557f2aba8e4e5bd9f1ebccc7d92b86f32c28
+head_sha: 4d5819cf693f318dd29b3d7552086d073b68c16c
+upstream_sha: c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15
+paths:
+- tests/ut/worker/test_encoder_acl_graph.py
+- tests/ut/worker/test_encoder_acl_graph_buffers.py
+- vllm_ascend/worker/encoder_acl_graph.py
+lines: 409
+id: pr-23203
+domain: graph-mode
+domains:
+- ci
+- model-execution
+- graph-mode
+defects:
+- id: F001
+  rule: L2-rn#fragment-required
+  severity: SHOULD-FIX
+  path: vllm_ascend/worker/encoder_acl_graph.py
+  line: 371
+  description: The encoder graph memory optimization lacks a release note.
+  suggestion: Describe the memory effect for compatible encoder graph budgets and include measured results when available.
+  evidence: The encoder shares input and output allocations across compatible budgets. The tests verify shared storage
+    but the new memory behavior is not described in a release fragment.
+body: Share compatible encoder ACL graph input and output buffers across token budgets, retaining storage references
+  and using eager fallback when replay inputs exceed captured capacity. The change adapts upstream sharing for Ascend
+  capture and replay while preserving FIA task updates; the author reports CPU contract tests and no measured total
+  NPU memory or performance effect.
+commit_metadata:
+- sha: 4d5819cf693f318dd29b3d7552086d073b68c16c
+  subject: 'feat: share encoder graph buffers across token budgets'
+  signed: true
+repo_release_tag: v0.34.0
+release_tag: v0.34.0
+release_sha: 62d4bc3c7e33b1b6c906e233e6af2d3506c482ca
+as_of: '2026-11-25T07:17:10Z'
+body_revision: '2026-11-25T07:17:06Z'
+body_source: historical PR description, condensed

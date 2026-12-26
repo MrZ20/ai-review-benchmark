@@ -1,0 +1,54 @@
+{
+  "leads": [
+    {
+      "id": "GT-1",
+      "line": 304,
+      "path": ".github/workflows/scripts/codeowner_gate.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/22868"
+      ],
+      "votes": {
+        "astra": {
+          "reason": "The helper assumes sparse checkout fetched every blob. A blobless sparse clone can list tree entries without contents but --long needs object sizes and can force missing-object fetches. The unit fixture supplies a sizes map, so it does not verify that assumption or any duration.",
+          "rule": "general#claim-mismatch",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "reason": "A sparse working tree alone does not establish object availability. ls-tree --long can request missing blobs in a partial clone, but the local workflow does not establish the exact fetch configuration, number of requests or claimed timeout.",
+          "vote": "uncertain"
+        },
+        "terra": {
+          "reason": "The gate indeed uses a sparse actions/checkout and requests every blob size, but the pinned checkout action implementation and evidence for the asserted network/hours impact are unavailable locally; the magnitude and reachability of the claimed stall remain unverified.",
+          "vote": "uncertain"
+        }
+      }
+    }
+  ],
+  "pr": 22662,
+  "r1": {
+    "base_sha": "ae47aa888fe9a8341c9b7f15cbe9506a86bcd064",
+    "head_sha": "5700ee886a90d0766b68814979623f2753a4bda4",
+    "lines": 67,
+    "upstream_sha": "c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15"
+  },
+  "reserve": "The suspected repeated blob fetch depends on checkout policy and actual object availability. The snapshot does not establish the cost.",
+  "reviews": {
+    "astra": {
+      "additional": [],
+      "assessment": "pr_test.yaml uses actions/checkout@v7 with sparse-checkout .github, depth one and no persisted credentials. The new check requests sizes for the complete HEAD tree.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [],
+      "assessment": "The PR gate uses actions/checkout@v7 with sparse .github on the base ref. The new helper enumerates 5,033 tracked paths at the candidate revision. The new tests inject a size map, bypassing Git itself.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "The sparse CODEOWNERS gate now invokes git ls-tree -r --long HEAD to get blob sizes for tracked paths outside the checkout.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/22662"
+}

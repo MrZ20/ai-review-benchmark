@@ -1,0 +1,184 @@
+{
+  "adjudication": {
+    "decisions": {
+      "T1": {
+        "decision": "accept",
+        "finding": "F001",
+        "reason": "The mocked factory takes the same branch at every supported width from two through eight. Real execution covers these widths already. Only the out-of-range decisions are different."
+      },
+      "T2": {
+        "decision": "accept",
+        "finding": "F002",
+        "reason": "Both positive cases check the same view identity and stride. The warmup-key test already verifies dtype selection separately."
+      },
+      "T3": {
+        "decision": "reject",
+        "reason": "The Kimi caller can materialize BFG before dispatch. The operator UT supplying an already strided beta cannot detect that caller-side copy, so the pointer/stride observation is distinct."
+      },
+      "T4": {
+        "decision": "accept",
+        "finding": "F003",
+        "reason": "KDARecoverSSMRecords allocates both buffers with one verify_dtype. The two artificial mismatches do not exercise a distinct production selection boundary."
+      },
+      "astra:A1": {
+        "decision": "accept",
+        "finding": "F004",
+        "reason": "The Ascend 950 Kimi Verify path gains FP32 records alongside BF16 and extends usable TileLang windows. There is no accompanying release fragment."
+      }
+    }
+  },
+  "leads": [
+    {
+      "id": "T1",
+      "line": 16,
+      "path": "tests/ut/ops/tilelang/test_kda_recoverssm.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/26938#discussion_r4976563485"
+      ],
+      "votes": {
+        "astra": {
+          "r2": "resolved",
+          "reason": "test_prepare_verify_window_bounds mirrors the 2 <= window <= 8 factory predicate in nine mock cases. Interior values repeat the same wiring and the NPU replay sweep already exercises them. R2 removes this sweep.",
+          "rule": "L2-replay-ssm#test-reuse",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "resolved",
+          "reason": "test_prepare_verify_window_bounds repeats the same mocked factory check for seven in-range lengths. The graph test exercises actual execution for those windows. R2 removes the sweep and keeps representative lengths 2, 4 and 8.",
+          "rule": "L2-replay-ssm#test-reuse",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "r2": "resolved",
+          "reason": "The new nine-case mocked window sweep duplicates accepted W2–W8 coverage in the existing NPU graph replay test; the only distinct boundaries are W1/W9. Follow-up removes the sweep.",
+          "rule": "L1#no-bloated-ut",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        }
+      }
+    },
+    {
+      "id": "T2",
+      "line": 83,
+      "path": "tests/ut/ops/tilelang/test_kda_recoverssm.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/26938#discussion_r4976563499"
+      ],
+      "votes": {
+        "astra": {
+          "r2": "resolved",
+          "reason": "test_tilelang_reads_beta_without_copy repeats the identical strided-view ownership assertion at both record dtypes. The warmup-key test independently covers dtype selection. R2 keeps one no-copy launch and the key matrix.",
+          "rule": "L2-replay-ssm#test-reuse",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "resolved",
+          "reason": "The three fallback variants repeat beta identity checks. Capture miss is also exercised through the real Triton fallback. Kimi splits BFG or selects tokens, with no expanded rows. R2 retains one positive strided launch and checks record dtypes in warmup.",
+          "rule": "L2-replay-ssm#test-reuse",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "reason": "The positive path and fallback branches cover distinct dispatch decisions for strided beta; the proposal does not establish a redundant or failing test.",
+          "vote": "reject"
+        }
+      }
+    },
+    {
+      "id": "T3",
+      "line": 752,
+      "path": "tests/ut/ops/test_kimi_kda.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/26938#discussion_r4976563508"
+      ],
+      "votes": {
+        "astra": {
+          "reason": "The Kimi caller can materialize BFG before dispatch. The operator UT supplying an already strided beta cannot detect that caller-side copy, so the pointer/stride observation is distinct.",
+          "vote": "reject"
+        },
+        "sol": {
+          "reason": "The caller test independently checks whether _forward_core retains a view through the non-mixed path. A copy before calling Verify can fail this test while the operator-only identity test still passes. R2 drops that coverage.",
+          "vote": "reject"
+        },
+        "terra": {
+          "reason": "The caller test verifies the production strided BFG view reaches verify without copying, a separate caller-to-operator contract.",
+          "vote": "reject"
+        }
+      }
+    },
+    {
+      "id": "T4",
+      "line": 158,
+      "path": "tests/ut/ops/tilelang/test_kda_recoverssm.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/26938#discussion_r4976563515"
+      ],
+      "votes": {
+        "astra": {
+          "r2": "resolved",
+          "reason": "test_invalid_record_dtypes_skip_tilelang injects mixed and FP16 pairs into a private launcher. Production allocates both records at the same BF16 or FP32 dtype. Both cases check the same unreachable rejection. R2 drops them.",
+          "rule": "L2-replay-ssm#test-reuse",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "resolved",
+          "reason": "KDARecoverSSMRecords allocates both buffers with the same verify_dtype. The two unsupported pairs exercise only private dispatch rejection with no caller producing either pair. R2 removes them and retains the supported dtype keys.",
+          "rule": "L2-replay-ssm#test-reuse",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "reason": "The negative matrix tests the new dispatch eligibility for dtype combinations; the request alone does not show a defect or duplicate assertion.",
+          "vote": "reject"
+        }
+      }
+    }
+  ],
+  "pr": 26938,
+  "r1": {
+    "base_sha": "1f99dd21f3f7f0db6b4d59aaaf2dcca84087a05c",
+    "head_sha": "03c85061efa541d910f921645010028fabcc3d4c",
+    "lines": 319,
+    "upstream_sha": "d85892a64f90a9df1c03af975ee7010fee535c6d"
+  },
+  "r2": {
+    "base_sha": "abcc666d13e59a77351973b1b53a3b7c6fca3d69",
+    "head_sha": "f582eb35e69d458214e5c5ce4246a2704456d671",
+    "lines": 236,
+    "upstream_sha": "d85892a64f90a9df1c03af975ee7010fee535c6d"
+  },
+  "reviews": {
+    "astra": {
+      "additional": [
+        {
+          "description": "A user-facing change lacks a release fragment.",
+          "evidence": "The Ascend 950 Kimi Verify path gains FP32 record support alongside BF16 and extends the usable TileLang window range. Neither revision adds a fragment.",
+          "id": "A1",
+          "introduced": "r1",
+          "path": "release_notes/fragments/26938.yaml",
+          "r2": "open",
+          "rule": "L2-rn#fragment-required",
+          "severity": "SHOULD-FIX",
+          "suggestion": "Document the affected workload and user-visible effect in a release fragment."
+        }
+      ],
+      "assessment": "The TileLang compile key now carries record dtype and warmup derives it from layer records. The operator graph tests cover windows 2–8. R2 reduces the mocked UT matrices.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [],
+      "assessment": "KDAParallelVerify uses a dynamic beta row stride and includes decay dtype in VerifyCompileKey. The graph test checks both executor reuse and the near-unit FP32 decay against the FP64 recurrence.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "TileLang KDA verify gains FP32/BF16 record support and strided-beta tests.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/26938"
+}

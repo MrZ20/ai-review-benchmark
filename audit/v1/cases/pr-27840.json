@@ -1,0 +1,31 @@
+{
+  "adjudication": {
+    "notes": "The release guide and template explain the measurement scenario and do not edit a release fragment."
+  },
+  "leads": [],
+  "pr": 27840,
+  "r1": {
+    "base_sha": "78b6b6cb35f85014191b606bdaf4687541513fec",
+    "head_sha": "c218425e555c75d065ed84f55f1a1dac69399fa8",
+    "lines": 62,
+    "upstream_sha": "f990bbe307ffeeecf9cdcde976cbbed038ed6cf1"
+  },
+  "reviews": {
+    "astra": {
+      "additional": [],
+      "assessment": "release_notes/README.md and AGENTS.md now explain the sequence of scenario, action and result. The TEMPLATE.yaml example names the feature and its automatic activation. These are contributor instructions, with no release fragment changed.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [],
+      "assessment": "Checked the performance guidance in AGENTS.md, README and TEMPLATE.yaml. Both archived examples exist. The new quoted Mistral example matches the active 21014 fragment and distinguishes measured conditions from qualitative per-step effects.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "Release note guidance adds performance-entry structure, updates examples and points archived fragment examples at their new paths; the new text distinguishes benchmark numbers from qualitative mechanisms.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/27840"
+}

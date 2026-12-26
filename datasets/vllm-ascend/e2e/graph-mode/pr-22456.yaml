@@ -1,0 +1,36 @@
+pr_number: 22456
+url: https://github.com/vllm-project/vllm-ascend/pull/22456
+title: '[BugFix][Multimodal] Cap encoder ACL graph frame slots by token budget'
+base_sha: 58c42a4c1f0d84557c939d7534a294afc8a2cd4c
+head_sha: eec1dc983f81e41bdf811beadc3ddc7f1e405623
+upstream_sha: c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15
+paths:
+- release_notes/fragments/22456.yaml
+- tests/ut/worker/test_encoder_acl_graph.py
+- vllm_ascend/worker/encoder_acl_graph.py
+lines: 71
+id: pr-22456
+domain: graph-mode
+domains:
+- ci
+- release-note
+- model-execution
+- graph-mode
+defects: []
+body: Cap encoder ACL graph video frame slots at the smaller of the global frame limit and each graph token budget,
+  and use the recorded limit during replay. The author reports 20 CPU mock tests passed and explicitly claims no measured
+  speedup. A supplemental single-device backport test found exact greedy-token agreement with eager in 4/8 cases after
+  the fix versus 5/8 before it, so NPU accuracy remained unresolved.
+commit_metadata:
+- sha: eec1dc983f81e41bdf811beadc3ddc7f1e405623
+  subject: 'test: verify encoder frame limit initialization'
+  signed: true
+- sha: 9307790ef8334d155ef335abc3afb09d9c5e40dc
+  subject: 'fix: cap encoder ACL graph frame slots by token budget'
+  signed: true
+repo_release_tag: v0.33.0
+release_tag: v0.33.0
+release_sha: 4ba787ec9959e566d3b587a796dff07673324da5
+as_of: '2026-11-19T11:27:27Z'
+body_revision: '2026-11-19T09:04:47Z'
+body_source: historical PR description, condensed

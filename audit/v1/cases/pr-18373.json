@@ -1,0 +1,141 @@
+{
+  "adjudication": {
+    "decisions": {
+      "T1": {
+        "decision": "accept",
+        "finding": "F001",
+        "reason": "module_tp_sizes is captured before the graph-size fallback resets the o_proj and MLP sizes. The later DP check still iterates over the old values."
+      },
+      "T2": {
+        "decision": "reject",
+        "reason": "[BugFix] is the sole change type and [Config] is a module label. The frozen rule imposes no ordering on them."
+      },
+      "astra:A1": {
+        "decision": "accept",
+        "finding": "F002",
+        "reason": "Enabling fine-grained TP together with pipeline parallelism now fails startup. The changed files do not tell users which setting to disable in a release fragment."
+      },
+      "r2:subject": {
+        "decision": "accept",
+        "finding": "F003",
+        "reason": "The affected commits are 73dcb12a1."
+      },
+      "sol:A1": {
+        "decision": "accept",
+        "finding": "F002",
+        "reason": "Enabling fine-grained TP together with pipeline parallelism now fails startup. The changed files do not tell users which setting to disable in a release fragment."
+      }
+    }
+  },
+  "leads": [
+    {
+      "id": "T1",
+      "line": 1405,
+      "path": "vllm_ascend/ascend_config.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/18373#discussion_r4245031928"
+      ],
+      "votes": {
+        "astra": {
+          "r2": "resolved",
+          "reason": "Insufficient graph coverage zeroes O-projection/MLP sizes, but the later MoE and DP divisibility tests read the old tuple. An otherwise disabled nondividing size still fails. R2 builds the list after the downgrade.",
+          "rule": "general#logic-boundary",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "resolved",
+          "reason": "An undersized graph capture disables o_proj TP, yet the later divisibility check still reads the original size. With DP=3, o_proj=2 and insufficient capture, R1 raises even after setting o_proj to zero. R2 rebuilds the list after downgrades and checks only values above one.",
+          "rule": "general#logic-boundary",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "r2": "resolved",
+          "reason": "The tuple is captured before the graph capture bound can reset oproj and MLP sizes to zero; its stale nonzero value can subsequently reject a dense model or DP divisibility even after the features were disabled. Follow-up builds the collection after the reset.",
+          "rule": "general#logic-boundary",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        }
+      }
+    },
+    {
+      "id": "T2",
+      "line": 1331,
+      "path": "vllm_ascend/ascend_config.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/18373#discussion_r4245031949"
+      ],
+      "votes": {
+        "astra": {
+          "reason": "[BugFix] is the sole change type and [Config] is a module label. The frozen rule imposes no ordering on them.",
+          "vote": "reject"
+        },
+        "sol": {
+          "reason": "The title has one accepted BugFix tag. L1 permits a module tag alongside it and explicitly illustrates action-first ordering.",
+          "vote": "reject"
+        },
+        "terra": {
+          "reason": "The alleged tag order does not identify a product defect or a rule supported by the current PR title requirements.",
+          "vote": "reject"
+        }
+      }
+    }
+  ],
+  "pr": 18373,
+  "r1": {
+    "base_sha": "c2fa1a926b0aa416d8d088b4a976aedfa7bf7b5c",
+    "head_sha": "42fc48eb3905c3e93992ca68d7a442b52faced9b",
+    "lines": 37,
+    "upstream_sha": "ced6857afa0ea7b2e3f0846a62e1394e90f15607"
+  },
+  "r2": {
+    "base_sha": "cdc9b19f5b057c43e3afa5e1ad8d96b0117ef1f9",
+    "head_sha": "73dcb12a16593b5bf146ed8f1217d800a7c5240e",
+    "lines": 39,
+    "upstream_sha": "025fef082a7791d391c0943b8f0bce1fbe327cf4"
+  },
+  "reviews": {
+    "astra": {
+      "additional": [
+        {
+          "description": "New startup rejection lacks migration guidance.",
+          "evidence": "R1 changes behavior for users combining fine-grained tensor parallelism with PP > 1.",
+          "id": "A1",
+          "introduced": "r1",
+          "path": "release_notes/fragments/18373.yaml",
+          "r2": "resolved",
+          "rule": "L2-rn#fragment-required",
+          "severity": "SHOULD-FIX",
+          "suggestion": "Explain the incompatible options and how to disable one."
+        }
+      ],
+      "assessment": "The R1 PP guard snapshots module sizes before the capture-bound downgrade. R2 computes effective sizes after normalization and adds a configuration fragment.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [
+        {
+          "description": "The new startup rejection lacks a release note in R1.",
+          "evidence": "A pipeline-parallel configuration with active module TP now fails early. R2 includes a fragment that names the hang and both supported remedies.",
+          "id": "A1",
+          "introduced": "r1",
+          "line": 1337,
+          "path": "vllm_ascend/ascend_config.py",
+          "r2": "resolved",
+          "rule": "L2-rn#fragment-required",
+          "severity": "SHOULD-FIX",
+          "suggestion": "Document the unsupported combination and migration steps."
+        }
+      ],
+      "assessment": "The patch rejects pipeline parallelism when module TP is active. Tests cover all four fields at size two and the all-disabled case. R2 evaluates the effective sizes after capture-bound downgrades and adds a combined pipeline/capture test.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "Fine-grained TP validation now uses a captured tuple for the pipeline-parallel check and subsequent validations.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/18373"
+}

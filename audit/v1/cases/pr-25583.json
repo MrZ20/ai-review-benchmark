@@ -1,0 +1,41 @@
+{
+  "leads": [],
+  "pr": 25583,
+  "r1": {
+    "base_sha": "1f6b39791f53cc2cac685bd8cf54e4923b89c31c",
+    "head_sha": "2898f06c7087b85f05938f38693d3742d4102d48",
+    "lines": 283,
+    "upstream_sha": "99330f377dc502ffdfeec5a9912aa884f61cf871"
+  },
+  "reserve": "This alternative for the same MegaMoe communication issue overlaps the selected two-round PR 25880. The later CPU test isolation fix is represented separately.",
+  "reviews": {
+    "astra": {
+      "additional": [],
+      "assessment": "The graph pass and per-layer MMRS both use use_cann_megamoe to avoid the fused kernel. The layer remains installed for the sharded direct-write path. A release fragment identifies the triggering token range.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [
+        {
+          "description": "The new routing test depends on prior imports in a CPU-only environment.",
+          "evidence": "Running the test file alone resolves the MMRS patch target before its assertions. That module imports base_pattern, which requires npugraph_ex or torchair. The sibling test_mm_reduce_scatter_fusion_pass supplies its own stub only during import.",
+          "id": "A1",
+          "introduced": "r1",
+          "line": 157,
+          "path": "tests/ut/compilation/test_graph_fusion_pass_manager.py",
+          "rule": "general#test-validity",
+          "severity": "SHOULD-FIX",
+          "suggestion": "Provide a scoped backend stub before resolving the patch target when both CANN packages are absent."
+        }
+      ],
+      "assessment": "The graph pass and row-parallel op now use the runtime MegaMoe predicate. The model and op tests check that blocking the fused kernel preserves the output shard and direct decode write. The documentation and bugfix fragment describe the conflict and fallback.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "Graph and custom-op sequence-parallel GEMM/ReduceScatter fusions are gated around CANN MegaMoE, with tests and config/release notes.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/25583"
+}

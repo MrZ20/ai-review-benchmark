@@ -1,0 +1,113 @@
+pr_number: 22426
+url: https://github.com/vllm-project/vllm-ascend/pull/22426
+title: '[BugFix][Quantization] Recognize native packed MXFP4 checkpoints'
+base_sha: f603ba5dba6fb3eab1dcaddb0d31333abee280d8
+head_sha: d490c4872a9ebe68aa1de5913ca562e06615ee79
+upstream_sha: ba15685ab7f4f5fbed8630bbb7441f8837e76fbe
+paths:
+- release_notes/fragments/22426.yaml
+- tests/ut/quantization/configs/test_compressed_tensors_config.py
+- vllm_ascend/quantization/configs/compressed_tensors_config.py
+lines: 92
+id: pr-22426
+domain: quantization
+domains:
+- ci
+- release-note
+defects:
+- id: F001
+  rule: general#silent-corruption
+  severity: MUST-FIX
+  reference: https://github.com/vllm-project/vllm-ascend/pull/22426#discussion_r4628042048
+  path: vllm_ascend/quantization/configs/compressed_tensors_config.py
+  line: 343
+  description: For a top-level `mxfp4-pack-quantized` config, `_quantization_scheme_map_from_config()` drops `input_activations`
+    (since pinned vLLM does not list this format in `is_activation_quantization_format()`), so `_is_only_weight_mxfp4_packed`
+    sees `input_quant is None` and misclassifies checkpoints with explicit dynamic MXFP4/MXFP8 activation quantization
+    as weight-only `W4A8_MXFP`.
+  suggestion: Preserve `input_activations` when parsing `mxfp4-pack-quantized` schemes (or check raw activation config)
+    so weight-only matching only triggers when `input_activations` is genuinely absent.
+  evidence: The upstream activation-format predicate excludes the global mxfp4-pack-quantized format. The parser then
+    discards an explicit group-32 FP4 recipe, allowing the new weight-only branch to choose MXFP8 activations.
+followup:
+  base_sha: 58c42a4c1f0d84557c939d7534a294afc8a2cd4c
+  head_sha: 3582d779441faaad8e78edb9543f8fef4222568d
+  upstream_sha: c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15
+  paths:
+  - tests/ut/quantization/configs/test_compressed_tensors_config.py
+  - vllm_ascend/quantization/configs/compressed_tensors_config.py
+  lines: 85
+  updates:
+  - id: F001
+    status: open
+    reason: The final parser still drops that explicit activation recipe.
+  defects:
+  - id: F002
+    rule: L2-rn#fragment-required
+    severity: SHOULD-FIX
+    path: vllm_ascend/quantization/configs/compressed_tensors_config.py
+    line: null
+    description: Newly accepted weight-only packed checkpoints are no longer mentioned in a release fragment.
+    suggestion: Restore the fragment describing the accepted input format and dynamic MXFP8 activation behavior.
+    evidence: The existing W4A8_MXFP path now accepts weight-only packed checkpoints that previously raised NotImplementedError.
+      The final patch deletes the sole fragment.
+    defect_path: release_notes/fragments/22426.yaml
+  comments:
+  - id: C001
+    finding_id: F001
+    author: pr-author
+    body: I intend packed MXFP4 only for configurations without input activations; when input activations are defined,
+      the activation quantization format should be enabled.
+  title: '[BugFix][Quantization] Recognize native packed MXFP4 checkpoints'
+  body: Recognize native static symmetric group-size-32 packed MXFP4 weight-only checkpoints and route them to the
+    existing W4A8_MXFP backend with dynamic MXFP8 activations. Preserve explicit activation metadata so supported
+    FP4/FP8 recipes retain their routes and incompatible recipes are rejected. The author reports 27 isolated CPU
+    configuration tests and says Kimi K3 still requires a separate upstream configuration change.
+  commit_metadata:
+  - sha: 3582d779441faaad8e78edb9543f8fef4222568d
+    subject: 'chore(quantization): revert explicit activation parsing follow-up'
+    signed: true
+  - sha: 3ad234e052de5369f2af6cab9abd0ada848dbbd9
+    subject: 'docs: remove release note fragment from PR 22426'
+    signed: true
+  - sha: 7706c06f86cccb939d08e7192f45da3d0c1a8f05
+    subject: 'fix(quantization): preserve explicit packed MXFP4 activation recipes'
+    signed: true
+  - sha: d490c4872a9ebe68aa1de5913ca562e06615ee79
+    subject: 'refactor(quantization): clarify weight-only packed MXFP4 predicate'
+    signed: true
+  - sha: 1e9e83e4c3d8aeb06bec3a6ba8e050b3357aee86
+    subject: 'docs: add release note for native packed MXFP4 loading'
+    signed: true
+  - sha: bc36323135baee1a6cb20dacf13ea6c674fb65a0
+    subject: 'fix(quantization): recognize native packed MXFP4 checkpoints'
+    signed: true
+  repo_release_tag: v0.33.0
+  release_tag: v0.33.0
+  release_sha: 4ba787ec9959e566d3b587a796dff07673324da5
+  domains:
+  - ci
+  as_of: '2026-11-20T06:25:25Z'
+  body_revision: '2026-11-20T02:47:47Z'
+  body_source: historical PR description, condensed
+body: Recognize static symmetric group-size-32 native packed MXFP4 weight-only checkpoints and route them to the existing
+  W4A8_MXFP backend with dynamic MXFP8 activation quantization. The author says explicit activation recipes remain
+  on their existing routes and that Kimi K3 additionally requires a separate upstream vLLM model-config change to
+  retain compressed-tensors metadata on NPU. This PR alone cannot bypass the earlier unsupported-quantization error
+  with an unmodified upstream hook.
+commit_metadata:
+- sha: d490c4872a9ebe68aa1de5913ca562e06615ee79
+  subject: 'refactor(quantization): clarify weight-only packed MXFP4 predicate'
+  signed: true
+- sha: 1e9e83e4c3d8aeb06bec3a6ba8e050b3357aee86
+  subject: 'docs: add release note for native packed MXFP4 loading'
+  signed: true
+- sha: bc36323135baee1a6cb20dacf13ea6c674fb65a0
+  subject: 'fix(quantization): recognize native packed MXFP4 checkpoints'
+  signed: true
+repo_release_tag: v0.33.0
+release_tag: v0.33.0
+release_sha: 4ba787ec9959e566d3b587a796dff07673324da5
+as_of: '2026-11-19T11:27:35Z'
+body_revision: '2026-11-19T07:48:48Z'
+body_source: historical PR description, condensed

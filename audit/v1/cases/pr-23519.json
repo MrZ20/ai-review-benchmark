@@ -1,0 +1,29 @@
+{
+  "leads": [],
+  "pr": 23519,
+  "r1": {
+    "base_sha": "ce7ab864e81dafee9bb0355bf45d0054ab0f92bd",
+    "head_sha": "f421723254fc16a8c64a9b9067bef08eb25745da",
+    "lines": 3,
+    "upstream_sha": "c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15"
+  },
+  "reserve": "The confirmed issue is formatting on a three-line filter change. Keep the label and workflow selection cases with actual gate behavior.",
+  "reviews": {
+    "astra": {
+      "additional": [],
+      "assessment": "Both paths-filter steps use some-with-excludes and now exclude the same patch/__init__.py path. That historical file contains only comments and blank lines.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [],
+      "assessment": "Both workflows use some-with-excludes and exclude the same catalog path from src. The candidate catalog contains only comments. CI pipeline filters and unrelated source patterns still apply to other files in a mixed PR.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "Both E2E source filters exclude the comment-only patch catalog file; the reviewed __init__.py contains no executable statements.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/23519"
+}

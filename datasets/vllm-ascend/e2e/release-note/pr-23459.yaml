@@ -1,0 +1,119 @@
+pr_number: 23459
+url: https://github.com/vllm-project/vllm-ascend/pull/23459
+title: '[BugFix] Load GLM-5.3-Flash redundant expert weights for EPLB'
+base_sha: aea4e8b48f945707e16477a2c86a5aaa4b8b56b4
+head_sha: 1d47f8673ef9e81feda8df2cbf4a88c2fb7fd960
+upstream_sha: c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15
+paths:
+- release_notes/fragments/23459.yaml
+- tests/ut/models/test_glm5next_pp.py
+- vllm_ascend/models/glm5next/model.py
+lines: 38
+id: pr-23459
+domain: release-note
+domains:
+- ci
+- release-note
+defects:
+- id: F001
+  rule: general#logic-boundary
+  severity: MUST-FIX
+  reference: https://github.com/vllm-project/vllm-ascend/pull/23459#discussion_r4714496970
+  path: vllm_ascend/models/glm5next/model.py
+  line: 839
+  description: Fixes redundant expert loading in `Glm5NextModel.load_weights`, but misses `Glm5NextMTP.load_weights`
+    (`vllm_ascend/models/glm5next/mtp.py`), which still omits `num_redundant_experts` and leaves MTP draft redundant
+    expert weights uninitialized (`torch.empty`).
+  suggestion: Pass `num_redundant_experts` in `Glm5NextMTP.load_weights` as well.
+  evidence: The target loader skips shared speculative layers. The separate MTP loader still omits redundant slots
+    from its expert mapping, leaving them uninitialized.
+- id: F002
+  rule: L2-rn#bugfix-symptom
+  severity: SHOULD-FIX
+  reference: https://github.com/vllm-project/vllm-ascend/pull/23459#discussion_r4738980946
+  path: release_notes/fragments/23459.yaml
+  line: 3
+  description: Release note narrates internal mechanism ('redundant expert weight loading', 'torch.empty garbage')
+    instead of the user-visible symptom (corrupted outputs / low MTP acceptance) and the enabling switch (`--enable-eplb`).
+  suggestion: Rewrite in user-facing language naming the symptom and `--enable-eplb`.
+  evidence: The fragment lists torch.empty and redundant slots without describing the visible inference failure or
+    how to trigger it.
+followup:
+  base_sha: 211a35164c0020cb02b5673ca9ad1d95e419812c
+  head_sha: be24c381c3c10fb989fe2fe0b81d94f25c44e6ac
+  upstream_sha: c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15
+  paths:
+  - release_notes/fragments/23459.yaml
+  - tests/ut/models/test_glm5next_eplb_weight_loading.py
+  - tests/ut/models/test_glm5next_mtp_eplb.py
+  - vllm_ascend/models/glm5next/model.py
+  - vllm_ascend/models/glm5next/mtp.py
+  lines: 289
+  updates:
+  - id: F001
+    status: resolved
+    reason: The MTP path now requests redundant slots and follows successful expert loads.
+  - id: F002
+    status: resolved
+    reason: The revised fragment names corrupted output and low draft acceptance with the affected EPLB settings.
+  defects: []
+  comments: []
+  title: '[BugFix] Load GLM-5.3-Flash redundant expert weights for EPLB'
+  body: Fix GLM-5.3-Flash EPLB and MTP redundant expert loading in both target and draft loaders, which the author
+    says caused corrupted outputs and low draft acceptance. The mapping includes the physical redundant slots and
+    the loader checks whether each local replica was successfully populated; explicit and automatically calculated
+    redundancy are covered. The description reports testing on eight Ascend 950DT NPUs with CANN 9.3.0.
+  commit_metadata:
+  - sha: be24c381c3c10fb989fe2fe0b81d94f25c44e6ac
+    subject: 'test(glm5next): verify MTP redundant slot loading'
+    signed: true
+  - sha: 3dc5812a1d79357b9f4aa4426e2cfa08db7074dd
+    subject: 'fix(glm5next): address EPLB redundant expert review feedback'
+    signed: true
+  - sha: f5dded897c2f3d89342b7faf588c28181b68807d
+    subject: 'fix(glm5next): default MTP redundant experts when the module has none'
+    signed: true
+  - sha: ab2ae4d55604ac2491afea1fbf2ad766dbbbc28e
+    subject: 'docs(release-notes): describe the GLM-5.3-Flash EPLB symptom for users'
+    signed: true
+  - sha: 4c13968ad2fc0626af6193080776e6b6d8c9a065
+    subject: 'fix(glm5next): load EPLB redundant expert slots in the MTP draft loader'
+    signed: true
+  - sha: 21ba26568a608f54ebd0106f3289ddd5a5bb247d
+    subject: 'test(glm5next): give the PP config stub an EPLB config'
+    signed: true
+  - sha: b096a264c476c9311f7626d8f47a47ff247346ca
+    subject: 'docs: add release note fragment for GLM-5.3-Flash EPLB weight fix'
+    signed: true
+  - sha: b16be42b22b8a68b146021b8cf9af88a3e9d3f26
+    subject: 'fix(model): load GLM-5.3-Flash redundant expert weights for EPLB'
+    signed: true
+  repo_release_tag: v0.34.0
+  release_tag: v0.34.0
+  release_sha: 62d4bc3c7e33b1b6c906e233e6af2d3506c482ca
+  domains:
+  - ci
+  - release-note
+  as_of: '2026-12-01T15:04:14Z'
+  body_revision: '2026-12-01T11:34:59Z'
+  body_source: historical PR description, condensed
+body: Fix GLM-5.3-Flash EPLB target weight loading when redundant expert slots remain uninitialized and can corrupt
+  output. The described target loader passes the configured redundant count into the expert mapping and stops only
+  after a successful weight load. The reported test environment is an eight-device Ascend 950DT system with CANN 9.3.0
+  and dynamic EPLB plus MTP.
+commit_metadata:
+- sha: 1d47f8673ef9e81feda8df2cbf4a88c2fb7fd960
+  subject: 'test(glm5next): give the PP config stub an EPLB config'
+  signed: true
+- sha: 7afb2d98cdfa186a716cb061e714404859ab6820
+  subject: 'docs: add release note fragment for GLM-5.3-Flash EPLB weight fix'
+  signed: true
+- sha: f9d4204c6bd2ed6b396f4c615a5a6b70e5bec155
+  subject: 'fix(model): load GLM-5.3-Flash redundant expert weights for EPLB'
+  signed: true
+repo_release_tag: v0.34.0
+release_tag: v0.34.0
+release_sha: 62d4bc3c7e33b1b6c906e233e6af2d3506c482ca
+as_of: '2026-11-27T13:21:20Z'
+body_revision: '2026-11-26T19:38:04Z'
+body_source: historical PR description, condensed

@@ -1,0 +1,26 @@
+pr_number: 25310
+url: https://github.com/vllm-project/vllm-ascend/pull/25310
+title: '[Doc] Clarify TileLang JIT warmup example and troubleshooting'
+base_sha: 466ee5353c107a729d188e4e5b9814b95e0d9fbf
+head_sha: efb4c182bbb0a703e7f4ee8d04f6464a74e1b511
+upstream_sha: 025fef082a7791d391c0943b8f0bce1fbe327cf4
+paths:
+- docs/source/developer_guide/Design_Documents/tilelang_jit_warmup.md
+lines: 17
+id: pr-25310
+domain: tilelang
+domains:
+- doc-quality
+defects: []
+body: Clarify TileLang JIT warmup documentation for instance reuse, compile keys, tensor descriptors and tail blocks,
+  and make troubleshooting easier to find. Documentation lint and link checks passed.
+commit_metadata:
+- sha: efb4c182bbb0a703e7f4ee8d04f6464a74e1b511
+  subject: 'docs: clarify CopyKernel example and troubleshooting section in tilelang_jit_warmup.md'
+  signed: true
+repo_release_tag: v0.34.0
+release_tag: v0.34.0
+release_sha: 62d4bc3c7e33b1b6c906e233e6af2d3506c482ca
+as_of: '2026-12-09T07:05:09Z'
+body_revision: '2026-12-09T07:05:09Z'
+body_source: historical PR description, condensed

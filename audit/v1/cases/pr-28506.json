@@ -1,0 +1,52 @@
+{
+  "leads": [],
+  "pr": 28506,
+  "r1": {
+    "base_sha": "5b1cd83ef7aefccf130c391d7d76a4f354ea412b",
+    "head_sha": "22b9fbd5b9d755f09b2006300000762295ccd599",
+    "lines": 35,
+    "upstream_sha": "cd32c411e0366decdf6bfd28e821072977a9b4e2"
+  },
+  "reserve": "The evidence for the missing performance note overlaps an existing Nano change and the memory-optimization cases. Retain another model change without a format deviation.",
+  "reviews": {
+    "astra": {
+      "additional": [
+        {
+          "description": "A user-facing change lacks a release fragment.",
+          "evidence": "The model path now reuses page mapping work across eligible Nano sparse layers.",
+          "id": "A1",
+          "introduced": "r1",
+          "path": "release_notes/fragments/28506.yaml",
+          "rule": "L2-rn#fragment-required",
+          "severity": "SHOULD-FIX",
+          "suggestion": "Document the affected workload and user-visible effect in a release fragment."
+        }
+      ],
+      "assessment": "Sparse page maps are cached within the forward context by metadata identity and block size. Retaining the metadata object prevents identifier reuse. The no-metadata fallback still builds fresh maps.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [
+        {
+          "description": "The performance change has no release note fragment.",
+          "evidence": "The sparse MQA performance change reuses mappings across layers. The PR includes no release note fragment.",
+          "id": "A1",
+          "introduced": "r1",
+          "line": 142,
+          "path": "vllm_ascend/models/mistral5/sparse.py",
+          "rule": "L2-rn#fragment-required",
+          "severity": "SHOULD-FIX",
+          "suggestion": "Add release_notes/fragments/28506.yaml with the workload, hardware and measured effect."
+        }
+      ],
+      "assessment": "The sparse_mqa mapping is derived from the metadata's table, slots and block size. ForwardContext.additional_kwargs is created per forward and the cache retains the metadata object, preventing identity reuse. The no-metadata profile path still computes fresh mappings.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "Mistral sparse attention caches page mappings in forward context by metadata identity and block size, with reuse coverage.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/28506"
+}

@@ -1,0 +1,155 @@
+pr_number: 16012
+url: https://github.com/vllm-project/vllm-ascend/pull/16012
+title: '[Performance][Attention] Optimize long cached prefill with BNSD'
+base_sha: 4a7373e8eee13b28ff8892541a2dd363252a1ff3
+head_sha: 80cc1fa1ac06cb10d06f6c76f900d02900a205d5
+upstream_sha: c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15
+paths:
+- docs/source/user_guide/feature_guide/bnsd_prefill.md
+- mkdocs.yml
+- tests/ut/_310p/attention/test_attention_v1_310.py
+- tests/ut/attention/test_attention_v1.py
+- tests/ut/attention/test_fia_non_pa_inputs.py
+- tests/ut/test_ascend_config.py
+- vllm_ascend/ascend_config.py
+- vllm_ascend/attention/attention_v1.py
+lines: 322
+id: pr-16012
+domain: attention
+domains:
+- feature-guide
+- doc-quality
+- external-interface
+- ci
+- model-execution
+- rl
+defects:
+- id: F001
+  rule: general#runtime-crash
+  severity: MUST-FIX
+  reference: https://github.com/vllm-project/vllm-ascend/pull/16012
+  path: vllm_ascend/attention/attention_v1.py
+  line: 1134
+  description: '`_can_use_bnsd_prefill` checks `self.pcp_enabled`, but `AscendAttentionBackendImpl` defines `self.use_pcp`
+    (never `pcp_enabled`), raising `AttributeError` on every causal FIA call when `enable_prefill_bnsd=true`.'
+  suggestion: Replace `self.pcp_enabled` with `self.use_pcp` and fix tests that monkeypatched the wrong attribute
+    name.
+  evidence: The causal FIA path evaluates self.pcp_enabled before the layout guards. The implementation initializes
+    use_pcp. Only the test double sets the other name.
+- id: F002
+  rule: L2-external-interface#config-documentation
+  severity: MUST-FIX
+  reference: https://github.com/vllm-project/vllm-ascend/pull/16012
+  path: vllm_ascend/ascend_config.py
+  line: null
+  description: Adds user-facing `enable_prefill_bnsd` additional-config key without adding a table entry in `docs/source/user_guide/configuration/additional_config.md`.
+  suggestion: Document `enable_prefill_bnsd` (type, default, behavior) in `docs/source/user_guide/configuration/additional_config.md`.
+  evidence: AscendConfig accepts the new Boolean, but the configuration table has no entry. A separate feature guide
+    does not populate the configuration reference.
+- id: F003
+  rule: L2-rn#fragment-required
+  severity: SHOULD-FIX
+  reference: https://github.com/vllm-project/vllm-ascend/pull/16012
+  path: vllm_ascend/ascend_config.py
+  line: null
+  description: Adds a user-facing additional-config switch and prefill performance optimization without shipping a
+    release note fragment.
+  suggestion: Add `release_notes/fragments/16012.yaml` describing the switch, default, and measured performance scenario.
+  evidence: The public switch changes the selected layout on eligible requests. No corresponding release fragment
+    is present.
+  defect_path: release_notes/fragments/16012.yaml
+- id: F004
+  rule: L2-feature-guide#template-compliance
+  severity: SHOULD-FIX
+  path: docs/source/user_guide/feature_guide/bnsd_prefill.md
+  line: 23
+  description: The new guide does not explain how to verify that BNSD ran.
+  suggestion: Add an eligible request, verification steps and expected evidence of BNSD dispatch.
+  evidence: The example only starts a server. The documented fallback is silent, so enabling the flag does not establish
+    that any request used BNSD.
+followup:
+  base_sha: 5dd3fc0b2cb5c9ce41db59e1d7011019fd072b55
+  head_sha: 5896976fa74495cb9fe9f294325dfeb1cc1b3698
+  upstream_sha: c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15
+  paths:
+  - docs/source/user_guide/configuration/additional_config.md
+  - docs/source/user_guide/feature_guide/bnsd_prefill.md
+  - mkdocs.yml
+  - release_notes/fragments/16012.yaml
+  - tests/ut/_310p/attention/test_attention_v1_310.py
+  - tests/ut/attention/test_attention_v1.py
+  - tests/ut/attention/test_fia_non_pa_inputs.py
+  - tests/ut/test_ascend_config.py
+  - vllm_ascend/ascend_config.py
+  - vllm_ascend/attention/attention_v1.py
+  lines: 334
+  updates:
+  - id: F001
+    status: resolved
+    reason: The new check reads self.use_pcp and the tests exercise the real field.
+  - id: F002
+    status: resolved
+    reason: The configuration table now lists enable_prefill_bnsd, its default and its behavior.
+  - id: F003
+    status: resolved
+    reason: The PR adds release_notes/fragments/16012.yaml.
+  - id: F004
+    status: open
+    reason: The updated guide still offers no check distinguishing actual BNSD dispatch from TND fallback.
+  defects:
+  - id: F005
+    path: docs/source/user_guide/configuration/additional_config.md
+    line: null
+    rule: L1#commit-format
+    metadata_check: subject
+    severity: MUST-FIX
+    description: The PR contains commit subjects outside the permitted Conventional Commits types.
+    evidence: The affected commits are 690ab5fac.
+    suggestion: Use feat, fix, perf, refactor, test, docs or chore with a description for the affected commits.
+  comments:
+  - id: C001
+    finding_id: F001
+    author: pr-author
+    body: I changed the BNSD eligibility check to use the existing PCP flag and added coverage for PCP being enabled.
+  title: '[Performance][Attention] Optimize long cached prefill with BNSD'
+  body: Add an opt-in BNSD FIA path for long cached prefill while decode remains TND and paged KV remains NHD. Eligibility
+    requires a single causal BF16 prefill with at least 1536 query and 24576 KV tokens, 256-dimensional heads, 128-token
+    blocks, and no PCP, sliding window or sinks; other requests use the existing path. On Qwen3.8-27B with two A2
+    NPUs and CANN 9.0.1, the author reports operator latency reductions of 13.10% for a long prefill and 16.27% for
+    a mixed batch, plus 2.16% lower TTFT in a concurrency-8 serving run. Tests cover eligibility boundaries and fallbacks.
+  commit_metadata:
+  - sha: 690ab5fac2c01a1fd9e88e2a074a4f359ba54234
+    subject: Fix the PCP eligibility check for BNSD prefill
+    signed: true
+  - sha: 80cc1fa1ac06cb10d06f6c76f900d02900a205d5
+    subject: 'perf(attention): use BNSD for long cached prefills'
+    signed: true
+  repo_release_tag: v0.34.0
+  release_tag: v0.34.0
+  release_sha: 62d4bc3c7e33b1b6c906e233e6af2d3506c482ca
+  domains:
+  - feature-guide
+  - doc-quality
+  - external-interface
+  - ci
+  - release-note
+  - model-execution
+  - rl
+  as_of: '2026-11-30T08:19:23Z'
+  body_revision: '2026-11-23T07:36:53Z'
+  body_source: historical PR description, condensed
+body: Add an opt-in BNSD FIA path for long cached prefill while decode remains TND and paged KV remains NHD. Eligibility
+  requires a single causal BF16 prefill with at least 1536 query and 24576 KV tokens, 256-dimensional heads, 128-token
+  blocks, and no PCP, sliding window or sinks; other requests use the existing path. On Qwen3.8-27B with two A2 NPUs
+  and CANN 9.0.1, the author reports operator latency reductions of 13.10% for a long prefill and 16.27% for a mixed
+  batch, plus 2.16% lower TTFT in a concurrency-8 serving run. Tests cover eligibility boundaries and fallbacks.
+commit_metadata:
+- sha: 80cc1fa1ac06cb10d06f6c76f900d02900a205d5
+  subject: 'perf(attention): use BNSD for long cached prefills'
+  signed: true
+repo_release_tag: v0.33.0
+release_tag: v0.33.0
+release_sha: 4ba787ec9959e566d3b587a796dff07673324da5
+as_of: '2026-11-30T07:54:44Z'
+body_revision: '2026-11-23T07:36:53Z'
+body_source: historical PR description, condensed

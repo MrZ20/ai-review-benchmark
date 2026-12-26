@@ -1,0 +1,116 @@
+{
+  "adjudication": {
+    "decisions": {
+      "GT-1": {
+        "decision": "accept",
+        "finding": "F001",
+        "reason": "A valid remote metadata reply can arrive after the deadline. The new forced send bypasses the busy-engine gate and wait=False skips the request timeout check."
+      },
+      "GT-2": {
+        "decision": "accept",
+        "finding": "F002",
+        "reason": "A reachable early metadata wait delays otherwise independent forward work. Rate this advisory because no incorrect transfer or deadlock was shown for the nonfinal case."
+      },
+      "astra:A1": {
+        "decision": "accept",
+        "finding": "F003",
+        "reason": "It names shared-buffer fence registration and the GLM prefill planner but never describes what happens to a request. The second entry covers a separate PCP snapshot failure."
+      }
+    }
+  },
+  "leads": [
+    {
+      "id": "GT-1",
+      "line": 840,
+      "path": "vllm_ascend/distributed/kv_transfer/kv_p2p/mooncake/push_worker.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/22068#discussion_r4674573896"
+      ],
+      "votes": {
+        "astra": {
+          "reason": "A valid remote metadata reply can cross the request deadline while the new hook blocks. _process_sending_requests checks elapsed time only with wait=True. force=True bypasses the busy-engine gate without setting wait, so the expired WRITE can be submitted.",
+          "rule": "general#state-lifecycle",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "reason": "The new shared-layer hook can wait across the request deadline. It then forces submission with wait=False, so _process_sending_requests skips the timeout check and may queue an eligible final WRITE before wait_for_save can mark the request expired.",
+          "rule": "general#state-lifecycle",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "reason": "_submit_shared_layer_writes waits for metadata then calls _process_sending_requests(force=True, wait=False); its timeout check runs only with wait=True. A deadline crossed during that wait does not prevent an expired request from entering a WRITE batch.",
+          "rule": "general#state-lifecycle",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        }
+      }
+    },
+    {
+      "id": "GT-2",
+      "line": 841,
+      "path": "vllm_ascend/distributed/kv_transfer/kv_p2p/mooncake/push_worker.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/22068#discussion_r4674607381"
+      ],
+      "votes": {
+        "astra": {
+          "reason": "The hook waits for every prefilling destination, although the transfer builder returns None for a nonfinal Mamba, circular or sliding chunk. A pending metadata reply therefore blocks unrelated requests mid-forward even when that shared layer cannot send.",
+          "rule": "general#logic-boundary",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "reason": "The hook waits for every prefilling destination, even if a request has only shared Mamba state and its scheduled chunk ends before num_prompt_tokens. _build_layer_transfer_request later returns None for that state. A slow metadata reply on this path delays the whole forward before any shared read is needed.",
+          "rule": "general#logic-boundary",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "reason": "The layer hook waits for metadata for every prefilling request even when _build_layer_transfer_request will reject a non-final Mamba or circular-cache chunk. A slow reply blocks the forward before any such write is eligible.",
+          "rule": "general#logic-boundary",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        }
+      }
+    }
+  ],
+  "pr": 22068,
+  "r1": {
+    "base_sha": "913f9d79f15c60c5d40bd4bc00ec3ce96e5af9ac",
+    "head_sha": "55ea6004031f4bf5286329cb512b9f20e3d31a59",
+    "lines": 233,
+    "upstream_sha": "c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15"
+  },
+  "reviews": {
+    "astra": {
+      "additional": [
+        {
+          "description": "The first bugfix entry omits the observed failure.",
+          "evidence": "It names shared-buffer fence registration and the GLM prefill planner but never describes what happens to a request. The second entry covers a separate PCP snapshot failure.",
+          "id": "A1",
+          "introduced": "r1",
+          "line": 4,
+          "path": "release_notes/fragments/22068.yaml",
+          "rule": "L2-rn#bugfix-symptom",
+          "severity": "SHOULD-FIX",
+          "suggestion": "Describe the user-visible failure and when Mooncake Push encounters it."
+        }
+      ],
+      "assessment": "Push now waits at shared-cache publication inside save_kv_layer. Store separately adds a PCP barrier and KDA publishes its real layer prefix. The new wait precedes the existing step-boundary timeout check.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [],
+      "assessment": "The Push provider publishes shared-layer futures before sibling connectors enable slot reuse. The PR also adds a PCP barrier after the local save drain and passes the KDA layer prefix to the save callback. The new tests cover planner registration and barrier ordering.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "Shared-buffer save hooks now wait for destination metadata and force submission of writes before buffer reuse. The worker checks timeouts at step boundaries, while final-only Mamba state is skipped on earlier chunks.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/22068"
+}

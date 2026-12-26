@@ -1,0 +1,114 @@
+{
+  "adjudication": {
+    "decisions": {
+      "T1": {
+        "decision": "exclude",
+        "reason": "Other formats retain a correct device-side computation. Extending an optimization beyond its advertised coverage is optional."
+      },
+      "T2": {
+        "decision": "exclude",
+        "reason": "The conditional keywords preserve the existing defaults. No measured hot-path impact from the argument spelling is established."
+      },
+      "astra:A1": {
+        "decision": "accept",
+        "finding": "F001",
+        "reason": "The change reduces repeated per-step attention preparation for the packed MXFP8 path, but the PR contains no performance note."
+      }
+    }
+  },
+  "leads": [
+    {
+      "id": "T1",
+      "line": 176,
+      "path": "vllm_ascend/models/qwen4_exp/gbsa.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/26605#discussion_r4950948413"
+      ],
+      "votes": {
+        "astra": {
+          "r2": "open",
+          "reason": "The new WRITE_USED_Q calculation depends on packed offsets and INT32 lengths, not the Q/K format. A grouped INT8 prefill can supply contiguous cu_q with no used_q and still takes the separate minimum path. Neither revision identifies a device or layout constraint for the MXFP8-only split.",
+          "rule": "L2-triton#dispatch-contract",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "reason": "The remaining quantized branches still compute the same minimum via device tensor operations. No host transfer or demonstrated performance regression establishes that INT8 and FP4 require this optimization.",
+          "vote": "reject"
+        },
+        "terra": {
+          "reason": "Extending the optimization to other quant modes is a new scope; no measured regression or supported-input failure in the existing paths is established.",
+          "vote": "reject"
+        }
+      }
+    },
+    {
+      "id": "T2",
+      "line": 188,
+      "path": "vllm_ascend/models/qwen4_exp/gbsa.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/26605#discussion_r4950948442"
+      ],
+      "votes": {
+        "astra": {
+          "r2": "resolved",
+          "reason": "The shared GBSA adapter constructs and expands two temporary dictionaries on every invocation, including ordinary fallback calls. The helper already accepts used_q_out=None and saved_row_lengths=False. R2 passes the two values directly.",
+          "rule": "L2-graph-mode#hot-path",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "reason": "The conditional keyword expansion forwards the same defaults as explicit arguments. R2 switches to direct keywords and updates the mocked ABI. No measured hot-path impact is shown.",
+          "vote": "reject"
+        },
+        "terra": {
+          "reason": "The suggestion is a syntactic preference without measured impact or correctness issue.",
+          "vote": "reject"
+        }
+      }
+    }
+  ],
+  "pr": 26605,
+  "r1": {
+    "base_sha": "6e6a0d53074c8353ddab1dce71f27274fbd2b726",
+    "head_sha": "f9cd444d73d4f090af9937036077fa6329d09086",
+    "lines": 63,
+    "upstream_sha": "ebf0f0c00ceaff5d77d097b8aedd73dfe8d06c71"
+  },
+  "r2": {
+    "base_sha": "8ea73d1b81cb97cc4b43fa625dcb0f145a712830",
+    "head_sha": "da1268e3415e1f5ee057aedac2400a48b8a8fc69",
+    "lines": 294,
+    "upstream_sha": "f990bbe307ffeeecf9cdcde976cbbed038ed6cf1"
+  },
+  "reviews": {
+    "astra": {
+      "additional": [
+        {
+          "description": "A user-facing change lacks a release fragment.",
+          "evidence": "The packed MXFP8 path changes per-step attention preparation. R2 includes measured time per output token and the W4A8C8 serving scenario.",
+          "id": "A1",
+          "introduced": "r1",
+          "path": "release_notes/fragments/26605.yaml",
+          "r2": "resolved",
+          "rule": "L2-rn#fragment-required",
+          "severity": "SHOULD-FIX",
+          "suggestion": "Document the affected workload and user-visible effect in a release fragment."
+        }
+      ],
+      "assessment": "The preparation kernel assigns request counts to physical row IDs, avoiding duplicate writers when several tokens share an owner. R2 also adds the FP8 index cache path, tests and a measured release fragment.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [],
+      "assessment": "The new kernel writes one packed length per request when physical rows cover all requests. R2 adds a CPU dispatch test, graph replay coverage and an FP8 compressed-cache writer. Both heads retain the MXFP8 restriction.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "Fuses QSA packed query lengths into the MXFP8 input-preparation kernel.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/26605"
+}

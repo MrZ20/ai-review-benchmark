@@ -1,0 +1,111 @@
+{
+  "adjudication": {
+    "decisions": {
+      "T1": {
+        "decision": "accept",
+        "finding": "F001",
+        "reason": "The section was removed from supported_models.md, while support_matrix/index.md still lists those models under that page."
+      },
+      "T2": {
+        "decision": "accept",
+        "finding": "F002",
+        "reason": "The previous guide and validation summaries distinguish Nemotron HTTP 200 from Kanana HTTP 501. The new serving section removes these constraints."
+      }
+    }
+  },
+  "leads": [
+    {
+      "id": "T1",
+      "line": null,
+      "path": "docs/source/user_guide/support_matrix/supported_models.md",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/27742#discussion_r5016259491"
+      ],
+      "votes": {
+        "astra": {
+          "r2": "resolved",
+          "reason": "support_matrix/index.md:5 still advertises structured decisions under supported_models.md after the section is removed. R2 limits that description to text and multimodal models.",
+          "rule": "general#claim-mismatch",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "resolved",
+          "reason": "R1 removes the structured-decisions section from supported_models.md while the matrix index still advertises it there. R2 corrects the link description.",
+          "rule": "L2-doc-quality#upstream-rule",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "r2": "resolved",
+          "reason": "The unchanged index still says Supported Models covers structured decisions after that section was removed; follow-up corrects the description.",
+          "rule": "general#claim-mismatch",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        }
+      }
+    },
+    {
+      "id": "T2",
+      "line": 12,
+      "path": "docs/source/user_guide/support_matrix/structured_decisions_models.md",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/27742#discussion_r5016259787"
+      ],
+      "votes": {
+        "astra": {
+          "r2": "resolved",
+          "reason": "The edit drops baseline /v1/decisions text support for Nemotron and the explicit Kanana HTTP 501 limitation. These are material serving distinctions for the same tested revisions. R2 restores both.",
+          "rule": "L2-doc-quality#upstream-rule",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "resolved",
+          "reason": "The serving guidance drops the tested Nemotron /v1/decisions HTTP 200 case and the Kanana HTTP 501 limitation. Both are recorded in the baseline and corresponding validation summaries. R2 restores the Nemotron table and both serving notes.",
+          "rule": "L2-doc-quality#upstream-rule",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "r2": "resolved",
+          "reason": "The changed validation table and serving text remove a recorded Nemotron endpoint, and the Kanana 501 caveat disappears; readers lose an actionable endpoint limitation. Follow-up restores both.",
+          "rule": "L2-doc-quality#upstream-rule",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        }
+      }
+    }
+  ],
+  "pr": 27742,
+  "r1": {
+    "base_sha": "91decebbd1582c71f189e1a6471ca1e47efc6f38",
+    "head_sha": "dcc69c4e8c1ac7dadb196a2cbd7a8f0f6b221239",
+    "lines": 45,
+    "upstream_sha": "99330f377dc502ffdfeec5a9912aa884f61cf871"
+  },
+  "r2": {
+    "base_sha": "91decebbd1582c71f189e1a6471ca1e47efc6f38",
+    "head_sha": "6c124756d6ab8f92c12077839908f79ad12a7ea7",
+    "lines": 42,
+    "upstream_sha": "99330f377dc502ffdfeec5a9912aa884f61cf871"
+  },
+  "reviews": {
+    "astra": {
+      "additional": [],
+      "assessment": "R1 moves experimental models out of the main list. Compared the support index and endpoint notes with the baseline and R2.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [],
+      "assessment": "The consolidated matrix marks tested configurations Experimental. The support page retains its independent navigation entry. Historical validation summaries for #26710 and #26711 record distinct endpoint outcomes.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "The support matrix moves structured decisions out of the supported-model list and consolidates experimental results.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/27742"
+}

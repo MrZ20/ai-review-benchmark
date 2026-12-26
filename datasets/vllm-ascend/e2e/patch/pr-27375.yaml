@@ -1,0 +1,127 @@
+pr_number: 27375
+url: https://github.com/vllm-project/vllm-ascend/pull/27375
+title: '[Feature][Scheduler] Add opt-in SJF ordering to the ShortRequestFirst short queue'
+base_sha: 559c693bd15e6621cbcb8fbd65524e0c98f6e608
+head_sha: 67a6099c3c60b31b40980d25cda5aafb053471c9
+upstream_sha: 99330f377dc502ffdfeec5a9912aa884f61cf871
+paths:
+- docs/source/user_guide/configuration/additional_config.md
+- docs/source/user_guide/feature_guide/short_request_first.md
+- release_notes/fragments/27375.yaml
+- tests/ut/config/test_ascend_config.py
+- tests/ut/core/test_short_request_first_scheduler.py
+- tests/ut/core/test_short_request_first_scheduler_install.py
+- tests/ut/patch/platform/test_patch_balance_schedule.py
+- vllm_ascend/ascend_config.py
+- vllm_ascend/core/short_request_first_scheduler.py
+- vllm_ascend/patch/platform/patch_balance_schedule.py
+lines: 145
+id: pr-27375
+domain: patch
+domains:
+- feature-guide
+- doc-quality
+- external-interface
+- ci
+- release-note
+- patch
+- rl
+defects:
+- id: F001
+  rule: L2-patch#catalog-entry
+  severity: SHOULD-FIX
+  path: vllm_ascend/patch/platform/patch_balance_schedule.py
+  line: 116
+  description: The balance scheduler catalog omits the new SJF routing.
+  suggestion: Document the independent ShortRequestFirst installation and its policy argument in the existing catalog
+    entry.
+  evidence: The patch forwards short_queue_policy independently of balance scheduling. Its catalog entry still describes
+    only enable_balance_scheduling and its legacy variable.
+- id: F002
+  rule: general#logic-boundary
+  severity: MUST-FIX
+  path: vllm_ascend/core/short_request_first_scheduler.py
+  line: 52
+  description: SJF silently defeats cache-aware ordering in the upstream scheduling path.
+  suggestion: Disable the conflicting admission window for SJF at installation and document the interaction.
+  evidence: With prefix caching and a positive admission window, the upstream scheduler prepends cached requests.
+    The new heap reorders those requests by size again. Repeated reinsertion also resets long-request enqueue times.
+followup:
+  base_sha: 60eefc2ac81d8a907aa4bee3c2fc4047f2082037
+  head_sha: 499eef6fac609a728a078a0448d548fc5e4ab5af
+  upstream_sha: 99330f377dc502ffdfeec5a9912aa884f61cf871
+  paths:
+  - docs/source/user_guide/configuration/additional_config.md
+  - docs/source/user_guide/feature_guide/short_request_first.md
+  - release_notes/fragments/27375.yaml
+  - tests/ut/config/test_ascend_config.py
+  - tests/ut/core/test_short_request_first_scheduler.py
+  - tests/ut/core/test_short_request_first_scheduler_install.py
+  - tests/ut/patch/platform/test_patch_balance_schedule.py
+  - vllm_ascend/ascend_config.py
+  - vllm_ascend/core/short_request_first_scheduler.py
+  - vllm_ascend/patch/platform/patch_balance_schedule.py
+  lines: 198
+  updates:
+  - id: F001
+    status: open
+    reason: The catalog still omits the independently installed ShortRequestFirst policy.
+  - id: F002
+    status: resolved
+    reason: The SJF path disables the conflicting admission window with a warning.
+  defects: []
+  comments: []
+  title: '[Feature][Scheduler] Add opt-in SJF ordering to the ShortRequestFirst short queue'
+  body: Add opt-in shortest-job-first ordering within the ShortRequestFirst short queue, retaining FCFS as the default
+    and preserving engine recovery and long-request priorities. The revised explanation recommends tuning the threshold
+    first and discusses workloads with a wide spread of short prompt lengths and the risk of delaying larger short
+    prompts.
+  commit_metadata:
+  - sha: 499eef6fac609a728a078a0448d548fc5e4ab5af
+    subject: 'fix: preserve long request promotion under ShortRequestFirst SJF'
+    signed: true
+  - sha: e64a5a671b8348955df96fd7d323b9bb49d12fa8
+    subject: 'docs: show how to enable SJF and when to tune the SRF threshold'
+    signed: true
+  - sha: 4b2c47c5a81e8edd4cfc3057e14b08ea074dcf0f
+    subject: 'test: cover SJF batch requeue and repeated removal'
+    signed: true
+  - sha: fb76645ba34b83091f5e368750f57e41c4c596a1
+    subject: 'docs: add release note for ShortRequestFirst SJF ordering (#27375)'
+    signed: true
+  - sha: 3d3ea2dd337e4192d4639de6e100b95b16d0298d
+    subject: 'feat: support SJF ordering within the ShortRequestFirst short queue'
+    signed: true
+  repo_release_tag: v0.35.0
+  release_tag: v0.35.0
+  release_sha: 4cc0dd4cb95e7cbe783e2532778520cfda95b914
+  domains:
+  - feature-guide
+  - doc-quality
+  - external-interface
+  - ci
+  - release-note
+  - patch
+  - rl
+  as_of: '2026-12-22T06:07:45Z'
+  body_revision: '2026-12-21T10:40:35Z'
+  body_source: historical PR description, condensed
+body: Add opt-in shortest-job-first ordering within the ShortRequestFirst short queue while leaving the engine FCFS
+  policy, recovery priority and long-request promotion intact. The default short queue remains FCFS, and the author
+  notes a steady supply of small prompts can delay larger short prompts.
+commit_metadata:
+- sha: 67a6099c3c60b31b40980d25cda5aafb053471c9
+  subject: 'test: cover SJF batch requeue and repeated removal'
+  signed: true
+- sha: 7b68978cf1d69482e8f9e395746b4f699d92dc92
+  subject: 'docs: add release note for ShortRequestFirst SJF ordering (#27375)'
+  signed: true
+- sha: 96718d455afbd0fff8a6a9d866a6660d81c86d74
+  subject: 'feat: support SJF ordering within the ShortRequestFirst short queue'
+  signed: true
+repo_release_tag: v0.35.0
+release_tag: v0.35.0
+release_sha: 4cc0dd4cb95e7cbe783e2532778520cfda95b914
+as_of: '2026-12-21T09:39:29Z'
+body_revision: '2026-12-21T08:35:33Z'
+body_source: historical PR description, condensed

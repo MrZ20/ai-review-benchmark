@@ -1,0 +1,161 @@
+pr_number: 23020
+url: https://github.com/vllm-project/vllm-ascend/pull/23020
+title: '[CI]: bootstrap pip on self-hosted coverage upload runners'
+base_sha: b776261e32d347095327b77228c6727e001509e8
+head_sha: f6a3e5eba336f4032a3abbe52254c1bc78d53f73
+upstream_sha: c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15
+paths:
+- .github/workflows/_selected_tests.yaml
+- .github/workflows/schedule_test_coverage.yaml
+lines: 81
+id: pr-23020
+domain: ci
+domains:
+- ci
+defects:
+- id: F001
+  rule: L2-ci#untrusted-code-isolation
+  severity: MUST-FIX
+  reference: https://github.com/vllm-project/vllm-ascend/pull/23020#discussion_r4680029031
+  path: .github/workflows/schedule_test_coverage.yaml
+  line: 21
+  description: Adding a `pull_request` trigger to a workflow that holds OBS credentials causes it to check out and
+    execute untrusted PR code (`github.sha`) in jobs with secrets.
+  suggestion: Remove the temporary `pull_request` trigger from `schedule_test_coverage.yaml`.
+  evidence: The new PR trigger selects the PR commit for the test selector while this coverage workflow also has privileged
+    upload steps.
+- id: F002
+  rule: general#logic-boundary
+  severity: MUST-FIX
+  reference: https://github.com/vllm-project/vllm-ascend/pull/23020#discussion_r4680029052
+  path: .github/workflows/schedule_test_coverage.yaml
+  line: 52
+  description: 'Temporary smoke-test edits (`COVERAGE_BRANCH: none` and `if: github.event_name == ''pull_request''`)
+    disable release-branch coverage and break the workflow''s normal `workflow_dispatch` trigger.'
+  suggestion: 'Restore `COVERAGE_BRANCH: latest` and `workflow_dispatch` job condition.'
+  evidence: The temporary event predicate excludes manual selection and the release branch value is replaced with
+    none.
+- id: F003
+  rule: general#logic-boundary
+  severity: MUST-FIX
+  reference: https://github.com/vllm-project/vllm-ascend/pull/23020#discussion_r4680029061
+  path: .github/workflows/schedule_test_coverage.yaml
+  line: 147
+  description: '`shrink_to_smoke_test()` unconditionally discards `--all-tests` selection down to a single CPU UT
+    (`tests/ut/test_utils.py`), silently breaking whole-suite coverage collection if merged.'
+  suggestion: Remove `shrink_to_smoke_test()` so full test selection is preserved.
+  evidence: After requesting all tests the new helper replaces any nonempty plan with one CPU test, allowing partial
+    coverage to stand in for full coverage.
+- id: F004
+  rule: L2-ci#persist-credentials-false
+  severity: SHOULD-FIX
+  reference: https://github.com/vllm-project/vllm-ascend/pull/23020#discussion_r4680029071
+  path: .github/workflows/schedule_test_coverage.yaml
+  line: 71
+  description: '`actions/checkout@v7` checks out PR head code without `persist-credentials: false` even though the
+    job never pushes.'
+  suggestion: 'Add `persist-credentials: false` or revert the temporary PR checkout.'
+  evidence: The new PR checkout retains credentials even though the selector job has no push step.
+- id: F005
+  rule: L2-ci#skip-by-default-and-gate-triggers
+  severity: MUST-FIX
+  path: .github/workflows/schedule_test_coverage.yaml
+  line: 21
+  description: Automatic PR events launch coverage jobs without a controlled request.
+  suggestion: Limit coverage collection to the manual dispatch.
+  evidence: Opened, reopened, labeled and synchronize all satisfy the selection condition and allocate runners without
+    a controlled request.
+- id: F006
+  path: .github/workflows/_selected_tests.yaml
+  line: null
+  rule: L1#commit-format
+  metadata_check: subject
+  severity: MUST-FIX
+  description: The PR contains commit subjects outside the permitted Conventional Commits types.
+  evidence: The affected commits are ad4c09902.
+  suggestion: Use feat, fix, perf, refactor, test, docs or chore with a description for the affected commits.
+followup:
+  base_sha: b776261e32d347095327b77228c6727e001509e8
+  head_sha: 629b7bf35de358dada70d7940172e095b45c5122
+  upstream_sha: c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15
+  paths:
+  - .github/workflows/_selected_tests.yaml
+  lines: 26
+  updates:
+  - id: F001
+    status: resolved
+    reason: The workflow goes back to trusted manual dispatch.
+  - id: F002
+    status: resolved
+    reason: The workflow restores the regular branch setting and dispatch selection.
+  - id: F003
+    status: resolved
+    reason: The original selected groups are returned.
+  - id: F004
+    status: resolved
+    reason: The PR checkout change is removed. The older manual checkout default predates this change and is out of
+      scope.
+  - id: F005
+    status: resolved
+    reason: Dispatch is manual again.
+  - id: F006
+    status: open
+    reason: The affected commits are 629b7bf35, ad4c09902.
+  defects: []
+  comments: []
+  title: '[CI]: bootstrap pip on self-hosted coverage upload runners'
+  body: Bootstrap pip on self-hosted coverage upload runners that have Python but lack pip, and install the dependencies
+    needed for the coverage upload. The described PR-triggered coverage workflow is intended to exercise the upload
+    path; no specific test result is supplied.
+  commit_metadata:
+  - sha: 629b7bf35de358dada70d7940172e095b45c5122
+    subject: 'revert: restore full coverage suite selection'
+    signed: true
+  - sha: f6a3e5eba336f4032a3abbe52254c1bc78d53f73
+    subject: 'fix: use the repo-built lint image for coverage upload'
+    signed: true
+  - sha: 1575c6cd48451bbf82b52537abcec8c251cbb3d9
+    subject: 'fix: run coverage upload in a container for smoke verification'
+    signed: true
+  - sha: ad4c099027ba13d33309d0d10361a75881886c4a
+    subject: 'revert: restore full coverage suite selection'
+    signed: true
+  - sha: 5a85b9e4eca14a95634493a69f2107951cae5de5
+    subject: 'test: smoke one CPU UT to verify coverage OBS upload'
+    signed: true
+  - sha: f7b187283ca22e5eddcb992158b4ef3f517b57f1
+    subject: 'fix: bootstrap pip on self-hosted coverage upload runners'
+    signed: true
+  repo_release_tag: v0.33.0
+  release_tag: v0.33.0
+  release_sha: 4ba787ec9959e566d3b587a796dff07673324da5
+  domains:
+  - ci
+  as_of: '2026-11-24T12:58:41Z'
+  body_revision: '2026-11-24T06:32:42Z'
+  body_source: historical PR description, condensed
+body: Bootstrap pip on self-hosted coverage upload runners that have Python but lack pip, and install the dependencies
+  needed for the coverage upload. The described PR-triggered coverage workflow is intended to exercise the upload
+  path; no specific test result is supplied.
+commit_metadata:
+- sha: f6a3e5eba336f4032a3abbe52254c1bc78d53f73
+  subject: 'fix: use the repo-built lint image for coverage upload'
+  signed: true
+- sha: 1575c6cd48451bbf82b52537abcec8c251cbb3d9
+  subject: 'fix: run coverage upload in a container for smoke verification'
+  signed: true
+- sha: ad4c099027ba13d33309d0d10361a75881886c4a
+  subject: 'revert: restore full coverage suite selection'
+  signed: true
+- sha: 5a85b9e4eca14a95634493a69f2107951cae5de5
+  subject: 'test: smoke one CPU UT to verify coverage OBS upload'
+  signed: true
+- sha: f7b187283ca22e5eddcb992158b4ef3f517b57f1
+  subject: 'fix: bootstrap pip on self-hosted coverage upload runners'
+  signed: true
+repo_release_tag: v0.33.0
+release_tag: v0.33.0
+release_sha: 4ba787ec9959e566d3b587a796dff07673324da5
+as_of: '2026-11-24T12:33:23Z'
+body_revision: '2026-11-24T06:32:42Z'
+body_source: historical PR description, condensed

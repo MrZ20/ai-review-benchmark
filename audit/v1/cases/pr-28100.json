@@ -1,0 +1,170 @@
+{
+  "adjudication": {
+    "decisions": {
+      "T1": {
+        "decision": "accept",
+        "finding": "F001",
+        "reason": "Both A2 prefill and decode commands select MooncakeConnectorV1, while the new shared introduction and cross-reference table include A2 in the V2 scope."
+      },
+      "T2": {
+        "decision": "exclude",
+        "reason": "The decode-side observation and the prefill-side observation identify one incorrect A2 version claim, grouped under T1."
+      },
+      "sol:A1": {
+        "decision": "accept",
+        "finding": "F002",
+        "reason": "The base identifies the script name before the code. The new A3 tab shows its contents and then invokes run_p.sh without that step. The decode script is named explicitly."
+      },
+      "sol:A2": {
+        "decision": "accept",
+        "finding": "F003",
+        "reason": "The instructions tell the user to set a different visible NPU per shell. The supplied script then unconditionally sets ASCEND_RT_VISIBLE_DEVICES=0."
+      },
+      "sol:A3": {
+        "decision": "accept",
+        "finding": "F004",
+        "reason": "The A3 and 950 overlay URLs keep the versioned v0.34.0rc target while substituting an anchor from the new tabbed chapter. The historical section anchors include hardware-specific suffixes."
+      }
+    },
+    "reply_sources": [
+      {
+        "created_at": "2026-12-24T06:56:49Z",
+        "id": "C001",
+        "parent": "https://github.com/vllm-project/vllm-ascend/pull/28100#discussion_r5041067610",
+        "url": "https://github.com/vllm-project/vllm-ascend/pull/28100#discussion_r5043234534"
+      }
+    ]
+  },
+  "leads": [
+    {
+      "id": "T1",
+      "line": 802,
+      "path": "docs/source/tutorials/models/Qwen3.8-27B.md",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/28100#discussion_r5041067610"
+      ],
+      "votes": {
+        "astra": {
+          "r2": "resolved",
+          "reason": "The A2 Prefill JSON specifies MooncakeConnectorV1 while the table assigns V2 to A2. R2 distinguishes A2 V1 from A3/950 V2.",
+          "rule": "general#claim-mismatch",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "resolved",
+          "reason": "The A2 prefill command selects MooncakeConnectorV1, while the new shared §5.2 introduction and §5.3 table identify it as V2. R2 explicitly lists A2 as V1 in both places. The separate W8A8 preset does not establish a need to change the W8A8C8 command.",
+          "rule": "general#claim-mismatch",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "r2": "resolved",
+          "reason": "The A2 prefill command selects V1, whereas the changed prose and forwarding table say A2 uses V2. Follow-up retains V1 and corrects the table and explanatory text.",
+          "rule": "general#claim-mismatch",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        }
+      }
+    },
+    {
+      "id": "T2",
+      "line": 875,
+      "path": "docs/source/tutorials/models/Qwen3.8-27B.md",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/28100#discussion_r5041067622"
+      ],
+      "votes": {
+        "astra": {
+          "r2": "resolved",
+          "reason": "The A2 Decode JSON also specifies V1. The same table correction as T1 resolves this second example.",
+          "rule": "general#claim-mismatch",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "resolved",
+          "reason": "The A2 decode command also selects V1, contrary to the V2 scope in §5.3. This is the same documentation discrepancy as T1. R2 lists the A2 tab under V1, matching both endpoints.",
+          "rule": "general#claim-mismatch",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "r2": "resolved",
+          "reason": "The A2 decode command likewise selects V1 while the forwarding table assigns V2 to A2. Follow-up documents V1 for the A2 scripts.",
+          "rule": "general#claim-mismatch",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        }
+      }
+    }
+  ],
+  "pr": 28100,
+  "r1": {
+    "base_sha": "70cf96b0f77c6d06c21a1d7aff5f843e3ecf36de",
+    "head_sha": "235121a70ef78066bd190fb9debc89c3daba8e73",
+    "lines": 1170,
+    "upstream_sha": "1d22502093e57b0b8edbe2a4ee9d5c5ad42c80c2"
+  },
+  "r2": {
+    "base_sha": "70cf96b0f77c6d06c21a1d7aff5f843e3ecf36de",
+    "head_sha": "4ee7713ae3bb959f6f36e7168470352f076b5d49",
+    "lines": 1151,
+    "upstream_sha": "1d22502093e57b0b8edbe2a4ee9d5c5ad42c80c2"
+  },
+  "reviews": {
+    "astra": {
+      "additional": [],
+      "assessment": "R1's A2 P/D scripts consistently use V1 but conflict with the request-forwarding table. Both heads retain V2 on the other hardware tabs.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [
+        {
+          "description": "The A3 prefill instructions omit the step that creates run_p.sh.",
+          "evidence": "The base explicitly tells readers to create run_p.sh. R1 and R2 show the script and invoke bash run_p.sh without identifying its destination before the invocation. The decode instructions still name run_d.sh.",
+          "id": "A1",
+          "introduced": "r1",
+          "line": 515,
+          "path": "docs/source/tutorials/models/Qwen3.8-27B.md",
+          "r2": "open",
+          "rule": "L2-doc-quality#upstream-rule",
+          "severity": "SHOULD-FIX",
+          "suggestion": "Restore the instruction to save the prefill block as run_p.sh."
+        },
+        {
+          "description": "The new 950 prefill setup instruction is overridden by the provided script.",
+          "evidence": "The text instructs readers to export a different ASCEND_RT_VISIBLE_DEVICES in each shell. The script unconditionally exports 0, overriding each shell value. R2 repeats this sequence.",
+          "id": "A2",
+          "introduced": "r1",
+          "line": 954,
+          "path": "docs/source/tutorials/models/Qwen3.8-27B.md",
+          "r2": "open",
+          "rule": "L2-doc-quality#upstream-rule",
+          "severity": "SHOULD-FIX",
+          "suggestion": "Tell readers to edit the per-instance values inside the script or require the device variable from each shell."
+        },
+        {
+          "description": "The overlay links use the new tab anchor on a historical documentation version.",
+          "evidence": "The edited A3 and 950 URLs still target v0.34.0rc. The v0.34.0rc1 tutorial uses #52-prefill-decode-disaggregation-atlas-800i-a3 and #53-prefill-decode-disaggregation-950pr950dt-products. The short anchor belongs to the new tutorial only.",
+          "id": "A3",
+          "introduced": "r1",
+          "line": 464,
+          "path": "recipes/overlays/Qwen/Qwen3.8-27B.yaml",
+          "r2": "resolved",
+          "rule": "L2-doc-quality#upstream-rule",
+          "severity": "SHOULD-FIX",
+          "suggestion": "Retain the historical anchors for that version or point to a version with the tabbed chapter."
+        }
+      ],
+      "assessment": "Section 5.2 now groups the A2, A3 and 950 launch scripts in tabs. The A2 pair uses W8A8C8 and V1. The overlay's separate pd_measured preset uses W8A8 and V2. R2 keeps the A2 scripts and corrects the connector overview and forwarding table.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "The PD tutorial groups scripts by hardware, while the forwarding table describes only the V2 connector.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/28100"
+}

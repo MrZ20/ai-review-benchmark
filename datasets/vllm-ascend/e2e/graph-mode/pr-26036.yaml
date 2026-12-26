@@ -1,0 +1,38 @@
+pr_number: 26036
+url: https://github.com/vllm-project/vllm-ascend/pull/26036
+title: '[BugFix] Release target and speculator ACL graphs before wake-up'
+base_sha: a7eb80f875562c2466288bed2a21393b98f661cb
+head_sha: adacc49f99b45e13df74251f53ae4c2f727e1ac3
+upstream_sha: 9d86a6a39254f81fc16a0d45b6c1c4c6162f9d27
+paths:
+- tests/SIT/cases/models/configs/DeepSeek/DeepSeek-V4-Flash-w8a8-sleep-wakeup.yaml
+- tests/ut/worker/test_hbm_recapture_port.py
+- tests/ut/worker/test_worker_v1.py
+- vllm_ascend/worker/sentinel/graph_recovery.py
+lines: 22
+id: pr-26036
+domain: graph-mode
+domains:
+- ci
+- model-execution
+- graph-mode
+defects: []
+body: Rely on the sleep manager to release target and speculator graphs, removing the duplicate release during HBM
+  recovery. The author reports isolated CPU sleep tests and simulated sleep/wake cycles. The DeepSeek V4 SIT configuration
+  now allows MTP graph execution.
+commit_metadata:
+- sha: adacc49f99b45e13df74251f53ae4c2f727e1ac3
+  subject: 'test: verify graph release through the manager during sleep'
+  signed: true
+- sha: 8116595d021710ea29ddca1ea951bcff74b510ba
+  subject: 'fix: avoid releasing ACL graphs twice during HBM recovery'
+  signed: true
+- sha: 98276b867263d29491969379ee3c1d64f1ed6d98
+  subject: 'test: use default MTP execution mode in the DeepSeek V4 sleep/wakeup case'
+  signed: true
+repo_release_tag: v0.34.0
+release_tag: v0.34.0
+release_sha: 62d4bc3c7e33b1b6c906e233e6af2d3506c482ca
+as_of: '2026-12-14T13:50:03Z'
+body_revision: '2026-12-14T10:54:01Z'
+body_source: historical PR description, condensed

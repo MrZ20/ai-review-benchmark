@@ -1,0 +1,72 @@
+pr_number: 24311
+url: https://github.com/vllm-project/vllm-ascend/pull/24311
+title: '[BugFix][RFork] Fix MLA weight transfer with strided projections'
+base_sha: 2c8126cc24c159f0c1bff3c5fad885416ca8b737
+head_sha: 2e89226da33b945be5f6c994b100c8a56d70bfc3
+upstream_sha: c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15
+paths:
+- release_notes/fragments/24311.yaml
+- tests/ut/model_loader/rfork/conftest.py
+- tests/ut/model_loader/rfork/test_restored_lifecycle.py
+- vllm_ascend/model_loader/rfork/rfork_loader.py
+lines: 84
+id: pr-24311
+domain: rl
+domains:
+- ci
+- release-note
+defects: []
+followup:
+  base_sha: 2c8126cc24c159f0c1bff3c5fad885416ca8b737
+  head_sha: f47471bc7571ea446587cb5ce416d57926e0c614
+  upstream_sha: c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15
+  paths:
+  - tests/ut/model_loader/rfork/conftest.py
+  - tests/ut/model_loader/rfork/test_restored_lifecycle.py
+  - vllm_ascend/model_loader/rfork/rfork_loader.py
+  lines: 86
+  updates: []
+  defects:
+  - id: F001
+    rule: L2-rn#fragment-required
+    severity: SHOULD-FIX
+    path: vllm_ascend/model_loader/rfork/rfork_loader.py
+    line: null
+    description: The RFork fallback fix no longer has its release fragment.
+    suggestion: Retain the original fragment describing the fallback symptom.
+    evidence: The v0.34.0rc1 source includes RFork and vLLM v0.34.0 stores a transposed W_UV view. Gapped storage
+      prevents transfer registration, which users see as fallback with --load-format rfork.
+    defect_path: release_notes/fragments/24311.yaml
+  comments: []
+  title: '[BugFix][RFork] Fix MLA weight transfer with strided projections'
+  body: Materialize gapped MLA W_UV and W_UK_T views before RFork registration or publication so they can transfer
+    without checkpoint fallback. The revised CPU regression covers ordinary and inference-mode weights as well as
+    values, layouts and parameter identity.
+  commit_metadata:
+  - sha: f47471bc7571ea446587cb5ce416d57926e0c614
+    subject: 'fix: materialize gapped MLA weights for RFork'
+    signed: true
+  repo_release_tag: v0.34.0
+  release_tag: v0.34.0
+  release_sha: 62d4bc3c7e33b1b6c906e233e6af2d3506c482ca
+  domains:
+  - ci
+  as_of: '2026-12-02T14:32:51Z'
+  body_revision: '2026-12-02T09:39:38Z'
+  body_source: historical PR description, condensed
+body: Materialize gapped MLA W_UV and W_UK_T views into contiguous storage before RFork registration or publication,
+  allowing transfer without checkpoint fallback. CPU regression and lifecycle tests verify layout validation, values
+  and parameter identity.
+commit_metadata:
+- sha: 2e89226da33b945be5f6c994b100c8a56d70bfc3
+  subject: 'docs: add RFork MLA fallback release note'
+  signed: true
+- sha: 69f68e8266ac7db9133ea3b60795abcc577a37c4
+  subject: 'fix: materialize gapped MLA weights for RFork'
+  signed: true
+repo_release_tag: v0.34.0
+release_tag: v0.34.0
+release_sha: 62d4bc3c7e33b1b6c906e233e6af2d3506c482ca
+as_of: '2026-12-02T09:31:27Z'
+body_revision: '2026-12-02T09:30:50Z'
+body_source: historical PR description, condensed

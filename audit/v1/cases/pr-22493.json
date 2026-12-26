@@ -1,0 +1,194 @@
+{
+  "adjudication": {
+    "decisions": {
+      "GT-1": {
+        "decision": "accept",
+        "finding": "F001",
+        "reason": "The release tree lacks reload/direct.py. The worker installer imports it unconditionally, and routed_experts.py imports both its helpers and the local weight_reload wrapper even with direct reload disabled."
+      },
+      "GT-2": {
+        "decision": "exclude",
+        "reason": "Covered by the same missing release dependency as GT-1, with the independent import site retained in its evidence."
+      },
+      "GT-3": {
+        "decision": "accept",
+        "finding": "F002",
+        "reason": "Direct BF16 Qwen weight reload adds a supported deployment operation but no release fragment accompanies it."
+      },
+      "GT-4": {
+        "decision": "accept",
+        "finding": "F003",
+        "reason": "On config-controlled devices the default mode 1 converts quantized weights only. The direct disk reload guard rejects this nonzero value even for ordinary BF16 ND weights."
+      },
+      "sol:A1": {
+        "decision": "accept",
+        "finding": "F004",
+        "reason": "The worker installer replaces vllm_direct._checkpoint_views. Its catalog plan names a provider hook and upstream PRs without linking a dedicated sunset issue."
+      }
+    }
+  },
+  "leads": [
+    {
+      "id": "GT-1",
+      "line": 18,
+      "path": "vllm_ascend/patch/worker/__init__.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/22493#discussion_r4628058446"
+      ],
+      "votes": {
+        "astra": {
+          "r2": "resolved",
+          "reason": "patch/worker/__init__.py:18 imports reload.direct before any feature check. v0.33.0 cannot import this module on ordinary worker startup. R2 drops the unconditional import.",
+          "rule": "general#runtime-crash",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "resolved",
+          "reason": "R1 README names v0.33.0 and main. Only the main pin has reload/direct.py. Worker initialization imports a worker patch submodule, executing the package import before the mode check. R2 removes that import and uses the v0.34.0 support baseline.",
+          "rule": "general#runtime-crash",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "r2": "resolved",
+          "reason": "The candidate worker patch imports reload.direct unconditionally; the actual vLLM v0.33.0 tag has no such module. The candidate explicitly retains v0.33 support. Follow-up removes the direct import.",
+          "rule": "general#runtime-crash",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        }
+      }
+    },
+    {
+      "id": "GT-2",
+      "line": 30,
+      "path": "vllm_ascend/ops/fused_moe/routed_experts.py",
+      "references": [],
+      "votes": {
+        "astra": {
+          "r2": "resolved",
+          "reason": "routed_experts.py:30 independently imports the absent v0.33.0 reload.direct, also reached from weight_reload.py. R2 removes those imports and the helper module.",
+          "rule": "general#runtime-crash",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "resolved",
+          "reason": "routed_experts imports reload.direct independently of worker patch registration. Its weight_reload helper also reads _checkpoint_views on import. Both paths are absent on v0.33.0. R2 removes these imports and the helper.",
+          "rule": "general#runtime-crash",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "r2": "resolved",
+          "reason": "routed_experts.py and weight_reload.py independently import reload.direct at module import time, absent in the supported vLLM v0.33.0 tag. Follow-up removes these imports.",
+          "rule": "general#runtime-crash",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        }
+      }
+    },
+    {
+      "id": "GT-3",
+      "line": null,
+      "path": "release_notes/fragments/22493.yaml",
+      "references": [],
+      "votes": {
+        "astra": {
+          "r2": "open",
+          "reason": "R1 enables a new BF16 Qwen direct reload path with no release fragment. R2 still adds user-visible direct-mode validation and docs without a fragment.",
+          "rule": "L2-rn#fragment-required",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "open",
+          "reason": "Direct BF16 weight reload adds an operator-visible workflow. R1 ships no fragment and R2 adds the RL guide and tests without a fragment.",
+          "rule": "L2-rn#fragment-required",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "r2": "resolved",
+          "reason": "Direct BF16 Qwen weight reload changes user-visible capability without a release fragment. R2 removes the feature implementation, so the original omission no longer applies.",
+          "rule": "L2-rn#fragment-required",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        }
+      }
+    },
+    {
+      "id": "GT-4",
+      "line": 1608,
+      "path": "vllm_ascend/worker/worker.py",
+      "references": [],
+      "votes": {
+        "astra": {
+          "r2": "resolved",
+          "reason": "reload_weights calls _check_nz_disabled on every direct reload. On config-controlled profiles _should_trans_nz converts BF16 only at mode 2, so the default mode 1 blocks valid ND weights. R2 delegates reload_weights without that check.",
+          "rule": "L2-rl#feature-scope",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "resolved",
+          "reason": "The new disk reload guard rejects mode 1 even on a config-controlled BF16 dense Qwen deployment. _should_trans_nz only casts this dtype at mode 2 there. R2 delegates disk reload without this guard and keeps it for weight-transfer updates.",
+          "rule": "general#logic-boundary",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "r2": "resolved",
+          "reason": "reload_weights rejects any nonzero weight_nz_mode, but standard mode 1 converts quantized weights only, leaving BF16 ND; the default therefore rejects a supported direct BF16 reload unnecessarily. R2 removes this added direct reload path.",
+          "rule": "general#logic-boundary",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        }
+      }
+    }
+  ],
+  "pr": 22493,
+  "r1": {
+    "base_sha": "58c42a4c1f0d84557c939d7534a294afc8a2cd4c",
+    "head_sha": "3299fd5f5639b02586d459f1d694042c6fc97799",
+    "lines": 559,
+    "upstream_sha": "c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15"
+  },
+  "r2": {
+    "base_sha": "5e4e3a22f1a95bcd6d61d0389bb390067899076a",
+    "head_sha": "2ae3f717337a7732e002c8663a9afacd9cff44a0",
+    "lines": 195,
+    "upstream_sha": "c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15"
+  },
+  "reviews": {
+    "astra": {
+      "additional": [],
+      "assessment": "README.md commits main to both v0.33.0 and upstream main. The release tag has reload/inplace.py and layerwise.py but no direct.py. The pinned main c410543d has direct.py.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [
+        {
+          "description": "The new _checkpoint_views override lacks a dedicated sunset issue link.",
+          "evidence": "The worker installer replaces vllm_direct._checkpoint_views. Its catalog future plan lists a provider hook and upstream PRs only. R2 drops this override.",
+          "id": "A1",
+          "introduced": "r1",
+          "line": 1816,
+          "path": "vllm_ascend/patch/__init__.py",
+          "r2": "resolved",
+          "rule": "L2-patch#sunset-issue",
+          "severity": "MUST-FIX",
+          "suggestion": "Link the dedicated removal issue in the catalog and back to the patch tracker."
+        }
+      ],
+      "assessment": "Compared the worker startup and routed-expert imports against v0.33.0 and c410543d. R2 uses a new base supporting v0.34.0 and drops the direct-module imports and patch. The final delta covers RL docs, platform validation and HCCL/IPC tests.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "The feature adds direct reload imports and BF16 reload hooks, checks weight_nz_mode before reload, and has no release fragment. The followup removes the introduced direct reload module and imports.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/22493"
+}

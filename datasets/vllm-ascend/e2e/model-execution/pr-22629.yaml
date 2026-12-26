@@ -1,0 +1,198 @@
+pr_number: 22629
+url: https://github.com/vllm-project/vllm-ascend/pull/22629
+title: '[Feature] Integrate Ascend sleep-mode backend'
+base_sha: 7a7ed073c481d5e3a2fc2194c5b879efb2d373c0
+head_sha: 9a4f58b392b7d2431a917c4574ad0608ea9d1730
+upstream_sha: c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15
+paths:
+- docs/source/user_guide/feature_guide/sleep_mode.md
+- release_notes/fragments/22629.yaml
+- tests/e2e/pull_request/one_card/rlhf/state_transitions/test_npu_device_synchronize.py
+- tests/ut/device_allocator/test_camem.py
+- tests/ut/device_allocator/test_sleep_mode_backend.py
+- tests/ut/worker/test_kv_cache_allocation_scope.py
+- tests/ut/worker/test_sleep_parameter_retention.py
+- tests/ut/worker/test_worker_inheritance.py
+- tests/ut/worker/test_worker_v1.py
+- vllm_ascend/device_allocator/camem.py
+- vllm_ascend/device_allocator/sleep_mode_backend.py
+- vllm_ascend/worker/worker.py
+lines: 640
+id: pr-22629
+domain: model-execution
+domains:
+- feature-guide
+- doc-quality
+- ci
+- release-note
+- model-execution
+- rl
+- graph-mode
+defects:
+- id: F001
+  rule: general#contract-break
+  severity: MUST-FIX
+  reference: https://github.com/vllm-project/vllm-ascend/pull/22629#discussion_r4653677600
+  path: vllm_ascend/worker/worker.py
+  line: 448
+  description: '`NPUWorker.sleep()` calls `self.sleep_mode_backend.suspend(discardable)` passing a set of storage
+    addresses after unregistering transfer buffers, which breaks third-party sleep backends implementing the vLLM
+    v0.33 `suspend(level: int)` contract.'
+  suggestion: Validate backend signature compatibility before mutating worker state or adapt/reject level-based third-party
+    backends cleanly.
+  evidence: The supported v0.33.0 backend contract takes an integer sleep level. The registered backend may still
+    be selected, but the worker supplies a set after unregistering its buffers.
+- id: F002
+  rule: L2-patch#catalog-entry
+  severity: SHOULD-FIX
+  path: vllm_ascend/device_allocator/sleep_mode_backend.py
+  line: 66
+  description: Directly mutates upstream private dictionary `SleepModeBackendFactory._registry['cumem'] = SleepModeBackendFactory._registry['camem']`
+    at module import time outside `vllm_ascend/patch/`, bypassing patch registration and `vllm_ascend/patch/__init__.py`
+    cataloging.
+  suggestion: Avoid mutating private upstream `_registry` outside `vllm_ascend/patch/` (e.g., inherit from `CuMemBackend`
+    or use an official hook).
+  evidence: The new module changes the existing private cumem factory binding at import time without documenting the
+    override in the patch catalog.
+followup:
+  base_sha: 53a261f1e300ffd11029c837be41fc6c7495240e
+  head_sha: 4bb3497e3803d3cb3d52a6606bc33d14321bdb80
+  upstream_sha: c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15
+  paths:
+  - .github/workflows/scripts/estimated_times.yaml
+  - docs/source/user_guide/feature_guide/sleep_mode.md
+  - tests/e2e/pull_request/one_card/rlhf/state_transitions/test_npu_device_synchronize.py
+  - tests/e2e/pull_request/one_card/rlhf/state_transitions/test_sleep_level2_reload.py
+  - tests/ut/device_allocator/test_camem.py
+  - tests/ut/device_allocator/test_sleep_mode_backend.py
+  - tests/ut/worker/test_kv_cache_allocation_scope.py
+  - tests/ut/worker/test_sleep_parameter_retention.py
+  - tests/ut/worker/test_worker_inheritance.py
+  - tests/ut/worker/test_worker_v1.py
+  - vllm_ascend/device_allocator/camem.py
+  - vllm_ascend/device_allocator/sleep_mode_backend.py
+  - vllm_ascend/worker/worker.py
+  lines: 604
+  updates:
+  - id: F001
+    status: resolved
+    reason: The revision uses the v0.34.0 collection interface. The platform converts cumem to camem and rejects custom
+      backends before sleep.
+  - id: F002
+    status: resolved
+    reason: The private override is removed in favor of normalizing the platform selection.
+  defects:
+  - id: F003
+    rule: L2-rn#fragment-required
+    severity: SHOULD-FIX
+    path: vllm_ascend/device_allocator/camem.py
+    line: null
+    description: The new user-visible level-2 memory retention behavior has no release fragment.
+    suggestion: Restore a fragment covering retention and CPU backup behavior.
+    evidence: CaMemAllocator now backs up mixed and non-parameter allocations rather than discarding all weights.
+      The memory behavior and retention settings have changed.
+    defect_path: release_notes/fragments/22629.yaml
+  - id: F004
+    path: .github/workflows/scripts/estimated_times.yaml
+    line: null
+    rule: L1#commit-format
+    metadata_check: subject
+    severity: MUST-FIX
+    description: The PR contains commit subjects outside the permitted Conventional Commits types.
+    evidence: The affected commits are 4bb3497e3, 80652a7c0.
+    suggestion: Use feat, fix, perf, refactor, test, docs or chore with a description for the affected commits.
+  comments:
+  - id: C001
+    finding_id: F001
+    author: pr-author
+    body: I changed the v0.33 path to reject level-based third-party backends before worker state changes.
+  title: '[Feature][Sleep Mode] Discard parameter-only weights at level 2'
+  body: Implement the discardable level-2 contract on the already integrated Ascend CaMem sleep backend, eliminating
+    Python copies of the whole model. Parameter-only allocations are discarded for later reload, while mixed and non-parameter
+    allocations are backed up; named preserved parameters remain excluded. Draft parameters are now included as draft-prefixed
+    parameters and need preservation or a separate draft weight update. The public sleep API is unchanged.
+  commit_metadata:
+  - sha: 4bb3497e3803d3cb3d52a6606bc33d14321bdb80
+    subject: 'ci: add sleep level-2 reload test estimate'
+    signed: true
+  - sha: be0240e2a5f6739cc3b81d43886ac1035f4c668d
+    subject: 'refactor: inherit CuMemBackend for camem'
+    signed: true
+  - sha: be462632f4208bb0e8b82d0b401b672c84c96af8
+    subject: 'test: cover mixed allocation discard policy'
+    signed: true
+  - sha: 50c2025157e69a03348f69d9a6552593345a8c3f
+    subject: 'docs: remove release note fragment'
+    signed: true
+  - sha: 80652a7c023af8f1e266e25c243abbf46820c958
+    subject: docs fix
+    signed: true
+  - sha: e1e866ded5f898103a36f7a97206cc2be79e011e
+    subject: 'test: tighten sleep discard coverage'
+    signed: true
+  - sha: 8958f48b14c94be1a6c06b248887704abc7972ba
+    subject: 'refactor: inherit upstream reset_mm_cache'
+    signed: true
+  - sha: 12138a991e268a7f22d57e5db4c7fc3ec6ca7c74
+    subject: 'refactor: align allocator wake-up with upstream'
+    signed: true
+  - sha: 53e3634c78ee92b63ffb7f1f8d695dc38f366ccb
+    subject: 'chore: remove unused worker import'
+    signed: true
+  - sha: c27fe7ad1fc75eb83464e65cc47c7a5d4b42b5bf
+    subject: 'test: drop duplicate inherited sleep parameter cases'
+    signed: true
+  - sha: 79043231ac78785f307a668af8a5c9cae00efd7e
+    subject: 'refactor: inherit upstream discard implementations'
+    signed: true
+  - sha: 99272b6c707a7e23f4fd7d0c8359a3e7a4e761ee
+    subject: 'test: cover level-2 reload and draft preservation'
+    signed: true
+  - sha: a934070c93fa81664a671af45de0bed92e11fbd3
+    subject: 'docs: document temporary sleep compatibility overrides'
+    signed: true
+  - sha: f1c642debf3cc383989a4533a1f3806bb39682ce
+    subject: 'refactor: inherit upstream draft sleep parameters'
+    signed: true
+  - sha: cb496133a27dcd5005475e858b6cc32179d63f9f
+    subject: 'refactor: align CaMemAllocator with upstream'
+    signed: true
+  - sha: 5e485e06af972e211e1829d944e0f28cd298bd90
+    subject: 'feat: discard parameter-only weights allocations'
+    signed: true
+  repo_release_tag: v0.34.0
+  release_tag: v0.34.0
+  release_sha: 62d4bc3c7e33b1b6c906e233e6af2d3506c482ca
+  domains:
+  - feature-guide
+  - doc-quality
+  - ci
+  - model-execution
+  - rl
+  - graph-mode
+  as_of: '2026-11-25T09:39:46Z'
+  body_revision: '2026-11-25T05:02:27Z'
+  body_source: historical PR description, condensed
+body: Integrate Ascend CaMem with vLLM’s pluggable sleep backend and discardable level-2 contract, aliasing the upstream
+  default backend name to CaMem. Level 2 discards exclusively parameter or inactive weight allocations while backing
+  up mixed and non-parameter allocations, preserves named parameters and backs up draft parameters. The public API
+  is unchanged; the memory policy changes.
+commit_metadata:
+- sha: 9a4f58b392b7d2431a917c4574ad0608ea9d1730
+  subject: 'refactor: align CaMemAllocator with upstream'
+  signed: true
+- sha: 194bed75f0a7baf1860c179cb78781c04f4ba328
+  subject: 'feat: discard parameter-only weights allocations'
+  signed: true
+- sha: 75df526b54e1e585345e5dc655f72b456407d921
+  subject: 'refactor: simplify CaMemBackend'
+  signed: true
+- sha: 6cb72545e8f4e344e66107d86a740779cd64b8da
+  subject: 'feat: integrate Ascend sleep-mode backend'
+  signed: true
+repo_release_tag: v0.33.0
+release_tag: v0.33.0
+release_sha: 4ba787ec9959e566d3b587a796dff07673324da5
+as_of: '2026-11-21T16:34:08Z'
+body_revision: '2026-11-21T12:53:25Z'
+body_source: historical PR description, condensed

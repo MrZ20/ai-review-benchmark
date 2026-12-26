@@ -1,0 +1,38 @@
+{
+  "adjudication": {
+    "decisions": {
+      "r1:subject": {
+        "decision": "accept",
+        "finding": "F001",
+        "reason": "The affected commits are 8ea7e4102."
+      }
+    },
+    "notes": "A2 standalone operators do not establish full HiSparse deployment support. The English and translated support claims agree."
+  },
+  "leads": [],
+  "pr": 27872,
+  "r1": {
+    "base_sha": "0a17db77b024a7b085e35d80721d642c1255da38",
+    "head_sha": "8ea7e41021a65a759787bf58bf416e5ab6bb5717",
+    "lines": 42,
+    "upstream_sha": "f990bbe307ffeeecf9cdcde976cbbed038ed6cf1"
+  },
+  "reviews": {
+    "astra": {
+      "additional": [],
+      "assessment": "The English guide and matching HiSparse catalog entries consistently remove A2 from the arch22 and INT8 C8 support statements. Runtime hardware eligibility was not inferred from the documentation.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [],
+      "assessment": "The English guide and Chinese catalog consistently limit the stated serving scope to A3 and 950 products. The A2 build still contains standalone HiSparse operators, which alone cannot establish end-to-end deployment support.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "English HiSparse guide and Chinese catalog remove A2 from the arch22 C8 hardware claims and examples.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/27872"
+}

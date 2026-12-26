@@ -1,0 +1,257 @@
+pr_number: 20676
+url: https://github.com/vllm-project/vllm-ascend/pull/20676
+title: '[Refactor][WeightTransfer] Reuse vLLM packed loops and shared unpacking'
+base_sha: 37854b83ed4c91f90dc609d62d1e90e351005315
+head_sha: 3a347f8c01e03d13507a44b8b1b012459799a0c8
+upstream_sha: 24420b7a341af37a9bc3186e6fc6062512e0aa58
+paths:
+- tests/ut/distributed/weight_transfer/test_packed_tensor.py
+- vllm_ascend/distributed/weight_transfer/packed_tensor.py
+lines: 480
+id: pr-20676
+domain: rl
+domains:
+- ci
+- rl
+defects:
+- id: F001
+  rule: L2-rl#packed-lifetime
+  severity: MUST-FIX
+  reference: https://github.com/vllm-project/vllm-ascend/pull/20676#discussion_r4533786672
+  path: vllm_ascend/distributed/weight_transfer/packed_tensor.py
+  line: 347
+  description: Calling `upstream.unpack_tensor(packed, ...)` directly before cloning performs `contiguous().view(dtype)`
+    on raw byte slices; `contiguous()` preserves non-zero storage offsets (e.g. 6 bytes after 3 BF16 elements), raising
+    a `RuntimeError` for higher-alignment dtypes like `int64` in both IPC and HCCL paths.
+  suggestion: Pass uint8 byte-shaped metadata upstream or clone each byte slice into aligned independent storage before
+    reinterpreting its target `dtype`.
+  evidence: A contiguous uint8 slice can still have a nonzero unaligned storage offset. The upstream dtype view runs
+    before the owning callback can realign it.
+- id: F002
+  rule: L1#reuse-upstream
+  severity: SHOULD-FIX
+  reference: https://github.com/vllm-project/vllm-ascend/pull/20676#discussion_r4533823360
+  path: vllm_ascend/distributed/weight_transfer/packed_tensor.py
+  line: 61
+  description: '`_owning_post_unpack()` is dead code with no callers, duplicating the inline `owning()` callback inside
+    `packed_broadcast_consumer()`.'
+  suggestion: Remove the unused `_owning_post_unpack()` definition or reuse it directly.
+  evidence: The added _owning_post_unpack factory has no callers and duplicates the local owning callback in packed_broadcast_consumer.
+    This falls under the explicit duplicate-logic clause of L1.
+- id: F003
+  rule: general#test-validity
+  severity: SHOULD-FIX
+  reference: https://github.com/vllm-project/vllm-ascend/pull/20676#discussion_r4533806918
+  path: tests/ut/distributed/weight_transfer/test_packed_tensor.py
+  line: 124
+  description: Fixture `_stub_torch_npu` clears `upstream._get_streams` only on setup, not in `finally` teardown,
+    leaking cached fake streams into subsequent tests.
+  suggestion: Call `upstream._get_streams.cache_clear()` inside a `try/finally` block on teardown as well.
+  evidence: Selecting one mocked transfer test can leave fake streams cached under real device keys after the fixture
+    exits. A cache clear at the beginning of a later fixture does not protect other tests.
+- id: F004
+  rule: L2-rl#transfer-order
+  severity: MUST-FIX
+  path: vllm_ascend/distributed/weight_transfer/packed_tensor.py
+  line: 179
+  description: A loader raising StopIteration on a full chunk can trigger a duplicate HCCL receive.
+  suggestion: Translate loader StopIteration to a distinct error before it escapes the callback.
+  evidence: hccl_engine passes model.load_weights to owning. Upstream lines 274–291 catch StopIteration around both
+    next and receive_and_load, then receive the nonempty slot again. Base caught only iterator exhaustion.
+- id: F005
+  path: tests/ut/distributed/weight_transfer/test_packed_tensor.py
+  line: null
+  rule: L1#commit-format
+  metadata_check: subject
+  severity: MUST-FIX
+  description: The PR contains commit subjects outside the permitted Conventional Commits types.
+  evidence: The affected commits are 2d13da338, 1e98c7865.
+  suggestion: Use feat, fix, perf, refactor, test, docs or chore with a description for the affected commits.
+- id: F006
+  path: tests/ut/distributed/weight_transfer/test_packed_tensor.py
+  line: null
+  rule: L1#commit-format
+  metadata_check: signoff
+  severity: MUST-FIX
+  description: One or more commits lack DCO sign-off.
+  evidence: No Signed-off-by trailer was found for 3a347f8c0, 2d13da338, 1e98c7865, 064de2977, 260e4c3c3.
+  suggestion: Sign off the affected commits before submission.
+followup:
+  base_sha: e445f28a29597aefe85b14abb72eea8a326b3082
+  head_sha: b7bc021723c55564979305e84383a3883f7da881
+  upstream_sha: c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15
+  paths:
+  - .github/workflows/scripts/estimated_times.yaml
+  - tests/e2e/pull_request/one_card/test_packed_clone_order.py
+  - tests/ut/distributed/weight_transfer/test_npu_ipc_engine.py
+  - tests/ut/distributed/weight_transfer/test_packed_tensor.py
+  - vllm_ascend/distributed/weight_transfer/npu_ipc_engine.py
+  - vllm_ascend/distributed/weight_transfer/packed_tensor.py
+  lines: 719
+  updates:
+  - id: F001
+    status: resolved
+    reason: The unpack path reconstructs byte tensors and copies misaligned slices before viewing the intended dtype.
+  - id: F002
+    status: resolved
+    reason: The unused factory is gone. Only one restoration callback remains.
+  - id: F003
+    status: resolved
+    reason: Fixture teardown now clears the stream cache in finally.
+  - id: F004
+    status: resolved
+    reason: The new callback wraps a loader StopIteration in a distinct error before it can reach the iterator handler.
+  - id: F005
+    status: open
+    reason: The affected commits are 8c1f691dc.
+  - id: F006
+    status: resolved
+    reason: The updated commits all include sign-offs.
+  defects: []
+  comments:
+  - id: C001
+    finding_id: F001
+    author: pr-author
+    body: I changed both unpacking paths to clone byte slices before restoring dtype and shape, and added an unaligned
+      BF16/INT64 regression test.
+  - id: C002
+    finding_id: F002
+    author: pr-author
+    body: I removed the unused helper; the consumer retains one local callback for cloning and restoring byte slices.
+  - id: C003
+    finding_id: F001
+    author: pr-author
+    body: I changed both unpacking paths to clone byte slices before restoring dtype and shape, and added an unaligned
+      BF16/INT64 regression test.
+  - id: C004
+    finding_id: F003
+    author: pr-author
+    body: I clear the cached streams during fixture setup and teardown, including when a test raises.
+  title: '[Refactor][WeightTransfer] Reuse vLLM packed loops and shared unpacking'
+  body: Reuse vLLM packed HCCL loops while retaining Ascend stream dispatch, failure cleanup and fixed-buffer IPC.
+    The local adapter orders callbacks and tracks cloned storage on slot and caller streams; other reader streams
+    remain responsible for their own readiness and lifetime. Overlapping packed HCCL calls on the same process and
+    device are rejected rather than isolated. On A3 with CANN 9.2.1, the author reports 189 weight-transfer tests,
+    three retained-clone regressions and packed/unpacked Qwen HCCL and IPC tests passing on both vLLM main and v0.33.0.
+  commit_metadata:
+  - sha: 8c1f691dcaa44de401cbd89874264d987f51f5c5
+    subject: 'ci: register packed clone regression duration'
+    signed: true
+  - sha: 083daf56b058f7b6a82a7e2cadb62ca9b68e3bb8
+    subject: 'fix: annotate packed transfer regression state'
+    signed: true
+  - sha: 71f4f5eedd64f7c02b33cbf89b7fc3b425582640
+    subject: 'fix: address packed HCCL stream lifecycle review'
+    signed: true
+  - sha: 94b90cc89e495b67b257e948787ac603d67f7c92
+    subject: 'test: keep E2E oracle coverage aligned with main'
+    signed: true
+  - sha: fbfce452c264fd81a08b4a01e9081a949881fc9b
+    subject: 'test: trim redundant packed weight transfer coverage'
+    signed: true
+  - sha: d54926e1f4f16220c0c4d9dd56be8ebd9d31e61a
+    subject: 'refactor: reuse upstream packed weight transfer loops'
+    signed: true
+  repo_release_tag: v0.34.0
+  release_tag: v0.34.0
+  release_sha: 62d4bc3c7e33b1b6c906e233e6af2d3506c482ca
+  domains:
+  - ci
+  - rl
+  as_of: '2026-11-25T06:45:58Z'
+  body_revision: '2026-11-24T06:44:32Z'
+  body_source: historical PR description, condensed
+body: Replace Ascend copies of packed HCCL producer and consumer loops with vLLM implementations, retaining Ascend
+  stream dispatch, failure cleanup and a local fixed-capacity IPC path. The author describes shared owning unpack
+  and process-wide NPU-only hooks, but explicitly says this is not a cross-chunk correctness fix and does not add
+  clone readiness or reader-stream lifetime protection. The reported 179 unit tests passed on each of vLLM main and
+  v0.33.0; simulated-collective NPU probes exposed cross-stream corruption, while distributed, graph and performance
+  validation remained pending.
+commit_metadata:
+- sha: 3a347f8c01e03d13507a44b8b1b012459799a0c8
+  subject: 'refactor: inline trivial helpers, nest owning-clone callback in consumer'
+  signed: false
+- sha: 2d13da338f2db3c2334a26f9364d45a39542ed00
+  subject: 'Revert "docs: document torch_cuda_wrapper''s process-wide, unrestored rebinding"'
+  signed: false
+- sha: 1e98c786538d18e548781ecd26a8b92252e5ba3c
+  subject: 'Revert "refactor: extract shared HCCL sender broadcast from version branches"'
+  signed: false
+- sha: 064de2977a44dd2ccdce63137c3c514779e5deab
+  subject: 'refactor: extract shared HCCL sender broadcast from version branches'
+  signed: false
+- sha: 260e4c3c3e6064b45a0e0a576b06ee55be25cba2
+  subject: 'docs: document torch_cuda_wrapper''s process-wide, unrestored rebinding'
+  signed: false
+- sha: 773c8947eda1dc7c7586abdd4fd04ada056fa962
+  subject: 'refactor: replace owning-unpack hook with local post-unpack wrapper'
+  signed: true
+- sha: 5be11d3945ed6e5977ffb817379a68ed78caa97a
+  subject: 'fix: silence mypy attr-defined on owning-unpack marker'
+  signed: true
+- sha: e5b128e355ef8b88fad4031bdcab28beb1035157
+  subject: 'refactor: share packed unpacking and callback checks with IPC'
+  signed: true
+- sha: 7335cd8c5d637305f92a82a9729d49a518977aa7
+  subject: 'refactor: reuse HCCL packed loops through existing NPU wrapper'
+  signed: true
+- sha: c2d66e1633aa6d6092d281e773690049af8a0183
+  subject: 'refactor: scope NPU stream adaptation to vLLM packed module'
+  signed: true
+- sha: 9ec372f6deed41900dff848558a26f844f56ccf9
+  subject: 'test: remove redundant packed wiring checks'
+  signed: true
+- sha: 12269e845d6834e0eafe6833de5c90fb7d3485cf
+  subject: 'refactor: consolidate packed reuse within tensor utilities'
+  signed: true
+- sha: 3e86cb338ced3456ffa3f56df635acad0dcf8168
+  subject: 'docs: align packed adapter terminology with inline aliases'
+  signed: true
+- sha: 64c9be99d665afb2e0a7357609abcc1a3ed763c7
+  subject: 'test: support cached metadata in packed stress regression'
+  signed: true
+- sha: 1489e282bf3a8cc098958c90f255b6237cc05ef1
+  subject: 'refactor: inline minimal packed NPU stream aliases'
+  signed: true
+- sha: 5124ed3fd2f68fb4213b09b80b7827ad62ca1299
+  subject: 'docs: clarify retained HCCL rendezvous orchestration'
+  signed: true
+- sha: 3ed0bef614c94cb8c12144f31875c2b5260c1fd7
+  subject: 'refactor: remove redundant packed receive storage tracking'
+  signed: true
+- sha: 5aa77865c0f94ffb7d6053e536908ffc9f3eb9f0
+  subject: 'refactor: narrow packed reuse scope and isolate transfer hooks'
+  signed: true
+- sha: 139310c7d340e8695b39a7544d910c02a29c14c7
+  subject: 'docs: record shared stream patch validation on three vLLM revisions'
+  signed: true
+- sha: a5cff7ed24472374bed3b51c1836025ff316fd3b
+  subject: 'test: support vLLM slot completion events in stream fakes'
+  signed: true
+- sha: a36545f25a89d82882ec56ff0e5373083b22eebc
+  subject: 'test: cover shared stream patch and native event compatibility'
+  signed: true
+- sha: e3765f39f3f9a5a1a743aa84e81930512e94dc63
+  subject: 'refactor: share minimal NPU stream API aliases'
+  signed: true
+- sha: 15a6efd624e050804d3aa8ddec91773c2a5a697a
+  subject: 'test: record dual-pairing NPU controls for packed reuse'
+  signed: true
+- sha: c9e81c4d91972a2d594ec9b8d9a25868840a54aa
+  subject: 'fix: serialize first lookup of packed device locks'
+  signed: true
+- sha: 4e2f161b8d464be1b0aad86ddcf44af89e64ca00
+  subject: 'test: cover packed loop reuse and cross-chunk loading'
+  signed: true
+- sha: 2858ffaead084600cf0f7327ff61f7133b7e42ee
+  subject: 'refactor: reuse vLLM packed loops with NPU boundary adapters'
+  signed: true
+- sha: 482521a9bcb8483c451bd3ecfdec65502c3dbd33
+  subject: 'docs: design module-scoped vLLM packed loop reuse'
+  signed: true
+repo_release_tag: v0.33.0
+release_tag: v0.33.0
+release_sha: 4ba787ec9959e566d3b587a796dff07673324da5
+as_of: '2026-11-11T03:46:38Z'
+body_revision: '2026-11-09T09:38:33Z'
+body_source: historical PR description, condensed

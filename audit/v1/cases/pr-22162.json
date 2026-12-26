@@ -1,0 +1,343 @@
+{
+  "adjudication": {
+    "decisions": {
+      "T11": {
+        "decision": "accept",
+        "finding": "F001",
+        "reason": "The case activates CPU-offloaded Engram but passes no reload_mode. The automatic selection can use the direct path for this BF16 workload, leaving the host-table layerwise fix untested."
+      },
+      "T12": {
+        "decision": "accept",
+        "finding": "F002",
+        "reason": "The loader rejects remote and shared-pool tables and the sparse HCCL engine rejects Engram. The fragment describes memory exhaustion alone."
+      },
+      "T13": {
+        "decision": "reject",
+        "reason": "closed_update_window establishes an inactive default and _update_active explicitly overrides it for live update tests. No existing test depending on an unpatched active state is shown to be bypassed."
+      },
+      "T14": {
+        "decision": "accept",
+        "finding": "F003",
+        "reason": "The test assigns _skip_layerwise_reload to a plain torch.nn.Module and calls upstream capture_layer_to_meta. Removing the flag assignment in the Ascend constructor cannot break this test."
+      },
+      "T15": {
+        "decision": "reject",
+        "reason": "The test assigns a nonowner rank, sends nonzero payload rows and compares the resulting table slice. A loader restricted to rank zero would fail. The collective trap is also executable if all_gather_object returns to that branch."
+      },
+      "T16": {
+        "decision": "reject",
+        "reason": "The lane uses header metadata to produce a reduced BF16 payload and clears quantization_config. A requirement to install a different full checkpoint on CI is unsupported by a demonstrated payload mismatch."
+      },
+      "T17": {
+        "decision": "exclude",
+        "reason": "The generic reload test is covered by T14. Parameter selection and writes from different ranks exercise distinct behavior, even if their internal copies share a helper."
+      },
+      "astra:A1": {
+        "decision": "accept",
+        "finding": "F006",
+        "reason": "The pinned development version honors _skip_layerwise_reload. Supported v0.34.0 ignores it in capture_layer_to_meta, so layerwise reload can still materialize the CPU-offloaded table."
+      },
+      "r1:subject": {
+        "decision": "accept",
+        "finding": "F007",
+        "reason": "The affected commits are 3ba4bac2b."
+      },
+      "sol:A1": {
+        "decision": "accept",
+        "finding": "F004",
+        "reason": "DEEPSEEK_V41_CASE now includes layer 1 and transferred rows. The IPC entry still states that the lane excludes Engram updates."
+      },
+      "sol:A2": {
+        "decision": "accept",
+        "finding": "F005",
+        "reason": "Switching between a local quantized checkpoint and a BF16 repository in the same cache reuses weight_map.json before the selected model is inspected, changing the shard list and format detection."
+      },
+      "sol:A3": {
+        "decision": "accept",
+        "finding": "F006",
+        "reason": "The pinned development version honors _skip_layerwise_reload. Supported v0.34.0 ignores it in capture_layer_to_meta, so layerwise reload can still materialize the CPU-offloaded table."
+      }
+    },
+    "reply_sources": [
+      {
+        "created_at": "2026-12-14T09:40:43Z",
+        "id": "C001",
+        "parent": "https://github.com/vllm-project/vllm-ascend/pull/22162#discussion_r4907540231",
+        "url": "https://github.com/vllm-project/vllm-ascend/pull/22162#discussion_r4910911244"
+      },
+      {
+        "created_at": "2026-12-14T09:40:57Z",
+        "id": "C002",
+        "parent": "https://github.com/vllm-project/vllm-ascend/pull/22162#discussion_r4907498342",
+        "url": "https://github.com/vllm-project/vllm-ascend/pull/22162#discussion_r4910915997"
+      },
+      {
+        "created_at": "2026-12-14T09:41:09Z",
+        "id": "C003",
+        "parent": "https://github.com/vllm-project/vllm-ascend/pull/22162#discussion_r4907612046",
+        "url": "https://github.com/vllm-project/vllm-ascend/pull/22162#discussion_r4910919673"
+      }
+    ]
+  },
+  "leads": [
+    {
+      "id": "T11",
+      "line": 279,
+      "path": "tests/e2e/common/rlhf/weight_transfer/case.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/22162#discussion_r4907498342"
+      ],
+      "votes": {
+        "astra": {
+          "r2": "resolved",
+          "reason": "The skip allegation concerns a different case, but the layerwise coverage gap is real. test_deepseek_ipc passes no reload_mode. Upstream auto can choose direct for this BF16 case, whose Engram switch differs from generic offloading. R2 explicitly runs direct and layerwise.",
+          "rule": "L2-rl#e2e-transaction-reuse",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "resolved",
+          "reason": "R1 leaves reload_mode unset. The test can use direct reload and never exercise layerwise materialization. R2 parameterizes both paths. Only the separate DeepSeek-V4 case is skipped.",
+          "rule": "L2-rl#regression-signal",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "reason": "At the candidate head DEEPSEEK_V41_CASE has no skip_reason and specifies cpu_offload; the comment does not establish the claimed skipped case or a missing required lane.",
+          "vote": "reject"
+        }
+      }
+    },
+    {
+      "id": "T12",
+      "line": 5,
+      "path": "release_notes/fragments/22162.yaml",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/22162#discussion_r4907540231"
+      ],
+      "votes": {
+        "astra": {
+          "r2": "open",
+          "reason": "The OOM-only note omits new NotImplementedError paths for remote/shared-pool Engram and sparse HCCL, whose error directs users to dense HCCL or NPU IPC. R2 deletes the note while retaining the rejections.",
+          "rule": "L2-rn#breaking-migration",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "open",
+          "reason": "The original note mentions device memory only. SparseHCCLWeightTransferEngine now rejects Engram parameters and the loader rejects external storage. R2 removes the fragment while adding more storage restrictions.",
+          "rule": "L2-rn#user-language",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "r2": "open",
+          "reason": "The new loader rejects remote/shared-pool weight updates with NotImplementedError, but the release fragment only describes memory exhaustion and omits this user-visible restriction. Follow-up removes the fragment while retaining and extending rejection.",
+          "rule": "L2-rn#breaking-migration",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        }
+      }
+    },
+    {
+      "id": "T13",
+      "line": 864,
+      "path": "tests/ut/models/test_engram.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/22162#discussion_r4907605792"
+      ],
+      "votes": {
+        "astra": {
+          "reason": "closed_update_window establishes an inactive default and _update_active explicitly overrides it for live update tests. No existing test depending on an unpatched active state is shown to be bypassed.",
+          "vote": "reject"
+        },
+        "sol": {
+          "reason": "The autouse fixture overrides weight_update_active for all test_engram tests, but the existing tests do not exercise an active lifecycle. R2 narrows the fixture to specific tests.",
+          "vote": "reject"
+        },
+        "terra": {
+          "reason": "The autouse fixture forces the default inactive state, but existing tests do not exercise the live lifecycle flag; a hypothetical future test is not a demonstrated regression.",
+          "vote": "reject"
+        }
+      }
+    },
+    {
+      "id": "T14",
+      "line": 1018,
+      "path": "tests/ut/models/test_engram.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/22162#discussion_r4907612046"
+      ],
+      "votes": {
+        "astra": {
+          "r2": "resolved",
+          "reason": "The new meta test sets _skip_layerwise_reload on a plain torch.nn.Module and calls upstream capture_layer_to_meta. It passes even if the Ascend constructor never sets the flag. R2 removes this test.",
+          "rule": "general#test-validity",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "resolved",
+          "reason": "The test sets _skip_layerwise_reload manually on a plain module and calls vLLM meta.capture_layer_to_meta. It passes even if AscendParallelEngramEmbedding stops setting the flag. R2 removes the upstream-only test.",
+          "rule": "L1#no-bloated-ut",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "reason": "The test checks integration with the upstream reload opt-out required by the new host-offload behavior; deletion is not justified merely because the reload component is upstream.",
+          "vote": "reject"
+        }
+      }
+    },
+    {
+      "id": "T15",
+      "line": 993,
+      "path": "tests/ut/models/test_engram.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/22162#discussion_r4907738374"
+      ],
+      "votes": {
+        "astra": {
+          "reason": "The test assigns a nonowner rank, sends nonzero payload rows and compares the resulting table slice. A loader restricted to rank zero would fail. The collective trap is also executable if all_gather_object returns to that branch.",
+          "vote": "reject"
+        },
+        "sol": {
+          "reason": "The rank-one test checks copied rows against nonzero payload values and patches all_gather_object to raise. Skipping the copy or calling the collective would fail it. R2 changes the contract to owner-only writes.",
+          "vote": "reject"
+        },
+        "terra": {
+          "reason": "The comment does not identify the assertion or a concrete failure of its coverage.",
+          "vote": "reject"
+        }
+      }
+    },
+    {
+      "id": "T16",
+      "line": 487,
+      "path": "tests/e2e/common/rlhf/weight_transfer/weight_source.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/22162#discussion_r4907779241"
+      ],
+      "votes": {
+        "astra": {
+          "reason": "The lane uses header metadata to produce a reduced BF16 payload and clears quantization_config. A requirement to install a different full checkpoint on CI is unsupported by a demonstrated payload mismatch.",
+          "vote": "reject"
+        },
+        "sol": {
+          "reason": "DeepseekV41WeightSource reads only layout metadata, removes quantization companions and generates BF16 payloads. No supplied evidence establishes that a BF16 checkpoint is available on the runner or needed for this layout.",
+          "vote": "reject"
+        },
+        "terra": {
+          "reason": "The request to defer quantized coverage and add a TODO does not establish a functional defect.",
+          "vote": "reject"
+        }
+      }
+    },
+    {
+      "id": "T17",
+      "line": 833,
+      "path": "tests/ut/models/test_engram.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/22162#discussion_r4907897197"
+      ],
+      "votes": {
+        "astra": {
+          "reason": "The upstream-only test duplicates T14. The scale test passes a different parameter and could expose a weight-only branch, while the shared-rank test can catch skipped writes or an added collective. Removing all three is unsupported.",
+          "vote": "reject"
+        },
+        "sol": {
+          "r2": "resolved",
+          "reason": "The float32 scale test duplicates the ordinary copy path, while the E8M0 test checks a distinct byte conversion. The rank test has a real failure condition. The generic upstream flag test duplicates T14. R2 removes the redundant cases and checks owner and follower behavior.",
+          "rule": "L1#no-bloated-ut",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "reason": "Scale handling and shared-table writes cover distinct storage behaviors; the upstream reload opt-out is an integration contract for this change.",
+          "vote": "reject"
+        }
+      }
+    }
+  ],
+  "pr": 22162,
+  "r1": {
+    "base_sha": "a6461cc1fbd073cde98a85a4764ec369c7ef9ebf",
+    "head_sha": "3abc86e5181f266fa1dfbd2f4c3ba5e3d39239b1",
+    "lines": 734,
+    "upstream_sha": "5799338f25e53178765f3878425e29b81eedd6ad"
+  },
+  "r2": {
+    "base_sha": "c8abbaab178fdfb7456e855bb329c6a21512c136",
+    "head_sha": "e437987e5111d7a935ad23b099b0ba2c014f08c9",
+    "lines": 514,
+    "upstream_sha": "d85892a64f90a9df1c03af975ee7010fee535c6d"
+  },
+  "reviews": {
+    "astra": {
+      "additional": [
+        {
+          "description": "The layerwise OOM fix is presented without its vLLM version limitation.",
+          "evidence": "R1 README includes v0.34.0. Its capture_layer_to_meta skips only HadamardTransform and ignores the new _skip_layerwise_reload attribute. Main honors it. R2 supports v0.35.0, where capture_layer_to_meta reads the attribute.",
+          "id": "A1",
+          "introduced": "r1",
+          "line": 167,
+          "path": "vllm_ascend/models/deepseek_v41/engram/embedding.py",
+          "r2": "resolved",
+          "rule": "general#claim-mismatch",
+          "severity": "SHOULD-FIX",
+          "suggestion": "Qualify the layerwise fix for supported versions that honor the flag or ensure equivalent exclusion on the older supported tag."
+        }
+      ],
+      "assessment": "The V4.1 test is enabled in this head. R1 uses implicit reload mode while R2 parametrizes both modes. README support changes from vLLM 0.34 to 0.35, which matters for CPU table exclusion during layerwise reload.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [
+        {
+          "description": "The existing test description contradicts the newly enabled Engram update.",
+          "evidence": "DEEPSEEK_V41_CASE now includes layer 1 and transferred rows. The IPC entry still states that the lane excludes Engram updates.",
+          "id": "A1",
+          "introduced": "r1",
+          "line": 6,
+          "path": "tests/e2e/pull_request/two_card/rlhf/weight_transfer/ipc/test_deepseek_ipc.py",
+          "r2": "resolved",
+          "rule": "general#claim-mismatch",
+          "severity": "SHOULD-FIX",
+          "suggestion": "Update the description when enabling the table."
+        },
+        {
+          "description": "The selected layout can be replaced by a cached index from another checkpoint.",
+          "evidence": "The new layout resolver selects a local quantized export or a BF16 repository. _dsv41_fetch_weight_map reads a shared weight_map.json before checking the selected model. Switching sources can reuse the previous shard list and format detection. R2 retains this behavior.",
+          "id": "A2",
+          "introduced": "r1",
+          "line": 488,
+          "path": "tests/e2e/common/rlhf/weight_transfer/weight_source.py",
+          "r2": "open",
+          "rule": "L2-rl#weight-source",
+          "severity": "SHOULD-FIX",
+          "suggestion": "Scope the index and shard caches to the selected checkpoint."
+        },
+        {
+          "description": "The host-table exemption depends on an upstream hook absent from the supported v0.34.0 tag.",
+          "evidence": "The pinned main revision checks _skip_layerwise_reload but v0.34.0 ignores it. Layerwise reload can still materialize the offloaded table there. R2 moves the release pin to v0.35.0, which honors the flag.",
+          "id": "A3",
+          "introduced": "r1",
+          "line": 167,
+          "path": "vllm_ascend/models/deepseek_v41/engram/embedding.py",
+          "r2": "resolved",
+          "rule": "L2-rl#reload-equivalence",
+          "severity": "MUST-FIX",
+          "suggestion": "Require the upstream hook for host-offloaded layerwise reload or reject that mode on older releases."
+        }
+      ],
+      "assessment": "DEEPSEEK_V41_CASE has no skip_reason on either head. The IPC runner uses the default mode in R1 and explicitly tests direct and layerwise in R2. Both heads set _skip_layerwise_reload on CPU-offloaded tables.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "Engram update loader writes transferred host rows and explicitly rejects remote/shared-pool updates.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/22162"
+}

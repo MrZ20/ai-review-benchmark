@@ -1,0 +1,105 @@
+{
+  "adjudication": {
+    "decisions": {
+      "GT-1": {
+        "decision": "reject",
+        "reason": "The base refresh already uploaded only on failure, while the comment workflow already downloaded on success. The newly green no-run path explicitly sets needs_comment=true and therefore uploads. Existing unrelated no-op runs do not demonstrate a regression."
+      },
+      "GT-2": {
+        "decision": "accept",
+        "finding": "F001",
+        "reason": "The first readouterr() drains the output. The second assertion on the same stream can no longer detect an error annotation."
+      },
+      "astra:A1": {
+        "decision": "accept",
+        "finding": "F002",
+        "reason": "Both [CI] and [BugFix] count as change types under the frozen checklist."
+      }
+    }
+  },
+  "leads": [
+    {
+      "id": "GT-1",
+      "line": 110,
+      "path": ".github/workflows/bot_ci_gate_refresh.yaml",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/22597"
+      ],
+      "votes": {
+        "astra": {
+          "reason": "The base refresh already uploaded only on failure, while the comment workflow already downloaded on success. The newly green no-run path explicitly sets needs_comment=true and therefore uploads. Existing unrelated no-op runs do not demonstrate a regression.",
+          "vote": "reject"
+        },
+        "sol": {
+          "reason": "The baseline packaged only on failure and the comment workflow already downloaded unconditionally on success. The same no-op case existed before R1. Newly green no-CI runs explicitly set needs_comment=true and upload the artifact.",
+          "vote": "reject"
+        },
+        "terra": {
+          "reason": "The pre-change workflow also uploaded only on failure, so a successful no-op refresh already lacked an artifact. The new no-CI success explicitly sets needs_comment=true and uploads one; the claimed no-op failure is pre-existing.",
+          "vote": "reject"
+        }
+      }
+    },
+    {
+      "id": "GT-2",
+      "line": 245,
+      "path": ".github/workflows/scripts/test_refresh_ci_gate.py",
+      "references": [],
+      "votes": {
+        "astra": {
+          "reason": "The first capsys.readouterr() consumes stdout. The immediately following negative assertion reads a fresh empty capture and cannot detect an error printed alongside the notice.",
+          "rule": "general#test-validity",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "reason": "test_no_run_is_a_notice_not_a_failure drains stdout in the first readouterr call. The second assertion would pass even if both notice and error markers were printed in the same call.",
+          "rule": "general#test-validity",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "reason": "Two successive capsys.readouterr() calls drain stdout; the no-error assertion inspects an empty capture and cannot detect an error printed along with the notice.",
+          "rule": "general#test-validity",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        }
+      }
+    }
+  ],
+  "pr": 22574,
+  "r1": {
+    "base_sha": "8f603de4f07b1f60c9486a66f8dc7c09bc765b5f",
+    "head_sha": "1b7d4a228fe91d196699c9638d231d033298b9ab",
+    "lines": 127,
+    "upstream_sha": "c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15"
+  },
+  "reviews": {
+    "astra": {
+      "additional": [
+        {
+          "description": "The title uses two change-type tags.",
+          "evidence": "Both [CI] and [BugFix] count as change types under the frozen checklist.",
+          "id": "A1",
+          "introduced": "r1",
+          "rule": "L1#commit-format",
+          "severity": "MUST-FIX",
+          "suggestion": "Retain a single change-type tag."
+        }
+      ],
+      "assessment": "Compared refresh and comment job predicates with the base workflow. The converted no-CI-run notice writes the comment output. Ordinary artifact-free successes predate the patch.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [],
+      "assessment": "Traced the CI Gate Refresh script outputs and artifact handoff to the comment job. The new no-CI notice sets needs_comment and reaches both artifact steps. The freshness stamp uses the artifact head SHA.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "The refresh workflow converts no-CI runs into green notices and packages artifacts when a notice is emitted; successful no-op refreshes already lacked artifacts before this change.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/22574"
+}

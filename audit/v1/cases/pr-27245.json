@@ -1,0 +1,29 @@
+{
+  "leads": [],
+  "pr": 27245,
+  "r1": {
+    "base_sha": "c871fc7b11be20bfbcfdb90b0a126382552b0ca7",
+    "head_sha": "fa6fa058787a080eda6f6a422f0b964798f9b0ad",
+    "lines": 24,
+    "upstream_sha": "c966421b26cc6fbb0bbaffdd97eaf24235f0a099"
+  },
+  "reserve": "Keep for a future attention rotation. The current controls already exercise the attention merge boundary and query masking.",
+  "reviews": {
+    "astra": {
+      "additional": [],
+      "assessment": "_get_fia_mask_params subtracts one for a finite causal window and keeps SWA_INT_MAX for an unset window. CPU assertions and graph workspace/task tests cover both paths.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [],
+      "assessment": "_get_fia_mask_params now counts W-1 preceding keys in ordinary causal and diffusion paths. The noncausal radius remains symmetric. Graph tests cover both layouts and workspace/task parameters for both FIA versions. The release note describes the extra-key symptom.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "The causal FIA window now passes window minus one preceding tokens in eager calls and in graph workspace/task parameters, matching the current-token-inclusive boundary; tests cover both graph variants.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/27245"
+}

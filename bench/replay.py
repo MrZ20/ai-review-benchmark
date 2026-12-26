@@ -10,7 +10,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from .adjudication import validate_result
-from .bundle import Sources, prepare
+from .bundle import Sources, prepare, seed_history
 from .corpus import Dataset, digest, dump, git, load
 
 
@@ -32,9 +32,12 @@ def select_cases(db: Dataset, suite: str, *, ids=None, rule=None, domain=None, c
         else:
             if clause:
                 raise ValueError("Single-clause review only applies to UT")
-            if domain and domain not in c["domains"]:
+            related = {c["domain"], *c["domains"], *c.get("followup", {}).get("domains", [])}
+            if domain and domain not in related:
                 continue
-            if rule and not any(d["rule"] == rule for d in c["defects"]):
+            if rule and not any(
+                d["rule"] == rule for d in c["defects"] + c.get("followup", {}).get("defects", [])
+            ):
                 continue
         selected.append(c)
     if not selected:
@@ -61,6 +64,27 @@ def natural_history(case, first: dict) -> dict:
     # For natural reviews only PR-wide instructions have a stable target.
     history["comments"] = [c for c in case["followup"].get("comments", []) if not c.get("finding_id")]
     return history
+
+
+def input_fingerprint(db, suite, cases, selection):
+    """Regrade only when the reviewer's evidence, policy and history are identical."""
+    tasks = {}
+    for case in cases:
+        uid = case["id"]
+        visible = {
+            k: v for k, v in case.items() if k not in {"defects", "followup", "kind", "rationale", "severity"}
+        }
+        lanes_for_case = selection[uid]
+        if "seeded" in lanes_for_case or "natural" in lanes_for_case:
+            visible["followup"] = {
+                k: v for k, v in case["followup"].items() if k not in {"updates", "defects", "comments"}
+            }
+            if "seeded" in lanes_for_case:
+                visible["history"] = seed_history(case)
+            else:
+                visible["comments"] = natural_history(case, {"findings": []})["comments"]
+        tasks[uid] = visible
+    return digest([db.lock, db.config.get("ut") if suite == "ut" else None, tasks])
 
 
 def run(
@@ -95,6 +119,7 @@ def run(
         "created": datetime.now(timezone.utc).isoformat(),
         "selection": {case["id"]: lanes(case, mode) for case in cases},
     }
+    manifest["inputs"] = input_fingerprint(db, suite, cases, manifest["selection"])
     if runtime:
         manifest["runtime"] = git(runtime, "rev-parse", "HEAD").decode().strip()
         if adapter == "ascend":
@@ -111,13 +136,19 @@ def run(
     for case in cases:
         first = None
         for lane in manifest["selection"][case["id"]]:
-            task = output / case["id"] / lane
-            task.mkdir(parents=True)
+            destination = output / case["id"] / lane
+            destination.parent.mkdir(exist_ok=True)
             if lane == "natural" and first is None:
                 counts["skipped"] += 1
-                dump(task / "status.json", {"status": "skipped", "reason": "First review did not complete"})
+                dump(
+                    destination / "status.json",
+                    {"status": "skipped", "reason": "First review did not complete"},
+                )
                 continue
             print(f"{case['id']}/{lane}", flush=True)
+            # Command arguments and output filenames should not expose fixture keys.
+            task = output / "in-progress"
+            task.mkdir()
             start = time.monotonic()
             review_start = None
             try:
@@ -157,6 +188,7 @@ def run(
                     "phase": "review" if review_start else "prepare",
                 }
             dump(task / "status.json", status)
+            task.rename(destination)
             counts[status["status"]] += 1
     dump(output / "summary.json", counts)
     return counts

@@ -1,0 +1,130 @@
+{
+  "adjudication": {
+    "decisions": {
+      "T2": {
+        "decision": "accept",
+        "finding": "F001",
+        "reason": "Approval data is collected unconditionally. The report checks only whether approvals were waived, so it shows missing owners during failed or pending basic tests despite the lightweight reporting policy."
+      },
+      "T3": {
+        "decision": "accept",
+        "finding": "F002",
+        "reason": "The test checks that a two-file waiting entry comes after change requests but does not compare its position with the one-file waiting entry. Reversing the count order still passes."
+      },
+      "r1:subject": {
+        "decision": "accept",
+        "finding": "F003",
+        "reason": "The affected commits are d4a073933, 64ef7d731, 787821a52."
+      }
+    },
+    "reply_sources": [
+      {
+        "created_at": "2026-12-18T03:05:43Z",
+        "id": "C001",
+        "parent": "https://github.com/vllm-project/vllm-ascend/pull/26741#discussion_r4961901125",
+        "url": "https://github.com/vllm-project/vllm-ascend/pull/26741#discussion_r4972352202"
+      },
+      {
+        "created_at": "2026-12-18T03:05:45Z",
+        "id": "C002",
+        "parent": "https://github.com/vllm-project/vllm-ascend/pull/26741#discussion_r4961901364",
+        "url": "https://github.com/vllm-project/vllm-ascend/pull/26741#discussion_r4972352433"
+      }
+    ]
+  },
+  "leads": [
+    {
+      "id": "T2",
+      "line": 823,
+      "path": ".github/workflows/scripts/ci_gate_status.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/26741#discussion_r4961901125"
+      ],
+      "votes": {
+        "astra": {
+          "r2": "resolved",
+          "reason": "gather_and_evaluate populates approvals unconditionally and render_report checks only waiver state. A failing or pending basic suite gets the owner table despite verdict suppression. R2 adds the same basic_green check.",
+          "rule": "general#logic-boundary",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "resolved",
+          "reason": "gather_and_evaluate always collects approval failures. R1 render_report checks the waiver alone, so it shows pending approvals during failed or pending ci-basic despite the lightweight-tier suppression in build_verdict. R2 applies the same green check and tests both states.",
+          "rule": "general#logic-boundary",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "r2": "resolved",
+          "reason": "build_verdict suppresses CODEOWNERS reasons until ci-basic is green, but render_report displays approval_failures regardless of ci-basic. A failed/pending basic run therefore violates the report suppression contract. R2 applies the same condition.",
+          "rule": "general#logic-boundary",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        }
+      }
+    },
+    {
+      "id": "T3",
+      "line": 599,
+      "path": ".github/workflows/scripts/tests/test_ci_gate_status.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/26741#discussion_r4961901364"
+      ],
+      "votes": {
+        "astra": {
+          "r2": "resolved",
+          "reason": "The test checks changes-before-waiting and only existence of the one-file row, so reversing the waiting-count ordering still passes. R2 compares all three positions.",
+          "rule": "general#test-validity",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "resolved",
+          "reason": "The test asserts only that the two-file waiting group follows change requests. Ascending count would place the one-file waiting group first and still pass. R2 checks all three positions.",
+          "rule": "general#test-validity",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "r2": "resolved",
+          "reason": "The new test asserts change-request-before-waiting but only checks existence of the smaller waiting group, so it passes when waiting groups are incorrectly sorted ascending. R2 checks their relative positions.",
+          "rule": "general#test-validity",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        }
+      }
+    }
+  ],
+  "pr": 26741,
+  "r1": {
+    "base_sha": "e895100842c134a824e4d00bda9e76c3125448a5",
+    "head_sha": "d4a0739331013e14210afafe4ba247134411025e",
+    "lines": 334,
+    "upstream_sha": "c5e0ae883657bf60ef160c7bbd2f49a244a0fb51"
+  },
+  "r2": {
+    "base_sha": "91ac01ab75e01a86d1ee07a5092f7a3584d3b4d7",
+    "head_sha": "757a78f661f81bcad690c21352c0d0c78a36c5cf",
+    "lines": 158,
+    "upstream_sha": "99330f377dc502ffdfeec5a9912aa884f61cf871"
+  },
+  "reviews": {
+    "astra": {
+      "additional": [],
+      "assessment": "The workflow changes narrow checkouts and credential retention. The gate changes separately collect and render owner failures and add grouping tests.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [],
+      "assessment": "Workflow changes cover checkout credentials and sparse inputs. The approval report reads the file written by codeowner_gate.py through APPROVAL_FAILURES_OUT. The gate decision and its report have separate conditions in R1. R2 also carries unrelated workflow changes.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "The CI gate report adds a grouped approval table while separating approval failures from verdict reasons. Followup gates that table on ci-basic and strengthens sorting assertions.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/26741"
+}

@@ -1,0 +1,36 @@
+pr_number: 27013
+url: https://github.com/vllm-project/vllm-ascend/pull/27013
+title: '[Doc] Clarify legacy DSA-CP support and migration to PCP'
+base_sha: b628232487bbf90355d97827643b739d882982fa
+head_sha: 767ab4060facda022298ddccf3c227c74d8454c7
+upstream_sha: d85892a64f90a9df1c03af975ee7010fee535c6d
+paths:
+- docs/source/user_guide/feature_guide/context_parallel.md
+lines: 11
+id: pr-27013
+domain: feature-guide
+domains:
+- feature-guide
+- doc-quality
+defects:
+- id: F001
+  path: docs/source/user_guide/feature_guide/context_parallel.md
+  line: null
+  rule: L1#commit-format
+  metadata_check: subject
+  severity: MUST-FIX
+  description: The PR contains commit subjects outside the permitted Conventional Commits types.
+  evidence: The affected commits are 767ab4060.
+  suggestion: Use feat, fix, perf, refactor, test, docs or chore with a description for the affected commits.
+body: Clarify that legacy DSA-CP differs from current PCP support, identify its historical model scope and direct
+  users to remove the old setting before checking PCP compatibility. This is documentation only.
+commit_metadata:
+- sha: 767ab4060facda022298ddccf3c227c74d8454c7
+  subject: '[Doc] Clarify legacy DSA-CP support and migration to PCP (#27013)'
+  signed: true
+repo_release_tag: v0.35.0
+release_tag: v0.35.0
+release_sha: 4cc0dd4cb95e7cbe783e2532778520cfda95b914
+as_of: '2026-12-20T15:14:08Z'
+body_revision: '2026-12-20T03:54:13Z'
+body_source: historical PR description, condensed

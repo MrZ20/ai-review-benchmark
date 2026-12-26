@@ -1,0 +1,40 @@
+pr_number: 26605
+url: https://github.com/vllm-project/vllm-ascend/pull/26605
+title: '[Performance][Qwen4Exp] Compute packed MXFP8 query lengths during GBSA input preparation'
+base_sha: 6e6a0d53074c8353ddab1dce71f27274fbd2b726
+head_sha: f9cd444d73d4f090af9937036077fa6329d09086
+upstream_sha: ebf0f0c00ceaff5d77d097b8aedd73dfe8d06c71
+paths:
+- tests/e2e/nightly/single_node/ops/singlecard_ops/triton/test_qwen4_exp_qsa.py
+- vllm_ascend/models/qwen4_exp/gbsa.py
+- vllm_ascend/ops/triton/qwen4_exp/gbsa_input_preparation.py
+lines: 63
+id: pr-26605
+domain: triton
+domains:
+- ci
+- triton
+defects:
+- id: F001
+  rule: L2-rn#fragment-required
+  severity: SHOULD-FIX
+  path: vllm_ascend/models/qwen4_exp/gbsa.py
+  line: null
+  description: The query-length optimization has no release fragment.
+  suggestion: Document the affected workload and user-visible effect in a release fragment.
+  evidence: The change reduces repeated per-step attention preparation for the packed MXFP8 path, but the PR contains
+    no performance note.
+  defect_path: release_notes/fragments/26605.yaml
+body: Compute bounded causal query spans once per request in GBSA input preparation while retaining supplied lengths
+  and existing fallback paths. A four-A5 Qwen3.8-Flash-Next comparison reports matching smoke checks and a QSA interval
+  reduction from 29 to 26 compute kernels; no isolated end-to-end speedup is claimed.
+commit_metadata:
+- sha: f9cd444d73d4f090af9937036077fa6329d09086
+  subject: 'perf: write packed MXFP8 query spans in GBSA preparation'
+  signed: true
+repo_release_tag: v0.35.0
+release_tag: v0.35.0
+release_sha: 4cc0dd4cb95e7cbe783e2532778520cfda95b914
+as_of: '2026-12-16T18:18:33Z'
+body_revision: '2026-12-16T18:17:33Z'
+body_source: historical PR description, condensed

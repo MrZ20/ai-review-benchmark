@@ -1,0 +1,31 @@
+{
+  "adjudication": {
+    "notes": "A scoped stub allows the MMRS unit tests to resolve imports before a CANN backend is installed. The actual pass-count assertions still run."
+  },
+  "leads": [],
+  "pr": 27943,
+  "r1": {
+    "base_sha": "d47801c319a120a2e612e75e1142338363c6ffdc",
+    "head_sha": "510f92a393d939876e81125c6d033caeda7cbed6",
+    "lines": 13,
+    "upstream_sha": "f990bbe307ffeeecf9cdcde976cbbed038ed6cf1"
+  },
+  "reviews": {
+    "astra": {
+      "additional": [],
+      "assessment": "The CPU graph registration tests patch sys.modules before resolving graph passes. The scoped npugraph_ex stub avoids loading the absent CANN dependency while leaving registration calls observable.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [],
+      "assessment": "The two MMRS registration tests now supply npugraph_ex before patch resolution imports base_pattern. Its torchair fallback also needs a CANN dependency. The mocked import is scoped to each case and the tests retain real pass-count assertions.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "CPU fusion pass tests stub npugraph_ex during patch resolution when its NPU-only dependency is absent.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/27943"
+}

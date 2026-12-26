@@ -1,0 +1,106 @@
+{
+  "adjudication": {
+    "decisions": {
+      "T1": {
+        "decision": "reject",
+        "reason": "The helper has two real consumers and centralizes the availability and enabled-state predicate. Deleting it is a refactoring choice."
+      },
+      "astra:A1": {
+        "decision": "accept",
+        "finding": "F001",
+        "reason": "test_minimax_fa3.py replaces ascend_config with a namespace exposing only get_ascend_config, then executes configure. The new unconditional helper import fails before enable_sp is evaluated."
+      },
+      "r2:subject": {
+        "decision": "accept",
+        "finding": "F003",
+        "reason": "The affected commits are 3c5439839, 4b413d354, 5528882ff."
+      },
+      "sol:A1": {
+        "decision": "accept",
+        "finding": "F002",
+        "reason": "Both changed call sites identify HcclAllocComResourceByTiling error 507018 when MegaMoe and a second fused reduce-scatter operator use the same resources. This affects startup or serving with sequence parallelism."
+      }
+    }
+  },
+  "leads": [
+    {
+      "id": "T1",
+      "line": 110,
+      "path": "vllm_ascend/ascend_config.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/25880#discussion_r4930751013"
+      ],
+      "votes": {
+        "astra": {
+          "reason": "The helper has two real consumers and centralizes the availability and enabled-state predicate. Deleting it is a refactoring choice.",
+          "vote": "reject"
+        },
+        "sol": {
+          "reason": "The helper is called in two separate paths and handles an uninitialized singleton. Removing it alone leaves both callers broken. The review suggests a refactor without identifying a behavioral defect.",
+          "vote": "reject"
+        },
+        "terra": {
+          "reason": "The new helper is used by both graph_fusion_pass_manager.py and ops/mmrs.py to express the shared gate; deletion alone does not identify a defect.",
+          "vote": "reject"
+        }
+      }
+    }
+  ],
+  "pr": 25880,
+  "r1": {
+    "base_sha": "9743dfe97716ecb62bd3640b24c29939d15c7703",
+    "head_sha": "ef50333def9f4dd7abbff986e7672e676cb88175",
+    "lines": 114,
+    "upstream_sha": "9d86a6a39254f81fc16a0d45b6c1c4c6162f9d27"
+  },
+  "r2": {
+    "base_sha": "c3b92a67fcdcd74492370cc29ce90f6ab83ed39d",
+    "head_sha": "645b33268dbdf6396b42d5dd0067a287403772cc",
+    "lines": 97,
+    "upstream_sha": "d85892a64f90a9df1c03af975ee7010fee535c6d"
+  },
+  "reviews": {
+    "astra": {
+      "additional": [
+        {
+          "description": "An existing CPU registration test cannot import the new gate.",
+          "evidence": "test_minimax_fa3.py replaces ascend_config with a namespace exposing only get_ascend_config, then executes configure. The new unconditional helper import fails before enable_sp is evaluated.",
+          "id": "A1",
+          "introduced": "r1",
+          "line": 53,
+          "path": "vllm_ascend/compilation/graph_fusion_pass_manager.py",
+          "r2": "resolved",
+          "rule": "general#runtime-crash",
+          "severity": "MUST-FIX",
+          "suggestion": "Expose the effective guard in that stub and rerun the registration cases."
+        }
+      ],
+      "assessment": "Both configure and MMRS consult the active MegaMoe resource guard. An existing isolated pass-registration fixture lacks the imported helper.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [
+        {
+          "description": "The MegaMoe communication failure fix lacks a release note.",
+          "evidence": "Both changed call sites identify HcclAllocComResourceByTiling error 507018 when MegaMoe and a second fused reduce-scatter operator use the same resources. This affects startup or serving with sequence parallelism.",
+          "id": "A1",
+          "introduced": "r1",
+          "line": 102,
+          "path": "vllm_ascend/ops/mmrs.py",
+          "r2": "open",
+          "rule": "L2-rn#fragment-required",
+          "severity": "SHOULD-FIX",
+          "suggestion": "Describe the affected MegaMoe configuration and the avoided communication error."
+        }
+      ],
+      "assessment": "R1 disables both sequence-parallel MMRS and graph-pass registration when fused MC2 and MegaMoe are active. The published singleton sets the support flag from the validated config. R2 inlines the condition and adapts test fixtures.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "The helper identifies active MegaMoE communication ownership and gates graph and custom-op GEMM/ReduceScatter fusions.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/25880"
+}

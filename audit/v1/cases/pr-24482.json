@@ -1,0 +1,243 @@
+{
+  "adjudication": {
+    "decisions": {
+      "T1": {
+        "decision": "accept",
+        "finding": "F001",
+        "reason": "The same module already imports VllmConfig from vllm.config at module initialization. This symbol does not add an isolated worker dependency."
+      },
+      "T2": {
+        "decision": "reject",
+        "reason": "_select_sparse_indices returns before the new branch for short-context and non-source roles. The remaining index source resolves index_k_source_prefix through the same metadata lookup used to build indexer.cache. An optional annotation on other roles does not establish a None here."
+      },
+      "T3": {
+        "decision": "exclude",
+        "reason": "The metadata builder sets cache_seq_lens before selection for both C1 and C2. The optional annotation alone does not establish a reachable null value."
+      },
+      "astra:A1": {
+        "decision": "accept",
+        "finding": "F004",
+        "reason": "The new _c2_mqa_rows kernel handles row ownership, invalid slots, visible lengths and page gathering. The PR includes neither an operator guide nor focused tests for those behaviors."
+      },
+      "astra:A2": {
+        "decision": "accept",
+        "finding": "F005",
+        "reason": "The launch passes tokens and ends.numel() as constexpr Tokens and Requests. Each distinct pair can require a specialization, with no matching warmup coverage."
+      },
+      "astra:A3": {
+        "decision": "accept",
+        "finding": "F006",
+        "reason": "The performance fragment describes direct C1/C2 scoring on Ascend 950 without a measured effect for a workload."
+      },
+      "sol:A1": {
+        "decision": "accept",
+        "finding": "F002",
+        "reason": "The opt-in flag accepts a missing runtime package. Eligible decode requests reach imports of deep_select and candidate_blocks for the first time in select_c1."
+      },
+      "sol:A2": {
+        "decision": "accept",
+        "finding": "F003",
+        "reason": "The C1 _observed set tracks layers globally and C2 tracks audits and selections. The mutable sets outlive individual model instances."
+      },
+      "sol:A3": {
+        "decision": "accept",
+        "finding": "F007",
+        "reason": "_make_candidates and _sparse_select call three direct TileLang factories. No matching registration appears in kernel_warmup.py. The nightly graph test primes the operator manually before capture, leaving first-use capture untested."
+      },
+      "sol:A4": {
+        "decision": "accept",
+        "finding": "F008",
+        "reason": "The candidate tests are under ops/singlecard_ops/tilelang instead of ops/tilelang. They do have device and package guards."
+      }
+    }
+  },
+  "leads": [
+    {
+      "id": "T1",
+      "line": 692,
+      "path": "vllm_ascend/attention/dsa_v41.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/24482#discussion_r4782932663"
+      ],
+      "votes": {
+        "astra": {
+          "r2": "resolved",
+          "reason": "_mqa_decode_batch imports CUDAGraphMode inline though dsa_v41 already imports VllmConfig from that module. There is no worker isolation or import-cycle requirement. R2 moves the symbol to module scope.",
+          "rule": "L1#top-level-imports",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "resolved",
+          "reason": "CUDAGraphMode is imported inside a per-layer predicate from vllm.config, which already supplies VllmConfig at module import. R2 moves this import to the header.",
+          "rule": "L1#top-level-imports",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "reason": "Import placement alone is a style concern; no concrete product failure is identified.",
+          "vote": "reject"
+        }
+      }
+    },
+    {
+      "id": "T2",
+      "line": 717,
+      "path": "vllm_ascend/attention/dsa_v41.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/24482#discussion_r4782932678"
+      ],
+      "votes": {
+        "astra": {
+          "reason": "_select_sparse_indices returns before the new branch for short-context and non-source roles. The remaining index source resolves index_k_source_prefix through the same metadata lookup used to build indexer.cache. An optional annotation on other roles does not establish a None here.",
+          "vote": "reject"
+        },
+        "sol": {
+          "reason": "Profiling returns before index selection, and only index-source layers reach this branch. _should_quantize_indexer already dereferences metadata.indexer.cache before producing the required quantized query. The existing fallback also requires that cache.",
+          "vote": "reject"
+        },
+        "terra": {
+          "reason": "The existing fallback immediately accesses metadata.indexer.cache on the same index-source path; no supported execution with a missing indexer is identified.",
+          "vote": "reject"
+        }
+      }
+    },
+    {
+      "id": "T3",
+      "line": 154,
+      "path": "vllm_ascend/models/deepseek_v41/flashmla_native/flashmla_c2_indexer.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/24482#discussion_r4782932717"
+      ],
+      "votes": {
+        "astra": {
+          "reason": "_prepare_cache_lengths assigns req.seq_lens for C1 and calculated compressed lengths for C2. All the relevant metadata build paths call it before supports_paged_inputs. The dataclass default is not a reachable missing tensor here.",
+          "vote": "reject"
+        },
+        "sol": {
+          "reason": "The metadata builder assigns cache_seq_lens from seq_lens or the C2 compressed lengths before selection. No live caller supplies an unset tensor. R2 adds an explicit check in the relocated helper.",
+          "vote": "reject"
+        },
+        "terra": {
+          "reason": "The annotation allows cache_seq_lens=None and supports_paged_inputs calls is_contiguous on it, but the supplied evidence does not establish a production index-source builder passing None into this branch.",
+          "vote": "uncertain"
+        }
+      }
+    }
+  ],
+  "pr": 24482,
+  "r1": {
+    "base_sha": "504edf31c58a5222640c636a675ccec0eefe6803",
+    "head_sha": "a75f6bc5ee839d3a54bfbc83a9740f34103b9322",
+    "lines": 482,
+    "upstream_sha": "65ada0c40e18d1100deee9c3deb351326a309e82"
+  },
+  "r2": {
+    "base_sha": "3fc470de45fde6e52802349efb507a728abb29e7",
+    "head_sha": "e9698a76e468c7493c1f1902d031a51605f112c1",
+    "lines": 2307,
+    "upstream_sha": "5799338f25e53178765f3878425e29b81eedd6ad"
+  },
+  "reviews": {
+    "astra": {
+      "additional": [
+        {
+          "description": "The new paged MQA row kernel lacks an operator document and focused accuracy coverage.",
+          "evidence": "R1 adds _c2_mqa_rows to handle row owners, invalid slots, visible lengths and page gathering with no changed operator test or operator guide. R2 supplies paged_mqa_rows.md, test_paged_mqa_rows.py and dispatch tests.",
+          "id": "A1",
+          "introduced": "r1",
+          "line": 90,
+          "path": "vllm_ascend/models/deepseek_v41/flashmla_native/flashmla_c2_indexer.py",
+          "r2": "resolved",
+          "rule": "L2-triton#delivery-evidence",
+          "severity": "SHOULD-FIX",
+          "suggestion": "Document the row contract and test C1/C2 lengths, padded rows, and fallback dispatch."
+        },
+        {
+          "description": "Live row and request counts create unbounded combinations of paged MQA launch variants within the configured capacities.",
+          "evidence": "Tokens and Requests are constexpr and receive tokens and ends.numel() in the live launch. R2 retains both constexpr arguments after extraction into paged_mqa_rows.py without warmup coverage.",
+          "id": "A2",
+          "introduced": "r1",
+          "line": 101,
+          "path": "vllm_ascend/models/deepseek_v41/flashmla_native/flashmla_c2_indexer.py",
+          "r2": "open",
+          "rule": "L2-triton#specialization",
+          "severity": "SHOULD-FIX",
+          "suggestion": "Use runtime counts where feasible and prewarm the remaining bounded keys, verifying compile counts across varying batches."
+        },
+        {
+          "description": "The performance fragment omits a measured effect.",
+          "evidence": "R1 describes direct C1/C2 scoring on A5. R2 describes avoiding redundant planning, still with no measured result for a workload.",
+          "id": "A3",
+          "introduced": "r1",
+          "line": 4,
+          "path": "release_notes/fragments/24482.yaml",
+          "r2": "open",
+          "rule": "L2-rn#perf-scenario",
+          "severity": "SHOULD-FIX",
+          "suggestion": "Report the measured effect with the scenario or classify this as capability support if no performance result is available."
+        }
+      ],
+      "assessment": "R1 introduces C1/C2 scoring for long-context index sources. The metadata builder provides the source cache and its per-request lengths before selection. R2 reorganizes the operator paths and adds nightly accuracy and host dispatch coverage.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [
+        {
+          "description": "The new MQA switch permits absent optional runtime packages.",
+          "evidence": "The flag is parsed without a dependency check. With an eligible decode query, select_c1 imports deep_select and candidate_blocks on first use. R2 replaces the switch and checks operator support in use_deepselect_indexer.",
+          "id": "A1",
+          "introduced": "r1",
+          "line": 683,
+          "path": "vllm_ascend/ascend_config.py",
+          "r2": "resolved",
+          "rule": "L2-external-interface#config-startup-validation",
+          "severity": "MUST-FIX",
+          "suggestion": "Validate the dependencies before enabling the backend."
+        },
+        {
+          "description": "New mutable logging sets retain observations across model instances.",
+          "evidence": "_observed tracks layer IDs globally, while the C2 module tracks audits and selections. These sets are shared across workers in a process. R2 removes the modules.",
+          "id": "A2",
+          "introduced": "r1",
+          "line": 16,
+          "path": "vllm_ascend/models/deepseek_v41/flashmla_native/flashmla_c1_indexer.py",
+          "r2": "resolved",
+          "rule": "L1#no-new-globals",
+          "severity": "MUST-FIX",
+          "suggestion": "Use scoped logging or a once-only logger."
+        },
+        {
+          "description": "The new C1 kernels compile at first selection without a registered warmup path.",
+          "evidence": "_make_candidates and _sparse_select call three direct TileLang factories. No matching registration appears in kernel_warmup.py. The nightly graph test primes the operator manually before capture, leaving first-use capture untested.",
+          "id": "A3",
+          "introduced": "r2",
+          "line": 16,
+          "path": "vllm_ascend/ops/tilelang/candidate_block_max.py",
+          "rule": "L2-tilelang#warmup-and-specialization",
+          "severity": "SHOULD-FIX",
+          "suggestion": "Register the actual specializations and test capture immediately after worker warmup."
+        },
+        {
+          "description": "The three new candidate tests use a different nightly directory from the TileLang operator convention.",
+          "evidence": "The candidate tests are under ops/singlecard_ops/tilelang instead of ops/tilelang. They do have device and package guards.",
+          "id": "A4",
+          "introduced": "r2",
+          "line": 1,
+          "path": "tests/e2e/nightly/single_node/ops/singlecard_ops/tilelang/test_candidate_block_max.py",
+          "rule": "L2-tilelang#delivery-evidence",
+          "severity": "SHOULD-FIX",
+          "suggestion": "Place the tests under the shared TileLang nightly directory."
+        }
+      ],
+      "assessment": "The initial optional MQA path reads C1/C2 index pages through a new switch. R2 selects the upstream DeepSelect backend, checks topology and geometry, and adds in-tree candidate kernels. The large follow-up was reviewed around these paths.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "DeepSeek V4.1 adds optional native C1/C2 MQA index selection and configuration.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/24482"
+}

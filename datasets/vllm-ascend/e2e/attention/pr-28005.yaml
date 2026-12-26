@@ -1,0 +1,40 @@
+pr_number: 28005
+url: https://github.com/vllm-project/vllm-ascend/pull/28005
+title: '[BugFix][SFA] Zero query rows the sparse kernel did not write'
+base_sha: 83f1af0118c170f4f0c98930380f16abd76b1113
+head_sha: bcf7e777782595d88c5f58bbd1a2238acbb309ab
+upstream_sha: f990bbe307ffeeecf9cdcde976cbbed038ed6cf1
+paths:
+- tests/ut/attention/test_sfa_v1.py
+- vllm_ascend/attention/sfa_v1.py
+lines: 38
+id: pr-28005
+domain: attention
+domains:
+- ci
+- model-execution
+defects:
+- id: F001
+  rule: L2-rn#fragment-required
+  severity: SHOULD-FIX
+  path: vllm_ascend/attention/sfa_v1.py
+  line: null
+  description: The TurboQuant output correction has no release fragment.
+  evidence: The existing sparse path passes unwritten query rows into inverse rotation. The change masks those rows
+    to prevent NaNs or allocator residue from reaching projections and collectives, but no release fragment describes
+    that behavior.
+  suggestion: Describe the empty-shard or padding symptom and the affected TurboQuant configurations.
+body: Zero unwritten TurboQuant sparse attention output rows on device before projection and collectives, preventing
+  allocator residue or NaNs from propagating for empty query shards or graph padding. A 910B3 operator reproduction
+  found 28 unwritten nonfinite rows and the mask cleared them; unit coverage checks valid and invalid rows and tuple
+  structure.
+commit_metadata:
+- sha: bcf7e777782595d88c5f58bbd1a2238acbb309ab
+  subject: 'fix(sfa): zero query rows the sparse kernel did not write'
+  signed: true
+repo_release_tag: v0.35.0
+release_tag: v0.35.0
+release_sha: 4cc0dd4cb95e7cbe783e2532778520cfda95b914
+as_of: '2026-12-23T09:55:35Z'
+body_revision: '2026-12-23T09:54:29Z'
+body_source: historical PR description, condensed

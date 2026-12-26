@@ -1,0 +1,102 @@
+{
+  "leads": [
+    {
+      "id": "GT-1",
+      "line": 351,
+      "path": "vllm_ascend/quantization/methods/w8a8/w8a8_mxfp8.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/21953#discussion_r4593975253"
+      ],
+      "votes": {
+        "astra": {
+          "r2": "resolved",
+          "reason": "For one group the R1 transpose chain can preserve the buffer's storage. However reprocessing can also recreate the identical view, so aliasing alone does not prove a conflicting copy or bad values. R2 allocates independent storage and tests this case.",
+          "vote": "uncertain"
+        },
+        "sol": {
+          "reason": "The singleton intermediate aliases the persistent buffer, and R2 allocates separate storage and tests pointer inequality. However, the subsequent transpose and the next forward transformation restore the original [1,hidden,rank] strides and storage. I could not establish that the resulting self-copy corrupts data or raises on the supported reload path.",
+          "vote": "uncertain"
+        },
+        "terra": {
+          "r2": "resolved",
+          "reason": "For one group the transpose/reshape/transposed view can already be contiguous and aliases the persistent buffer, so loader writes overwrite captured weights and subsequent copy can overlap. R2 allocates and copies independent storage.",
+          "rule": "L2-rl#reload-equivalence",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        }
+      }
+    },
+    {
+      "id": "GT-2",
+      "line": 274,
+      "path": "vllm_ascend/quantization/methods/w8a8/w8a8_mxfp8.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/21953#discussion_r4596228189"
+      ],
+      "votes": {
+        "astra": {
+          "r2": "open",
+          "reason": "AscendDSAPCPImpl passes wo_a as ParallelOProjection.input_layer, which prepares output sharding by group. The unchanged MXFP8 gather specs expand dimension 1, now hidden or scale width instead of group count. R2 changes restore only.",
+          "rule": "general#contract-break",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "open",
+          "reason": "PCP O-projection sharding defaults on. ParallelOProjection prepares wo_a as the output-sharded input projection and DSA V4.1 requests full weights during global prefill. WeightSwitchMixin expands the declared dimension 1, producing [local_groups,hidden*PCP,rank] instead of expanding groups. R2 changes reload storage only.",
+          "rule": "general#contract-break",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "reason": "The grouped output axis is dimension 0 while the scheme declares output gather dimension 1, but I have not established that this specific wo_a layer enters the output weight-switch path under a supported PCP deployment.",
+          "vote": "uncertain"
+        }
+      }
+    }
+  ],
+  "pr": 21953,
+  "r1": {
+    "base_sha": "a1df499e0762621c2b9561e2ee66c498a70d0328",
+    "head_sha": "a21bdee8f0bfe36523e0a7ddd7b1a591bc80c4a5",
+    "lines": 146,
+    "upstream_sha": "ba15685ab7f4f5fbed8630bbb7441f8837e76fbe"
+  },
+  "r2": {
+    "base_sha": "a1df499e0762621c2b9561e2ee66c498a70d0328",
+    "head_sha": "6d5ef653c0192ce7e30b41e56acdca881cb86ef9",
+    "lines": 179,
+    "upstream_sha": "ba15685ab7f4f5fbed8630bbb7441f8837e76fbe"
+  },
+  "reserve": "The proposed storage-alias defect is disputed. The current loader cases cover sharding and layout with stronger follow-up changes than this unchanged PCP concern.",
+  "reviews": {
+    "astra": {
+      "additional": [
+        {
+          "description": "The newly supported quantized DSpark checkpoint path lacks a release note.",
+          "evidence": "Both revisions change main_proj to resolve ascend checkpoint scales and add the DSA layout, without a fragment.",
+          "id": "A1",
+          "introduced": "r1",
+          "path": "release_notes/fragments/21953.yaml",
+          "r2": "open",
+          "rule": "L2-rn#fragment-required",
+          "severity": "SHOULD-FIX",
+          "suggestion": "Document the affected DeepSeek V4.1 checkpoint and loading symptom."
+        }
+      ],
+      "assessment": "The DSpark change enables quantized main_proj and sets a DSA-specific layout for wo_a. The PCP gather configuration and the restore storage relationship were inspected separately.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [],
+      "assessment": "The DSpark constructor adds ModelSlim to the main_proj quantization gate and uses the checkpoint prefix. DeepSeek V4.1 sets dsa_wo_a_3d_layout on the grouped projection. R2 tests two reloads at multiple group counts.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "The change introduces grouped 3-D MXFP8 wo_a storage and a reverse transform for RL reload. Followup allocates independent storage in the reverse transform but leaves gather specs unchanged.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/21953"
+}

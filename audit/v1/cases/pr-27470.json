@@ -1,0 +1,355 @@
+{
+  "adjudication": {
+    "decisions": {
+      "T10": {
+        "decision": "accept",
+        "finding": "F005",
+        "reason": "The fixture manually supplies singleton groups and the read-view test assumes offset zero. It misses the native multi-layer return and nonzero offsets."
+      },
+      "T4": {
+        "decision": "accept",
+        "finding": "F001",
+        "reason": "The DFlash exception protects only BF16. An FP16 full-attention draft still reaches qfa_int8_cache_spec, which replaces the layer dtype and adds packet state."
+      },
+      "T5": {
+        "decision": "accept",
+        "finding": "F002",
+        "reason": "The resize assumes three segments. With a two-head 256-wide INT8 target the common page can use 1032 bytes per token, above the resized draft’s 768. The resulting draft pitch fits neither accepted read-view layout."
+      },
+      "T6": {
+        "decision": "accept",
+        "finding": "F003",
+        "reason": "With four targets, four state layers and two full draft layers, upstream grouping can select width two. The helper returns as soon as it sees a group with multiple specs, bypassing the intended optimization."
+      },
+      "T7": {
+        "decision": "exclude",
+        "reason": "The cited shared-pool deployment rejects other aspects of this mixed layout. A supported caller reaching the reported sliding-window failure was not established."
+      },
+      "T8": {
+        "decision": "accept",
+        "finding": "F004",
+        "reason": "Capture bypasses the step cache and records a multiplication for each packed layer. FIAParamProvider.resolve then separately maps the current table and replaces the task parameter during replay."
+      },
+      "T9": {
+        "decision": "reject",
+        "reason": "File placement is discretionary. The None cache has a real caller during graph capture, and the helper validates physical storage and strides rather than simply forwarding arguments."
+      },
+      "astra:A1": {
+        "decision": "accept",
+        "finding": "F006",
+        "reason": "The 10% value is a planning limit for empty slots. The fragment gives no hardware or measured change in memory use."
+      },
+      "r1:subject": {
+        "decision": "accept",
+        "finding": "F007",
+        "reason": "The affected commits are 5651ee1f7, 1ab232dd1, 367c5243a."
+      },
+      "sol:A1": {
+        "decision": "accept",
+        "finding": "F006",
+        "reason": "The 10% value is a planning limit for empty slots. The fragment gives no hardware or measured change in memory use."
+      },
+      "sol:A2": {
+        "decision": "accept",
+        "finding": "F008",
+        "reason": "The PR removes its fragment but still corrects the draft cache dtype when the target uses QFA INT8."
+      }
+    },
+    "reply_sources": [
+      {
+        "created_at": "2026-12-22T12:27:18Z",
+        "id": "C001",
+        "parent": "https://github.com/vllm-project/vllm-ascend/pull/27470#discussion_r5015566466",
+        "url": "https://github.com/vllm-project/vllm-ascend/pull/27470#discussion_r5017082062"
+      },
+      {
+        "created_at": "2026-12-22T12:27:33Z",
+        "id": "C002",
+        "parent": "https://github.com/vllm-project/vllm-ascend/pull/27470#discussion_r5015566480",
+        "url": "https://github.com/vllm-project/vllm-ascend/pull/27470#discussion_r5017085137"
+      },
+      {
+        "created_at": "2026-12-22T12:27:37Z",
+        "id": "C003",
+        "parent": "https://github.com/vllm-project/vllm-ascend/pull/27470#discussion_r5015566489",
+        "url": "https://github.com/vllm-project/vllm-ascend/pull/27470#discussion_r5017086056"
+      },
+      {
+        "created_at": "2026-12-22T12:27:50Z",
+        "id": "C004",
+        "parent": "https://github.com/vllm-project/vllm-ascend/pull/27470#discussion_r5015566518",
+        "url": "https://github.com/vllm-project/vllm-ascend/pull/27470#discussion_r5017088791"
+      },
+      {
+        "created_at": "2026-12-22T12:28:03Z",
+        "id": "C005",
+        "parent": "https://github.com/vllm-project/vllm-ascend/pull/27470#discussion_r5015566539",
+        "url": "https://github.com/vllm-project/vllm-ascend/pull/27470#discussion_r5017091157"
+      }
+    ]
+  },
+  "leads": [
+    {
+      "id": "T4",
+      "line": 271,
+      "path": "vllm_ascend/worker/v2/attn_utils.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/27470#discussion_r5015566466"
+      ],
+      "votes": {
+        "astra": {
+          "r2": "resolved",
+          "reason": "R1 exempts only BF16 DFlash drafts, while qfa_int8_cache_spec replaces dtype with int8. A per-layer FP16 draft is therefore rewritten. R2 checks spec.dtype at collection, allocation and reshape.",
+          "rule": "general#logic-boundary",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "resolved",
+          "reason": "The R1 exclusion only protects BF16 DFlash. An FP16 draft full-attention layer reaches qfa_int8_cache_spec, which replaces its dtype and adds INT8 packet state. R2 checks the layer dtype throughout and tests both dense dtypes.",
+          "rule": "general#logic-boundary",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "r2": "resolved",
+          "reason": "The candidate skips QFA packing only for BF16 DFlash drafts, so other non-int8 full-attention layers are still converted when QFA is enabled. Follow-up directly gates on spec.dtype == torch.int8.",
+          "rule": "general#logic-boundary",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        }
+      }
+    },
+    {
+      "id": "T5",
+      "line": 209,
+      "path": "vllm_ascend/worker/v2/attn_utils.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/27470#discussion_r5015566480"
+      ],
+      "votes": {
+        "astra": {
+          "r2": "resolved",
+          "reason": "_resize_dflash_blocks sets three-segment padding before the common maximum overwrites smaller pages. A larger two-head 256-wide INT8 target yields a draft stride outside the reader's two/three-page contract. R2 removes the special sizing.",
+          "rule": "general#contract-break",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "resolved",
+          "reason": "The later common-page maximum can replace the assumed three-segment stride. For 4608 tokens, two target heads of size 256 need 1032 bytes per token, versus 768 for the resized draft. The resulting stride misses both accepted pitches. LBNHC also bypasses the remapping. R2 removes resizing.",
+          "rule": "general#logic-boundary",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "r2": "resolved",
+          "reason": "_resize_dflash_blocks makes three-segment BF16 pages, then common_page_size can enlarge them to a target or Mamba page; FIA remapping recognizes only pitches 2 and 3 and requires HND layout, while the resize has no layout/backend guard. The asserted geometry can therefore leave the remapping inapplicable. Follow-up removes the resize and read-view path.",
+          "rule": "general#silent-corruption",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        }
+      }
+    },
+    {
+      "id": "T6",
+      "line": 258,
+      "path": "vllm_ascend/core/kv_cache_config_builder.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/27470#discussion_r5015566489"
+      ],
+      "votes": {
+        "astra": {
+          "r2": "resolved",
+          "reason": "Upstream grouping excludes sliding draft buckets from sizing. Two non-windowed draft layers and larger target buckets can produce multi-layer groups, immediately bypassing the singleton-only regrouping. R2 removes the claimed regrouping.",
+          "rule": "general#logic-boundary",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "resolved",
+          "reason": "For the test layout with four targets, four states and two full draft layers, upstream uniform-page grouping selects width two and emits multi-layer groups. R1 exits immediately, bypassing the proposed optimization. R2 drops regrouping.",
+          "rule": "general#logic-boundary",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "reason": "The regroup helper returns immediately for any multi-layer native group, while upstream sizes groups from non-windowed buckets and may emit multi-layer groups. The release entry explicitly scopes sharing to compatible singleton groups; the material impact of the asserted broader coverage is not established.",
+          "vote": "uncertain"
+        }
+      }
+    },
+    {
+      "id": "T7",
+      "line": 322,
+      "path": "vllm_ascend/core/kv_cache_config_builder.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/27470#discussion_r5015566503"
+      ],
+      "votes": {
+        "astra": {
+          "r2": "resolved",
+          "reason": "The retained full spec indeed copies sliding_window, but the cited shared pool also rejects quantized and unsupported contents. A supported end-to-end deployment reaching this specific rejection is unestablished. R2 removes the conversion.",
+          "vote": "uncertain"
+        },
+        "sol": {
+          "reason": "The retained spec does copy sliding_window, but transfers_mtp_cache only includes draft layers for MTP. DFlash takes target_group_specs, and this pool separately rejects split-scale QFA targets. No supported kv_both retention requirement is established.",
+          "vote": "reject"
+        },
+        "terra": {
+          "reason": "The conversion copies sliding_window into a FullAttentionSpec, and SharedPool rejects such specs; however its documented kv_both role is excluded by the conversion guard, so a reachable affected connector path is not established.",
+          "vote": "uncertain"
+        }
+      }
+    },
+    {
+      "id": "T8",
+      "line": 1000,
+      "path": "vllm_ascend/attention/attention_v1.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/27470#discussion_r5015566518"
+      ],
+      "votes": {
+        "astra": {
+          "r2": "resolved",
+          "reason": "Capture passes no step cache and records a block_table multiplication per packed layer. FIAParamProvider.resolve separately remaps and supplies the task table on replay, leaving duplicate captured work. R2 removes the mappings.",
+          "rule": "L2-graph-mode#hot-path",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "resolved",
+          "reason": "Capture forces a fresh table multiplication per layer. FIAParamProvider.resolve also maps the current table for replay and replaces that task parameter. This duplicates mapping work on the captured path. R2 removes both additions.",
+          "rule": "L2-graph-mode#hot-path",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "reason": "The candidate recomputes mapped block tables in graph capture and replay, and upstream can clone draft cache_config. Available evidence does not establish that a supported run changes the live layout after that clone or quantify a material performance regression.",
+          "vote": "uncertain"
+        }
+      }
+    },
+    {
+      "id": "T9",
+      "line": 40,
+      "path": "vllm_ascend/attention/dflash_cache.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/27470#discussion_r5015566526"
+      ],
+      "votes": {
+        "astra": {
+          "reason": "File placement is discretionary. The None cache has a real caller during graph capture, and the helper validates physical storage and strides rather than simply forwarding arguments.",
+          "vote": "reject"
+        },
+        "sol": {
+          "reason": "The helper checks physical storage and reconstructs views. A dense combined K/V allocation can have pitch two without the resize path. Capture explicitly requires a null step cache, and the table key is distinct from the quantization keys.",
+          "vote": "reject"
+        },
+        "terra": {
+          "reason": "The request to colocate a single helper and alter cache ownership is design feedback; no concrete supported input causing incorrect behavior is identified.",
+          "vote": "reject"
+        }
+      }
+    },
+    {
+      "id": "T10",
+      "line": 86,
+      "path": "tests/ut/spec_decode/test_dflash_hybrid.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/27470#discussion_r5015566539"
+      ],
+      "votes": {
+        "astra": {
+          "r2": "resolved",
+          "reason": "_hybrid_groups creates one group per layer and bypasses upstream group sizing. This hides the multi-layer early return. R2 removes regrouping and checks unified allocation, offset and isolation instead.",
+          "rule": "general#test-validity",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "resolved",
+          "reason": "The fabricated singleton groups skip native grouping, and the synthetic zero-offset FIA test bypasses allocation. R2 removes those features and tests dense FP16/BF16 drafts through actual planning and allocation, including nonzero offsets and write isolation.",
+          "rule": "general#test-validity",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "r2": "resolved",
+          "reason": "The tests feed handcrafted singleton groups to the private regroup helper, bypassing the native grouping entry point, and do not exercise the new allocation or backend gates. Thus they can pass when real multi-layer groups skip the optimization and pitch/layout cases are wrong. Follow-up removes those paths and tests.",
+          "rule": "general#test-validity",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        }
+      }
+    }
+  ],
+  "pr": 27470,
+  "r1": {
+    "base_sha": "bba96d32bf3e0d94643ad789e1068295d8061f8e",
+    "head_sha": "5d057b2c9f4eea6249169037a565e0027d7bb917",
+    "lines": 490,
+    "upstream_sha": "99330f377dc502ffdfeec5a9912aa884f61cf871"
+  },
+  "r2": {
+    "base_sha": "8ea73d1b81cb97cc4b43fa625dcb0f145a712830",
+    "head_sha": "85dad63b22823f8ca2d888487475eaa7c4448893",
+    "lines": 69,
+    "upstream_sha": "f990bbe307ffeeecf9cdcde976cbbed038ed6cf1"
+  },
+  "reviews": {
+    "astra": {
+      "additional": [
+        {
+          "description": "The performance note has no measured effect.",
+          "evidence": "The 10% empty-slot threshold is a selection rule, not a measured memory saving.",
+          "id": "A1",
+          "introduced": "r1",
+          "line": 4,
+          "path": "release_notes/fragments/27470.yaml",
+          "r2": "resolved",
+          "rule": "L2-rn#perf-scenario",
+          "severity": "SHOULD-FIX",
+          "suggestion": "Give the measured workload and memory effect or remove the unsupported performance claim."
+        }
+      ],
+      "assessment": "R1 adds dtype exceptions, draft page sizing, regrouping and FIA remapping. R2 retains only direct dtype checks with integrated cache-view tests. The graph and planning findings refer to removed R1 paths.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [
+        {
+          "description": "The claimed memory optimization has no measured effect.",
+          "evidence": "The 10% value is a planning limit for empty slots. The fragment gives no hardware or measured change in memory use.",
+          "id": "A1",
+          "introduced": "r1",
+          "line": 4,
+          "path": "release_notes/fragments/27470.yaml",
+          "r2": "resolved",
+          "rule": "L2-rn#perf-scenario",
+          "severity": "SHOULD-FIX",
+          "suggestion": "Give a measured memory comparison for a supported workload."
+        },
+        {
+          "description": "The mixed-dtype QFA correction needs a release note.",
+          "evidence": "R2 deletes the fragment while retaining a user-visible correction to full-attention draft cache planning and allocation.",
+          "id": "A2",
+          "introduced": "r2",
+          "line": 189,
+          "path": "vllm_ascend/worker/v2/attn_utils.py",
+          "rule": "L2-rn#fragment-required",
+          "severity": "SHOULD-FIX",
+          "suggestion": "Describe the incorrect draft cache dtype under an INT8 target and the affected configurations."
+        }
+      ],
+      "assessment": "R1 adds hybrid draft page resizing, singleton regrouping and FIA remapping. R2 removes those paths and the performance fragment, focusing on per-layer dtype selection. Its new tests exercise planning and both split and unified allocation.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "The candidate preserves per-layer cache dtype and also adds DFlash page resizing, regrouping, FIA read views and tests. Follow-up removes the DFlash optimization and retains the per-layer dtype guard.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/27470"
+}

@@ -1,0 +1,42 @@
+pr_number: 23257
+url: https://github.com/vllm-project/vllm-ascend/pull/23257
+title: '[Doc] Add duplicate-work checks before opening PRs'
+base_sha: cc4c76ef067273b07c6344cbb65b885ef1ed20d7
+head_sha: 641018f98c8f856dcc310d9f1487dcb971026378
+upstream_sha: c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15
+paths:
+- AGENTS.md
+lines: 14
+id: pr-23257
+domain: agent-instructions
+domains:
+- agent-instructions
+defects:
+- id: F001
+  rule: L2-agent-instructions#unsupported-requirement
+  severity: SHOULD-FIX
+  path: AGENTS.md
+  line: 265
+  description: The unconditional issue checks require an issue number even for a standalone documentation contribution.
+  suggestion: Make issue-specific checks conditional on a linked issue and retain the keyword search for all PRs.
+  evidence: The new section says to run the issue lookup and body search before proposing a PR. The contributor guide
+    invites direct documentation fixes and the template's issue reference is optional. A standalone correction has
+    no issue number to supply.
+body: Add contributor guidance to check existing issues and open PRs before proposing duplicate work. The author reports
+  formatting and searches were checked.
+commit_metadata:
+- sha: 641018f98c8f856dcc310d9f1487dcb971026378
+  subject: 'docs: match upstream duplicate-work checks'
+  signed: true
+- sha: 5cc7f7d51726c0f4b9fdcc571fcf0d7e97b97c08
+  subject: 'docs: keep duplicate-work guidance in AGENTS.md'
+  signed: true
+- sha: f00bd69d443ef5bf87e2f6e843108385fbf33535
+  subject: 'docs: add duplicate-work checks before opening PRs'
+  signed: true
+repo_release_tag: v0.34.0
+release_tag: v0.34.0
+release_sha: 62d4bc3c7e33b1b6c906e233e6af2d3506c482ca
+as_of: '2026-11-25T11:33:14Z'
+body_revision: '2026-11-25T10:50:19Z'
+body_source: historical PR description, condensed

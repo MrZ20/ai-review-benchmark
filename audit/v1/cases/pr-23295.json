@@ -1,0 +1,31 @@
+{
+  "adjudication": {
+    "notes": "The changed gettext entries preserve their translated text and correct the continuation indentation."
+  },
+  "leads": [],
+  "pr": 23295,
+  "r1": {
+    "base_sha": "7d06b8db1ca61f96cb3bc025f83ced77278df796",
+    "head_sha": "e75146ac3f05907a52dce8f2d8907a579bf4abc5",
+    "lines": 56,
+    "upstream_sha": "c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15"
+  },
+  "reviews": {
+    "astra": {
+      "additional": [],
+      "assessment": "GLM5.3-Flash.po restores continuation indentation to match the English list and paragraph entries. The lookup ports, capacity calculations, and --kv-transfer-config instructions retain their values.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [],
+      "assessment": "Compared all eight modified gettext entries with their source text and baseline. The translated non-whitespace content is identical. The first list item now uses seven-space continuation indentation and the other seven entries use the matching four-space tab indentation.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "The Chinese gettext changes indent continuation lines within existing translations to preserve Markdown list nesting; the English msgids are unchanged.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/23295"
+}

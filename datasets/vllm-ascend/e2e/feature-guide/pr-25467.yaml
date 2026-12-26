@@ -1,0 +1,29 @@
+pr_number: 25467
+url: https://github.com/vllm-project/vllm-ascend/pull/25467
+title: '[Doc] Document incompatible Fused MC2 settings in the EPLB guide'
+base_sha: 3fc470de45fde6e52802349efb507a728abb29e7
+head_sha: dbaca5e0662cbac69b802520b52d1e71b76f289c
+upstream_sha: 5799338f25e53178765f3878425e29b81eedd6ad
+paths:
+- docs/source/locale/zh_CN/LC_MESSAGES/user_guide/feature_guide/expert_parallelism_load_balancer.po
+- docs/source/user_guide/feature_guide/expert_parallelism_load_balancer.md
+lines: 293
+id: pr-25467
+domain: feature-guide
+domains:
+- feature-guide
+- doc-quality
+defects: []
+body: Document incompatible fused MC2 configurations by hardware and routed-expert weight format in the EPLB guide
+  and its Chinese translation, including fallback and failure guidance. The author reports checking both rendered
+  languages and links.
+commit_metadata:
+- sha: dbaca5e0662cbac69b802520b52d1e71b76f289c
+  subject: 'docs: document incompatible Fused MC2 settings with EPLB'
+  signed: true
+repo_release_tag: v0.34.0
+release_tag: v0.34.0
+release_sha: 62d4bc3c7e33b1b6c906e233e6af2d3506c482ca
+as_of: '2026-12-10T06:28:52Z'
+body_revision: '2026-12-10T06:27:57Z'
+body_source: historical PR description, condensed

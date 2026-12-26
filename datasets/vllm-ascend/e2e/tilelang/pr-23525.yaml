@@ -1,0 +1,55 @@
+pr_number: 23525
+url: https://github.com/vllm-project/vllm-ascend/pull/23525
+title: '[Feature] Add A5 TileLang infrastructure'
+base_sha: a3b7e23f68f9618f618979395ca3fa3f2ae8e813
+head_sha: bc9556f6c0f1f82ca406435ee8a659d35f96ed5b
+upstream_sha: c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15
+paths:
+- .github/workflows/_selected_tests.yaml
+- .github/workflows/scripts/estimated_times.yaml
+- .github/workflows/scripts/test_config.yaml
+- Dockerfile.a5
+- Dockerfile.a5.openEuler
+- docs/hooks/nav_titles.py
+- docs/source/developer_guide/contribution/contributing_tilelang_operators.md
+- docs/source/developer_guide/contribution/dependency_version_management.md
+- docs/source/developer_guide/index.md
+- mkdocs.yml
+- mypy.ini
+- tests/e2e/pull_request/one_card/test_tilelang_a5.py
+- tests/ut/model_executor/warmup/test_jit_warmup_tilelang.py
+- vllm_ascend/model_executor/warmup/__init__.py
+- vllm_ascend/model_executor/warmup/kernel_warmup.py
+- vllm_ascend/ops/tilelang/__init__.py
+- vllm_ascend/ops/tilelang/ascend_jit_warmup.py
+lines: 838
+id: pr-23525
+domain: tilelang
+domains:
+- doc-quality
+- ci
+- tilelang
+defects:
+- id: F001
+  rule: L2-rn#fragment-required
+  severity: SHOULD-FIX
+  path: vllm_ascend/model_executor/warmup/__init__.py
+  line: null
+  description: The new TileLang packages in the Ascend 950 images lack a release note.
+  suggestion: List the new toolchain packages and affected images without implying any production operator is enabled.
+  evidence: The A5 images now ship tilelang 0.1.15 and apache-tvm-ffi 0.1.12 and expose Ascend JIT warmup integration.
+    These are shipped toolchain additions with no fragment.
+  defect_path: release_notes/fragments/23525.yaml
+body: Add TileLang infrastructure for Ascend 950 images and CI, including TileLang 0.1.15, TVM FFI 0.1.12, backend
+  detection and compile-only warmup; no production operator is enabled. The author reports 16 image builds, CPU and
+  device CI, and four A5 smoke tests passed; separate validation overlays exposed unresolved MegaSFA synthetic failures.
+commit_metadata:
+- sha: bc9556f6c0f1f82ca406435ee8a659d35f96ed5b
+  subject: 'feat: add A5 TileLang infrastructure'
+  signed: true
+repo_release_tag: v0.34.0
+release_tag: v0.34.0
+release_sha: 62d4bc3c7e33b1b6c906e233e6af2d3506c482ca
+as_of: '2026-11-30T04:01:37Z'
+body_revision: '2026-11-28T11:37:16Z'
+body_source: historical PR description, condensed

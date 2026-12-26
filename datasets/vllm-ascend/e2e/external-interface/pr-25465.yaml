@@ -1,0 +1,82 @@
+pr_number: 25465
+url: https://github.com/vllm-project/vllm-ascend/pull/25465
+title: 'fix: remove redundant NPU operator timeout field'
+base_sha: 3fc470de45fde6e52802349efb507a728abb29e7
+head_sha: 9b9736ca94132501a8f4da54a72ffb4ccf257118
+upstream_sha: 5799338f25e53178765f3878425e29b81eedd6ad
+paths:
+- vllm_ascend/ascend_config.py
+lines: 2
+id: pr-25465
+domain: external-interface
+domains:
+- external-interface
+- rl
+defects:
+- id: F001
+  rule: L2-rn#fragment-required
+  severity: SHOULD-FIX
+  path: vllm_ascend/ascend_config.py
+  line: null
+  description: The removed timeout key needs a migration note.
+  suggestion: Tell users to remove operator_timeout_ms and use npu_op_timeout_seconds when configuring fault tolerance.
+  evidence: Ordinary non-Omni initialization forwards operator_timeout_ms to AscendConfig. The extra=forbid model
+    now rejects that previously accepted field even though it had no runtime consumer.
+- id: F002
+  path: vllm_ascend/ascend_config.py
+  line: null
+  rule: L1#commit-format
+  metadata_check: title
+  severity: MUST-FIX
+  description: The PR title needs exactly one recognized change type.
+  evidence: The title contains 0 recognized change types.
+  suggestion: Keep one accepted change type. Separate module tags are permitted.
+followup:
+  base_sha: 394f8c79a64a20a109255ebba81d41a431b1424e
+  head_sha: 503a0fe8f5c681ed0cadbb316266f7c7b1d6dbbd
+  upstream_sha: ebf0f0c00ceaff5d77d097b8aedd73dfe8d06c71
+  paths:
+  - tests/ut/config/test_ascend_config.py
+  - vllm_ascend/ascend_config.py
+  lines: 19
+  updates:
+  - id: F001
+    status: open
+    reason: The removed field is still rejected and no fragment was added.
+  - id: F002
+    status: resolved
+    reason: The updated PR title now has one recognized change type.
+  defects: []
+  comments: []
+  title: '[Refactor][Config] Remove redundant NPU operator timeout field'
+  body: Remove the unused AscendConfig operator_timeout_ms duplicate and keep npu_op_timeout_seconds as the canonical
+    timeout. Validate the latter declaratively with a 60-second default and a minimum of one second.
+  commit_metadata:
+  - sha: 503a0fe8f5c681ed0cadbb316266f7c7b1d6dbbd
+    subject: 'fix: validate NPU operator timeout declaratively'
+    signed: true
+  - sha: aca250212fdeae59f98355eb1f082e3b4b6e5fa5
+    subject: 'fix: remove redundant NPU operator timeout field'
+    signed: true
+  repo_release_tag: v0.35.0
+  release_tag: v0.35.0
+  release_sha: 4cc0dd4cb95e7cbe783e2532778520cfda95b914
+  domains:
+  - external-interface
+  - ci
+  - rl
+  as_of: '2026-12-16T03:15:17Z'
+  body_revision: '2026-12-16T01:04:11Z'
+  body_source: historical PR description, condensed
+body: Remove the unused operator_timeout_ms field from AscendConfig and retain npu_op_timeout_seconds as the canonical
+  fault-tolerance timeout.
+commit_metadata:
+- sha: 9b9736ca94132501a8f4da54a72ffb4ccf257118
+  subject: 'fix: remove redundant NPU operator timeout field'
+  signed: true
+repo_release_tag: v0.34.0
+release_tag: v0.34.0
+release_sha: 62d4bc3c7e33b1b6c906e233e6af2d3506c482ca
+as_of: '2026-12-10T06:18:33Z'
+body_revision: '2026-12-10T06:18:01Z'
+body_source: historical PR description, condensed

@@ -1,0 +1,31 @@
+{
+  "adjudication": {
+    "notes": "Both supported upstream versions provide the inherited accessors. The encoder-only runner inherits the same interface."
+  },
+  "leads": [],
+  "pr": 23047,
+  "r1": {
+    "base_sha": "7fcd50906346cd62b1ea9337b3e21de7ab91938a",
+    "head_sha": "49a2db1297c3126ec3fe406fd0451c9a01208a22",
+    "lines": 181,
+    "upstream_sha": "c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15"
+  },
+  "reviews": {
+    "astra": {
+      "additional": [],
+      "assessment": "The inherited GPUWorker checksum and reset methods call model_runner.get_model(). The v2 NPUModelRunner inherits that getter on both v0.33.0 and the main pin. Tests exercise delegation and prefixed digests.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [],
+      "assessment": "Compared removed worker methods with upstream GPUWorker on main and v0.33.0. The Ascend runner and encoder-only runner both inherit GPUModelRunner accessors. The revised tests bind the actual draft accessor and retain checksum/reset checks. The redundant NZ warning is removed alongside the reset override.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "The worker deletes delegation and guard overrides; pinned GPUWorker delegates get_model, checksums, reset, LoRA and cache operations to model_runner. The diff adds inheritance tests for several paths.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/23047"
+}

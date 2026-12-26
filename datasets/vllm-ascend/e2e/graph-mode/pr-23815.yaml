@@ -1,0 +1,28 @@
+pr_number: 23815
+url: https://github.com/vllm-project/vllm-ascend/pull/23815
+title: '[BugFix] Skip AOTAutograd caching for Ascend graphs'
+base_sha: a34371913c406dacec7f3c38e6e76921c4a8e666
+head_sha: 27b1c916eb9f4af4bc6f4d32d51e24c03564ac04
+upstream_sha: c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15
+paths:
+- vllm_ascend/compilation/compiler_interface.py
+lines: 17
+id: pr-23815
+domain: graph-mode
+domains:
+- model-execution
+- graph-mode
+defects: []
+body: Disable local and remote AOTAutograd caches during Ascend graph compilation because PyTorch 2.13 expects an
+  Inductor output type rather than npugraph_ex compiled graphs. A CPU stand-in reproduced and fixed the assertion;
+  the PyTorch 2.13 A2 NPU tests remained pending.
+commit_metadata:
+- sha: 27b1c916eb9f4af4bc6f4d32d51e24c03564ac04
+  subject: 'fix: skip AOTAutograd caching for Ascend graphs'
+  signed: true
+repo_release_tag: v0.34.0
+release_tag: v0.34.0
+release_sha: 62d4bc3c7e33b1b6c906e233e6af2d3506c482ca
+as_of: '2026-11-30T04:08:26Z'
+body_revision: '2026-11-30T04:07:36Z'
+body_source: historical PR description, condensed

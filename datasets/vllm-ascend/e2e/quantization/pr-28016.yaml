@@ -1,0 +1,47 @@
+pr_number: 28016
+url: https://github.com/vllm-project/vllm-ascend/pull/28016
+title: '[BugFix] Preserve FP32 deq_scale bits when loading 310P W8A8 static w…'
+base_sha: ba51ba65ffe6fe8805d26091ccbac8231deffe73
+head_sha: 8db895c3ec250ab17012910986eeb05d5a8729b1
+upstream_sha: d85892a64f90a9df1c03af975ee7010fee535c6d
+paths:
+- tests/ut/_310p/quantization/test_w8a8_static_310.py
+- vllm_ascend/_310p/quantization/methods/w8a8_static.py
+- vllm_ascend/quantization/method_adapters.py
+lines: 33
+id: pr-28016
+domain: quantization
+domains:
+- ci
+- model-execution
+defects:
+- id: F001
+  rule: L2-rn#fragment-required
+  severity: SHOULD-FIX
+  path: vllm_ascend/_310p/quantization/methods/w8a8_static.py
+  line: 44
+  description: The 310P scale-loading fix has no release note.
+  suggestion: Describe the 310P static W8A8 inference issue for FP32 dequantization scales.
+  evidence: The previous loader converts fractional FP32 scales numerically to INT64. Preserving their bit patterns
+    changes static W8A8 inference on 310P. The changed files contain no release fragment.
+- id: F002
+  path: tests/ut/_310p/quantization/test_w8a8_static_310.py
+  line: null
+  rule: L1#commit-format
+  metadata_check: subject
+  severity: MUST-FIX
+  description: The PR contains commit subjects outside the permitted Conventional Commits types.
+  evidence: The affected commits are 8db895c3e.
+  suggestion: Use feat, fix, perf, refactor, test, docs or chore with a description for the affected commits.
+body: Preserve raw FP32 dequantization-scale bits in the low 32 bits of the 310P INT64 representation instead of numerically
+  converting and truncating small values. Added tests cover FP32 bitcasting and already-packed INT64 weight loading.
+commit_metadata:
+- sha: 8db895c3ec250ab17012910986eeb05d5a8729b1
+  subject: '[BugFix] Preserve FP32 deq_scale bits when loading 310P W8A8 static weights'
+  signed: true
+repo_release_tag: v0.35.0
+release_tag: v0.35.0
+release_sha: 4cc0dd4cb95e7cbe783e2532778520cfda95b914
+as_of: '2026-12-23T10:25:11Z'
+body_revision: '2026-12-23T10:24:19Z'
+body_source: historical PR description, condensed

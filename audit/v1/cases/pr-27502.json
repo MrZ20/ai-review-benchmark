@@ -1,0 +1,71 @@
+{
+  "adjudication": {
+    "decisions": {
+      "T1": {
+        "decision": "reject",
+        "reason": "The pinned KVCacheManager defines prefix_cache_lookup_enabled(self, request) and invokes the instance attribute with one request. A speculative future parameter is not a current mismatch."
+      },
+      "qa-release": {
+        "decision": "accept",
+        "finding": "F001",
+        "reason": "Existing shared buffers can satisfy the local lookup for a longer prefix than the external pool restores. The change disables that lookup to prevent the scheduler from skipping uncomputed tokens. There is no note for operators using this mode."
+      }
+    },
+    "notes": "The pinned manager calls prefix_cache_lookup_enabled with exactly one request argument. No unsupported signature is inferred from an unannounced future API."
+  },
+  "leads": [
+    {
+      "id": "T1",
+      "line": 121,
+      "path": "vllm_ascend/distributed/kv_transfer/kv_pool/ascend_store/layerwise/pool_scheduler.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/27502#discussion_r4999517817"
+      ],
+      "votes": {
+        "astra": {
+          "reason": "The pinned KVCacheManager defines prefix_cache_lookup_enabled(self, request) and invokes the instance attribute with one request. A speculative future parameter is not a current mismatch.",
+          "vote": "reject"
+        },
+        "sol": {
+          "reason": "The recorded KVCacheManager defines prefix_cache_lookup_enabled(self, request), and every call passes that single argument. A future upstream signature change is hypothetical. R2 replaces the hook.",
+          "vote": "reject"
+        },
+        "terra": {
+          "reason": "The suggested variadic lambda only anticipates a future upstream signature change; no incompatible call exists in the pinned interface.",
+          "vote": "reject"
+        }
+      }
+    }
+  ],
+  "pr": 27502,
+  "r1": {
+    "base_sha": "b8b08b0d2a77fe9a8650d92dae87a50f277bc324",
+    "head_sha": "0e573deb066b742c191a633432fe1dac5b17721c",
+    "lines": 62,
+    "upstream_sha": "99330f377dc502ffdfeec5a9912aa884f61cf871"
+  },
+  "r2": {
+    "base_sha": "8b10471307e2145a2411a8c57e8d4318c960afd9",
+    "head_sha": "140b6f1254af6d3526f96f20e015c43c993ceb73",
+    "lines": 246,
+    "upstream_sha": "c966421b26cc6fbb0bbaffdd97eaf24235f0a099"
+  },
+  "reviews": {
+    "astra": {
+      "additional": [],
+      "assessment": "Layerwise offload disables local reuse on the bound manager. The R2 update also changes the scheduler's external existence probes.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [],
+      "assessment": "R1 disables local probing for shared buffers through the manager's existing predicate while tests keep external hits and dedicated-buffer lookup. R2 instead caps get_computed_blocks by a prefetched pool hit and tests one probe per admission. The AscendStore connector uses the upstream ordinary lookup path.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "Layerwise pool binding disables local prefix-cache lookups using the current request-argument callback contract.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/27502"
+}

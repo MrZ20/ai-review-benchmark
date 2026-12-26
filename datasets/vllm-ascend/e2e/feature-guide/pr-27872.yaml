@@ -1,0 +1,37 @@
+pr_number: 27872
+url: https://github.com/vllm-project/vllm-ascend/pull/27872
+title: '[Doc][HiSparse] Remove A2 from HiSparse hardware support'
+base_sha: 0a17db77b024a7b085e35d80721d642c1255da38
+head_sha: 8ea7e41021a65a759787bf58bf416e5ab6bb5717
+upstream_sha: f990bbe307ffeeecf9cdcde976cbbed038ed6cf1
+paths:
+- docs/source/locale/zh_CN/LC_MESSAGES/user_guide/feature_guide/hisparse.po
+- docs/source/user_guide/feature_guide/hisparse.md
+lines: 42
+id: pr-27872
+domain: feature-guide
+domains:
+- feature-guide
+- doc-quality
+defects:
+- id: F001
+  path: docs/source/locale/zh_CN/LC_MESSAGES/user_guide/feature_guide/hisparse.po
+  line: null
+  rule: L1#commit-format
+  metadata_check: subject
+  severity: MUST-FIX
+  description: The PR contains commit subjects outside the permitted Conventional Commits types.
+  evidence: The affected commits are 8ea7e4102.
+  suggestion: Use feat, fix, perf, refactor, test, docs or chore with a description for the affected commits.
+body: Remove A2 from the English and Chinese HiSparse hardware guide, which now lists A3 and 950 products. The author
+  reports checking translation alignment and remaining hardware references.
+commit_metadata:
+- sha: 8ea7e41021a65a759787bf58bf416e5ab6bb5717
+  subject: '[Doc][HiSparse] Remove A2 from HiSparse hardware support'
+  signed: true
+repo_release_tag: v0.35.0
+release_tag: v0.35.0
+release_sha: 4cc0dd4cb95e7cbe783e2532778520cfda95b914
+as_of: '2026-12-23T03:15:56Z'
+body_revision: '2026-12-23T03:15:56Z'
+body_source: historical PR description, condensed

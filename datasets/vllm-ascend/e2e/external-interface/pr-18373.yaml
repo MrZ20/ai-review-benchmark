@@ -1,0 +1,104 @@
+pr_number: 18373
+url: https://github.com/vllm-project/vllm-ascend/pull/18373
+title: '[BugFix][Config] Reject fine-grained TP with pipeline parallelism'
+base_sha: c2fa1a926b0aa416d8d088b4a976aedfa7bf7b5c
+head_sha: 42fc48eb3905c3e93992ca68d7a442b52faced9b
+upstream_sha: ced6857afa0ea7b2e3f0846a62e1394e90f15607
+paths:
+- tests/ut/test_ascend_config.py
+- vllm_ascend/ascend_config.py
+lines: 37
+id: pr-18373
+domain: external-interface
+domains:
+- external-interface
+- ci
+- rl
+defects:
+- id: F001
+  rule: general#logic-boundary
+  severity: MUST-FIX
+  reference: https://github.com/vllm-project/vllm-ascend/pull/18373#discussion_r4245031928
+  path: vllm_ascend/ascend_config.py
+  line: 1331
+  description: The divisibility check can reject module parallelism that the graph fallback already disabled.
+  suggestion: Read the effective module sizes again after fallback before checking divisibility.
+  evidence: module_tp_sizes is captured before the graph-size fallback resets the o_proj and MLP sizes. The later
+    DP check still iterates over the old values.
+- id: F002
+  rule: L2-rn#fragment-required
+  severity: SHOULD-FIX
+  path: vllm_ascend/ascend_config.py
+  line: 1337
+  description: The new startup rejection lacks a release note.
+  suggestion: Document the unsupported combination and migration steps.
+  evidence: Enabling fine-grained TP together with pipeline parallelism now fails startup. The changed files do not
+    tell users which setting to disable in a release fragment.
+followup:
+  base_sha: cdc9b19f5b057c43e3afa5e1ad8d96b0117ef1f9
+  head_sha: 73dcb12a16593b5bf146ed8f1217d800a7c5240e
+  upstream_sha: 025fef082a7791d391c0943b8f0bce1fbe327cf4
+  paths:
+  - release_notes/fragments/18373.yaml
+  - tests/ut/test_ascend_config.py
+  - vllm_ascend/ascend_config.py
+  lines: 39
+  updates:
+  - id: F001
+    status: resolved
+    reason: The later checks now use the effective values after graph fallback.
+  - id: F002
+    status: resolved
+    reason: The new fragment documents the hang and supported configurations.
+  defects:
+  - id: F003
+    path: release_notes/fragments/18373.yaml
+    line: null
+    rule: L1#commit-format
+    metadata_check: subject
+    severity: MUST-FIX
+    description: The PR contains commit subjects outside the permitted Conventional Commits types.
+    evidence: The affected commits are 73dcb12a1.
+    suggestion: Use feat, fix, perf, refactor, test, docs or chore with a description for the affected commits.
+  comments: []
+  title: '[Config][BugFix] Reject fine-grained TP with pipeline parallelism'
+  body: Reject active fine-grained tensor parallelism with pipeline parallelism during configuration validation to
+    avoid process-group hangs. The revised check uses effective sizes after graph-capture validation; sizes zero or
+    one are disabled, and pipeline parallelism remains allowed if all such sharding is disabled.
+  commit_metadata:
+  - sha: 73dcb12a16593b5bf146ed8f1217d800a7c5240e
+    subject: Fix the fine-grained TP release-note PR number
+    signed: true
+  - sha: e50defba9e73f079f629920aa2bc21cea0ef5212
+    subject: 'docs: note fine-grained TP pipeline validation'
+    signed: true
+  - sha: 7bec3445dfd2334bc819e8efd610909be027b040
+    subject: 'fix: reject fine-grained TP with pipeline parallelism'
+    signed: true
+  repo_release_tag: v0.34.0
+  release_tag: v0.34.0
+  release_sha: 62d4bc3c7e33b1b6c906e233e6af2d3506c482ca
+  domains:
+  - external-interface
+  - ci
+  - release-note
+  - rl
+  as_of: '2026-12-09T08:29:33Z'
+  body_revision: '2026-12-03T17:09:43Z'
+  body_source: historical PR description, condensed
+body: Reject fine-grained tensor parallel settings with pipeline parallelism at configuration validation to avoid
+  process-group rank grids mixing stages and hanging collectives. Regression coverage is added for four settings and
+  disabled defaults; local and A5 execution were pending.
+commit_metadata:
+- sha: 42fc48eb3905c3e93992ca68d7a442b52faced9b
+  subject: 'test: cover fine-grained TP pipeline guard'
+  signed: true
+- sha: d966a5df23a275082ef1ee2d3df6bef1e3788c61
+  subject: 'fix: reject fine-grained TP with pipeline parallelism'
+  signed: true
+repo_release_tag: v0.30.0
+release_tag: v0.30.0
+release_sha: ced6857afa0ea7b2e3f0846a62e1394e90f15607
+as_of: '2026-10-12T05:53:58Z'
+body_revision: '2026-10-12T05:53:36Z'
+body_source: historical PR description, condensed

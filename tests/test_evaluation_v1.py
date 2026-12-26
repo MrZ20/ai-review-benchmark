@@ -1,6 +1,7 @@
 """Counterexamples for semantic matching, targeted tests, and incremental review."""
 
 import shutil
+from types import SimpleNamespace
 
 import pytest
 
@@ -9,6 +10,14 @@ from bench.bundle import seed_history, target_text
 from bench.corpus import DATASETS, RULE, Dataset, dump, load, policy_delta
 from bench.evaluate import compare, evaluate
 from bench.metrics import defect_scores, distribution, followup_metrics, followup_score, ut_metrics
+from bench.replay import select_cases
+
+
+def test_followup_only_domain_and_rule_select_the_whole_pair():
+    subject = case()
+    subject["followup"].update(domains=["ci"], defects=[dict(finding("g3"), rule="L2-ci#e2e-needs-npu")])
+    db = SimpleNamespace(cases=lambda suite: {subject["id"]: subject})
+    assert select_cases(db, "e2e", domain="ci", rule="L2-ci#e2e-needs-npu") == [subject]
 
 
 def finding(fid="f1"):
@@ -294,3 +303,91 @@ def test_score_excludes_commit_format_by_confirmed_rule():
     assert scores["gold"] == 1
     assert scores["confirmed"] == scores["new_valid"] == 0
     assert scores["precision"] == scores["recall"] == 0
+
+
+def test_regrade_requires_same_inputs_and_seeded_history(tmp_path):
+    from bench.evaluate import find_inputs
+    from bench.replay import input_fingerprint
+
+    root = tmp_path / "ds"
+    shutil.copytree(DATASETS / "vllm-ascend" / "rules", root / "rules")
+    dump(root / "dataset.yaml", {"version": "1.0.0"})
+    c = case()
+    path = root / "e2e/pr-10.yaml"
+    dump(path, c)
+    db = Dataset(root)
+    for lane in ["seeded", "natural"]:
+        selection = {c["id"]: ["r1", lane]}
+        manifest = {
+            "suite": "e2e",
+            "dataset": "ds",
+            "selection": selection,
+            "version": "1.0.0",
+            "corpus": db.fingerprint("e2e"),
+            "inputs": input_fingerprint(db, "e2e", [c], selection),
+        }
+        dump(tmp_path / lane / "run.json", manifest)
+    c["followup"]["updates"][0]["status"] = "open"
+    dump(path, c)
+    with pytest.raises(ValueError, match="Dataset or rules"):
+        find_inputs(db, tmp_path / "seeded", "e2e")
+    assert find_inputs(db, tmp_path / "seeded", "e2e", regrade=True)["regraded_from"]["version"] == "1.0.0"
+    c["defects"][0]["description"] = "Corrected finding"
+    dump(path, c)
+    assert find_inputs(db, tmp_path / "natural", "e2e", regrade=True)["corpus"] == db.fingerprint("e2e")
+    with pytest.raises(ValueError, match="Review inputs changed"):
+        find_inputs(db, tmp_path / "seeded", "e2e", regrade=True)
+    c["title"] = "Different input"
+    dump(path, c)
+    with pytest.raises(ValueError, match="Review inputs changed"):
+        find_inputs(db, tmp_path / "natural", "e2e", regrade=True)
+
+
+def test_external_import_counts_failed_status_without_result(tmp_path):
+    root = tmp_path / "ds"
+    shutil.copytree(DATASETS / "vllm-ascend" / "rules", root / "rules")
+    dump(root / "dataset.yaml", {"version": "v1"})
+    dump(root / "e2e/pr-10.yaml", case())
+    dump(root / "e2e/pr-11.yaml", dict(case(), id="pr-11", pr_number=11))
+    run = tmp_path / "run"
+    dump(run / "pr-10/r1/result.json", {"findings": []})
+    dump(run / "pr-10/r1/status.json", {"status": "completed"})
+    dump(run / "pr-11/r1/status.json", {"status": "failed"})
+    report = evaluate(Dataset(root), run, tmp_path / "out", suite="e2e")
+    assert report["operations"]["runs"] == 2
+    assert report["operations"]["completion"] == 0.5
+    assert report["provisional"]
+
+
+def test_standalone_rule_links_and_scope(tmp_path, monkeypatch):
+    from bench.bundle import prepare_policy
+
+    db = Dataset(DATASETS / "vllm-ascend")
+
+    def checkout(repo, revision, dest):
+        dest.mkdir(parents=True)
+        (dest / "common").mkdir()
+        (dest / "common/h2_registry.json").write_text("{}")
+
+    monkeypatch.setattr("bench.bundle.checkout", checkout)
+    dest = tmp_path / "rules"
+    prepare_policy(
+        db, {"domains": ["doc-quality"], "target_rule": "L2-doc-quality#upstream-rule"}, dest, tmp_path
+    )
+    assert (dest / "upstream/common/h2_registry.json").is_file()
+    assert "msgstr" in (dest / "target.md").read_text()
+    for rid, rule in db.rules.items():
+        text = target_text(db, rid)
+        if rule.domain == "rl":
+            assert "in `checked`" not in text and "../../L0" not in text
+        if rule.domain in ("triton", "tilelang"):
+            assert "(../head/docs/" in text and "../../../../docs/" not in text
+
+
+def test_published_dataset_audit_has_three_independent_reviews():
+    from bench.validate import check_release
+
+    db = Dataset(DATASETS / "vllm-ascend")
+    counts = check_release(db)
+    assert counts == {"selected": 100, "reserve": 44, "screened_out": 106}
+    assert sum("followup" in c for c in db.cases("e2e").values()) == 50

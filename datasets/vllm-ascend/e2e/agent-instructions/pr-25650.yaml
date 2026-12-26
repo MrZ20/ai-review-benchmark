@@ -1,0 +1,149 @@
+pr_number: 25650
+url: https://github.com/vllm-project/vllm-ascend/pull/25650
+title: '[Doc] Standardize documentation formatting and wording'
+base_sha: 482b1bf2e4e4ce1dc1a683123589da718f3b2817
+head_sha: 9e02c9134af25e687c4a4ba7b962994e675547e0
+upstream_sha: 025fef082a7791d391c0943b8f0bce1fbe327cf4
+paths:
+- AGENTS.md
+- README.md
+- README.zh.md
+- docs/README.md
+- docs/source/_templates/Model-Deployment-Tutorial-Template.md
+- docs/source/_templates/Model-Deployment-Tutorial-Template.zh.md
+- docs/source/_templates/feature_template.md
+- docs/source/_templates/feature_template_zh.md
+- docs/source/_templates/template-supplement.md
+- docs/source/_templates/template-supplement.zh.md
+- docs/source/community/user_stories/index.md
+- docs/source/developer_guide/deepseek_v41_qli_candidate.md
+- docs/source/developer_guide/performance_and_debug/index.md
+- docs/source/developer_guide/performance_and_debug/performance_benchmark.md
+- docs/source/faqs.md
+lines: 150
+id: pr-25650
+domain: agent-instructions
+domains:
+- doc-quality
+- agent-instructions
+defects:
+- id: F001
+  rule: L2-doc-quality#upstream-rule
+  severity: SHOULD-FIX
+  reference: https://github.com/vllm-project/vllm-ascend/pull/25650#discussion_r4884568223
+  path: docs/source/_templates/Model-Deployment-Tutorial-Template.md
+  line: 78
+  description: The hardware table gives a duplicated node count for both weights.
+  suggestion: Use one node count in each row.
+  evidence: Both new hardware cells read 1 1 Atlas 800I A3. The previous table specifies one node.
+- id: F002
+  rule: L2-doc-quality#upstream-rule
+  severity: SHOULD-FIX
+  reference: https://github.com/vllm-project/vllm-ascend/pull/25650#discussion_r4884752835
+  path: docs/source/_templates/template-supplement.md
+  line: 22
+  description: The paired Chinese tab guide still gives a three-colon closing fence for a four-colon opener.
+  suggestion: Match the closing fence in the Chinese cheat sheet to the opener.
+  evidence: The revised English cheat sheet and the Chinese matching rule both require four closing colons for a tab
+    item.
+- id: F003
+  rule: L2-doc-quality#upstream-rule
+  severity: SHOULD-FIX
+  reference: https://github.com/vllm-project/vllm-ascend/pull/25650#discussion_r4884753195
+  path: docs/source/_templates/Model-Deployment-Tutorial-Template.md
+  line: 77
+  description: The hardware identifiers in the paired deployment templates no longer agree.
+  suggestion: Align the Chinese weight rows with the updated product names.
+  evidence: The changed English rows identify Atlas 800I A3 and A2. The paired Chinese weight rows omit I, contrary
+    to the support table.
+- id: F004
+  rule: L2-doc-quality#upstream-rule
+  severity: SHOULD-FIX
+  reference: https://github.com/vllm-project/vllm-ascend/pull/25650#discussion_r4884753333
+  path: docs/source/_templates/feature_template_zh.md
+  line: 21
+  description: The English and Chinese dynamic-probe examples name different NPU utilization metrics.
+  suggestion: Use the same metric for this example in both templates.
+  evidence: The change names AI Core in the Chinese row but the English template still uses AI Cube for the same two
+    intervals.
+- id: F005
+  path: AGENTS.md
+  line: null
+  rule: L1#commit-format
+  metadata_check: subject
+  severity: MUST-FIX
+  description: The PR contains commit subjects outside the permitted Conventional Commits types.
+  evidence: The affected commits are 9e02c9134.
+  suggestion: Use feat, fix, perf, refactor, test, docs or chore with a description for the affected commits.
+followup:
+  base_sha: 482b1bf2e4e4ce1dc1a683123589da718f3b2817
+  head_sha: 6a464b88e9c6e56627b25d052e16821db3221c11
+  upstream_sha: 025fef082a7791d391c0943b8f0bce1fbe327cf4
+  paths:
+  - AGENTS.md
+  - README.md
+  - README.zh.md
+  - docs/README.md
+  - docs/source/_templates/Model-Deployment-Tutorial-Template.md
+  - docs/source/_templates/Model-Deployment-Tutorial-Template.zh.md
+  - docs/source/_templates/feature_template.md
+  - docs/source/_templates/feature_template_zh.md
+  - docs/source/_templates/template-supplement.md
+  - docs/source/_templates/template-supplement.zh.md
+  - docs/source/community/user_stories/index.md
+  - docs/source/developer_guide/performance_and_debug/index.md
+  - docs/source/developer_guide/performance_and_debug/performance_benchmark.md
+  - docs/source/faqs.md
+  lines: 150
+  updates:
+  - id: F001
+    status: resolved
+    reason: Both entries now have a single count.
+  - id: F002
+    status: resolved
+    reason: The Chinese closing fence is now four colons.
+  - id: F003
+    status: open
+    reason: Both weight rows still omit the I.
+  - id: F004
+    status: resolved
+    reason: The terminology is now aligned.
+  - id: F005
+    status: open
+    reason: The affected commits are 6a464b88e, dc04e714c, 9e02c9134.
+  defects: []
+  comments: []
+  title: '[Doc] Standardize documentation formatting and wording'
+  body: Standardize documentation wording, punctuation, lists and code blocks without changing technical content or
+    runtime behavior. The author checked local MDX rendering.
+  commit_metadata:
+  - sha: 6a464b88e9c6e56627b25d052e16821db3221c11
+    subject: ci check
+    signed: true
+  - sha: dc04e714c24f62054a36baebb56ada76d0379576
+    subject: ai-review
+    signed: true
+  - sha: 9e02c9134af25e687c4a4ba7b962994e675547e0
+    subject: AIDD Automatic Modification
+    signed: true
+  repo_release_tag: v0.34.0
+  release_tag: v0.34.0
+  release_sha: 62d4bc3c7e33b1b6c906e233e6af2d3506c482ca
+  domains:
+  - doc-quality
+  - agent-instructions
+  as_of: '2026-12-11T10:38:27Z'
+  body_revision: '2026-12-11T08:02:41Z'
+  body_source: historical PR description, condensed
+body: Standardize documentation wording, punctuation, lists and code blocks without changing technical content or
+  runtime behavior. The author checked local MDX rendering.
+commit_metadata:
+- sha: 9e02c9134af25e687c4a4ba7b962994e675547e0
+  subject: AIDD Automatic Modification
+  signed: true
+repo_release_tag: v0.34.0
+release_tag: v0.34.0
+release_sha: 62d4bc3c7e33b1b6c906e233e6af2d3506c482ca
+as_of: '2026-12-11T07:31:34Z'
+body_revision: '2026-12-11T07:30:45Z'
+body_source: historical PR description, condensed

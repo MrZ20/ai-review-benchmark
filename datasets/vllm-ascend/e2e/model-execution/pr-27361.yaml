@@ -1,0 +1,37 @@
+pr_number: 27361
+url: https://github.com/vllm-project/vllm-ascend/pull/27361
+title: '[Refactor][PCP] Keep upstream PCP input buffers for graph capture'
+base_sha: 606621522efcc1bc0949de93a1ceb91b4e1083b8
+head_sha: 1b3e4ec77d52afaccdbabdba3a0024eaee60dfe0
+upstream_sha: 99330f377dc502ffdfeec5a9912aa884f61cf871
+paths:
+- tests/ut/worker/test_model_runner_v2.py
+- tests/ut/worker/test_pcp_manager_v2.py
+- vllm_ascend/worker/v2/input_batch.py
+- vllm_ascend/worker/v2/pcp_manager.py
+lines: 60
+id: pr-27361
+domain: model-execution
+domains:
+- ci
+- model-execution
+defects: []
+body: Retain upstream PCP persistent InputBuffers for graph capture and reuse upstream CPU sequence-length metadata
+  rather than owning duplicate Ascend buffers. Formatting passed, but local pytest collection failed due to a missing
+  Torch component and no NPU validation was run.
+commit_metadata:
+- sha: 1b3e4ec77d52afaccdbabdba3a0024eaee60dfe0
+  subject: 'test: cover PCP dummy input buffers'
+  signed: true
+- sha: aaf305197582f7aa86a5bbbab9b9a8d8b180d10a
+  subject: 'refactor: keep the upstream PCP input buffers for graph capture'
+  signed: true
+- sha: 81e02a1e4a18905b3af33d4a6a4927619b271760
+  subject: 'refactor: reuse local sequence lengths from vLLM PCP partitioning'
+  signed: true
+repo_release_tag: v0.35.0
+release_tag: v0.35.0
+release_sha: 4cc0dd4cb95e7cbe783e2532778520cfda95b914
+as_of: '2026-12-21T13:36:55Z'
+body_revision: '2026-12-21T07:42:51Z'
+body_source: historical PR description, condensed

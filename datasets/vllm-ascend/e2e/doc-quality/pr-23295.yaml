@@ -1,0 +1,33 @@
+pr_number: 23295
+url: https://github.com/vllm-project/vllm-ascend/pull/23295
+title: '[Doc] Fix Chinese GLM pooling Markdown rendering'
+base_sha: 7d06b8db1ca61f96cb3bc025f83ced77278df796
+head_sha: e75146ac3f05907a52dce8f2d8907a579bf4abc5
+upstream_sha: c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15
+paths:
+- docs/source/locale/zh_CN/LC_MESSAGES/tutorials/models/GLM5.3-Flash.po
+lines: 56
+id: pr-23295
+domain: doc-quality
+domains:
+- doc-quality
+defects: []
+body: Preserve continuation indentation during Chinese PO translation generation so GLM-5.3-Flash KV-pooling content
+  stays inside its hardware tabs and list items; also repair eight translation entries. The author reports strict
+  English and Chinese builds, six translation tests, three local regressions and browser checks.
+commit_metadata:
+- sha: e75146ac3f05907a52dce8f2d8907a579bf4abc5
+  subject: 'docs: keep only the Flash Chinese translation fix'
+  signed: true
+- sha: 3505e7b171242bf331790a3f35a6499990000980
+  subject: 'docs: fix indentation in Flash pooling Chinese translations'
+  signed: true
+- sha: 97f0a2cf04c644a97dc98d4b20e9b73b440a1678
+  subject: 'docs: preserve translated paragraph indentation in content tabs'
+  signed: true
+repo_release_tag: v0.34.0
+release_tag: v0.34.0
+release_sha: 62d4bc3c7e33b1b6c906e233e6af2d3506c482ca
+as_of: '2026-11-26T02:47:08Z'
+body_revision: '2026-11-26T02:15:07Z'
+body_source: historical PR description, condensed

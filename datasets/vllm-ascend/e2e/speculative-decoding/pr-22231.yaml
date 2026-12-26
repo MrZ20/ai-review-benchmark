@@ -1,0 +1,37 @@
+pr_number: 22231
+url: https://github.com/vllm-project/vllm-ascend/pull/22231
+title: '[BugFix][MRV2](lmhead): Include graph padding in MTP LMHead TP capacity'
+base_sha: 4ec1a32e19513cdd8ec033b77a7a7130104f8ca8
+head_sha: cbec836ad8cbb8b2a58e23b131501d2905fe56ea
+upstream_sha: ba15685ab7f4f5fbed8630bbb7441f8837e76fbe
+paths:
+- tests/ut/worker/test_model_runner_v2.py
+- tests/ut/worker/v2/test_lmhead_tp_utils.py
+- vllm_ascend/worker/v2/input_batch.py
+- vllm_ascend/worker/v2/model_runner.py
+- vllm_ascend/worker/v2/spec_decode/lmhead_tp_utils.py
+- vllm_ascend/worker/v2/spec_decode/target_dependent_ar/speculator.py
+lines: 114
+id: pr-22231
+domain: speculative-decoding
+domains:
+- ci
+- model-execution
+- graph-mode
+- speculative-decoding
+- speculative-decoding-common
+defects: []
+body: Carry target graph request slots into the MTP proposer and size LMHead TP padding using synchronized request
+  counts and graph slots, while keeping graph slots distinct from rank-local attention padding. The change aims to
+  prevent capacity errors in FULL graph dummy batches without another DP synchronization. Regression tests cover active
+  and dummy batches, graph slots and eager/PIECEWISE fallback.
+commit_metadata:
+- sha: cbec836ad8cbb8b2a58e23b131501d2905fe56ea
+  subject: 'fix(lmhead): account for graph request slots in MTP padding'
+  signed: true
+repo_release_tag: v0.33.0
+release_tag: v0.33.0
+release_sha: 4ba787ec9959e566d3b587a796dff07673324da5
+as_of: '2026-11-21T12:09:36Z'
+body_revision: '2026-11-18T02:46:20Z'
+body_source: historical PR description, condensed

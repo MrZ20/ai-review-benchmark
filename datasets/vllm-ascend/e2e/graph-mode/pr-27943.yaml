@@ -1,0 +1,27 @@
+pr_number: 27943
+url: https://github.com/vllm-project/vllm-ascend/pull/27943
+title: '[Test] stub npugraph_ex for graph fusion pass manager CPU tests'
+base_sha: d47801c319a120a2e612e75e1142338363c6ffdc
+head_sha: 510f92a393d939876e81125c6d033caeda7cbed6
+upstream_sha: f990bbe307ffeeecf9cdcde976cbbed038ed6cf1
+paths:
+- tests/ut/compilation/test_graph_fusion_pass_manager.py
+lines: 13
+id: pr-27943
+domain: graph-mode
+domains:
+- ci
+- graph-mode
+defects: []
+body: Stub npugraph_ex in graph-fusion pass manager tests so CPU CI can collect them without NPU-only dependencies.
+  The change affects tests only; local file checks passed and CI execution was pending.
+commit_metadata:
+- sha: 510f92a393d939876e81125c6d033caeda7cbed6
+  subject: 'test: stub npugraph_ex for graph fusion pass manager CPU tests'
+  signed: true
+repo_release_tag: v0.35.0
+release_tag: v0.35.0
+release_sha: 4cc0dd4cb95e7cbe783e2532778520cfda95b914
+as_of: '2026-12-23T07:47:33Z'
+body_revision: '2026-12-23T07:47:33Z'
+body_source: historical PR description, condensed

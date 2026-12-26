@@ -1,0 +1,153 @@
+{
+  "adjudication": {
+    "decisions": {
+      "T2": {
+        "decision": "reject",
+        "reason": "The question about past clone rationale names no intervening mutation that invalidates the saved input."
+      },
+      "T3": {
+        "decision": "reject",
+        "reason": "The question concerns expression layout and intent. No changed consumer or incorrect result is specified."
+      },
+      "T4": {
+        "decision": "reject",
+        "reason": "Indexing [0] uses the needed output and immediately discards the extra tensor. Assigning it to _ would retain a reference."
+      },
+      "astra:A1": {
+        "decision": "accept",
+        "finding": "F001",
+        "reason": "The PR changes peak memory consumption during profiling and the available cache budget without a release fragment."
+      },
+      "sol:A1": {
+        "decision": "accept",
+        "finding": "F001",
+        "reason": "The PR changes peak memory consumption during profiling and the available cache budget without a release fragment."
+      }
+    },
+    "notes": "The follow-up does not change the scored issue. Use the initial snapshot for nonblocking coverage."
+  },
+  "leads": [
+    {
+      "id": "T2",
+      "line": 793,
+      "path": "vllm_ascend/models/deepseek_v4/model.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/27646#discussion_r5029713702"
+      ],
+      "votes": {
+        "astra": {
+          "reason": "The question about past clone rationale names no intervening mutation that invalidates the saved input.",
+          "vote": "reject"
+        },
+        "sol": {
+          "reason": "The npu_hc_pre_v2 and npu_hc_post schemas in csrc/torch_binding.cpp declare no input mutation or aliasing. The original residual remains available to hc_post without cloning.",
+          "vote": "reject"
+        },
+        "terra": {
+          "reason": "The comment asks why the clone existed; it identifies no specific failure of its removal.",
+          "vote": "reject"
+        }
+      }
+    },
+    {
+      "id": "T3",
+      "line": 941,
+      "path": "vllm_ascend/models/deepseek_v4/model.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/27646#discussion_r5029728445"
+      ],
+      "votes": {
+        "astra": {
+          "reason": "The question concerns expression layout and intent. No changed consumer or incorrect result is specified.",
+          "vote": "reject"
+        },
+        "sol": {
+          "reason": "hc_head still normalizes, projects, multiplies and reduces in the same order. The new expressions release the named normalization result and the previous float input earlier. No output discrepancy is established.",
+          "vote": "reject"
+        },
+        "terra": {
+          "reason": "A request for explanation of two changes and line layout does not establish a defect.",
+          "vote": "reject"
+        }
+      }
+    },
+    {
+      "id": "T4",
+      "line": 990,
+      "path": "vllm_ascend/models/deepseek_v4/model.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/27646#discussion_r5029738112"
+      ],
+      "votes": {
+        "astra": {
+          "reason": "Indexing [0] uses the needed output and immediately discards the extra tensor. Assigning it to _ would retain a reference.",
+          "vote": "reject"
+        },
+        "sol": {
+          "reason": "Tuple unpacking into an underscore would retain the second tensor in the frame. Indexing [0] releases that reference and the next decoder layer replaces its incoming residual before use.",
+          "vote": "reject"
+        },
+        "terra": {
+          "reason": "The suggested unpacking is an alternative and the question does not identify incorrect behavior.",
+          "vote": "reject"
+        }
+      }
+    }
+  ],
+  "pr": 27646,
+  "r1": {
+    "base_sha": "b59e7b74ac10f8503c7c816bc5410c0dae3835ef",
+    "head_sha": "450c5886da0f452c5536b53c9c38044060c1b6a9",
+    "lines": 19,
+    "upstream_sha": "99330f377dc502ffdfeec5a9912aa884f61cf871"
+  },
+  "r2": {
+    "base_sha": "5459753164da28381050e257047609559cbe046f",
+    "head_sha": "80703bd0b33977c45a3274315cbf0d3c0dabbab8",
+    "lines": 19,
+    "upstream_sha": "c966421b26cc6fbb0bbaffdd97eaf24235f0a099"
+  },
+  "reviews": {
+    "astra": {
+      "additional": [
+        {
+          "description": "A user-facing change lacks a release fragment.",
+          "evidence": "The changed DeepSeek V4 residual lifetime explicitly targets peak activation memory under Breakable ACLGraph.",
+          "id": "A1",
+          "introduced": "r1",
+          "path": "release_notes/fragments/27646.yaml",
+          "r2": "open",
+          "rule": "L2-rn#fragment-required",
+          "severity": "SHOULD-FIX",
+          "suggestion": "Document the affected workload and user-visible effect in a release fragment."
+        }
+      ],
+      "assessment": "The decoder layers consume their incoming hidden state as a fresh residual and merge it with hc_post. The caller takes tuple element zero, dropping the extra reference.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [
+        {
+          "description": "The performance change has no release note fragment.",
+          "evidence": "Both revisions change DeepSeek V4 activation lifetimes during serving. Neither includes a fragment describing the memory benefit.",
+          "id": "A1",
+          "introduced": "r1",
+          "line": 793,
+          "path": "vllm_ascend/models/deepseek_v4/model.py",
+          "r2": "open",
+          "rule": "L2-rn#fragment-required",
+          "severity": "SHOULD-FIX",
+          "suggestion": "Add release_notes/fragments/27646.yaml with the workload, hardware and measured effect."
+        }
+      ],
+      "assessment": "DeepseekV4DecoderLayer.forward replaces its incoming residual before each hc_pre. The custom op schemas consume unmodified inputs and return fresh outputs. The main model uses only tuple element zero, while MTP still receives the two-element return. R2 also removes support_torch_compile from DeepseekV4Model.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "DeepSeek V4 model removes a clone and changes layer call/temporary handling for memory savings.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/27646"
+}

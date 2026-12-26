@@ -1,0 +1,123 @@
+{
+  "adjudication": {
+    "decisions": {
+      "GT-1": {
+        "decision": "exclude",
+        "reason": "The original and updated guides differ on type equivalence. Neither the matching external router implementation nor its contemporaneous example is available in the replay."
+      },
+      "GT-2": {
+        "decision": "accept",
+        "finding": "F001",
+        "reason": "The ModelServer example uses an unquoted EOF delimiter. Shell substitution runs on backticks in the newly added YAML comment before kubectl sees it."
+      },
+      "r1:subject": {
+        "decision": "accept",
+        "finding": "F003",
+        "reason": "The affected commits are fc1d0e942, a3429195c."
+      },
+      "sol:A1": {
+        "decision": "accept",
+        "finding": "F002",
+        "reason": "The new table requires matching topology. Each role sets a single replica and tensor parallel size two. No data-parallel override changes the default of one."
+      }
+    }
+  },
+  "leads": [
+    {
+      "id": "GT-1",
+      "line": 385,
+      "path": "docs/source/user_guide/deployment_guide/using_volcano_kthena.md",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/23444#discussion_r4715250927"
+      ],
+      "votes": {
+        "astra": {
+          "r2": "resolved",
+          "reason": "R1 requires mooncake and R2 explicitly allows both types. The external router implementation and contemporaneous example are absent, so equivalence cannot be independently verified.",
+          "vote": "uncertain"
+        },
+        "sol": {
+          "reason": "The baseline inline example uses nixl and R2 says both router types share an implementation. Neither confirms the behavior of the cited Kthena version on its own. The external manifest and router code are unavailable for independent verification.",
+          "vote": "uncertain"
+        },
+        "terra": {
+          "reason": "The new text asserts the router type must match MooncakeConnectorV1, and R2 says nixl and mooncake are equivalent; the Kthena router implementation needed to establish equivalence is not available in the offline source checkouts.",
+          "vote": "uncertain"
+        }
+      }
+    },
+    {
+      "id": "GT-2",
+      "line": 385,
+      "path": "docs/source/user_guide/deployment_guide/using_volcano_kthena.md",
+      "references": [],
+      "votes": {
+        "astra": {
+          "r2": "open",
+          "reason": "The later ModelServer block uses cat << EOF. Backticks around MooncakeConnectorV1 in its YAML comment undergo shell command substitution. R2 retains unquoted EOF and adds more backticks.",
+          "rule": "L2-doc-quality#upstream-rule",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "open",
+          "reason": "The unquoted ModelServer heredoc performs command substitution on backticks in the added YAML comment. R2 adds further backticked names and retains the same delimiter. The earlier ModelServing block already shows the quoted form.",
+          "rule": "L2-doc-quality#upstream-rule",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "r2": "open",
+          "reason": "The new YAML comment in the unquoted ModelServer heredoc contains backticks around MooncakeConnectorV1; the shell performs command substitution before kubectl receives the comment. R2 changes the comment but retains backticks and unquoted EOF.",
+          "rule": "general#logic-boundary",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        }
+      }
+    }
+  ],
+  "pr": 23444,
+  "r1": {
+    "base_sha": "ebaaeeec5b50a5769cf665666072a0db62df8645",
+    "head_sha": "fc1d0e9426854305fe974e2b0fcee4dc061e368c",
+    "lines": 66,
+    "upstream_sha": "c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15"
+  },
+  "r2": {
+    "base_sha": "ebaaeeec5b50a5769cf665666072a0db62df8645",
+    "head_sha": "b4071d39028beb6f3abe15b4b853abb8ca2e7bb8",
+    "lines": 67,
+    "upstream_sha": "c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15"
+  },
+  "reviews": {
+    "astra": {
+      "additional": [],
+      "assessment": "The local shell expansion issue is reproducible from the ModelServer heredoc. The linked external router example tracks a mutable branch.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [
+        {
+          "description": "The new topology table requires matching data parallel sizes, but both example roles declare dp_size=2 with a single DP rank.",
+          "evidence": "The manifests set one replica per role and tensor parallel size two, without a data-parallel-size argument or DP environment override. The pinned runtime defaults to one. Both revisions retain these values.",
+          "id": "A1",
+          "introduced": "r1",
+          "line": 351,
+          "path": "docs/source/user_guide/deployment_guide/using_volcano_kthena.md",
+          "r2": "open",
+          "rule": "general#claim-mismatch",
+          "severity": "SHOULD-FIX",
+          "suggestion": "Use dp_size=1 in each connector or document and configure the intended two-rank deployment."
+        }
+      ],
+      "assessment": "Compared the inline ModelServing, ModelServer and ModelRoute manifests and new argument table. The ModelServing heredoc is quoted in both revisions. The ModelServer heredoc is not. The linked external manifest is outside the local checkout.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "The Kthena guide edits inline ModelServing and ModelServer manifests and explains connector selection; the second manifest is in an unquoted heredoc.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/23444"
+}

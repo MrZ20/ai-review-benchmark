@@ -1,0 +1,52 @@
+{
+  "leads": [],
+  "pr": 23343,
+  "r1": {
+    "base_sha": "9ae0974efa40f2b8416a45ee0349b8ba356cb28f",
+    "head_sha": "5867a4a7d4e64078eba9c84958c9307dff599f48",
+    "lines": 242,
+    "upstream_sha": "c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15"
+  },
+  "reserve": "The opt-in lane depended on model provisioning that the test environment could not supply. The claim that the removed lane was a working gate is not established. Engram coverage is exercised by a separate two-round case.",
+  "reviews": {
+    "astra": {
+      "additional": [],
+      "assessment": "The V4.1 IPC lane removes the skip, uses a six-layer BF16 prefix and explicitly excludes Engram. _model_file resolves configuration and reference assets, while missing shard headers still use streamed HTTP range requests with endpoint fallback. This change does not establish offline operation.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [
+        {
+          "description": "The updated test still advertises Engram host-offload coverage.",
+          "evidence": "DEEPSEEK_V41_CASE sets engram_layer_ids to [] and removes --engram-config. The source filters all Engram tensors, so no host table participates in the transaction.",
+          "id": "A1",
+          "introduced": "r1",
+          "line": 4,
+          "path": "tests/e2e/pull_request/two_card/rlhf/weight_transfer/ipc/test_deepseek_ipc.py",
+          "rule": "general#claim-mismatch",
+          "severity": "SHOULD-FIX",
+          "suggestion": "Describe the reduced non-Engram IPC test and its coverage."
+        },
+        {
+          "description": "The existing opt-in host-table lifecycle check is removed.",
+          "evidence": "With DSV41_MODEL_DIR set, the base case could exercise CPU-offloaded Engram across sleep, transfer and wake. The replacement can only exercise non-Engram weight updates. The stale-row caveat does not invalidate that lifecycle coverage.",
+          "id": "A2",
+          "introduced": "r1",
+          "line": 164,
+          "path": "tests/e2e/common/rlhf/weight_transfer/case.py",
+          "rule": "L2-rl#regression-signal",
+          "severity": "SHOULD-FIX",
+          "suggestion": "Retain a separate opt-in host-table transaction or a focused lifecycle test."
+        }
+      ],
+      "assessment": "The case now serves six layers with flat overrides and no Engram table. DeepseekV41WeightSource applies the same reduction to the checkpoint header filter. The sole IPC entry uses the new unconditional case.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "DeepSeek V4.1 weight-transfer lane resolves local checkpoint metadata and adapts IPC test configuration.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/23343"
+}

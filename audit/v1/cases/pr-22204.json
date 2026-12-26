@@ -1,0 +1,29 @@
+{
+  "leads": [],
+  "pr": 22204,
+  "r1": {
+    "base_sha": "cebc7356aafe4a9bd3908c0fd35eb1c3dff3d37a",
+    "head_sha": "f14761286e3c22db8ad330a77f21666e0b1536cc",
+    "lines": 55,
+    "upstream_sha": "ba15685ab7f4f5fbed8630bbb7441f8837e76fbe"
+  },
+  "reserve": "A format-only case on an obsolete helper. Retain quantified loader and sharding cases in this area.",
+  "reviews": {
+    "astra": {
+      "additional": [],
+      "assessment": "Pinned ba15685a quant_utils.is_layer_skipped supports keyword-only match_mode including suffix. The remaining fp8_config tests cover exact hits, suffix recovery and genuine quantized layers. The deleted tests simulated an older unsupported signature.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [],
+      "assessment": "The historical pin ba15685a declares match_mode as a keyword-only argument on is_layer_skipped. AscendFp8Config preserves the exact match and suffix retry on that interface. The deleted tests simulate only the former missing-keyword API. Nested and exact prefix tests remain. The separate release-tag source was unavailable in the local vLLM checkout.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "On original head f147612, FP8 config removes signature introspection and always passes match_mode. The pinned older upstream ba15685 quant_utils.is_layer_skipped explicitly accepts that keyword and exact/suffix modes; legacy-signature tests are removed.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/22204"
+}

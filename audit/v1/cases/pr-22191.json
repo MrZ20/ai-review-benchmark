@@ -1,0 +1,131 @@
+{
+  "adjudication": {
+    "decisions": {
+      "GT-1": {
+        "decision": "accept",
+        "finding": "F001",
+        "reason": "The deleted enum is still evaluated by a pytest.param skipif at module scope in test_glm5next_cann_keypool.py. Collection fails before the skip can take effect."
+      },
+      "GT-2": {
+        "decision": "accept",
+        "finding": "F002",
+        "reason": "The connector guard excludes FP8 only. With multiple kernel blocks per manager page, interleaved INT8 K and scale slices have a padded stride that the pinned _make_int8_block_view rejects."
+      },
+      "GT-3": {
+        "decision": "accept",
+        "finding": "F003",
+        "reason": "The write-cache guide drops the final singleton axis. The shape check in glm5_next_cann_keypool.py requires that axis."
+      },
+      "r1:subject": {
+        "decision": "accept",
+        "finding": "F004",
+        "reason": "The affected commits are 78eccf572, 07a51c780, 405ec34b5."
+      }
+    }
+  },
+  "leads": [
+    {
+      "id": "GT-1",
+      "line": 106,
+      "path": "vllm_ascend/device/hardware_profile.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/22554"
+      ],
+      "votes": {
+        "astra": {
+          "reason": "The enum member was removed. test_glm5next_cann_keypool.py:79 still evaluates it inside pytest.param's skipif expression at import time, before any skip can run.",
+          "rule": "general#runtime-crash",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "reason": "R1 deletes POOL_KEY_INDEXER_FP8 from HardwareCapability. The decorator in test_glm5next_cann_keypool.py evaluates that enum member as the module imports, raising AttributeError before pytest can apply the skip.",
+          "rule": "general#runtime-crash",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "reason": "The hardware capability enum member is deleted while test_glm5next_cann_keypool.py references it in a decorator expression at collection.",
+          "rule": "general#runtime-crash",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        }
+      }
+    },
+    {
+      "id": "GT-2",
+      "line": 55,
+      "path": "vllm_ascend/models/glm5next/attention.py",
+      "references": [],
+      "votes": {
+        "astra": {
+          "reason": "Only FP8 is blocked for OffloadingConnector. The INT8 key and scale parts share a padded physical page stride. When the manager page spans multiple kernel blocks, native _make_int8_block_view explicitly rejects a stride unequal to that part's payload.",
+          "rule": "general#contract-break",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "reason": "The model's offload rejection only covers FP8. With the new four-block test geometry, K and scales have an 8192-byte stride but payloads of 4096 and 64 bytes. The native split-cache canonicalizer derives a factor of four and _make_int8_block_view rejects the noncontiguous coalescing.",
+          "rule": "general#contract-break",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "reason": "INT8 has managed scales and the FP8-only connector rejection does not cover it, but I could not verify the cited native offload block-view contract from the pinned upstream source.",
+          "vote": "uncertain"
+        }
+      }
+    },
+    {
+      "id": "GT-3",
+      "line": 86,
+      "path": "vllm_ascend/ops/triton/docs/glm5_next_cann_keypool.md",
+      "references": [],
+      "votes": {
+        "astra": {
+          "reason": "The operator guide specifies cache.shape[:-1]. glm5_next_cann_keypool.py:90 checks (*cache.shape[:-1], 1), so the documented argument fails validation.",
+          "rule": "general#claim-mismatch",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "reason": "The operator guide gives a three-dimensional scale_cache. For a four-dimensional key cache, write_keypool_caches requires a trailing singleton dimension and raises ValueError on the documented shape. The actual managed views supply the fourth dimension.",
+          "rule": "general#claim-mismatch",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "reason": "The modified operator guide states scale_cache has cache.shape[:-1], while write_keypool_caches checks (*cache.shape[:-1], 1), rejecting that documented shape.",
+          "rule": "general#claim-mismatch",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        }
+      }
+    }
+  ],
+  "pr": 22191,
+  "r1": {
+    "base_sha": "58c42a4c1f0d84557c939d7534a294afc8a2cd4c",
+    "head_sha": "a90c9dd2a8b3653a01523fd3a9a2f7c19c46074f",
+    "lines": 409,
+    "upstream_sha": "c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15"
+  },
+  "reviews": {
+    "astra": {
+      "additional": [],
+      "assessment": "The INT8 path adds managed FP16 scales and changes capability selection. The existing nightly FP8 parameter and native offload adapter still consume the affected contracts.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [],
+      "assessment": "INT8 indexer tests verify interleaved key/scale transport and quantization. The changed hardware profile removes a capability still used by a sibling nightly test. The native offload path canonicalizes each component independently.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "The patch removes the FP8 indexer capability, adds managed INT8 cache scales, and changes the cache-write documentation.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/22191"
+}

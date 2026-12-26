@@ -1,0 +1,60 @@
+{
+  "adjudication": {
+    "decisions": {
+      "T3": {
+        "decision": "reject",
+        "reason": "This describes the implemented logic. Quant waits on S_V only for NUM_2 scalar writes. The dimension-one Muls has its own vector barrier and the earlier S_V covers scalar scale retrieval."
+      }
+    },
+    "notes": "The synchronization at the scalar handoff is mode-specific. The vector path already fences the dependent operation, and the release note describes the affected outputs."
+  },
+  "leads": [
+    {
+      "id": "T3",
+      "line": 246,
+      "path": "csrc/gmm/grouped_matmul_swiglu_quant_v2/op_kernel/grouped_matmul_swiglu_quant_v2_a4w4_post.h",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/25067#discussion_r4854307585"
+      ],
+      "votes": {
+        "astra": {
+          "reason": "This describes the implemented logic. Quant waits on S_V only for NUM_2 scalar writes. The dimension-one Muls has its own vector barrier and the earlier S_V covers scalar scale retrieval.",
+          "vote": "reject"
+        },
+        "sol": {
+          "reason": "Quant already restricts its S_V handoff to NUM_2. Rank one reads the scalar scale before Muls, and its vector result is fenced with PipeBarrier before Abs. The comment accurately describes the implemented behavior.",
+          "vote": "reject"
+        },
+        "terra": {
+          "reason": "The reviewed code already conditions the new S_V wait in Quant on smoothScaleDimNum == 2; the one-dimensional vector path uses a vector barrier in ApplySmoothScale. The suggestion describes the implemented behavior.",
+          "vote": "reject"
+        }
+      }
+    }
+  ],
+  "pr": 25067,
+  "r1": {
+    "base_sha": "8a8ad1ca8665b6911be857ce4b72720d3af5e0ce",
+    "head_sha": "f3e6646470f99181604288ee61377b726498944b",
+    "lines": 262,
+    "upstream_sha": "025fef082a7791d391c0943b8f0bce1fbe327cf4"
+  },
+  "reviews": {
+    "astra": {
+      "additional": [],
+      "assessment": "The A4W4 path distinguishes scalar SetValue from vector Muls. The release fragment and tests accompany synchronization edits in the split and postprocessing headers.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [],
+      "assessment": "The A4W4 and A8W4 producers now synchronize their vector writes before the next vector reader, and the DSQ rounding cast has a barrier before conversion to FP16. The nightly test uses the documented ACL argument order and includes both smooth-scale ranks.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "The grouped matmul SwiGLU quantization patch adds explicit barriers across scalar, vector and transfer operations.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/25067"
+}

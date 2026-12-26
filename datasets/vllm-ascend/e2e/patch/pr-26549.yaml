@@ -1,0 +1,30 @@
+pr_number: 26549
+url: https://github.com/vllm-project/vllm-ascend/pull/26549
+title: '[Refactor][Patch] Remove obsolete DP supervisor PCP patch'
+base_sha: 957536a33495f1dfaced371a2a512f91324e8bf9
+head_sha: 1a0c870d043ac6fa53cb348b247bc3d90b43a8c2
+upstream_sha: c5e0ae883657bf60ef160c7bbd2f49a244a0fb51
+paths:
+- tests/ut/patch/platform/test_patch_dp_supervisor.py
+- vllm_ascend/patch/__init__.py
+- vllm_ascend/patch/platform/__init__.py
+- vllm_ascend/patch/platform/patch_dp_supervisor.py
+lines: 90
+id: pr-26549
+domain: patch
+domains:
+- ci
+- patch
+defects: []
+body: Remove the obsolete Ascend DP supervisor PCP device-allocation patch and its test because both supported vLLM
+  pins already contain the upstream fix. Runtime behavior on those pins is intended to remain unchanged.
+commit_metadata:
+- sha: 1a0c870d043ac6fa53cb348b247bc3d90b43a8c2
+  subject: 'refactor: remove obsolete DP supervisor PCP patch'
+  signed: true
+repo_release_tag: v0.35.0
+release_tag: v0.35.0
+release_sha: 4cc0dd4cb95e7cbe783e2532778520cfda95b914
+as_of: '2026-12-17T06:37:05Z'
+body_revision: '2026-12-16T10:12:16Z'
+body_source: historical PR description, condensed

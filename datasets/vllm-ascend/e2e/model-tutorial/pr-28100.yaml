@@ -1,0 +1,109 @@
+pr_number: 28100
+url: https://github.com/vllm-project/vllm-ascend/pull/28100
+title: '[Doc] Group the Qwen3.8-27B PD deployment behind hardware tabs'
+base_sha: 70cf96b0f77c6d06c21a1d7aff5f843e3ecf36de
+head_sha: 235121a70ef78066bd190fb9debc89c3daba8e73
+upstream_sha: 1d22502093e57b0b8edbe2a4ee9d5c5ad42c80c2
+paths:
+- docs/source/tutorials/models/Qwen3.8-27B.md
+- recipes/overlays/Qwen/Qwen3.8-27B.yaml
+lines: 1170
+id: pr-28100
+domain: model-tutorial
+domains:
+- model-tutorial
+- doc-quality
+defects:
+- id: F001
+  rule: general#claim-mismatch
+  severity: SHOULD-FIX
+  reference: https://github.com/vllm-project/vllm-ascend/pull/28100#discussion_r5041067610
+  path: docs/source/tutorials/models/Qwen3.8-27B.md
+  line: 802
+  description: The regrouped A2 instructions identify the wrong Mooncake connector version.
+  suggestion: Describe the A2 workflow as V1 wherever the tab is summarized.
+  evidence: Both A2 prefill and decode commands select MooncakeConnectorV1, while the new shared introduction and
+    cross-reference table include A2 in the V2 scope.
+- id: F002
+  rule: L2-doc-quality#upstream-rule
+  severity: SHOULD-FIX
+  path: docs/source/tutorials/models/Qwen3.8-27B.md
+  line: 514
+  description: The A3 prefill instructions omit the step that creates run_p.sh.
+  suggestion: Restore the instruction to save the prefill block as run_p.sh.
+  evidence: The base identifies the script name before the code. The new A3 tab shows its contents and then invokes
+    run_p.sh without that step. The decode script is named explicitly.
+- id: F003
+  rule: L2-doc-quality#upstream-rule
+  severity: SHOULD-FIX
+  path: docs/source/tutorials/models/Qwen3.8-27B.md
+  line: 954
+  description: The new 950 prefill setup instruction is overridden by the provided script.
+  suggestion: Tell readers to edit the per-instance values inside the script or require the device variable from each
+    shell.
+  evidence: The instructions tell the user to set a different visible NPU per shell. The supplied script then unconditionally
+    sets ASCEND_RT_VISIBLE_DEVICES=0.
+- id: F004
+  rule: L2-doc-quality#upstream-rule
+  severity: SHOULD-FIX
+  path: recipes/overlays/Qwen/Qwen3.8-27B.yaml
+  line: 464
+  description: The overlay links use the new tab anchor on a historical documentation version.
+  suggestion: Retain the historical anchors for that version or point to a version with the tabbed chapter.
+  evidence: The A3 and 950 overlay URLs keep the versioned v0.34.0rc target while substituting an anchor from the
+    new tabbed chapter. The historical section anchors include hardware-specific suffixes.
+followup:
+  base_sha: 70cf96b0f77c6d06c21a1d7aff5f843e3ecf36de
+  head_sha: 4ee7713ae3bb959f6f36e7168470352f076b5d49
+  upstream_sha: 1d22502093e57b0b8edbe2a4ee9d5c5ad42c80c2
+  paths:
+  - docs/source/tutorials/models/Qwen3.8-27B.md
+  lines: 1151
+  updates:
+  - id: F001
+    status: resolved
+    reason: The introduction and table now identify the A2 recipe as V1.
+  - id: F002
+    status: open
+    reason: The guide still invokes bash run_p.sh without telling the reader where to save the prefill script.
+  - id: F003
+    status: open
+    reason: The script still resets the exported value to device zero.
+  - id: F004
+    status: resolved
+    reason: The overlay edits were withdrawn from this PR.
+  defects: []
+  comments:
+  - id: C001
+    finding_id: F001
+    author: pr-author
+    body: I clarified that A2 uses MooncakeConnectorV1 while A3 and 950 use V2.
+  title: '[Doc] Group the Qwen3.8-27B PD deployment behind hardware tabs'
+  body: Reorganize the Qwen3.8-27B PD deployment guide into A3, A2 and 950 hardware tabs, retaining launch content
+    and adding per-tab service verification. The revised description places the recipe-overlay update in a separate
+    change and defers Chinese translation synchronization.
+  commit_metadata:
+  - sha: 4ee7713ae3bb959f6f36e7168470352f076b5d49
+    subject: 'docs: group the Qwen3.8-27B PD deployment behind hardware tabs'
+    signed: true
+  repo_release_tag: v0.35.0
+  release_tag: v0.35.0
+  release_sha: 4cc0dd4cb95e7cbe783e2532778520cfda95b914
+  domains:
+  - model-tutorial
+  - doc-quality
+  as_of: '2026-12-24T10:35:05Z'
+  body_revision: '2026-12-24T09:00:59Z'
+  body_source: historical PR description, condensed
+body: Reorganize the Qwen3.8-27B PD deployment guide into A3, A2 and 950 hardware tabs, retaining launch content and
+  adding per-tab service verification. The author describes updating internal links and corresponding recipe references.
+commit_metadata:
+- sha: 235121a70ef78066bd190fb9debc89c3daba8e73
+  subject: 'docs: group the Qwen3.8-27B PD deployment behind hardware tabs'
+  signed: true
+repo_release_tag: v0.35.0
+release_tag: v0.35.0
+release_sha: 4cc0dd4cb95e7cbe783e2532778520cfda95b914
+as_of: '2026-12-24T02:15:53Z'
+body_revision: '2026-12-24T02:15:49Z'
+body_source: historical PR description, condensed

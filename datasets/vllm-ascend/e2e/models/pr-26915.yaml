@@ -1,0 +1,185 @@
+pr_number: 26915
+url: https://github.com/vllm-project/vllm-ascend/pull/26915
+title: '[BugFix][PCP] Shard unnamed input embeddings in the shared vocabulary planner'
+base_sha: 65864d476603b1ea8195345301e936e80288eaef
+head_sha: ec59c7f73c508e89fe7f2f9ac4e507b069c0c658
+upstream_sha: 99330f377dc502ffdfeec5a9912aa884f61cf871
+paths:
+- release_notes/fragments/26915.yaml
+- tests/ut/model_executor/test_qwen3_dspark.py
+- tests/ut/models/test_kimi_k3_adapter.py
+- tests/ut/ops/test_vocab_parallel_embedding.py
+- tests/ut/spec_decode/test_dspark_model_loading.py
+- vllm_ascend/models/quarot_utils.py
+- vllm_ascend/ops/vocab_parallel_embedding.py
+lines: 295
+id: pr-26915
+domain: models
+domains:
+- ci
+- release-note
+- speculative-decoding
+- triton
+- speculative-decoding-common
+defects:
+- id: F001
+  rule: general#silent-corruption
+  severity: MUST-FIX
+  reference: https://github.com/vllm-project/vllm-ascend/pull/26915#discussion_r5026729393
+  path: vllm_ascend/ops/vocab_parallel_embedding.py
+  line: 123
+  description: The shared embedding inference can silently shard a tied HYV4 output head over the wrong group.
+  suggestion: Restrict embedding selection to the intended adapter or check layout compatibility before the assignment.
+  evidence: HYV4 directly assigns an unnamed embedding to the head. With DP two, TP one, embedding TP two and head
+    TP one, the head receives half a vocabulary. The normal TP-one logits path does not gather the missing half.
+- id: F002
+  rule: general#claim-mismatch
+  severity: SHOULD-FIX
+  path: release_notes/fragments/26915.yaml
+  line: 8
+  description: The fragment overstates the protection for incompatible tied layouts.
+  suggestion: Restrict the claim to models that call tie_weights or describe the targeted Qwen4Exp fix.
+  evidence: The fragment claims incompatible ties are rejected, but the new guard is in tie_weights. HYV4 assigns
+    the parameter directly.
+followup:
+  base_sha: 65864d476603b1ea8195345301e936e80288eaef
+  head_sha: 91457e21d010a62f473ce283d2c61eedc82308eb
+  upstream_sha: 99330f377dc502ffdfeec5a9912aa884f61cf871
+  paths:
+  - release_notes/fragments/26915.yaml
+  - tests/ut/models/qwen4_exp/test_embedding_padding.py
+  - vllm_ascend/models/qwen4_exp/model.py
+  lines: 149
+  updates:
+  - id: F001
+    status: resolved
+    reason: Shared inference is removed and the Qwen4Exp adapter supplies its own prefix.
+  - id: F002
+    status: resolved
+    reason: The overly broad rejection claim is removed.
+  defects: []
+  comments:
+  - id: C001
+    finding_id: F001
+    author: pr-author
+    body: I removed the shared shape fallback and limited the prefix fix to the Qwen adapter, preserving the existing
+      sharding planner. I have not run A2 precision tests on this revision.
+  title: '[BugFix][PCP] Supply the missing Qwen4Exp input embedding prefix on Ascend'
+  body: Fix Qwen4Exp input embedding sharding by supplying the missing embed_tokens prefix in the adapter while preserving
+    explicit prefixes. The shared planner, other models and idle-rank communication remain unchanged. The author reports
+    isolated CPU checks with simulated groups; full model construction, A2 precision and performance were not verified
+    on this revision.
+  commit_metadata:
+  - sha: 91457e21d010a62f473ce283d2c61eedc82308eb
+    subject: 'fix: publish the PCP embedding span for Qwen4Exp idle ranks'
+    signed: true
+  - sha: e079e6705c30ca7d0e4e59a2d1e002612244555b
+    subject: 'docs: clarify when to remove the Qwen4Exp embedding wrapper'
+    signed: true
+  - sha: b96eabf11db879f40fe8ac621b751b33260be272
+    subject: 'fix: scope the missing embedding prefix to Qwen4Exp'
+    signed: true
+  - sha: ec59c7f73c508e89fe7f2f9ac4e507b069c0c658
+    subject: 'fix: validate fine-grained TP layouts before tying vocabulary weights'
+    signed: true
+  - sha: c09ccd55026958920f540aec4dc2e096f22f7ada
+    subject: 'fix: preserve standard TP for rebuilt QuaRot draft projections'
+    signed: true
+  - sha: 8a5e57ee61e161d1e0e01bdae7eefb79a908543a
+    subject: 'fix: infer vocabulary roles before selecting PCP or fine-grained TP'
+    signed: true
+  - sha: fea1ed01590e4a7db407799e7ee628cf5e023239
+    subject: 'fix: publish PCP padding from active embedding plans and explain inferred layouts'
+    signed: true
+  - sha: be4f5f6ddc9271529a547476e480bcb552339b2b
+    subject: 'test: annotate PCP exchange events for mypy'
+    signed: true
+  - sha: da119ca3ddccf96fc563c83356a4e9a823ed81a3
+    subject: 'fix: declare PCP LM head partition metadata for mypy'
+    signed: true
+  - sha: bb92c0bfe45037ce0af62175ca0f78c272c7bdab
+    subject: 'fix: align tied PCP vocabulary shards and include idle text ranks'
+    signed: true
+  - sha: a80d1e4db99b11ce64baace01d174399425a55af
+    subject: 'fix: allow opting out of PCP input embedding inference'
+    signed: true
+  - sha: 3766a40a6abf65fa070f37e079e278db09f2a9b9
+    subject: 'fix: handle unnamed input embeddings in the shared PCP vocabulary planner'
+    signed: true
+  - sha: 3448879e372058061f2a30075dcebfc3333d0a0e
+    subject: 'fix: preserve decorated Qwen4Exp initialization during PCP sharding'
+    signed: true
+  - sha: 8649b2eecb068f1a55b917b2fb73d2775d3fe188
+    subject: 'fix: isolate the Qwen4Exp PCP input embedding prefix'
+    signed: true
+  - sha: 9a54bbb5a748e3e5d0525da0f647843db3a63f08
+    subject: 'test: check Qwen4Exp PCP input shards through backbone construction'
+    signed: true
+  - sha: 6bfb4d5f72b41791bd6d32b7239a07b4479a3c14
+    subject: 'docs: add PCP embedding fix release note for #26915'
+    signed: true
+  - sha: 4825f8fd874d1af1a9a79bbde974f16e718b467e
+    subject: 'fix: supply the Qwen4Exp input embedding prefix for PCP sharding'
+    signed: true
+  repo_release_tag: v0.35.0
+  release_tag: v0.35.0
+  release_sha: 4cc0dd4cb95e7cbe783e2532778520cfda95b914
+  domains:
+  - ci
+  - release-note
+  as_of: '2026-12-23T05:49:42Z'
+  body_revision: '2026-12-23T03:42:46Z'
+  body_source: historical PR description, condensed
+body: Fix duplicated PCP input shards and fine-grained TP selection for unnamed Qwen4Exp and Llama embedding tables
+  by inferring input versus head roles before planning. The original proposal validates tied-weight sharding compatibility
+  and acknowledges ambiguity for similarly shaped auxiliary tables; idle-rank communication and prompt-embedding zero-token
+  risk remain outside scope.
+commit_metadata:
+- sha: ec59c7f73c508e89fe7f2f9ac4e507b069c0c658
+  subject: 'fix: validate fine-grained TP layouts before tying vocabulary weights'
+  signed: true
+- sha: c09ccd55026958920f540aec4dc2e096f22f7ada
+  subject: 'fix: preserve standard TP for rebuilt QuaRot draft projections'
+  signed: true
+- sha: 8a5e57ee61e161d1e0e01bdae7eefb79a908543a
+  subject: 'fix: infer vocabulary roles before selecting PCP or fine-grained TP'
+  signed: true
+- sha: fea1ed01590e4a7db407799e7ee628cf5e023239
+  subject: 'fix: publish PCP padding from active embedding plans and explain inferred layouts'
+  signed: true
+- sha: be4f5f6ddc9271529a547476e480bcb552339b2b
+  subject: 'test: annotate PCP exchange events for mypy'
+  signed: true
+- sha: da119ca3ddccf96fc563c83356a4e9a823ed81a3
+  subject: 'fix: declare PCP LM head partition metadata for mypy'
+  signed: true
+- sha: bb92c0bfe45037ce0af62175ca0f78c272c7bdab
+  subject: 'fix: align tied PCP vocabulary shards and include idle text ranks'
+  signed: true
+- sha: a80d1e4db99b11ce64baace01d174399425a55af
+  subject: 'fix: allow opting out of PCP input embedding inference'
+  signed: true
+- sha: 3766a40a6abf65fa070f37e079e278db09f2a9b9
+  subject: 'fix: handle unnamed input embeddings in the shared PCP vocabulary planner'
+  signed: true
+- sha: 3448879e372058061f2a30075dcebfc3333d0a0e
+  subject: 'fix: preserve decorated Qwen4Exp initialization during PCP sharding'
+  signed: true
+- sha: 8649b2eecb068f1a55b917b2fb73d2775d3fe188
+  subject: 'fix: isolate the Qwen4Exp PCP input embedding prefix'
+  signed: true
+- sha: 9a54bbb5a748e3e5d0525da0f647843db3a63f08
+  subject: 'test: check Qwen4Exp PCP input shards through backbone construction'
+  signed: true
+- sha: 6bfb4d5f72b41791bd6d32b7239a07b4479a3c14
+  subject: 'docs: add PCP embedding fix release note for #26915'
+  signed: true
+- sha: 4825f8fd874d1af1a9a79bbde974f16e718b467e
+  subject: 'fix: supply the Qwen4Exp input embedding prefix for PCP sharding'
+  signed: true
+repo_release_tag: v0.35.0
+release_tag: v0.35.0
+release_sha: 4cc0dd4cb95e7cbe783e2532778520cfda95b914
+as_of: '2026-12-23T02:12:32Z'
+body_revision: '2026-12-22T09:10:42Z'
+body_source: historical PR description, condensed

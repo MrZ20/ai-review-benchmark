@@ -1,0 +1,81 @@
+{
+  "leads": [
+    {
+      "id": "T1",
+      "line": 113,
+      "path": "vllm_ascend/distributed/kv_transfer/kv_pool/ascend_store/pool_scheduler.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/28282#discussion_r5045456327"
+      ],
+      "votes": {
+        "astra": {
+          "r2": "resolved",
+          "reason": "The scheduler now indexes group zero after the empty-list fallback, but the empty fixtures do not establish a supported AscendStore scheduler construction without cacheable groups. R2 removes that fallback.",
+          "vote": "uncertain"
+        },
+        "sol": {
+          "reason": "The baseline already indexes group 0 for an empty but non-None configuration, so removing the None check changes no empty-list path. The new empty-list connector fixtures mock the scheduler. R2 removes the fallback and asserts a cacheable group.",
+          "vote": "reject"
+        },
+        "terra": {
+          "reason": "An empty group list is not established as a supported AscendStore production configuration; the fallback exists for previous absent/test configs, so inventing bounds-skipping behavior would mask an invalid contract.",
+          "vote": "reject"
+        }
+      }
+    },
+    {
+      "id": "T2",
+      "line": 370,
+      "path": "vllm_ascend/distributed/kv_transfer/kv_pool/ascend_store/pool_worker.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/28282#discussion_r5045456373"
+      ],
+      "votes": {
+        "astra": {
+          "reason": "The cited worker indexing already existed and is gated by multi-rank PCP and HiSparse layout detection. An ordinary empty config does not establish this path.",
+          "vote": "reject"
+        },
+        "sol": {
+          "reason": "The worker loop already indexed group IDs in the baseline. Its entry guard requires PCP and a HiSparse layout, which a plain empty group list lacks. The removed assertion only excluded None. R2 requires a cacheable group before this method.",
+          "vote": "reject"
+        },
+        "terra": {
+          "reason": "The same empty-group scenario is not shown reachable for an initialized worker with KV storage, and no supported group should silently be skipped.",
+          "vote": "reject"
+        }
+      }
+    }
+  ],
+  "pr": 28282,
+  "r1": {
+    "base_sha": "d7d8cb05e19c2cc6bfb086f8dabe73472e510967",
+    "head_sha": "8160b5ce3a55fc87e0de2862d6948558f180b56e",
+    "lines": 421,
+    "upstream_sha": "c966421b26cc6fbb0bbaffdd97eaf24235f0a099"
+  },
+  "r2": {
+    "base_sha": "5b1cd83ef7aefccf130c391d7d76a4f354ea412b",
+    "head_sha": "2defa203446f1e6956e1e2cdf987271ad17f8469",
+    "lines": 432,
+    "upstream_sha": "cd32c411e0366decdf6bfd28e821072977a9b4e2"
+  },
+  "reserve": "Reserve for clarification of the supported scheduler construction contract. The empty-list indexing at issue also predates this PR.",
+  "reviews": {
+    "astra": {
+      "additional": [],
+      "assessment": "The shared helper fabricates group zero for an empty list in R1. R2 explicitly requires a prefix-cacheable group. The scheduler and worker differ in reachability.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [],
+      "assessment": "The upstream factory already supplies a KVCacheConfig, and the backend, worker, scheduler and layerwise callers pass it through. R1 retains the empty-group fallback. R2 rejects empty groups in infer_cacheable_group_ids and changes the MemCache scheduler independently.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "The AscendStore scheduler and worker now require KVCacheConfig, and index cacheable groups directly.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/28282"
+}

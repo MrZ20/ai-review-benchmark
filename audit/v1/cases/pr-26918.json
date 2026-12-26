@@ -1,0 +1,142 @@
+{
+  "adjudication": {
+    "decisions": {
+      "T2": {
+        "decision": "exclude",
+        "reason": "The patch catalog already contains its rationale and removal condition. Opening an upstream PR is a separate coordination request."
+      },
+      "T3": {
+        "decision": "exclude",
+        "reason": "Upstream PR 77156 opened at 09:17:29 UTC on December 23, after the first snapshot cutoff of 09:00:34 UTC. It cannot be required as an existing reference then."
+      },
+      "T4": {
+        "decision": "accept",
+        "finding": "F001",
+        "reason": "The Future plan gives a removal condition but no tracking issue. The related Flash loader reference is for a separate fix."
+      }
+    },
+    "notes": "The dated references are https://github.com/vllm-project/vllm/pull/77156 and https://github.com/vllm-project/vllm-ascend/issues/28170. The latter existed before the second cutoff.",
+    "reply_sources": [
+      {
+        "created_at": "2026-12-24T05:07:35Z",
+        "id": "C001",
+        "parent": "https://github.com/vllm-project/vllm-ascend/pull/26918#discussion_r5030190729",
+        "url": "https://github.com/vllm-project/vllm-ascend/pull/26918#discussion_r5042281800"
+      }
+    ]
+  },
+  "leads": [
+    {
+      "id": "T2",
+      "line": 21,
+      "path": "vllm_ascend/patch/worker/patch_deepseek_mtp.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/26918#discussion_r5030114634"
+      ],
+      "votes": {
+        "astra": {
+          "reason": "Submitting an upstream PR is a coordination request. The R1 catalog already states removal when supported loaders pass the count.",
+          "vote": "reject"
+        },
+        "sol": {
+          "r2": "resolved",
+          "reason": "The R1 catalog identifies the upstream helper and a removal condition, but describes only an earlier Ascend fix. It gives no upstream contribution plan for this loader. R2 links upstream PR 77156 and retains the removal condition.",
+          "rule": "L1#patch-justified",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "reason": "The request to open an upstream PR is not a demonstrated defect: the catalog specifies removal when supported vLLM versions pass the count.",
+          "vote": "reject"
+        }
+      }
+    },
+    {
+      "id": "T3",
+      "line": 406,
+      "path": "vllm_ascend/patch/__init__.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/26918#discussion_r5030129240"
+      ],
+      "votes": {
+        "astra": {
+          "reason": "The catalog requires an upstream PR reference when one exists. No contemporaneous missing PR is substantiated by the request alone.",
+          "vote": "reject"
+        },
+        "sol": {
+          "r2": "resolved",
+          "reason": "The R1 Related PR entry points to a separate GLM-5.3-Flash loader. R2 replaces it with the upstream loader PR 77156.",
+          "rule": "L2-patch#catalog-entry",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "reason": "The candidate has a textual removal plan; no existing upstream PR is established at the first head.",
+          "vote": "reject"
+        }
+      }
+    },
+    {
+      "id": "T4",
+      "line": 407,
+      "path": "vllm_ascend/patch/__init__.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/26918#discussion_r5030190729"
+      ],
+      "votes": {
+        "astra": {
+          "r2": "resolved",
+          "reason": "The new monkey patch has a textual future plan and related Ascend PR but no dedicated sunset issue link. R2 adds #28170 alongside the upstream PR.",
+          "rule": "L2-patch#sunset-issue",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "resolved",
+          "reason": "R1's Future plan gives only a removal condition. R2 links the dedicated Ascend issue 28170. Its backlink to tracker 26187 cannot be verified from the local snapshots.",
+          "rule": "L2-patch#sunset-issue",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "r2": "resolved",
+          "reason": "The new worker patch catalog entry names a removal condition but no dedicated sunset issue. Follow-up links vllm-ascend issue 28170 in the future plan.",
+          "rule": "L2-patch#sunset-issue",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        }
+      }
+    }
+  ],
+  "pr": 26918,
+  "r1": {
+    "base_sha": "b917fb47ae6b7582ef557d737cece66f65f4ebb6",
+    "head_sha": "3200c70c2d66219d4c1211fe12c083c44fd48dff",
+    "lines": 94,
+    "upstream_sha": "99330f377dc502ffdfeec5a9912aa884f61cf871"
+  },
+  "r2": {
+    "base_sha": "06b7520cc8d5afe59fc8d1b5c3e21e7caf3ff3bb",
+    "head_sha": "f7cfed44da342ed72bb7ef24fde7b90b014f8936",
+    "lines": 95,
+    "upstream_sha": "1d22502093e57b0b8edbe2a4ee9d5c5ad42c80c2"
+  },
+  "reviews": {
+    "astra": {
+      "additional": [],
+      "assessment": "The worker imports a targeted override of deepseek_mtp's local helper symbol. The removal condition is documented in R1. A dedicated tracking link appears only in R2.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [],
+      "assessment": "DeepSeekMTP.load_weights omits the redundant count in both pinned main revisions and v0.35.0. The wrapper binds the existing helper's signature and supplies the inherited count only on omission. The registered worker patch is covered by a replica-loading test and an existing two-card test target.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "Adds and registers a worker monkey patch to pass the MTP redundant expert count.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/26918"
+}

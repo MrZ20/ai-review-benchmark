@@ -1,0 +1,34 @@
+pr_number: 27377
+url: https://github.com/vllm-project/vllm-ascend/pull/27377
+title: '[BugFix][Attention] Mask empty KV chunks during MLA prefill to prevent repeated exclamation marks'
+base_sha: 2887c8292cc688a9cc5d8e00c051d6732c88a4c3
+head_sha: 8e06841cb6976ada2ca162894460f64b20725ba9
+upstream_sha: 1d22502093e57b0b8edbe2a4ee9d5c5ad42c80c2
+paths:
+- .github/workflows/configs/estimated_times.yaml
+- .github/workflows/configs/test_config.yaml
+- release_notes/fragments/27377.yaml
+- tests/e2e/pull_request/one_card/test_mla_empty_context.py
+- tests/ut/attention/test_mla_prefill_merge.py
+- vllm_ascend/attention/mla_v1.py
+lines: 158
+id: pr-27377
+domain: attention
+domains:
+- ci
+- release-note
+- model-execution
+defects: []
+body: Mask LSE rows for empty history chunks before MLA prefill merging so stale scores cannot cause incorrect output
+  or repeated exclamation marks. The author reports eight isolated CPU tests and 2184 masking checks passed, plus
+  a qualitative Kimi-K3 deployment comparison; the new A5 NPU test awaits CI.
+commit_metadata:
+- sha: 8e06841cb6976ada2ca162894460f64b20725ba9
+  subject: 'fix(attention): mask empty KV chunks during MLA prefill'
+  signed: true
+repo_release_tag: v0.35.0
+release_tag: v0.35.0
+release_sha: 4cc0dd4cb95e7cbe783e2532778520cfda95b914
+as_of: '2026-12-24T06:17:39Z'
+body_revision: '2026-12-22T12:12:14Z'
+body_source: historical PR description, condensed

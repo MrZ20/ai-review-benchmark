@@ -1,0 +1,48 @@
+{
+  "adjudication": {
+    "decisions": {
+      "astra:A1": {
+        "decision": "accept",
+        "finding": "F001",
+        "reason": "The existing GLM A3 path narrows recurrent records before Commit and now retains FP32 precision. The PR describes the accuracy effect and includes no corresponding release note."
+      }
+    }
+  },
+  "leads": [],
+  "pr": 25970,
+  "r1": {
+    "base_sha": "86e5d7adc9ba54365cc85911362d20ca76275571",
+    "head_sha": "1fec4fac9a4458d39c56c59dc56d529526107cec",
+    "lines": 150,
+    "upstream_sha": "9d86a6a39254f81fc16a0d45b6c1c4c6162f9d27"
+  },
+  "reviews": {
+    "astra": {
+      "additional": [
+        {
+          "description": "A user-facing change lacks a release fragment.",
+          "evidence": "The existing GLM A3 RecoverSSM path now retains FP32 records through Commit instead of narrowing them to BF16. The production path predates this patch and no fragment accompanies the precision fix.",
+          "id": "A1",
+          "introduced": "r1",
+          "path": "release_notes/fragments/25970.yaml",
+          "rule": "L2-rn#fragment-required",
+          "severity": "SHOULD-FIX",
+          "suggestion": "Document the affected workload and user-visible effect in a release fragment."
+        }
+      ],
+      "assessment": "GLM selects FP32 Verify records while Kimi keeps BF16 by default. Verify checks matching record dtypes, and grouped Commit selects the Triton pointer type from the validated records. The nightly tests exercise chunked and ordinary Verify.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [],
+      "assessment": "GLM allocates FP32 decay and normalized keys for both Verify implementations. The grouped Commit checks a common dtype and passes it to ordinary and boundary launches. The updated graph test checks actual launches, values beyond BF16 precision and an FP64 recurrence.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "GLM KDA Verify and Commit carry FP32 record dtype through allocation and kernels with CPU and NPU coverage.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/25970"
+}

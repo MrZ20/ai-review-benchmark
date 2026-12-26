@@ -1,0 +1,157 @@
+{
+  "adjudication": {
+    "decisions": {
+      "T1": {
+        "decision": "accept",
+        "finding": "F001",
+        "reason": "Both the mixed-role BalanceScheduler and the consumer DyntraLBScheduler can go directly from failed slot allocation to victim selection. Their per-victim check cannot detect a different block held only by saves."
+      },
+      "T2": {
+        "decision": "accept",
+        "finding": "F002",
+        "reason": "LayerwisePoolConnector delegates pending pushes, block binding and completion to a bulk KVPoolScheduler but inherits the base false result for pending block frees."
+      },
+      "T3": {
+        "decision": "accept",
+        "finding": "F003",
+        "reason": "The note describes preemption and releasing blocks, but the removed A3 skip identifies a timeout during long KV Pool prefills."
+      },
+      "missing-note": {
+        "decision": "accept",
+        "finding": "F004",
+        "reason": "The user-observable long-prefill behavior changes and the affected A3 case is reenabled, but the update deletes the fragment."
+      },
+      "r2:subject": {
+        "decision": "accept",
+        "finding": "F005",
+        "reason": "The affected commits are d50817049."
+      }
+    }
+  },
+  "leads": [
+    {
+      "id": "T1",
+      "line": 973,
+      "path": "vllm_ascend/distributed/kv_transfer/kv_pool/ascend_store/pool_scheduler.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/27605#discussion_r5041448380"
+      ],
+      "votes": {
+        "astra": {
+          "r2": "open",
+          "reason": "BalanceScheduler accepts mixed kv_both deployments and can proceed to preemption after allocate_slots fails even if a save can free other blocks. Its victim-specific guard checks a different condition. R2 still lacks the pending-free guard.",
+          "rule": "general#logic-boundary",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "open",
+          "reason": "BalanceScheduler accepts kv_both and DyntraLB accepts a consumer with save_decode_cache. Both choose a victim after allocation fails without consulting pending frees. Their victim-specific check cannot detect a different block held only by saves. R2 leaves both paths unchanged.",
+          "rule": "general#logic-boundary",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "r2": "open",
+          "reason": "BalanceScheduler and DyntraLBScheduler go from failed allocate_slots directly to preemption without calling the new connector hook, leaving the claimed deferral ineffective in those selectable schedulers. R2 does not add the guard.",
+          "rule": "general#logic-boundary",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        }
+      }
+    },
+    {
+      "id": "T2",
+      "line": 726,
+      "path": "vllm_ascend/distributed/kv_transfer/kv_pool/ascend_store/ascend_store_connector.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/27605#discussion_r5041448533"
+      ],
+      "votes": {
+        "astra": {
+          "r2": "open",
+          "reason": "LayerwisePoolConnector constructs a bulk KVPoolScheduler and delegates pending pushes only. The inherited pending-free method returns False even with releasable retained blocks. R2 still omits this delegation.",
+          "rule": "general#logic-boundary",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "open",
+          "reason": "LayerwisePoolConnector constructs KVPoolScheduler with use_layerwise=False and delegates block binding, metadata and completion. It inherits the upstream false result for pending frees despite forwarding pending push work. R2 leaves this gap.",
+          "rule": "general#logic-boundary",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "r2": "open",
+          "reason": "LayerwisePoolConnector delegates pending push work to scheduler.pool but inherits the base false has_pending_block_frees, so its pending block-releasing saves cannot defer preemption. R2 retains this omission.",
+          "rule": "general#logic-boundary",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        }
+      }
+    },
+    {
+      "id": "T3",
+      "line": 7,
+      "path": "release_notes/fragments/27605.yaml",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/27605#discussion_r5041448675"
+      ],
+      "votes": {
+        "astra": {
+          "r2": "resolved",
+          "reason": "The note describes repeated scheduler preemption without stating the observed delay or stall for long prefills. R2 removes this fragment.",
+          "rule": "L2-rn#bugfix-symptom",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "open",
+          "reason": "The entry describes preemption and block release but omits the long-prefill timeout documented in the removed A3 test skip. R2 drops the fragment entirely, leaving the user symptom undocumented.",
+          "rule": "L2-rn#bugfix-symptom",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "r2": "resolved",
+          "reason": "The initial fragment describes preemption and freeing blocks rather than the observed long-prefill stall or timeout; R2 removes that fragment.",
+          "rule": "L2-rn#bugfix-symptom",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        }
+      }
+    }
+  ],
+  "pr": 27605,
+  "r1": {
+    "base_sha": "4d3b537d19d7cb7788c66a3eea4ef088432c5bd0",
+    "head_sha": "b453ecb0e44d2d648a1e8b40cbdaed48a088987f",
+    "lines": 68,
+    "upstream_sha": "99330f377dc502ffdfeec5a9912aa884f61cf871"
+  },
+  "r2": {
+    "base_sha": "7383baedcb5ad0e18ab05ec9523515c003109243",
+    "head_sha": "9ac34d6d4dd76327a78e51510370e27c6d4ed4e4",
+    "lines": 56,
+    "upstream_sha": "c966421b26cc6fbb0bbaffdd97eaf24235f0a099"
+  },
+  "reviews": {
+    "astra": {
+      "additional": [],
+      "assessment": "R1 distinguishes retained-block frees from outstanding transfers. The upstream scheduler consumes this signal, while the opt-in scheduler copies and the PD wrapper lack the new route.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [],
+      "assessment": "Bulk saves deduplicate pins per event and count all remaining references. The shared-block test covers release of two pins. The A3 DSpark skip is removed. R2 retains the tracker and adds unrelated scheduler changes, with no 27605 fragment in its final tree.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "AscendStore now reports whether outstanding saves can free blocks, which the upstream scheduler consults before preemption. Two local scheduler copies and the PD-pool wrapper do not expose this path.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/27605"
+}

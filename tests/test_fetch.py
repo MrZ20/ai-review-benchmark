@@ -36,13 +36,20 @@ def test_ut_fetches_from_local_checkout_and_reuses_snapshots(tmp_path, monkeypat
     base, head, upstream, ignored = make_repo(original, "ut")
     db = SimpleNamespace(
         config={
-            "ut": {"repository": "MrZ20/ai-review-benchmark", "base_sha": base, "upstream_sha": upstream},
+            "repository": "owner/source",
+            "ut": {
+                "source_sha": ignored,
+                "repository": "MrZ20/ai-review-benchmark",
+                "base_sha": base,
+                "upstream_sha": upstream,
+            },
             "upstream": "vllm-project/vllm",
         }
     )
     sources = Sources(repo=original, fixtures=tmp_path / "fixtures", upstream=tmp_path / "upstream")
     monkeypatch.setattr(acquisition, "_remote_url", lambda _: pytest.fail("unexpected network access"))
     result = acquisition.fetch(db, "ut", [{"head_sha": head}], sources)
+    assert result["targets"]["repo"]["already_present"] == [ignored]
     assert result["targets"]["fixtures"]["fetched_local"] == [base, head]
     assert result["targets"]["upstream"]["fetched_local"] == [upstream]
     assert git(sources.fixtures, "rev-parse", "--is-bare-repository") == "true"

@@ -1,0 +1,28 @@
+pr_number: 28285
+url: https://github.com/vllm-project/vllm-ascend/pull/28285
+title: '[Doc] Verify GLM-5.3-Flash with a short chat request'
+base_sha: e038b09996cf481f66a5c475c62eccfb4d11a7fc
+head_sha: 4380581e7d94e443b7fd7da6343b1b8458146e1a
+upstream_sha: c966421b26cc6fbb0bbaffdd97eaf24235f0a099
+paths:
+- docs/source/tutorials/models/GLM5.3-Flash.md
+lines: 40
+id: pr-28285
+domain: model-tutorial
+domains:
+- model-tutorial
+- doc-quality
+defects: []
+body: Replace an open-ended GLM-5.3-Flash verification example with a short deterministic arithmetic chat request
+  that makes truncation easier to recognize. The author checked the HTTP request against a local listener and documentation
+  links; no model or NPU inference was run.
+commit_metadata:
+- sha: 4380581e7d94e443b7fd7da6343b1b8458146e1a
+  subject: 'docs: verify GLM-5.3-Flash with a short chat request'
+  signed: true
+repo_release_tag: v0.35.0
+release_tag: v0.35.0
+release_sha: 4cc0dd4cb95e7cbe783e2532778520cfda95b914
+as_of: '2026-12-24T11:30:05Z'
+body_revision: '2026-12-24T11:30:05Z'
+body_source: historical PR description, condensed

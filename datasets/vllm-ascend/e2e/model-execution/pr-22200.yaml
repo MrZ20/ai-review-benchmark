@@ -1,0 +1,61 @@
+pr_number: 22200
+url: https://github.com/vllm-project/vllm-ascend/pull/22200
+title: '[BugFix] Fix fine-grained embedding TP hangs with idle DP ranks'
+base_sha: 58c42a4c1f0d84557c939d7534a294afc8a2cd4c
+head_sha: 2b3b71a2656e50a54d398b5bba2962dbe47dfafe
+upstream_sha: c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15
+paths:
+- release_notes/fragments/22200.yaml
+- tests/ut/worker/conftest.py
+- tests/ut/worker/v2/test_embedding_tp_dummy_inputs.py
+- vllm_ascend/worker/v2/model_states/default.py
+lines: 182
+id: pr-22200
+domain: model-execution
+domains:
+- ci
+- release-note
+- model-execution
+defects:
+- id: F001
+  rule: L2-exec#override-contract
+  severity: MUST-FIX
+  reference: https://github.com/vllm-project/vllm-ascend/pull/22530
+  path: vllm_ascend/worker/v2/model_states/default.py
+  line: 386
+  description: '`AscendModelState.dummy_inputs_embeds(self, num_tokens: int)` omits the optional `input_ids` parameter
+    present on upstream `DefaultModelState.dummy_inputs_embeds(num_tokens, input_ids=None)`, raising `TypeError` during
+    MRV2 startup/profiling whenever upstream passes `input_ids`.'
+  suggestion: 'Accept optional `input_ids: torch.Tensor | None = None` in `dummy_inputs_embeds` and forward it cleanly
+    to `super().dummy_inputs_embeds(...)`.'
+  evidence: GPUModelRunner passes both padded_token_count and randomized input_ids or None to dummy_inputs_embeds.
+    The Ascend override accepts only the first argument and drops the second in super().
+body: Prevent MRV2 fine-grained embedding TP hangs when active DP ranks perform an embedding collective while idle
+  ranks use a dummy buffer. The dummy path now invokes the existing target embedding layer during input preparation
+  and returns the upstream buffer. The author reports 525 unit tests passed with mocked collectives and A3 smoke tests
+  with 10/10 generation checks in each of two TP configurations.
+commit_metadata:
+- sha: 2b3b71a2656e50a54d398b5bba2962dbe47dfafe
+  subject: 'test: annotate embedding TP collective event lists'
+  signed: true
+- sha: 593435c7277ae7021776bbc109b2f17da3b23ebf
+  subject: 'docs: clarify embedding TP release note configuration'
+  signed: true
+- sha: d9e858f432a7e40e4893dd7c2a18cc888c52af98
+  subject: 'docs: add release note for embedding TP hang fix'
+  signed: true
+- sha: 57f2a8333f75283559dc6eae444fc87f8da68ff8
+  subject: 'chore: remove comments from dummy embedding hook'
+  signed: true
+- sha: cc52f7ea6494bf17979d91e2c0476e936dc78deb
+  subject: 'fix: match MRV2 token ID dtype in dummy embedding exchange'
+  signed: true
+- sha: 64986832148df9b9e352f5548b578d665aa4cbd2
+  subject: 'fix: join embedding TP for idle MRV2 inputs-embeds batches'
+  signed: true
+repo_release_tag: v0.33.0
+release_tag: v0.33.0
+release_sha: 4ba787ec9959e566d3b587a796dff07673324da5
+as_of: '2026-11-19T11:21:47Z'
+body_revision: '2026-11-19T08:58:00Z'
+body_source: historical PR description, condensed

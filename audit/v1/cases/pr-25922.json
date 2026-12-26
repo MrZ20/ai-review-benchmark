@@ -1,0 +1,171 @@
+{
+  "adjudication": {
+    "decisions": {
+      "T4": {
+        "decision": "exclude",
+        "reason": "The generic resolver is changed. The cited model not being available in one configuration would not by itself make that optimization internal-only."
+      },
+      "T5": {
+        "decision": "accept",
+        "finding": "F001",
+        "reason": "At top-k 2176 with 4096 hot entries and optional stats absent, arch22 can request cooperative workspace. The adapter still checks divisibility by 512 and skips the wait submission ahead of allocation."
+      },
+      "T6": {
+        "decision": "exclude",
+        "reason": "The chunk bound makes a short initial wave unreachable. No erroneous execution or violation of the indexing contract was demonstrated."
+      },
+      "astra:A1": {
+        "decision": "accept",
+        "finding": "F002",
+        "reason": "The note describes a different multi-core dispatch for top-k 2176 but supplies no performance comparison."
+      },
+      "sol:A1": {
+        "decision": "accept",
+        "finding": "F003",
+        "reason": "A multiple of eight is insufficient. The eligible layout, minimum width and G * 2 <= blockDim wave constraint also limit the cooperative path."
+      }
+    },
+    "reply_sources": [
+      {
+        "created_at": "2026-12-24T11:41:55Z",
+        "id": "C001",
+        "parent": "https://github.com/vllm-project/vllm-ascend/pull/25922#discussion_r5042202882",
+        "url": "https://github.com/vllm-project/vllm-ascend/pull/25922#discussion_r5045774883"
+      }
+    ]
+  },
+  "leads": [
+    {
+      "id": "T4",
+      "line": 1,
+      "path": "release_notes/fragments/25922.yaml",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/25922#discussion_r5042135271"
+      ],
+      "votes": {
+        "astra": {
+          "reason": "Model availability is not established by the claim. The resolver optimization itself is performance-facing, so the blanket request to omit the note does not follow.",
+          "vote": "reject"
+        },
+        "sol": {
+          "reason": "GLM-5.3-Flash is present in KPool code and four-card tests. Availability of that model's HiSparse combination is not established, but the generic operator has its own 2176 case.",
+          "vote": "uncertain"
+        },
+        "terra": {
+          "reason": "The lead only recommends withholding a future model reference without establishing that the named GLM configuration is unsupported in the reviewed source.",
+          "vote": "reject"
+        }
+      }
+    },
+    {
+      "id": "T5",
+      "line": 297,
+      "path": "csrc/attention/hisparse_resolve_residency/op_host/hisparse_resolve_residency_tiling.cpp",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/25922#discussion_r5042202882"
+      ],
+      "votes": {
+        "astra": {
+          "r2": "resolved",
+          "reason": "With top-k 2176 and stats absent, the arch22 tiler admits cooperative workspace but the adapter skips submission of queued side-stream waits due to %512. R2 shares the eligibility predicate.",
+          "rule": "general#concurrency-order",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "resolved",
+          "reason": "With topk=2176, hot=4096, eligible arch22 tensors and optional stats omitted, the host can allocate cooperative workspace while the adapter skips its pre-allocation stream drain. R2 shares resolver_coop_topk and resolver_coop_hot in both checks.",
+          "rule": "general#concurrency-order",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "r2": "resolved",
+          "reason": "At top-k 2176 host tiling can choose cooperative allocation while may_alloc_coop_workspace remains false, skipping its stream-drain step before allocation. R2 shares the eligibility predicate.",
+          "rule": "general#concurrency-order",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        }
+      }
+    },
+    {
+      "id": "T6",
+      "line": 2419,
+      "path": "csrc/attention/hisparse_resolve_residency/op_kernel/arch22/hisparse_resolver_kernel.h",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/25922#discussion_r5042231746"
+      ],
+      "votes": {
+        "astra": {
+          "reason": "For a nonempty group, topk >= 512 and chunk=512, or topk is divisible by 1024 with chunk=1024. Thus firstElems cannot be short. The branch is redundant but no incorrect result is demonstrated.",
+          "vote": "reject"
+        },
+        "sol": {
+          "reason": "A nonempty group has at least 512 entries and a 1024 chunk requires exact divisibility by 1024. An initial partial chunk is unreachable, but this guard does not change real rows. Subsequent chunks can be partial.",
+          "vote": "reject"
+        },
+        "terra": {
+          "reason": "firstElems < chunk requires a single partial chunk; cooperative top-k >=512 appears to exclude this, but the helper is also used by the single-group path and I did not establish its complete input bounds.",
+          "vote": "uncertain"
+        }
+      }
+    }
+  ],
+  "pr": 25922,
+  "r1": {
+    "base_sha": "9f7d6425e39da0e7228b02d4fe828d4cea84369f",
+    "head_sha": "a9cc15d94ace29f0fa0d822b8e8cf2b192841f2a",
+    "lines": 130,
+    "upstream_sha": "1d22502093e57b0b8edbe2a4ee9d5c5ad42c80c2"
+  },
+  "r2": {
+    "base_sha": "5459753164da28381050e257047609559cbe046f",
+    "head_sha": "cce85d0b89d7a5a19e84bbeac97b13353334f571",
+    "lines": 161,
+    "upstream_sha": "c966421b26cc6fbb0bbaffdd97eaf24235f0a099"
+  },
+  "reviews": {
+    "astra": {
+      "additional": [
+        {
+          "description": "The performance entry describes scheduling without a measured effect.",
+          "evidence": "Both heads describe multi-core dispatch for 2176 with no performance comparison.",
+          "id": "A1",
+          "introduced": "r1",
+          "line": 4,
+          "path": "release_notes/fragments/25922.yaml",
+          "r2": "open",
+          "rule": "L2-rn#perf-scenario",
+          "severity": "SHOULD-FIX",
+          "suggestion": "Report a measured effect and its workload when available."
+        }
+      ],
+      "assessment": "The arch22 tiler accepts 512 or more candidates in multiples of eight subject to hot-set, row and memory checks. A top-k of 2176 exercises the changed tail path.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [
+        {
+          "description": "The release note overstates which decode steps run cooperatively.",
+          "evidence": "The host also requires a minimum width and eligible layout. The arch22 kernel dispatches a cooperative wave only if G * 2 <= blockDim. R2 clarifies the minimum but still promises every step.",
+          "id": "A1",
+          "introduced": "r1",
+          "line": 4,
+          "path": "release_notes/fragments/25922.yaml",
+          "r2": "open",
+          "rule": "general#claim-mismatch",
+          "severity": "SHOULD-FIX",
+          "suggestion": "Qualify the claim by eligible shapes and request concurrency."
+        }
+      ],
+      "assessment": "The cooperative tiling accepts aligned top-k >=512. The arch22 tile loaders mask partial lanes and limit row writes. The shared SIMT branch adds an explicit 2176 layout exception, and the nightly test includes a 2176-by-4096 case.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "The resolver host tiler accepts top-k multiples of eight while the torch adapter still uses a multiple-of-512 predicate to decide whether to drain the current stream before workspace allocation.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/25922"
+}

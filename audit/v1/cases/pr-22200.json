@@ -1,0 +1,66 @@
+{
+  "adjudication": {
+    "decisions": {
+      "GT-1": {
+        "decision": "accept",
+        "finding": "F001",
+        "reason": "GPUModelRunner passes both padded_token_count and randomized input_ids or None to dummy_inputs_embeds. The Ascend override accepts only the first argument and drops the second in super()."
+      }
+    }
+  },
+  "leads": [
+    {
+      "id": "GT-1",
+      "line": 386,
+      "path": "vllm_ascend/worker/v2/model_states/default.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/22530"
+      ],
+      "votes": {
+        "astra": {
+          "reason": "GPUModelRunner passes padded_token_count and either randomized input_ids or None to dummy_inputs_embeds. The override accepts only num_tokens and also drops input_ids at super, so the first dummy call raises TypeError.",
+          "rule": "L2-exec#override-contract",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "reason": "On the first PP rank using inputs_embeds, GPUModelRunner.execute_model passes num_tokens_after_padding and either randomized IDs or None on every dummy run. The new AscendModelState override accepts only num_tokens, so Python raises TypeError before the TP guard, including when TP is disabled.",
+          "rule": "L2-exec#override-contract",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "reason": "Upstream GPUModelRunner passes num_tokens_after_padding and input_ids (or None) as positional arguments. The override only accepts num_tokens, so the supported dummy-run path raises TypeError.",
+          "rule": "general#contract-break",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        }
+      }
+    }
+  ],
+  "pr": 22200,
+  "r1": {
+    "base_sha": "58c42a4c1f0d84557c939d7534a294afc8a2cd4c",
+    "head_sha": "2b3b71a2656e50a54d398b5bba2962dbe47dfafe",
+    "lines": 182,
+    "upstream_sha": "c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15"
+  },
+  "reviews": {
+    "astra": {
+      "additional": [],
+      "assessment": "The new idle-rank embedding join is tested through direct one-argument calls. Upstream c410543d passes two arguments on the first PP rank using embeddings.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [],
+      "assessment": "The added CPU tests exercise embedding exchange and output buffer identity using the one-argument call. The pinned upstream MRV2 runner invokes the override with two positional arguments.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "The new AscendModelState dummy-embedding override accepts one argument, while the pinned upstream runner invokes it with two on dummy runs that prepare embeddings.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/22200"
+}

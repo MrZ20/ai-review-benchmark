@@ -1,0 +1,97 @@
+{
+  "adjudication": {
+    "decisions": {
+      "astra:A1": {
+        "decision": "accept",
+        "finding": "F001",
+        "reason": "The test registers a global AutoModelForCausalLM mapping at import time and defines the checkpoint namespace and shape adjustments locally. The shared GLM_CASES registry cannot construct this source without importing the test module."
+      },
+      "astra:A2": {
+        "decision": "accept",
+        "finding": "F003",
+        "reason": "Existing GLM-5.3-Flash code can continue using a merged convolution after an update. The PR refreshes derived weights but includes no release fragment."
+      },
+      "sol:A1": {
+        "decision": "accept",
+        "finding": "F001",
+        "reason": "The test registers a global AutoModelForCausalLM mapping at import time and defines the checkpoint namespace and shape adjustments locally. The shared GLM_CASES registry cannot construct this source without importing the test module."
+      },
+      "sol:A2": {
+        "decision": "accept",
+        "finding": "F002",
+        "reason": "The runner compares repeated prompts after updates. The explicit --no-enable-prefix-caching switch bypasses warmed-prefix reuse in this case."
+      }
+    }
+  },
+  "leads": [],
+  "pr": 19828,
+  "r1": {
+    "base_sha": "4ec1a32e19513cdd8ec033b77a7a7130104f8ca8",
+    "head_sha": "45e2bcf664287c83c2343a65a95da1febc7a9778",
+    "lines": 485,
+    "upstream_sha": "ba15685ab7f4f5fbed8630bbb7441f8837e76fbe"
+  },
+  "reviews": {
+    "astra": {
+      "additional": [
+        {
+          "description": "The IPC test entry implements reusable GLM checkpoint adaptation as an import side effect.",
+          "evidence": "_Glm53FlashMetaForCausalLM expands fused convolution weights and re-registers a gate bias, and module import globally registers this model. Other payload consumers cannot reuse those transformations without importing the test module.",
+          "id": "A1",
+          "introduced": "r1",
+          "line": 21,
+          "path": "tests/e2e/pull_request/two_card/rlhf/weight_transfer/ipc/test_glm_ipc.py",
+          "rule": "L2-rl#e2e-model-registration",
+          "severity": "SHOULD-FIX",
+          "suggestion": "Move the checkpoint transformations and registration to a shared model adapter and expose them through the existing case hooks."
+        },
+        {
+          "description": "A user-facing change lacks a release fragment.",
+          "evidence": "Released GLM-5.3-Flash code caches a merged convolution on first forward. This change refreshes derived weights after updates, preventing inference with stale parameters. No release fragment is included.",
+          "id": "A2",
+          "introduced": "r1",
+          "path": "release_notes/fragments/19828.yaml",
+          "rule": "L2-rn#fragment-required",
+          "severity": "SHOULD-FIX",
+          "suggestion": "Document the affected workload and user-visible effect in a release fragment."
+        }
+      ],
+      "assessment": "GLM fuses checkpoint convolution shards, refreshes merged storage with copy_ after reload, and uses live indexer norm parameters now allocated in FP32. The selected upstream and v0.33.0 both expose the three-argument fused convolution loader.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [
+        {
+          "description": "The GLM adapter and checkpoint mapping are embedded in the test entry point.",
+          "evidence": "The test registers a global AutoModelForCausalLM mapping at import time and defines the checkpoint namespace and shape adjustments locally. The shared GLM_CASES registry cannot construct this source without importing the test module.",
+          "id": "A1",
+          "introduced": "r1",
+          "line": 20,
+          "path": "tests/e2e/pull_request/two_card/rlhf/weight_transfer/ipc/test_glm_ipc.py",
+          "rule": "L2-rl#e2e-model-registration",
+          "severity": "SHOULD-FIX",
+          "suggestion": "Register the case in case.py and put checkpoint geometry and name mapping in a reusable adapter."
+        },
+        {
+          "description": "The new GLM transaction disables prefix caching without a stated constraint.",
+          "evidence": "The runner compares repeated prompts after updates. The explicit --no-enable-prefix-caching switch bypasses warmed-prefix reuse in this case.",
+          "id": "A2",
+          "introduced": "r1",
+          "line": 89,
+          "path": "tests/e2e/pull_request/two_card/rlhf/weight_transfer/ipc/test_glm_ipc.py",
+          "rule": "L2-rl#update-reference",
+          "severity": "SHOULD-FIX",
+          "suggestion": "Exercise the default prefix behavior or document the model limitation and test it separately."
+        }
+      ],
+      "assessment": "The fused KDA convolution uses the upstream three-shard loader. The deferred hook refreshes the graph-owned tensor in place. SFA postprocessing reaches the indexer through IndexerWrapper after the fused linear retains ND layout.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "GLM reload changes refresh cached attention and KDA derived state, with unit and IPC coverage.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/19828"
+}

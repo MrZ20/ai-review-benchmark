@@ -1,0 +1,54 @@
+{
+  "leads": [
+    {
+      "id": "GT-1",
+      "line": 169,
+      "path": "tools/aisbench.py",
+      "references": [],
+      "votes": {
+        "astra": {
+          "reason": "The stricter baseline comparison is explicitly specified in the changed E2E guide. The threshold remains an upper re-baselining hint for ge and a two-sided tolerance for range. The stated numerical change matches that contract.",
+          "vote": "reject"
+        },
+        "sol": {
+          "reason": "DeepSeek-R1-W8A8-EPLB.yaml specifies baseline 95 and threshold 5 without verify_mode. A score of 94 passes the former lower bound of 90 and fails the new default. The guide describes this new gate, but existing cases with a lower tolerance receive no migration.",
+          "rule": "general#logic-boundary",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "reason": "A case with baseline 0.8 and threshold 0.02 formerly passed accuracy 0.79, but the new default ge compares 0.79 >= 0.8 and fails. Existing cases lacking verify_mode are affected.",
+          "rule": "general#logic-boundary",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        }
+      }
+    }
+  ],
+  "pr": 22679,
+  "r1": {
+    "base_sha": "7a7ed073c481d5e3a2fc2194c5b879efb2d373c0",
+    "head_sha": "d17714add6fb66402b1e2ba24bbfbf3d7498c008",
+    "lines": 17,
+    "upstream_sha": "c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15"
+  },
+  "reserve": "Another small CI case whose only confirmed finding is commit formatting. Avoid allowing metadata to dominate the primary score.",
+  "reviews": {
+    "astra": {
+      "additional": [],
+      "assessment": "The accuracy branch now selects ge when verify_mode is omitted. Explicit range still compares baseline ± threshold and ge logs upper outliers.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [],
+      "assessment": "Compared default mode dispatch and both accuracy checks with the SIT guide and existing configs. The warning above baseline plus threshold and the explicit range opt-in agree with the new documentation.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "Accuracy verification defaults to ge instead of range, and its ge implementation compares directly against baseline rather than baseline minus threshold.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/22679"
+}

@@ -1,0 +1,99 @@
+{
+  "adjudication": {
+    "decisions": {
+      "GT-1": {
+        "decision": "accept",
+        "finding": "F001",
+        "reason": "The upstream activation-format predicate excludes the global mxfp4-pack-quantized format. The parser then discards an explicit group-32 FP4 recipe, allowing the new weight-only branch to choose MXFP8 activations."
+      },
+      "sol:A1": {
+        "decision": "accept",
+        "finding": "F002",
+        "reason": "The existing W4A8_MXFP path now accepts weight-only packed checkpoints that previously raised NotImplementedError. The final patch deletes the sole fragment."
+      }
+    },
+    "reply_sources": [
+      {
+        "created_at": "2026-11-20T01:22:23Z",
+        "id": "C001",
+        "parent": "https://github.com/vllm-project/vllm-ascend/pull/22426#discussion_r4628042048",
+        "url": "https://github.com/vllm-project/vllm-ascend/pull/22426#discussion_r4637343789"
+      }
+    ]
+  },
+  "leads": [
+    {
+      "id": "GT-1",
+      "line": 343,
+      "path": "vllm_ascend/quantization/configs/compressed_tensors_config.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/22426#discussion_r4628042048"
+      ],
+      "votes": {
+        "astra": {
+          "r2": "open",
+          "reason": "For global mxfp4-pack-quantized, the pinned activation-format helper returns false and the mixed-precision check also fails. An explicit activation recipe is dropped, so the new weight-only branch can select dynamic MXFP8 despite an MXFP4 request. R2 retains the same parser and detector.",
+          "rule": "general#silent-corruption",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "open",
+          "reason": "With top-level mxfp4-pack-quantized, the pinned activation-format predicate is false, so the parser drops an explicit dynamic group-32 FP4 recipe. The baseline rejects the resulting float weight-only case. R1 now selects W4A8_MXFP despite the W4A4_MXFP4 branch for that recipe. Explicit FP8 happens to match the new fallback. R2 leaves the dispatch unchanged.",
+          "rule": "general#silent-corruption",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "r2": "open",
+          "reason": "Pinned is_activation_quantization_format excludes mxfp4-pack-quantized, so the parser drops explicit input_activations and the new input_quant is None check misclassifies such recipes as weight-only. The followup does not correct the parser.",
+          "rule": "general#silent-corruption",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        }
+      }
+    }
+  ],
+  "pr": 22426,
+  "r1": {
+    "base_sha": "f603ba5dba6fb3eab1dcaddb0d31333abee280d8",
+    "head_sha": "d490c4872a9ebe68aa1de5913ca562e06615ee79",
+    "lines": 92,
+    "upstream_sha": "ba15685ab7f4f5fbed8630bbb7441f8837e76fbe"
+  },
+  "r2": {
+    "base_sha": "58c42a4c1f0d84557c939d7534a294afc8a2cd4c",
+    "head_sha": "3582d779441faaad8e78edb9543f8fef4222568d",
+    "lines": 85,
+    "upstream_sha": "c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15"
+  },
+  "reviews": {
+    "astra": {
+      "additional": [],
+      "assessment": "The new detector reuses W4A8 for native packed weight-only schemes. Checked the parsing step before detection in both revisions.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [
+        {
+          "description": "R2 removes the release note for newly accepted packed MXFP4 checkpoints.",
+          "evidence": "The existing W4A8_MXFP path now accepts weight-only packed checkpoints that previously raised NotImplementedError. The final patch deletes the sole fragment.",
+          "id": "A1",
+          "introduced": "r2",
+          "path": "release_notes/fragments/22426.yaml",
+          "rule": "L2-rn#fragment-required",
+          "severity": "SHOULD-FIX",
+          "suggestion": "Restore the fragment describing the accepted input format and dynamic MXFP8 activation behavior."
+        }
+      ],
+      "assessment": "The parser, backend selection and tests distinguish explicit recipes only when input_activations survives format filtering. R2 removes the fragment without changing the parser.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "The new packed MXFP4 weight-only detector runs after the checkpoint parser builds target schemes; the parser only retains activation recipes for recognized activation formats.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/22426"
+}

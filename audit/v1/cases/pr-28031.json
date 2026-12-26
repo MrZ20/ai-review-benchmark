@@ -1,0 +1,66 @@
+{
+  "adjudication": {
+    "decisions": {
+      "T1": {
+        "decision": "accept",
+        "finding": "F001",
+        "reason": "On the pinned development version, a BF16 draft with a shared FP16 target head records FP16 in shared_head_dtype. QuaRot rebuilds the head from the BF16 projection. The removed reset leaves input casts targeting the old head dtype."
+      }
+    }
+  },
+  "leads": [
+    {
+      "id": "T1",
+      "line": 136,
+      "path": "vllm_ascend/worker/v2/spec_decode/dflash/speculator.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/28031#discussion_r5032115274"
+      ],
+      "votes": {
+        "astra": {
+          "reason": "With a dense BF16 Qwen3 DFlash fc and FP16 QuaRot target, align_draft_weights rebuilds lm_head with params_dtype=fc.weight.dtype. Removing the reset leaves shared_head_dtype FP16, so inherited compute_draft_logits casts the input to FP16 for a BF16 head. The shared target logits dtype is also retained.",
+          "rule": "L2-speculative-decoding#dispatch-eligibility",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "reason": "With a BF16 draft, FP16 target and eligible dense FC, upstream sets shared_head_dtype to FP16. align_draft_weights replaces the shared LM head with a BF16 head. The removed reset leaves to_head_dtype casting hidden states to FP16. LogitsProcessor._apply_head then passes them directly to the BF16 projection because head_dtype is still FP16.",
+          "rule": "L2-speculative-decoding#dispatch-eligibility",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "reason": "For different target and draft dtypes, upstream sets shared_head_dtype when the target head is shared. QuaRot then replaces that head using the draft projection dtype, but the removed reset leaves the target cast in to_head_dtype and an inconsistent head dtype.",
+          "rule": "general#contract-break",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        }
+      }
+    }
+  ],
+  "pr": 28031,
+  "r1": {
+    "base_sha": "20ddff7ba9e248d79ec59308d384be0a71b2bfd9",
+    "head_sha": "feb1c8fb9bceb5a5016222f05bb9678277dee1c1",
+    "lines": 7,
+    "upstream_sha": "1d22502093e57b0b8edbe2a4ee9d5c5ad42c80c2"
+  },
+  "reviews": {
+    "astra": {
+      "additional": [],
+      "assessment": "The pinned DFlash config permits a BF16 draft with an FP16 target. load_dflash_model constructs the draft in its own dtype then shares the target head. The Ascend post-process can replace that shared head with an independent projection.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [],
+      "assessment": "The pinned main DFlash config permits a BF16 draft next to an FP16 target. The v0.35.0 release lacks this cast path. QuaRot can rebuild a shared head after upstream determines its dtype.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "DFlash loader removes the post-process repair of head dtype after QuaRot replaces a shared target head.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/28031"
+}

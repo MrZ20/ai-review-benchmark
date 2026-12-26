@@ -1,0 +1,115 @@
+{
+  "leads": [
+    {
+      "id": "T1",
+      "line": 1358,
+      "path": "vllm_ascend/models/hy_v4_flash/attention.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/28083#discussion_r5040698125"
+      ],
+      "votes": {
+        "astra": {
+          "reason": "wait_for_kv_layer_from_connector has transfer and metadata guards. The claim gives no demonstrated extra device wait in whole-request pull mode. A fixed cached flag would need to account for multiple connectors.",
+          "vote": "reject"
+        },
+        "sol": {
+          "reason": "The shared helper exits immediately without a V1 group or metadata. Mooncake pull implements an empty wait method. No measured CPU impact is shown. AscendStore can also select layerwise behavior through shared_pool_uses_layerwise, so the proposed raw flag check would miss that selection.",
+          "vote": "reject"
+        },
+        "terra": {
+          "reason": "No measured CPU regression is provided for the connector helper call; the proposed per-module cache is an unsubstantiated optimization.",
+          "vote": "reject"
+        }
+      }
+    },
+    {
+      "id": "T2",
+      "line": 1373,
+      "path": "vllm_ascend/models/hy_v4_flash/attention.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/28083#discussion_r5040698136"
+      ],
+      "votes": {
+        "astra": {
+          "reason": "The save helper similarly filters transfer groups and current metadata. No measurable slowdown or invalid save is established by the unconditional call alone.",
+          "vote": "reject"
+        },
+        "sol": {
+          "reason": "The save helper already checks the group and metadata. Mooncake pull has no save work and AscendStoreConnector.save_kv_layer checks its resolved use_layerwise. No extra tensor transfer is established.",
+          "vote": "reject"
+        },
+        "terra": {
+          "reason": "No measured performance impact is provided for the save helper; conditionally skipping it also needs a verified connector contract.",
+          "vote": "reject"
+        }
+      }
+    },
+    {
+      "id": "T3",
+      "line": 41,
+      "path": "vllm_ascend/models/hy_v4_flash/config.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/28083#discussion_r5040698171"
+      ],
+      "votes": {
+        "astra": {
+          "reason": "A null MultiConnector child list is not a supported topology. No valid consumer requires treating it as an empty connector set.",
+          "vote": "reject"
+        },
+        "sol": {
+          "reason": "MultiConnector requires a nonempty connector list. Its upstream constructor rejects a falsy connectors configuration and other setup paths already iterate it. Treating null as an empty valid list would not make that configuration usable.",
+          "vote": "reject"
+        },
+        "terra": {
+          "reason": "MultiConnector requires a list of child connectors; connectors=None is not a supported production configuration, so the proposed fallback addresses invalid input.",
+          "vote": "reject"
+        }
+      }
+    }
+  ],
+  "pr": 28083,
+  "r1": {
+    "base_sha": "fb9346d64e2692f2d26259083c3a80f94334bfa9",
+    "head_sha": "8d260500d8e7382cd71a28700c31420cb5e0c6ce",
+    "lines": 92,
+    "upstream_sha": "1d22502093e57b0b8edbe2a4ee9d5c5ad42c80c2"
+  },
+  "r2": {
+    "base_sha": "fb9346d64e2692f2d26259083c3a80f94334bfa9",
+    "head_sha": "a7e2f6a99f6d0ecea0d4340dcb7426ee53376345",
+    "lines": 89,
+    "upstream_sha": "1d22502093e57b0b8edbe2a4ee9d5c5ad42c80c2"
+  },
+  "reserve": "The historical description is a template. The inferred checkpoint defaults needed to establish the main cache claim were not present in the reviewed checkout.",
+  "reviews": {
+    "astra": {
+      "additional": [],
+      "assessment": "The new load/save hooks wrap paged HY4 Flash attention. The shared helpers inspect live connector metadata and route compatible child operations.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [
+        {
+          "description": "The changed transfer validation raises AttributeError in the existing negative unit test.",
+          "evidence": "test_hy_v4_flash.py passes SimpleNamespace(kv_connector='Other') to validate_runtime and expects ValueError. R1 calls transfer.get_from_extra_config before rejecting that name. R2 removes the validator and replaces the test case.",
+          "id": "A1",
+          "introduced": "r1",
+          "line": 43,
+          "path": "vllm_ascend/models/hy_v4_flash/config.py",
+          "r2": "resolved",
+          "rule": "general#runtime-crash",
+          "severity": "MUST-FIX",
+          "suggestion": "Use a real KVTransferConfig in the rejection test."
+        }
+      ],
+      "assessment": "The HY4 packed attention path waits before FlashAttentionImpl.forward_paged and saves after the packed cache writes. R1 permits AscendStoreConnector and Mooncake pull in the model validator. R2 removes model-local connector validation and retains the same layer hooks.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "HY4 Flash wraps paged attention with connector wait/save and validates supported layerwise pooling.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/28083"
+}

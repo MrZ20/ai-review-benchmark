@@ -1,0 +1,155 @@
+{
+  "adjudication": {
+    "decisions": {
+      "T3": {
+        "decision": "accept",
+        "finding": "F001",
+        "reason": "The standard LoRA wrapper passes its input to the quantization method without invoking the OProjRowParallelOp all-to-all and reduce-scatter. The full-width input does not match the sharded multiply."
+      },
+      "T4": {
+        "decision": "accept",
+        "finding": "F002",
+        "reason": "The supported v0.34.0 manager applies the target-name filter before alias lookup. The differently named ModuleDict entry is skipped and can bypass the adapter. The main pin already handles aliases first."
+      },
+      "T5": {
+        "decision": "reject",
+        "reason": "Renaming a shared helper has no demonstrated impact on imports or behavior."
+      },
+      "sol:A1": {
+        "decision": "accept",
+        "finding": "F003",
+        "reason": "MLAPO packs q_proj and fused_qkv_a_proj before wrapping. The fused decode-only path consumes those stored weights directly without invoking the wrapped layer."
+      }
+    }
+  },
+  "leads": [
+    {
+      "id": "T3",
+      "line": 3833,
+      "path": "vllm_ascend/attention/mla_v1.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/24520#discussion_r4867225029"
+      ],
+      "votes": {
+        "astra": {
+          "r2": "resolved",
+          "reason": "MLA/SFA now call wrapped o_proj. AscendRowParallelLinearWithLoRA bypasses OProjRowParallelOp's all-to-all before the sharded multiply, leaving the input too wide on O-TP decode. R2 rejects this combination.",
+          "rule": "general#runtime-crash",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "resolved",
+          "reason": "The standard row LoRA wrapper takes parallel input directly into the base quant method. Fine-grained O-TP relies on OProjRowParallelOp to exchange and shard that input and reduce-scatter the result. R1 routes o_proj through the wrapper and bypasses that operation. R2 rejects selected O-TP targets before wrapping.",
+          "rule": "general#contract-break",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "r2": "resolved",
+          "reason": "With fine-grained O-TP the projection owns custom collective communication, but the newly routed LoRA wrapper forward bypasses that path while receiving full-width activations. R2 explicitly rejects this combination.",
+          "rule": "general#contract-break",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        }
+      }
+    },
+    {
+      "id": "T4",
+      "line": 231,
+      "path": "vllm_ascend/ops/mla.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/24520#discussion_r4867230384"
+      ],
+      "votes": {
+        "astra": {
+          "r2": "resolved",
+          "reason": "On v0.34.0 model_manager.py filters targets at 513 before wrapped_by_id at 540. An exact path can leave the projections alias unwrapped. Main already reverses that order. R2 explicitly rebinds by object identity.",
+          "rule": "general#silent-corruption",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "resolved",
+          "reason": "v0.34.0 applies the target filter before its alias lookup. A fully qualified o_proj target leaves the differently named ModuleDict alias untouched. The main pin already handles aliases first. R2 rewires direct references by identity after manager setup and tests qualified targets.",
+          "rule": "general#silent-corruption",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "r2": "resolved",
+          "reason": "A fully qualified target matches the original projection path but not its ModuleDict alias, leaving the backend referring to the unwrapped projection despite successful adapter load. R2 rebinds by base-layer identity and tests the full path.",
+          "rule": "general#silent-corruption",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        }
+      }
+    },
+    {
+      "id": "T5",
+      "line": 3,
+      "path": "vllm_ascend/attention/mla_projections.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/24520#discussion_r4868913693"
+      ],
+      "votes": {
+        "astra": {
+          "reason": "Renaming a shared helper has no demonstrated impact on imports or behavior.",
+          "vote": "reject"
+        },
+        "sol": {
+          "reason": "The original module contains only MLA/SFA bindings. A broader name anticipates future uses and is a naming preference. R2 adopts the requested name.",
+          "vote": "reject"
+        },
+        "terra": {
+          "reason": "Renaming the helper file is a naming and organization preference without a material behavior or required contract violation.",
+          "vote": "reject"
+        }
+      }
+    }
+  ],
+  "pr": 24520,
+  "r1": {
+    "base_sha": "df1de506c2f8901c21237be36a977f47b305b106",
+    "head_sha": "7589904e64a47ab3fa82d6f62a9fd0e6c08eabf0",
+    "lines": 278,
+    "upstream_sha": "bb3c77db33af7fe5117a125bbf138a38099f59bc"
+  },
+  "r2": {
+    "base_sha": "80fbb434c5aa7b15be58f6b3437a4896c3508b4f",
+    "head_sha": "dd224a82ac1145ea7efa2458912b650f487ff1ba",
+    "lines": 1223,
+    "upstream_sha": "c966421b26cc6fbb0bbaffdd97eaf24235f0a099"
+  },
+  "reviews": {
+    "astra": {
+      "additional": [],
+      "assessment": "README.md promises v0.34.0 and main. Their alias filters differ. The updated head uses explicit identity rebinding and rejects the unsupported O-TP combination.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [
+        {
+          "description": "Fused decode can ignore an adapter on the newly bound query projection.",
+          "evidence": "MLAPO prepares fused weights from the base q_proj and fused_qkv_a_proj before LoRA wrapping. For eligible decode-only batches the fused preprocessor uses those stored weights instead of invoking the wrapped projections. R2 marks unsupported fused targets and rejects them before adapter setup.",
+          "id": "A1",
+          "introduced": "r1",
+          "line": 1591,
+          "path": "vllm_ascend/attention/mla_v1.py",
+          "r2": "resolved",
+          "rule": "general#silent-corruption",
+          "severity": "MUST-FIX",
+          "suggestion": "Validate selected targets against the final preprocessing policy or disable fusion for those projections."
+        }
+      ],
+      "assessment": "Compared projection binding with the vLLM main and release LoRA managers. R2 changes from lazy container lookup to a post-wrap identity map and adds explicit O-TP and fused-weight handling. Reviewed mixed-query and adapter-selection tests.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "The PR shares MLA/SFA projection references through a registered ModuleDict so the LoRA manager can replace them. Followup uses object-identity rebinding and rejects unsupported fine-grained output-projection TP.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/24520"
+}

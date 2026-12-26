@@ -1,0 +1,56 @@
+pr_number: 27646
+url: https://github.com/vllm-project/vllm-ascend/pull/27646
+title: '[Performance] Reduce DeepSeek V4 peak activation memory with Breakable ACLGraph'
+base_sha: b59e7b74ac10f8503c7c816bc5410c0dae3835ef
+head_sha: 450c5886da0f452c5536b53c9c38044060c1b6a9
+upstream_sha: 99330f377dc502ffdfeec5a9912aa884f61cf871
+paths:
+- vllm_ascend/models/deepseek_v4/model.py
+lines: 19
+id: pr-27646
+domain: models
+domains: []
+defects:
+- id: F001
+  rule: L2-rn#fragment-required
+  severity: SHOULD-FIX
+  path: vllm_ascend/models/deepseek_v4/model.py
+  line: 793
+  description: The DeepSeek V4 activation-memory improvement has no release note.
+  suggestion: Add release_notes/fragments/27646.yaml with the workload, hardware and measured effect.
+  evidence: The PR changes peak memory consumption during profiling and the available cache budget without a release
+    fragment.
+body: Reduce DeepSeek V4 peak activation memory during eager profile_run under Breakable ACLGraph by avoiding unnecessary
+  residual clones and shortening intermediate tensor lifetimes. Decoder interfaces and MTP copies remain unchanged,
+  and the author expects the savings to leave more KV cache space.
+commit_metadata:
+- sha: 450c5886da0f452c5536b53c9c38044060c1b6a9
+  subject: 'docs: remove release note fragment for PR 27646'
+  signed: true
+- sha: 94d7950d9cc695c6de64b8af4bf097c992aeda5f
+  subject: 'test: remove the added DeepSeek V4 residual lifetime test'
+  signed: true
+- sha: cad87946601a8ec38fd36971afc88b49a1ec15d8
+  subject: 'test: simplify DeepSeek V4 residual lifetime coverage'
+  signed: true
+- sha: 3b21f11e8c2f0f4261d6688b93cd233fa759882d
+  subject: 'refactor: simplify DeepSeek V4 HC head tensor lifetimes'
+  signed: true
+- sha: 667292c7c289b0773bf361f3cda3ee3c408f3151
+  subject: 'perf: reuse DeepSeek V4 residual inputs across non-mutating HC operations'
+  signed: true
+- sha: 4dd40b7835020ccf7bec7c3c67538b5745988c74
+  subject: 'perf: drop spent DeepSeek V4 residuals between layers and release the FP32 head input before reduction'
+  signed: true
+- sha: d0c8c987ea138ff19ab2184cd2291ba59fc8f9ae
+  subject: 'docs: add release note for DeepSeek V4 peak memory reduction'
+  signed: true
+- sha: b144a48dcbbcb38c5156dadc8cab0d5f0d613737
+  subject: 'perf: release DeepSeek V4 intermediates before the HC head reduction'
+  signed: true
+repo_release_tag: v0.35.0
+release_tag: v0.35.0
+release_sha: 4cc0dd4cb95e7cbe783e2532778520cfda95b914
+as_of: '2026-12-23T08:23:12Z'
+body_revision: '2026-12-22T08:25:54Z'
+body_source: historical PR description, condensed

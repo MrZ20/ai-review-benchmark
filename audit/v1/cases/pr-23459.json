@@ -1,0 +1,167 @@
+{
+  "adjudication": {
+    "decisions": {
+      "GT-1": {
+        "decision": "accept",
+        "finding": "F001",
+        "reason": "The target loader skips shared speculative layers. The separate MTP loader still omits redundant slots from its expert mapping, leaving them uninitialized."
+      },
+      "GT-2": {
+        "decision": "exclude",
+        "reason": "The metadata update is an elastic-EP hook. The pinned NPU worker rejects elastic EP execution."
+      },
+      "GT-3": {
+        "decision": "accept",
+        "finding": "F002",
+        "reason": "The fragment lists torch.empty and redundant slots without describing the visible inference failure or how to trigger it."
+      },
+      "GT-4": {
+        "decision": "exclude",
+        "reason": "The edited PP fixture tests embedding placement with n_routed_experts=None. It makes no claim to test redundant MoE mapping. The separate need for a regression test does not invalidate its assertion."
+      }
+    }
+  },
+  "leads": [
+    {
+      "id": "GT-1",
+      "line": 836,
+      "path": "vllm_ascend/models/glm5next/model.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/23459#discussion_r4714496970"
+      ],
+      "votes": {
+        "astra": {
+          "r2": "resolved",
+          "reason": "Glm5NextMTP.load_weights builds its mapping from n_routed_experts alone despite allocating logical plus redundant experts. Nonzero EPLB replicas lack checkpoint assignments. R2 passes the count to the draft mapping.",
+          "rule": "general#logic-boundary",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "resolved",
+          "reason": "The target loader skips speculative layers. Glm5NextMTP constructs MoE blocks with redundant slots but R1 calls the mapping helper with its default zero redundant count, omitting any replica-only local slot. R2 supplies the count populated by extract_moe_parameters and tests a rank holding the replica.",
+          "rule": "general#silent-corruption",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "r2": "resolved",
+          "reason": "Glm5NextMTP.load_weights calls the same expert mapping helper without num_redundant_experts, so an EPLB MTP draft misses the redundant slots addressed for the target. R2 adds the count and targeted assertions.",
+          "rule": "general#logic-boundary",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        }
+      }
+    },
+    {
+      "id": "GT-2",
+      "line": 605,
+      "path": "vllm_ascend/models/glm5next/model.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/23459#discussion_r4738980953"
+      ],
+      "votes": {
+        "astra": {
+          "reason": "The upstream metadata mutation belongs to elastic EP, which NPUWorker.elastic_ep_execute explicitly rejects. The changed PP load test constructs the real target, and no __new__ stub was found invoking this MoE loader.",
+          "vote": "reject"
+        },
+        "sol": {
+          "reason": "The upstream update hook changes the outer model and MoE layers, but Ascend rejects elastic EP execution. Existing __new__ fixtures run embedding or PP forward paths, not the expert loader. No reachable stale-count or fixture failure is demonstrated.",
+          "vote": "reject"
+        },
+        "terra": {
+          "reason": "The inner model caches the constructor count while the outer mixture inherits metadata updates that modify MoE layer counts, but a supported subsequent reload after a count change was not established. Test stubs bypassing initialization are not themselves a production path.",
+          "vote": "uncertain"
+        }
+      }
+    },
+    {
+      "id": "GT-3",
+      "line": 3,
+      "path": "release_notes/fragments/23459.yaml",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/23459#discussion_r4738980946"
+      ],
+      "votes": {
+        "astra": {
+          "r2": "resolved",
+          "reason": "The fragment describes uninitialized slots without naming the inference symptom. R2 describes corrupted outputs and low MTP acceptance with --enable-eplb and redundant experts.",
+          "rule": "L2-rn#bugfix-symptom",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "resolved",
+          "reason": "The R1 fragment names uninitialized slots without explaining the user-visible effect. R2 identifies corrupted inference outputs and low MTP acceptance and specifies EPLB with redundant slots.",
+          "rule": "L2-rn#bugfix-symptom",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "r2": "open",
+          "reason": "The release note describes redundant slots and torch.empty garbage but does not state the user-observable effect or how the affected configuration is enabled.",
+          "rule": "L2-rn#bugfix-symptom",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        }
+      }
+    },
+    {
+      "id": "GT-4",
+      "line": 838,
+      "path": "vllm_ascend/models/glm5next/model.py",
+      "references": [],
+      "votes": {
+        "astra": {
+          "r2": "resolved",
+          "reason": "The changed test_glm5next_pp fixture sets zero redundant experts and asserts an embedding load. It cannot detect missing replica writes. R2 checks nonzero target and MTP expert slots.",
+          "rule": "general#test-validity",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "reason": "The changed PP fixture explicitly sets n_routed_experts=None and tests embedding placement. It never claims EPLB coverage. The missing dedicated regression cases are a coverage gap rather than a defective assertion. R2 adds separate target and draft tests.",
+          "vote": "reject"
+        },
+        "terra": {
+          "r2": "resolved",
+          "reason": "The only modified PP fixture sets the count to zero and no test verifies loading a redundant target or MTP expert, so it cannot catch the defect the change targets. R2 adds nonzero slot tests for both.",
+          "rule": "general#test-validity",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        }
+      }
+    }
+  ],
+  "pr": 23459,
+  "r1": {
+    "base_sha": "aea4e8b48f945707e16477a2c86a5aaa4b8b56b4",
+    "head_sha": "1d47f8673ef9e81feda8df2cbf4a88c2fb7fd960",
+    "lines": 38,
+    "upstream_sha": "c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15"
+  },
+  "r2": {
+    "base_sha": "211a35164c0020cb02b5673ca9ad1d95e419812c",
+    "head_sha": "be24c381c3c10fb989fe2fe0b81d94f25c44e6ac",
+    "lines": 289,
+    "upstream_sha": "c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15"
+  },
+  "reviews": {
+    "astra": {
+      "additional": [],
+      "assessment": "The GLM5Next target and MTP both instantiate Glm5NextMoE. R1 supplies the redundant count only in the target loader. R2 addresses both loaders and includes slot tests.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [],
+      "assessment": "Compared target and draft expert mappings with the upstream mixin and physical-to-logical map. R2 obtains the live count from the target layer and the MTP mixin and adds nonzero-slot tests.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "The GLM target loader receives redundant expert mappings; the sibling MTP loader remains on the old mapping until the followup. The first test change only creates zero redundant slots.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/23459"
+}

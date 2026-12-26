@@ -1,0 +1,129 @@
+pr_number: 22722
+url: https://github.com/vllm-project/vllm-ascend/pull/22722
+title: '[Feature][Profiler] Add opt-in operator call stacks for the torch_npu profiler'
+base_sha: 02cb557f063908725aabffb5fc78ea1a39c0c583
+head_sha: 97ccd280b71a562a22e1ebcaf4807a3030123445
+upstream_sha: c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15
+paths:
+- docs/source/developer_guide/performance_and_debug/service_profiling_guide.md
+- docs/source/user_guide/configuration/additional_config.md
+- release_notes/fragments/22722.yaml
+- tests/e2e/pull_request/one_card/test_torch_npu_profiler.py
+- tests/ut/profiler/test_torch_npu_profiler.py
+- tests/ut/test_ascend_config.py
+- vllm_ascend/ascend_config.py
+- vllm_ascend/profiler/torch_npu_profiler.py
+lines: 146
+id: pr-22722
+domain: external-interface
+domains:
+- doc-quality
+- external-interface
+- ci
+- release-note
+- rl
+defects:
+- id: F001
+  rule: general#contract-break
+  severity: MUST-FIX
+  reference: https://github.com/vllm-project/vllm-ascend/pull/22722#discussion_r4754788345
+  path: vllm_ascend/profiler/torch_npu_profiler.py
+  line: 73
+  description: The profiler ignores a session override of with_stack.
+  suggestion: Honor the per-session boolean override when creating the profiler and restore the configured default
+    for the next session.
+  evidence: NPUWorker.profile forwards profiler_kwargs before start, but the wrapper inherits the no-op setter and
+    constructs the profiler once. A session cannot disable a stack capture enabled at startup.
+followup:
+  base_sha: 0435242dee9f76cce17a2fc1ff903997d13f495a
+  head_sha: 90f0eed3023d7859f933fdc202385a998baa8255
+  upstream_sha: 025fef082a7791d391c0943b8f0bce1fbe327cf4
+  paths:
+  - docs/source/developer_guide/performance_and_debug/service_profiling_guide.md
+  - docs/source/user_guide/configuration/additional_config.md
+  - release_notes/fragments/22722.yaml
+  - tests/ut/profiler/test_torch_npu_profiler.py
+  - tests/ut/test_ascend_config.py
+  - tests/ut/worker/test_worker_v1.py
+  - vllm_ascend/ascend_config.py
+  - vllm_ascend/profiler/torch_npu_profiler.py
+  - vllm_ascend/worker/worker.py
+  lines: 381
+  updates:
+  - id: F001
+    status: resolved
+    reason: The wrapper now consumes and resets the session override when creating each profiler.
+  defects: []
+  comments:
+  - id: C001
+    finding_id: F001
+    author: pr-author
+    body: I proposed landing the native NPU profiler change first and adding a per-session stack override with a two-session
+      regression.
+  - id: C002
+    finding_id: F001
+    author: pr-author
+    body: I changed native profiler creation to apply the session stack setting, with each session resolving its own
+      request against the startup default.
+  title: '[Feature][Profiler] Add opt-in operator call stacks for the torch_npu profiler'
+  body: Allow a profiler session to override torch_npu operator call-stack capture, restoring the startup default
+    for the next session and using separate trace prefixes. The author describes per-session regression and A3 profiling
+    validation; the existing startup module-hierarchy setting remains separate.
+  commit_metadata:
+  - sha: 90f0eed3023d7859f933fdc202385a998baa8255
+    subject: 'test(profiler): remove the single-card operator stack regression'
+    signed: true
+  - sha: 72f2d1e508aa0cd327ac4ae7e6e2b6751d1956d3
+    subject: 'test(profiler): consolidate session stack coverage'
+    signed: true
+  - sha: 34bd1d52c06dc1ded4ea8e0a9dfb6d4a301537c5
+    subject: 'fix(profiler): keep stack override validation in the NPU worker'
+    signed: true
+  - sha: a47c2f735ef55e1dd2acd607ed964701ceaf38a8
+    subject: 'docs(profiler): distinguish session stack overrides from startup defaults'
+    signed: true
+  - sha: 704084e17d9be681f70af8f8d4d068ee393d3018
+    subject: 'fix(profiler): refresh NPU trace names for each session'
+    signed: true
+  - sha: 33f73c1b5c5b726ddd1dda795b3c3ba843a25505
+    subject: 'fix(profiler): validate session options before worker dispatch'
+    signed: true
+  - sha: fa27bb95003e7f2b1fb713ff8f85731f64f317d0
+    subject: 'feat(profiler): scope NPU operator stacks to each session'
+    signed: true
+  - sha: 5e43c5b223f63da4b33842949be514d8daa0eba9
+    subject: 'docs: add release note for NPU profiler call stacks'
+    signed: true
+  - sha: d19c02849b678beafa64943815b32757439d63fe
+    subject: 'feat(profiler): opt in to NPU operator call stacks'
+    signed: true
+  repo_release_tag: v0.34.0
+  release_tag: v0.34.0
+  release_sha: 62d4bc3c7e33b1b6c906e233e6af2d3506c482ca
+  domains:
+  - doc-quality
+  - external-interface
+  - ci
+  - release-note
+  - model-execution
+  - rl
+  - graph-mode
+  as_of: '2026-12-09T12:25:14Z'
+  body_revision: '2026-12-09T12:13:50Z'
+  body_source: historical PR description, condensed
+body: Add an opt-in Ascend operator call-stack setting for torch_npu profiling, distinct from the existing module-hierarchy
+  option; it defaults off. The author reports 184 configuration/profiler tests and an A3 profile containing nonempty
+  operator call stacks, followed by successful inference.
+commit_metadata:
+- sha: 97ccd280b71a562a22e1ebcaf4807a3030123445
+  subject: 'docs: add release note for NPU profiler call stacks'
+  signed: true
+- sha: 647726a8c75228cbabec7b013c5c722199781365
+  subject: 'feat(profiler): opt in to NPU operator call stacks'
+  signed: true
+repo_release_tag: v0.33.0
+release_tag: v0.33.0
+release_sha: 4ba787ec9959e566d3b587a796dff07673324da5
+as_of: '2026-11-21T06:47:41Z'
+body_revision: '2026-11-21T06:47:28Z'
+body_source: historical PR description, condensed

@@ -1,0 +1,29 @@
+{
+  "leads": [],
+  "pr": 25421,
+  "r1": {
+    "base_sha": "e90b2cfc8197b3ad753b1974b044b8fa91c0b07a",
+    "head_sha": "c3fa8e09cac3d1c3d5869e9224ac6a30bf3374db",
+    "lines": 11,
+    "upstream_sha": "5799338f25e53178765f3878425e29b81eedd6ad"
+  },
+  "reserve": "The archived title describes a header-loading implementation, while the description and diff show only a temporary skip. The cutoff is too ambiguous for an unqualified negative control.",
+  "reviews": {
+    "astra": {
+      "additional": [],
+      "assessment": "DEEPSEEK_V41_CASE gains a scoped skip_reason with a concrete reactivation condition. pytest_model_cases consumes that reason for unpacked IPC as well. The existing weight source still resolves missing shard headers via the separate header cache and remote reads.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [],
+      "assessment": "The new skip_reason reaches pytest_model_cases for the sole unpacked DeepSeek-V4.1 IPC case. The existing layout readers issue HTTP requests on cache misses. The comment identifies the local-layout dependency for re-enabling the test.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "DeepSeek V4.1 weight-transfer test conditionally skips until its checkpoint layout is locally available.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/25421"
+}

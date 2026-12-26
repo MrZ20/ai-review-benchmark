@@ -1,0 +1,236 @@
+pr_number: 27674
+url: https://github.com/vllm-project/vllm-ascend/pull/27674
+title: '[Doc] Tighten release-note quality bar and guard fragment archival'
+base_sha: 60eefc2ac81d8a907aa4bee3c2fc4047f2082037
+head_sha: 05ebf7f5e4ba7fa3c298e351afa813c18b8c2624
+upstream_sha: 99330f377dc502ffdfeec5a9912aa884f61cf871
+paths:
+- .agents/skills/vllm-ascend-release/SKILL.md
+- .agents/skills/vllm-ascend-release/scripts/collect_release_notes.py
+- release_notes/AGENTS.md
+- release_notes/README.md
+- release_notes/fragments/19306.yaml
+- release_notes/fragments/19698.yaml
+- release_notes/fragments/21014.yaml
+- release_notes/fragments/23973.yaml
+- release_notes/fragments/24420.yaml
+- release_notes/fragments/26569.yaml
+- release_notes/fragments/26698.yaml
+- release_notes/fragments/26874.yaml
+lines: 227
+id: pr-27674
+domain: release-note
+domains:
+- agent-instructions
+- release-note
+defects:
+- id: F001
+  rule: general#logic-boundary
+  severity: MUST-FIX
+  reference: https://github.com/vllm-project/vllm-ascend/pull/27674#discussion_r5012724767
+  path: .agents/skills/vllm-ascend-release/scripts/collect_release_notes.py
+  line: 485
+  description: The release check treats an unknown local release ref as evidence that the listed PRs did not ship.
+  suggestion: Resolve the local or origin branch and reject an invalid ref before iterating.
+  evidence: The script sends the supplied ref to the ancestry query without resolving it. A branch available only
+    under origin fails for every PR.
+- id: F002
+  rule: general#logic-boundary
+  severity: MUST-FIX
+  reference: https://github.com/vllm-project/vllm-ascend/pull/27674#discussion_r5012724778
+  path: .agents/skills/vllm-ascend-release/scripts/collect_release_notes.py
+  line: 135
+  description: The containment check reports Git lookup failures as negative ancestry results.
+  suggestion: Report ancestry command errors separately and do not certify those PRs as verified.
+  evidence: Only exit status 1 from merge-base --is-ancestor proves non-ancestry. Other nonzero statuses also enter
+    the uncontained list.
+- id: F003
+  rule: general#logic-boundary
+  severity: MUST-FIX
+  reference: https://github.com/vllm-project/vllm-ascend/pull/27674#discussion_r5012900526
+  path: .agents/skills/vllm-ascend-release/scripts/collect_release_notes.py
+  line: 128
+  description: The tool can archive a fragment without finding its corresponding merge commit.
+  suggestion: Treat unverifiable fragments as blocking unless an explicit override is supplied.
+  evidence: A missing local commit only triggers a warning and is skipped, so an incomplete checkout can incorrectly
+    pass the gate.
+- id: F004
+  rule: general#logic-boundary
+  severity: MUST-FIX
+  reference: https://github.com/vllm-project/vllm-ascend/pull/27674#discussion_r5012901166
+  path: .agents/skills/vllm-ascend-release/scripts/collect_release_notes.py
+  line: 130
+  description: A patch-equivalent cherry-pick on the release branch is classified as unshipped.
+  suggestion: Check for equivalent patches on the release branch before refusing archival.
+  evidence: The change can have a different commit ID on the release branch. A direct ancestry test cannot detect
+    equivalent backports.
+- id: F005
+  rule: L2-agent-instructions#instruction-conflict
+  severity: MUST-FIX
+  reference: https://github.com/vllm-project/vllm-ascend/pull/27674#discussion_r5012901449
+  path: release_notes/README.md
+  line: null
+  description: The human release procedure omits the containment guard introduced by the companion release skill.
+  suggestion: Include the release ref in the example and describe the explicit override.
+  evidence: The documented archive example omits the optional release ref, so following it bypasses the check used
+    in the skill.
+- id: F006
+  rule: L2-rn#perf-scenario
+  severity: SHOULD-FIX
+  reference: https://github.com/vllm-project/vllm-ascend/pull/27674#discussion_r5012901818
+  path: release_notes/fragments/21014.yaml
+  line: 16
+  description: The performance entry for PR 21014 gives no measured effect.
+  suggestion: State the measured change, hardware and workload.
+  evidence: It identifies fused paths but supplies no measured result for them.
+- id: F007
+  rule: general#claim-mismatch
+  severity: SHOULD-FIX
+  reference: https://github.com/vllm-project/vllm-ascend/pull/27674#discussion_r5012902163
+  path: release_notes/fragments/26698.yaml
+  line: 8
+  description: The updated release note overstates the scope of the cache probe fallback.
+  suggestion: Keep the whole-block qualifier in the note.
+  evidence: It drops the whole-block qualifier even though the layerwise worker still marks every key missing after
+    a probe failure and starts puts for those keys.
+- id: F008
+  rule: L2-rn#perf-scenario
+  severity: SHOULD-FIX
+  reference: https://github.com/vllm-project/vllm-ascend/pull/27674#discussion_r5012902610
+  path: release_notes/fragments/23973.yaml
+  line: 10
+  description: The performance figures for PR 23973 omit the workload in which they were measured.
+  suggestion: Give the measured workload alongside the numbers.
+  evidence: The figures do not specify the decode-only scope, MTP mode, context lengths or parallel setup.
+- id: F009
+  rule: general#claim-mismatch
+  severity: SHOULD-FIX
+  reference: https://github.com/vllm-project/vllm-ascend/pull/27674#discussion_r5012902985
+  path: release_notes/README.md
+  line: 134
+  description: The canonical model naming instruction contradicts its own example.
+  suggestion: Use a canonical example and explain how to name unlisted models.
+  evidence: The new rule requires exact matrix names, but the example uses lowercase deepseek-v4.1 and gives no convention
+    for unlisted names.
+followup:
+  base_sha: 60eefc2ac81d8a907aa4bee3c2fc4047f2082037
+  head_sha: 8ea64d0066bfb6e9f0c635cd3a508b9924246144
+  upstream_sha: 99330f377dc502ffdfeec5a9912aa884f61cf871
+  paths:
+  - .agents/skills/vllm-ascend-release/SKILL.md
+  - .agents/skills/vllm-ascend-release/scripts/collect_release_notes.py
+  - release_notes/AGENTS.md
+  - release_notes/README.md
+  - release_notes/fragments/19306.yaml
+  - release_notes/fragments/19698.yaml
+  - release_notes/fragments/21014.yaml
+  - release_notes/fragments/23973.yaml
+  - release_notes/fragments/24420.yaml
+  - release_notes/fragments/26698.yaml
+  - release_notes/fragments/26874.yaml
+  lines: 361
+  updates:
+  - id: F001
+    status: resolved
+    reason: Resolution now checks both names and rejects unknown refs.
+  - id: F002
+    status: open
+    reason: The code distinguishes lookup errors but allows archiving them after warning. The verification guarantee
+      still does not hold.
+  - id: F003
+    status: resolved
+    reason: The refusal condition now includes the unverifiable set.
+  - id: F004
+    status: resolved
+    reason: The script now compares stable patch IDs of release-only commits when the default branch is available.
+  - id: F005
+    status: resolved
+    reason: The example and accompanying instructions now include verification.
+  - id: F006
+    status: resolved
+    reason: The revision supplies latency reduction, hardware, token counts and replay mode.
+  - id: F007
+    status: resolved
+    reason: The entry restores the qualifier.
+  - id: F008
+    status: resolved
+    reason: The measurements are now qualified by the tested configurations.
+  - id: F009
+    status: resolved
+    reason: The example now uses DeepSeek-V4-Flash and the rule covers unlisted names.
+  defects: []
+  comments:
+  - id: C001
+    finding_id: F003
+    author: pr-author
+    body: I put missing merge commits in the refusal set so archiving cannot silently bypass the containment guard.
+  - id: C002
+    finding_id: F004
+    author: pr-author
+    body: I found that the backport had shipped with the release and restored the fragment to its archive. I changed
+      the guard to compare stable patch IDs for backports when ancestry fails.
+  - id: C003
+    finding_id: F005
+    author: pr-author
+    body: I documented the release-ref argument and the refusal and override behavior in the release guide.
+  - id: C004
+    finding_id: F006
+    author: pr-author
+    body: I added the measured performance effect and its test conditions to the entry.
+  - id: C005
+    finding_id: F007
+    author: pr-author
+    body: I restored the whole-block qualification to match the change’s scope.
+  - id: C006
+    finding_id: F008
+    author: pr-author
+    body: I added the measurement conditions and exact percentages to the release note.
+  - id: C007
+    finding_id: F009
+    author: pr-author
+    body: I aligned the model name in the example and added a display-name fallback for models not yet in the matrix.
+  - id: C008
+    finding_id: F001
+    author: pr-author
+    body: I resolve the release ref before containment checks, including a remote-tracking fallback, and stop with
+      an error if it cannot be resolved.
+  - id: C009
+    finding_id: F002
+    author: pr-author
+    body: I treat only exit code 1 as an uncontained PR and report other failures as lookup errors.
+  title: '[Doc] Tighten release-note quality bar and guard fragment archival'
+  body: Strengthen release-note rules for entry length, performance effects, defaults, metadata and user-facing wording,
+    and revise seven fragments. The archival guard accepts either merge-commit containment or a patch-equivalent release-branch
+    backport; the earlier assertion that one fragment was misarchived was removed.
+  commit_metadata:
+  - sha: 8ea64d0066bfb6e9f0c635cd3a508b9924246144
+    subject: 'docs: split containment refusal reporting and dedupe SKILL guidance'
+    signed: true
+  - sha: 0158ff6011561ad261d6a2e6c3da75a79428e171
+    subject: 'docs: address round-1 review on fragment containment and fragment texts'
+    signed: true
+  - sha: 05ebf7f5e4ba7fa3c298e351afa813c18b8c2624
+    subject: 'docs: tighten release note quality bar and guard fragment archival'
+    signed: true
+  repo_release_tag: v0.35.0
+  release_tag: v0.35.0
+  release_sha: 4cc0dd4cb95e7cbe783e2532778520cfda95b914
+  domains:
+  - agent-instructions
+  - release-note
+  as_of: '2026-12-22T08:37:50Z'
+  body_revision: '2026-12-22T08:04:44Z'
+  body_source: historical PR description, condensed
+body: Strengthen release-note rules for entry length, meaningful performance effects, default changes, metadata and
+  user-facing wording, and revise seven fragments. The initial description says a fragment was archived into v0.35.0rc1
+  without its change and moves it back; a release-ref archival guard checks merge-commit containment.
+commit_metadata:
+- sha: 05ebf7f5e4ba7fa3c298e351afa813c18b8c2624
+  subject: 'docs: tighten release note quality bar and guard fragment archival'
+  signed: true
+repo_release_tag: v0.35.0
+release_tag: v0.35.0
+release_sha: 4cc0dd4cb95e7cbe783e2532778520cfda95b914
+as_of: '2026-12-22T06:38:04Z'
+body_revision: '2026-12-22T06:37:48Z'
+body_source: historical PR description, condensed

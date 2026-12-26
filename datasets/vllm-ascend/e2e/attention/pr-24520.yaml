@@ -1,0 +1,146 @@
+pr_number: 24520
+url: https://github.com/vllm-project/vllm-ascend/pull/24520
+title: '[BugFix][LoRA] Keep MLA/SFA projections bound after LoRA wrapping'
+base_sha: df1de506c2f8901c21237be36a977f47b305b106
+head_sha: 7589904e64a47ab3fa82d6f62a9fd0e6c08eabf0
+upstream_sha: bb3c77db33af7fe5117a125bbf138a38099f59bc
+paths:
+- tests/ut/attention/test_mla_v1.py
+- tests/ut/attention/test_sfa_v1.py
+- tests/ut/ops/test_mla.py
+- vllm_ascend/attention/mla_projections.py
+- vllm_ascend/attention/mla_v1.py
+- vllm_ascend/attention/sfa_v1.py
+- vllm_ascend/ops/mla.py
+lines: 278
+id: pr-24520
+domain: attention
+domains:
+- ci
+- model-execution
+- triton
+defects:
+- id: F001
+  rule: general#contract-break
+  severity: MUST-FIX
+  reference: https://github.com/vllm-project/vllm-ascend/pull/24520#discussion_r4867225029
+  path: vllm_ascend/attention/mla_v1.py
+  line: 3833
+  description: The wrapped output projection bypasses the exchange required for fine-grained output tensor parallelism.
+  suggestion: Route through the owner of this collective or explicitly reject the combination.
+  evidence: The standard LoRA wrapper passes its input to the quantization method without invoking the OProjRowParallelOp
+    all-to-all and reduce-scatter. The full-width input does not match the sharded multiply.
+- id: F002
+  rule: general#silent-corruption
+  severity: MUST-FIX
+  reference: https://github.com/vllm-project/vllm-ascend/pull/24520#discussion_r4867230384
+  path: vllm_ascend/ops/mla.py
+  line: 231
+  description: A fully qualified LoRA target can leave its MLA projection alias pointing at the base layer.
+  suggestion: Rebind cached references by underlying layer identity after installing LoRA wrappers.
+  evidence: The supported v0.34.0 manager applies the target-name filter before alias lookup. The differently named
+    ModuleDict entry is skipped and can bypass the adapter. The main pin already handles aliases first.
+- id: F003
+  rule: general#silent-corruption
+  severity: MUST-FIX
+  path: vllm_ascend/attention/mla_v1.py
+  line: 1158
+  description: Fused decode can ignore an adapter on the newly bound query projection.
+  suggestion: Validate selected targets against the final preprocessing policy or disable fusion for those projections.
+  evidence: MLAPO packs q_proj and fused_qkv_a_proj before wrapping. The fused decode-only path consumes those stored
+    weights directly without invoking the wrapped layer.
+followup:
+  base_sha: 80fbb434c5aa7b15be58f6b3437a4896c3508b4f
+  head_sha: dd224a82ac1145ea7efa2458912b650f487ff1ba
+  upstream_sha: c966421b26cc6fbb0bbaffdd97eaf24235f0a099
+  paths:
+  - tests/ut/attention/test_mla_layerwise_load_cpu.py
+  - tests/ut/attention/test_mla_v1.py
+  - tests/ut/attention/test_sfa_nope_prolog_cpu.py
+  - tests/ut/attention/test_sfa_v1.py
+  - tests/ut/lora/test_utils.py
+  - tests/ut/ops/test_mla.py
+  - vllm_ascend/attention/mla_v1.py
+  - vllm_ascend/attention/projection_binding.py
+  - vllm_ascend/attention/sfa_v1.py
+  - vllm_ascend/attention/utils.py
+  - vllm_ascend/lora/utils.py
+  - vllm_ascend/ops/mla.py
+  - vllm_ascend/worker/v2/model_runner.py
+  lines: 1223
+  updates:
+  - id: F001
+    status: resolved
+    reason: Selected output targets with fine-grained output parallelism are rejected before wrapping.
+  - id: F002
+    status: resolved
+    reason: After adapter registration, references are refreshed by identity and qualified targets are tested.
+  - id: F003
+    status: resolved
+    reason: The updated code rejects unsupported fused projection targets before adapter setup.
+  defects: []
+  comments: []
+  title: '[BugFix][LoRA] Keep MLA/SFA projections bound after LoRA wrapping'
+  body: Rebind registered MLA/SFA projections to LoRA wrappers once after installation, keeping direct inference access
+    and adapter-slot updates. The revised scope also handles mixed prefill/decode projection alignment, rejects unsupported
+    fused preprocessing and absorbed KV-B targets, and shares unsupported names across pipeline ranks. The description
+    provides additional regression and deployment validation.
+  commit_metadata:
+  - sha: dd224a82ac1145ea7efa2458912b650f487ff1ba
+    subject: 'fix: keep Ascend MLA and SFA projections bound after LoRA wrapping'
+    signed: true
+  repo_release_tag: v0.35.0
+  release_tag: v0.35.0
+  release_sha: 4cc0dd4cb95e7cbe783e2532778520cfda95b914
+  domains:
+  - ci
+  - model-execution
+  - graph-mode
+  - triton
+  as_of: '2026-12-24T12:00:43Z'
+  body_revision: '2026-12-24T08:01:24Z'
+  body_source: historical PR description, condensed
+body: Expose existing MLA/SFA projection modules to the LoRA replacement pass and resolve them through a registered
+  container so inference uses the current wrappers. The original scope covers unfused projections, excludes absorbed
+  KV-B and fused preprocessing, and drops an unused output-projection argument. The author describes unit testing
+  only and no NPU run.
+commit_metadata:
+- sha: dfb1764e977c49553993198e4ad75229722c5707
+  subject: 'test: keep MLA projection cases in existing test files'
+  signed: true
+- sha: 9db2b02db8ef498b80689ed9c72ed0a2b2ca91eb
+  subject: 'fix: tolerate missing LoRA config in MLA wrapper'
+  signed: true
+- sha: 343809f914080116f8ff5d968261ac82afcb77d5
+  subject: 'test: reuse MLA layouts for wrapper alias checks'
+  signed: true
+- sha: 38fe032a1b3d319e6792f759db69595cb13eaf06
+  subject: 'test: consolidate MLA projection replacement coverage'
+  signed: true
+- sha: 5f4eea3523cc2c254110cc3b7a0ca7a622fc7e39
+  subject: 'test: cover LoRA projection aliases across MLA layouts'
+  signed: true
+- sha: 50022a6ec68159060e56b43946475a010c5630d3
+  subject: 'test: cover MLA and SFA projection rewrites'
+  signed: true
+- sha: f4764a8ffc32861df27611d9761c398d48fb3281
+  subject: 'test: drop redundant SFA mixin wiring assertion'
+  signed: true
+- sha: 9b07b8807460a390ea4b46df945b1c8de6d0f71a
+  subject: 'test: add lora_config to dflash2 MLA fixture'
+  signed: true
+- sha: dfe793acf937bc9e53afeae37c353e9339e7b3fb
+  subject: 'fix: delegate projection mixin attribute hooks to super()'
+  signed: true
+- sha: 7bb167d4132a8caa9cfdc77ecbbbfebe898fe14d
+  subject: 'test: cover MLA projection references across LoRA replacement'
+  signed: true
+- sha: 8b600776681977c01968d5a1508afa7fa61b849e
+  subject: 'fix: keep MLA and SFA projections bound after LoRA wrapping'
+  signed: true
+repo_release_tag: v0.34.0
+release_tag: v0.34.0
+release_sha: 62d4bc3c7e33b1b6c906e233e6af2d3506c482ca
+as_of: '2026-12-10T03:53:20Z'
+body_revision: '2026-12-08T02:10:39Z'
+body_source: historical PR description, condensed

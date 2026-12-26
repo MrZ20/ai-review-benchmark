@@ -1,0 +1,105 @@
+{
+  "leads": [
+    {
+      "id": "T1",
+      "line": 12,
+      "path": "csrc/kernels/host/soc_guard.cpp",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/23727#discussion_r4729682529"
+      ],
+      "votes": {
+        "astra": {
+          "reason": "The header is included and no supported declaration conflicting with decltype was shown. The proposed macro/compiler case is hypothetical.",
+          "vote": "reject"
+        },
+        "sol": {
+          "reason": "The declaration takes its type from the CANN header in use. No supported header defining an incompatible macro or attribute was established. R2 switches to an explicit signature.",
+          "vote": "uncertain"
+        },
+        "terra": {
+          "reason": "No supported CANN header expands aclrtGetSocName as a problematic macro or has an incompatible declaration; decltype matches the declared function type under the current build.",
+          "vote": "reject"
+        }
+      }
+    },
+    {
+      "id": "T2",
+      "line": 25,
+      "path": "csrc/kernels/host/soc_guard.cpp",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/23727#discussion_r4729682535"
+      ],
+      "votes": {
+        "astra": {
+          "reason": "The hidden visibility flag in csrc/CMakeLists.txt belongs to opsproto. No such flag was established for vllm_ascend_kernels. R2 explicitly exports the function.",
+          "vote": "reject"
+        },
+        "sol": {
+          "reason": "The repository's hidden visibility flags affect other CMake targets such as opsproto. Actual export settings of the external ascendc_library implementation are unavailable. R2 adds default visibility.",
+          "vote": "uncertain"
+        },
+        "terra": {
+          "reason": "The shown build does not enable hidden symbol visibility for this library, so the suggested explicit export addresses an unestablished build configuration.",
+          "vote": "reject"
+        }
+      }
+    }
+  ],
+  "pr": 23727,
+  "r1": {
+    "base_sha": "7f837ca080754c3a4e1c4ddc2d6d8a4d1e03f301",
+    "head_sha": "c6a829ed77a27db9b80e163b824d430083a38a15",
+    "lines": 125,
+    "upstream_sha": "c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15"
+  },
+  "r2": {
+    "base_sha": "6a54f5814267d4cb8e6f3b1d915aa7bd660642e2",
+    "head_sha": "eb90dddf4fa2b4aff0b36f2e8d91edd1477fbb45",
+    "lines": 52,
+    "upstream_sha": "9d86a6a39254f81fc16a0d45b6c1c4c6162f9d27"
+  },
+  "reserve": "The only retained issue concerns the release note. The disputed compiler visibility and header claims do not give a stable native-code signal.",
+  "reviews": {
+    "astra": {
+      "additional": [
+        {
+          "description": "The import error behavior lacks a user-facing release note.",
+          "evidence": "A null SoC name during extension loading is now reported through Python instead of constructing a string from null.",
+          "id": "A1",
+          "introduced": "r1",
+          "path": "release_notes/fragments/23727.yaml",
+          "r2": "resolved",
+          "rule": "L2-rn#fragment-required",
+          "severity": "SHOULD-FIX",
+          "suggestion": "Describe the import failure and diagnostic."
+        }
+      ],
+      "assessment": "The guard wraps the runtime call only for the NPU direct-kernel target and reports a null result in extension initialization. R2 relocates the guard and adds a fragment.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [
+        {
+          "description": "The user-visible native extension import fix lacks its release note in R1.",
+          "evidence": "The new initializer reports ImportError in place of failing during kernel registration. R1 adds no fragment. R2 adds 23727.yaml.",
+          "id": "A1",
+          "introduced": "r1",
+          "line": 353,
+          "path": "csrc/camem_allocator.cpp",
+          "r2": "resolved",
+          "rule": "L2-rn#fragment-required",
+          "severity": "SHOULD-FIX",
+          "suggestion": "Document the import failure symptom and affected hardware."
+        }
+      ],
+      "assessment": "CMake adds the wrapper to the NPU direct-kernel target and links the Python initializer to its failure query. The nightly A2/A3 test injects a null SoC name after torch_npu import. R2 adds a fragment and uses a different CMake baseline.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "A linked SoC-query wrapper records null results and the extension initializer raises ImportError; the build links the kernel library into the Python extension.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/23727"
+}

@@ -1,0 +1,137 @@
+pr_number: 23537
+url: https://github.com/vllm-project/vllm-ascend/pull/23537
+title: '[CI] Allow skip_ci for revert PRs'
+base_sha: 4728b5d4afd939fcc49ae91632340964fb2d5732
+head_sha: 7bb4ddfff753d62886b6faf543edb6bb6df4be45
+upstream_sha: c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15
+paths:
+- .github/workflows/pr_test.yaml
+- docs/source/developer_guide/contribution/testing.md
+lines: 45
+id: pr-23537
+domain: ci
+domains:
+- doc-quality
+- ci
+defects:
+- id: F001
+  rule: L2-ci#skip-by-default-and-gate-triggers
+  severity: MUST-FIX
+  reference: https://github.com/vllm-project/vllm-ascend/pull/23537#discussion_r4725238502
+  path: .github/workflows/pr_test.yaml
+  line: 992
+  description: Exiting 0 skips the CODEOWNERS and test gates based only on '[Revert]' in the PR title plus the skip_ci
+    label, which triage users (without merge rights) can apply to any PR including edits under .github/.
+  suggestion: Verify that the actor who applied skip_ci has write/maintain/admin permission and restrict or reject
+    waiver on privileged paths such as .github/.
+  evidence: The new early success path verifies the title and label, but omits a check on who applied the waiver and
+    which files it covers.
+- id: F002
+  rule: L2-ci#skip-by-default-and-gate-triggers
+  severity: MUST-FIX
+  reference: https://github.com/vllm-project/vllm-ascend/pull/23537#discussion_r4725033583
+  path: .github/workflows/pr_test.yaml
+  line: 28
+  description: 'Adding `unlabeled` to `on.pull_request.types` triggers the entire E2E workflow on ANY label removal
+    (e.g. ci-run, ai-review-passed); with `cancel-in-progress: true`, unrelated label removals cancel in-flight E2E
+    runs and waste NPU resources.'
+  suggestion: Handle `skip_ci` label removal in a dedicated lightweight workflow or gate jobs and ci-gate so unrelated
+    label removals do not cancel or fail active E2E runs.
+  evidence: Every label removal enters the same cancel-in-progress group even when the label is unrelated to the running
+    tests.
+- id: F003
+  rule: general#logic-boundary
+  severity: MUST-FIX
+  reference: https://github.com/vllm-project/vllm-ascend/pull/23537#discussion_r4725146043
+  path: .github/workflows/pr_test.yaml
+  line: 66
+  description: The waiver matches `[Revert]` in the PR title, but the workflow's own title validator regex does not
+    include `[Revert]`, so removing `skip_ci` on a `[Revert]`-only PR fails the regular title check.
+  suggestion: Add `[Revert]` to the accepted PR title tag regex in the title check step.
+  evidence: The new waiver uses the Revert type but the ordinary title checker lacks it. Removing the waiver rejects
+    a valid Revert-only title.
+followup:
+  base_sha: 4728b5d4afd939fcc49ae91632340964fb2d5732
+  head_sha: 48d7983a97e8b20fe44e7963ca36438ca50bd371
+  upstream_sha: c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15
+  paths:
+  - .github/workflows/bot_revoke_revert_waiver.yaml
+  - .github/workflows/pr_revoke_revert_waiver.yaml
+  - .github/workflows/pr_test.yaml
+  - .github/workflows/scripts/revert_waiver.py
+  - .github/workflows/scripts/revoke_revert_waiver.py
+  lines: 598
+  updates:
+  - id: F001
+    status: resolved
+    reason: The revised check verifies the label actor and excludes protected paths before allowing the waiver.
+  - id: F002
+    status: resolved
+    reason: The general unlabeled trigger is removed and the dedicated relay filters the waiver label.
+  - id: F003
+    status: resolved
+    reason: Both the validator and its diagnostic now list Revert.
+  defects: []
+  comments:
+  - id: C001
+    finding_id: F002
+    author: pr-author
+    body: I consider the impact of applying the unlabeled event broadly acceptable depending on the solution design.
+  - id: C002
+    finding_id: F002
+    author: pr-author
+    body: I moved the unlabeled event to a separate workflow that filters for skip_ci, so unrelated label removals
+      leave the E2E run alone.
+  - id: C003
+    finding_id: F001
+    author: pr-author
+    body: I added a repository permission check for the person applying the waiver label, and require normal CI and
+      owner approval for changes under the workflow directory.
+  - id: C004
+    finding_id: F003
+    author: pr-author
+    body: I added the revert tag to the regular CI title validator and its error message.
+  title: '[CI] Allow skip_ci for revert PRs'
+  body: Allow a revert-titled PR with the skip_ci label to bypass static checks, CPU tests, NPU E2E and the CODEOWNERS
+    job, while checking PR state, head and eligibility; DCO, one approval and resolved conversations remain required.
+    The author reports actionlint and eight mocked API cases, with live workflow execution left to CI.
+  commit_metadata:
+  - sha: 48d7983a97e8b20fe44e7963ca36438ca50bd371
+    subject: 'fix: keep PR mypy compatible with msgspec'
+    signed: true
+  - sha: f22b74372714aca91c163c80321fed9c63de09cd
+    subject: 'docs: remove revert CI waiver documentation from the PR'
+    signed: true
+  - sha: b459e1a4cab635b1e36ae4bb368782ffa92102fe
+    subject: 'fix: avoid forbidden import in CI waiver bot'
+    signed: true
+  - sha: 13c23aef6e3888df205fae07e2ba341e35c9773d
+    subject: 'fix: restrict revert CI waiver permissions and paths'
+    signed: true
+  - sha: ef365468960074bed9522d0e5688828540955da9
+    subject: 'fix: isolate revert CI waiver revocation'
+    signed: true
+  - sha: 7bb4ddfff753d62886b6faf543edb6bb6df4be45
+    subject: 'feat: allow labeled revert PRs to skip CI'
+    signed: true
+  repo_release_tag: v0.34.0
+  release_tag: v0.34.0
+  release_sha: 62d4bc3c7e33b1b6c906e233e6af2d3506c482ca
+  domains:
+  - ci
+  as_of: '2026-11-29T03:17:36Z'
+  body_revision: '2026-11-28T05:19:08Z'
+  body_source: historical PR description, condensed
+body: Allow a revert-titled PR with the skip_ci label to bypass static checks, CPU tests, NPU E2E and the CODEOWNERS
+  job, while checking PR state, head and eligibility; DCO, one approval and resolved conversations remain required.
+  The author reports actionlint and eight mocked API cases, with live workflow execution left to CI.
+commit_metadata:
+- sha: 7bb4ddfff753d62886b6faf543edb6bb6df4be45
+  subject: 'feat: allow labeled revert PRs to skip CI'
+  signed: true
+repo_release_tag: v0.34.0
+release_tag: v0.34.0
+release_sha: 62d4bc3c7e33b1b6c906e233e6af2d3506c482ca
+as_of: '2026-11-28T02:18:09Z'
+body_revision: '2026-11-27T08:30:12Z'
+body_source: historical PR description, condensed

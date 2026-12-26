@@ -1,0 +1,60 @@
+{
+  "adjudication": {
+    "decisions": {
+      "T1": {
+        "decision": "reject",
+        "reason": "requirements.txt pins torch 2.10.0. The suggested pre-2.3 deployment is outside the stated support set."
+      }
+    },
+    "notes": "The alleged failure requires PyTorch 2.1. Both dependency manifests require 2.10.0. The supported runtime exposes the cache controls."
+  },
+  "leads": [
+    {
+      "id": "T1",
+      "line": 50,
+      "path": "vllm_ascend/compilation/compiler_interface.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/23815#discussion_r4734888207"
+      ],
+      "votes": {
+        "astra": {
+          "reason": "requirements.txt pins torch 2.10.0. The suggested pre-2.3 deployment is outside the stated support set.",
+          "vote": "reject"
+        },
+        "sol": {
+          "reason": "The cited PyTorch 2.1 startup failure requires an unsupported installation. Both requirements.txt and pyproject.toml pin torch==2.10.0 before and after the change.",
+          "vote": "reject"
+        },
+        "terra": {
+          "reason": "The candidate pins torch and torch-npu 2.10.0 in requirements.txt and pyproject.toml; an unsupported 2.1 installation does not establish a reachable regression.",
+          "vote": "reject"
+        }
+      }
+    }
+  ],
+  "pr": 23815,
+  "r1": {
+    "base_sha": "a34371913c406dacec7f3c38e6e76921c4a8e666",
+    "head_sha": "27b1c916eb9f4af4bc6f4d32d51e24c03564ac04",
+    "lines": 17,
+    "upstream_sha": "c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15"
+  },
+  "reviews": {
+    "astra": {
+      "additional": [],
+      "assessment": "The helper patches both AOTAutograd cache switches for guarded compilation and restores prior values on exit.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [],
+      "assessment": "The new context scopes AOTAutograd cache disabling to compile_fx and npugraph_ex_compile. This is a workaround in the existing compilation path. Both dependency manifests pin torch 2.10.0.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "Ascend graph compilation disables the AOTAutograd caches through a scoped torch config patch.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/23815"
+}

@@ -1,0 +1,178 @@
+pr_number: 26741
+url: https://github.com/vllm-project/vllm-ascend/pull/26741
+title: '[CI] Check out only what each job needs and stop persisting credentials'
+base_sha: e895100842c134a824e4d00bda9e76c3125448a5
+head_sha: d4a0739331013e14210afafe4ba247134411025e
+upstream_sha: c5e0ae883657bf60ef160c7bbd2f49a244a0fb51
+paths:
+- .github/workflows/_build_csrc_cache.yaml
+- .github/workflows/_collect_build_info.yaml
+- .github/workflows/_e2e_nightly_multi_node.yaml
+- .github/workflows/_e2e_nightly_single_node.yaml
+- .github/workflows/_e2e_nightly_single_node_560t.yaml
+- .github/workflows/_e2e_nightly_single_node_models.yaml
+- .github/workflows/_e2e_profile_parse.yaml
+- .github/workflows/_ensure_csrc_cache.yaml
+- .github/workflows/_nightly_image_build.yaml
+- .github/workflows/_schedule_ai_review_image_build.yaml
+- .github/workflows/_selected_tests.yaml
+- .github/workflows/_selected_tests_upstream.yaml
+- .github/workflows/pr_cherry_pick_command.yml
+- .github/workflows/pr_download_command.yml
+- .github/workflows/pr_nightly_command.yml
+- .github/workflows/pr_revert_command.yml
+- .github/workflows/pr_supplement_new_tests.yaml
+- .github/workflows/publish_daily_issue.yaml
+- .github/workflows/push_build_csrc_cache.yaml
+- .github/workflows/push_build_precommit_cache.yaml
+- .github/workflows/schedule_daily_test.yaml
+- .github/workflows/schedule_doc_getting_started_test.yaml
+- .github/workflows/schedule_doc_linkcheck.yaml
+- .github/workflows/schedule_e2e_upstream_test.yaml
+- .github/workflows/schedule_main2main.yaml
+- .github/workflows/schedule_nightly_test_310p.yaml
+- .github/workflows/schedule_nightly_test_a2.yaml
+- .github/workflows/schedule_nightly_test_a3.yaml
+- .github/workflows/schedule_nightly_test_a3_560t.yaml
+- .github/workflows/schedule_nightly_test_a5.yaml
+- .github/workflows/schedule_release_code_and_wheel.yml
+- .github/workflows/schedule_test_coverage.yaml
+- .github/workflows/schedule_weekly_test_310p.yaml
+- .github/workflows/schedule_weekly_test_a2.yaml
+- .github/workflows/schedule_weekly_test_a3.yaml
+- .github/workflows/schedule_weekly_test_a3_560t.yaml
+- .github/workflows/scripts/ci_gate_status.py
+- .github/workflows/scripts/tests/test_ci_gate_status.py
+lines: 334
+id: pr-26741
+domain: ci
+domains:
+- ci
+defects:
+- id: F001
+  rule: general#logic-boundary
+  severity: MUST-FIX
+  reference: https://github.com/vllm-project/vllm-ascend/pull/26741#discussion_r4961901125
+  path: .github/workflows/scripts/ci_gate_status.py
+  line: 823
+  description: The owner approval table is displayed before the basic suite has passed.
+  suggestion: Require the same green basic status for the report and the underlying verdict.
+  evidence: Approval data is collected unconditionally. The report checks only whether approvals were waived, so it
+    shows missing owners during failed or pending basic tests despite the lightweight reporting policy.
+- id: F002
+  rule: general#test-validity
+  severity: SHOULD-FIX
+  reference: https://github.com/vllm-project/vllm-ascend/pull/26741#discussion_r4961901364
+  path: .github/workflows/scripts/tests/test_ci_gate_status.py
+  line: 599
+  description: The sorting regression test permits the wrong order among waiting owners.
+  suggestion: Compare the positions of all three rows.
+  evidence: The test checks that a two-file waiting entry comes after change requests but does not compare its position
+    with the one-file waiting entry. Reversing the count order still passes.
+- id: F003
+  path: .github/workflows/_build_csrc_cache.yaml
+  line: null
+  rule: L1#commit-format
+  metadata_check: subject
+  severity: MUST-FIX
+  description: The PR contains commit subjects outside the permitted Conventional Commits types.
+  evidence: The affected commits are d4a073933, 64ef7d731, 787821a52.
+  suggestion: Use feat, fix, perf, refactor, test, docs or chore with a description for the affected commits.
+followup:
+  base_sha: 91ac01ab75e01a86d1ee07a5092f7a3584d3b4d7
+  head_sha: 757a78f661f81bcad690c21352c0d0c78a36c5cf
+  upstream_sha: 99330f377dc502ffdfeec5a9912aa884f61cf871
+  paths:
+  - .github/workflows/_build_csrc_cache.yaml
+  - .github/workflows/_collect_build_info.yaml
+  - .github/workflows/_e2e_nightly_multi_node.yaml
+  - .github/workflows/_e2e_nightly_single_node.yaml
+  - .github/workflows/_e2e_nightly_single_node_560t.yaml
+  - .github/workflows/_e2e_nightly_single_node_models.yaml
+  - .github/workflows/_e2e_profile_parse.yaml
+  - .github/workflows/_ensure_csrc_cache.yaml
+  - .github/workflows/_nightly_image_build.yaml
+  - .github/workflows/_schedule_ai_review_image_build.yaml
+  - .github/workflows/_selected_tests.yaml
+  - .github/workflows/_selected_tests_upstream.yaml
+  - .github/workflows/pr_cherry_pick_command.yml
+  - .github/workflows/pr_download_command.yml
+  - .github/workflows/pr_nightly_command.yml
+  - .github/workflows/pr_revert_command.yml
+  - .github/workflows/pr_supplement_new_tests.yaml
+  - .github/workflows/publish_daily_issue.yaml
+  - .github/workflows/push_build_csrc_cache.yaml
+  - .github/workflows/push_build_precommit_cache.yaml
+  - .github/workflows/schedule_daily_test.yaml
+  - .github/workflows/schedule_doc_getting_started_test.yaml
+  - .github/workflows/schedule_doc_linkcheck.yaml
+  - .github/workflows/schedule_e2e_upstream_test.yaml
+  - .github/workflows/schedule_main2main.yaml
+  - .github/workflows/schedule_nightly_test_310p.yaml
+  - .github/workflows/schedule_nightly_test_a2.yaml
+  - .github/workflows/schedule_nightly_test_a3.yaml
+  - .github/workflows/schedule_nightly_test_a3_560t.yaml
+  - .github/workflows/schedule_nightly_test_a5.yaml
+  - .github/workflows/schedule_release_code_and_wheel.yml
+  - .github/workflows/schedule_test_coverage.yaml
+  - .github/workflows/schedule_weekly_test_310p.yaml
+  - .github/workflows/schedule_weekly_test_a2.yaml
+  - .github/workflows/schedule_weekly_test_a3.yaml
+  - .github/workflows/schedule_weekly_test_a3_560t.yaml
+  lines: 158
+  updates:
+  - id: F001
+    status: resolved
+    reason: The report now waits for basic_green before rendering approvals.
+  - id: F002
+    status: resolved
+    reason: The updated assertion verifies the full order.
+  - id: F003
+    status: open
+    reason: The affected commits are 4dc9eecac.
+  defects: []
+  comments:
+  - id: C001
+    finding_id: F001
+    author: pr-author
+    body: I applied the same basic-CI gate to the report and added tests for pending and failed checks.
+  - id: C002
+    finding_id: F002
+    author: pr-author
+    body: I strengthened the ordering assertion and checked that reversing the sort key makes the test fail.
+  title: '[CI] Check out only what each job needs and stop persisting credentials'
+  body: Reduce CI checkout overhead through targeted sparse checkouts, disable persisted credentials for jobs that
+    do not need them, and shorten one checkout history. A few jobs retain full trees or credentials where needed;
+    the changes follow an audit of roughly 140 checkout steps. The revision also gates the owner-approval report on
+    successful basic CI and strengthens the ordering regression; 70 gate-status tests passed locally.
+  commit_metadata:
+  - sha: 4dc9eecac861377aba5a10b35fdae57fb796082b
+    subject: 'ci: check out only what each job needs and stop persisting credentials'
+    signed: true
+  repo_release_tag: v0.35.0
+  release_tag: v0.35.0
+  release_sha: 4cc0dd4cb95e7cbe783e2532778520cfda95b914
+  domains:
+  - ci
+  as_of: '2026-12-21T12:04:55Z'
+  body_revision: '2026-12-18T03:06:59Z'
+  body_source: historical PR description, condensed
+body: Reduce CI checkout overhead through targeted sparse checkouts, disable persisted credentials for jobs that do
+  not need them, and shorten one checkout history. A few jobs retain full trees or credentials where needed; the changes
+  follow an audit of roughly 140 checkout steps.
+commit_metadata:
+- sha: d4a0739331013e14210afafe4ba247134411025e
+  subject: 'ci: restore the grouped owner-approval table in the gate comment'
+  signed: true
+- sha: 64ef7d731c4313a3317cb3d566b3ed5524ec9ac3
+  subject: 'ci: add the csrc cache engine to the doctest installation sparse checkout'
+  signed: true
+- sha: 787821a52beefba0bee9ab789987ddf3509b5d21
+  subject: 'ci: check out only what each job needs and stop persisting credentials'
+  signed: true
+repo_release_tag: v0.35.0
+release_tag: v0.35.0
+release_sha: 4cc0dd4cb95e7cbe783e2532778520cfda95b914
+as_of: '2026-12-17T12:10:06Z'
+body_revision: '2026-12-17T11:57:04Z'
+body_source: historical PR description, condensed

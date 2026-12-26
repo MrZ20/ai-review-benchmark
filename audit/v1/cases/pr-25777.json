@@ -1,0 +1,49 @@
+{
+  "adjudication": {
+    "decisions": {
+      "sol:A1": {
+        "decision": "accept",
+        "finding": "F001",
+        "reason": "The configured value 3 passes the startup checks for linear expert placement with EP=4 and no EPLB. With 16 experts and top-k=6, the first route build rejects any ratio above 4 × 4 / 6. The new unreachable-ratio test demonstrates this combination."
+      }
+    }
+  },
+  "leads": [],
+  "pr": 25777,
+  "r1": {
+    "base_sha": "636376f5eefbe14264369c2acc929db0e64b18f9",
+    "head_sha": "90015be4136b06476731048f9dd82d0bf2cbcd31",
+    "lines": 260,
+    "upstream_sha": "9d86a6a39254f81fc16a0d45b6c1c4c6162f9d27"
+  },
+  "reviews": {
+    "astra": {
+      "additional": [],
+      "assessment": "force_eplb_peak_to_mean defaults to 1.0. Synthetic routing bounds the quota by available experts, includes the ratio in the cache key and shares rank offsets for replicated tokens. The docs and release note describe the testing-only behavior.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [
+        {
+          "description": "An unreachable synthetic load target passes configuration validation.",
+          "evidence": "The startup check allows any finite ratio above one with linear EP and no EPLB. A target of 3 with EP=4, 16 experts and top-k=6 passes that check but raises when the first route table is built. The new route test explicitly exercises this case.",
+          "id": "A1",
+          "introduced": "r1",
+          "line": 1003,
+          "path": "vllm_ascend/ascend_config.py",
+          "rule": "L2-external-interface#config-startup-validation",
+          "severity": "MUST-FIX",
+          "suggestion": "Validate the ratio against the effective EP size and model routing limit during startup."
+        }
+      ],
+      "assessment": "The new route tables use the requested ratio in the cache key and reserve a deterministic rank-zero quota. The all-gather path shares the source-rank offset. The new tests cover distinct experts, skew totals, cache reuse and model-specific routing. The guides explain profiling-only use.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "Synthetic EPLB routing adds a peak-to-mean target with input validation, routing tests, documentation and a release fragment.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/25777"
+}

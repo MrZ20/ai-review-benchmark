@@ -1,0 +1,31 @@
+{
+  "adjudication": {
+    "notes": "The retained allocation and remaining transient headroom are accounted for once on both upstream versions. Explicit cache budgets bypass the profiling path."
+  },
+  "leads": [],
+  "pr": 24908,
+  "r1": {
+    "base_sha": "1f89693c70504c8aea9a25842dfd3480448323a8",
+    "head_sha": "e75338342a79c656619235d0d029e3ccb4e74bb0",
+    "lines": 143,
+    "upstream_sha": "f990bbe307ffeeecf9cdcde976cbbed038ed6cf1"
+  },
+  "reviews": {
+    "astra": {
+      "additional": [],
+      "assessment": "The v0.35.0 profiling contract includes persistent allocations in total_consumed. Worker sizing adds only transient peak headroom before capture and accounts for graph bytes once in the recommendation. Tests cover the released and main profiles.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [],
+      "assessment": "NPUWorker.determine_available_memory uses Core's total_consumed and residual peak headroom on v0.35.0, and retains the measured total on main. Both mem_utils.py revisions account for retained allocations. The startup suggestion adds graph memory once, and the explicit budget branch still bypasses profiling.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "Worker KV sizing retains the measured non-KV memory total and accounts for persistent resident buffers and graph capture, with tests and release fragment.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/24908"
+}

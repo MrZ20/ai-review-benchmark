@@ -1,0 +1,31 @@
+{
+  "adjudication": {
+    "notes": "A small guide-only clarification for compile-only warmup. The example and troubleshooting steps match the implementation."
+  },
+  "leads": [],
+  "pr": 25310,
+  "r1": {
+    "base_sha": "466ee5353c107a729d188e4e5b9814b95e0d9fbf",
+    "head_sha": "efb4c182bbb0a703e7f4ee8d04f6464a74e1b511",
+    "lines": 17,
+    "upstream_sha": "025fef082a7791d391c0943b8f0bce1fbe327cf4"
+  },
+  "reviews": {
+    "astra": {
+      "additional": [],
+      "assessment": "The new comments describe the same key derivation used by kernel_launcher and the lazy JIT object reused via _kernel_cache. The troubleshooting table matches the Ascend wrapper's capture guard and device ownership checks. The example still masks the tail block.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [],
+      "assessment": "The added CopyKernel comments match the integration test and upstream launcher. The warmup descriptors carry dtype, shape and stride without storage, and the launcher checks the key before compiling. The troubleshooting heading leaves the existing advice intact.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "TileLang warmup documentation fixes the example and adds troubleshooting steps.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/25310"
+}

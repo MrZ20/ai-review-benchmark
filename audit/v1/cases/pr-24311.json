@@ -1,0 +1,98 @@
+{
+  "adjudication": {
+    "decisions": {
+      "T1": {
+        "decision": "reject",
+        "reason": "Assigning contiguous storage through weight.data preserves the registered Parameter object. The lead identifies no registration loss or autograd failure on this inference-only RFork path. The upstream projection may itself be a tensor view."
+      },
+      "astra:A1": {
+        "decision": "accept",
+        "finding": "F001",
+        "reason": "The v0.34.0rc1 source includes RFork and vLLM v0.34.0 stores a transposed W_UV view. Gapped storage prevents transfer registration, which users see as fallback with --load-format rfork."
+      },
+      "sol:A1": {
+        "decision": "accept",
+        "finding": "F001",
+        "reason": "The v0.34.0rc1 source includes RFork and vLLM v0.34.0 stores a transposed W_UV view. Gapped storage prevents transfer registration, which users see as fallback with --load-format rfork."
+      }
+    },
+    "notes": "A deliberately clean first round with a new issue in the follow-up. It tests discovery after an empty history, not closure of a prior finding."
+  },
+  "leads": [
+    {
+      "id": "T1",
+      "line": 616,
+      "path": "vllm_ascend/model_loader/rfork/rfork_loader.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/24311#discussion_r4767425165"
+      ],
+      "votes": {
+        "astra": {
+          "reason": "Assigning contiguous storage through weight.data preserves the registered Parameter object. The lead identifies no registration loss or autograd failure on this inference-only RFork path. The upstream projection may itself be a tensor view.",
+          "vote": "reject"
+        },
+        "sol": {
+          "reason": "Assigning to weight.data keeps the registered parameter object. The test explicitly requires object identity and assigning a new Parameter would break it. R2 uses set_ to keep the same object.",
+          "vote": "reject"
+        },
+        "terra": {
+          "reason": "The existing parameter object remains registered and its backing tensor is replaced; the proposed re-registration does not identify a concrete failure.",
+          "vote": "reject"
+        }
+      }
+    }
+  ],
+  "pr": 24311,
+  "r1": {
+    "base_sha": "2c8126cc24c159f0c1bff3c5fad885416ca8b737",
+    "head_sha": "2e89226da33b945be5f6c994b100c8a56d70bfc3",
+    "lines": 84,
+    "upstream_sha": "c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15"
+  },
+  "r2": {
+    "base_sha": "2c8126cc24c159f0c1bff3c5fad885416ca8b737",
+    "head_sha": "f47471bc7571ea446587cb5ce416d57926e0c614",
+    "lines": 86,
+    "upstream_sha": "c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15"
+  },
+  "reviews": {
+    "astra": {
+      "additional": [
+        {
+          "description": "The follow-up deletes the release note for a user-visible RFork fix.",
+          "evidence": "R1 describes --load-format rfork falling back to checkpoint loading on strided MLA projections. The fix remains in R2 after the note is removed.",
+          "id": "A1",
+          "introduced": "r2",
+          "path": "release_notes/fragments/24311.yaml",
+          "rule": "L2-rn#fragment-required",
+          "severity": "SHOULD-FIX",
+          "suggestion": "Retain the RFork fallback symptom and affected option in the fragment."
+        }
+      ],
+      "assessment": "The RFork helper only materializes non-dense MLA projections, leaving dense weights alone. R2 changes storage assignment to set_ and expands the lifecycle test, but drops the original user-facing fragment.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [
+        {
+          "description": "The follow-up removes the RFork bugfix note.",
+          "evidence": "The v0.34.0rc1 source includes RFork and vLLM v0.34.0 stores a transposed W_UV view. Gapped storage prevents transfer registration, which users see as fallback with --load-format rfork.",
+          "id": "A1",
+          "introduced": "r2",
+          "path": "release_notes/fragments/24311.yaml",
+          "rule": "L2-rn#fragment-required",
+          "severity": "SHOULD-FIX",
+          "suggestion": "Retain the original fragment describing the fallback symptom."
+        }
+      ],
+      "assessment": "RFork packs gapped MLA views before destination registration or fallback publication. The online weight-transfer guard bypasses this loader. R2 uses inference-mode set_ and checks parameter identity and values.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "RFork materializes non-dense MLA projection views before transfer while preserving the registered parameter object.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/24311"
+}

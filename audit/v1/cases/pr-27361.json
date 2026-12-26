@@ -1,0 +1,31 @@
+{
+  "adjudication": {
+    "notes": "Both upstream PCP implementations populate the CPU length tensor, including padding. The decode graph path extends it before taking the view."
+  },
+  "leads": [],
+  "pr": 27361,
+  "r1": {
+    "base_sha": "606621522efcc1bc0949de93a1ceb91b4e1083b8",
+    "head_sha": "1b3e4ec77d52afaccdbabdba3a0024eaee60dfe0",
+    "lines": 60,
+    "upstream_sha": "99330f377dc502ffdfeec5a9912aa884f61cf871"
+  },
+  "reviews": {
+    "astra": {
+      "additional": [],
+      "assessment": "The dummy batch accepts upstream InputBuffers for PCP capture and reads scheduled lengths from the CPU upper-bound tensor. Ascend-specific shape and NumPy fields are used only with AscendInputBuffers.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [],
+      "assessment": "AscendInputBatch.make_dummy and AscendPCPManager._finalize_partition now use the CPU length tensor. Both upstream PCPManager revisions populate it with local start plus scheduled tokens and zero padding. The replicated decode graph path extends the tensor before taking the NumPy view.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "PCP capture now preserves upstream InputBuffers; Ascend dummy batches obtain sequence lengths from the upstream CPU upper-bound tensor.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/27361"
+}

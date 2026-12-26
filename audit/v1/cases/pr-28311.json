@@ -1,0 +1,31 @@
+{
+  "adjudication": {
+    "notes": "The FAQ explains greedy selection and links to the guide with its current beta status and known reproducibility limitations."
+  },
+  "leads": [],
+  "pr": 28311,
+  "r1": {
+    "base_sha": "c871fc7b11be20bfbcfdb90b0a126382552b0ca7",
+    "head_sha": "92ca82bcd9096dfc476698b5c6c3772c3f517041",
+    "lines": 6,
+    "upstream_sha": "c966421b26cc6fbb0bbaffdd97eaf24235f0a099"
+  },
+  "reviews": {
+    "astra": {
+      "additional": [],
+      "assessment": "The FAQ separates greedy token selection from batch-dependent arithmetic and links the existing Batch Invariance guide. The SamplingParams example still uses temperature=0.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [],
+      "assessment": "The FAQ's zero-temperature explanation matches upstream greedy selection. Its relative link reaches the batch invariance guide, which identifies beta status, tested models and limitations including preemption and chunked prefill.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "FAQ now explains greedy decoding can vary with batch composition and links to the existing batch invariance guide; the link target exists.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/28311"
+}

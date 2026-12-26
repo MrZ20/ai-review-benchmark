@@ -1,0 +1,99 @@
+pr_number: 20054
+url: https://github.com/vllm-project/vllm-ascend/pull/20054
+title: '[BugFix][Ops] Reject mismatched LSE inputs in prepare_attention_update and add tests'
+base_sha: 7f67dd1a7114fda69d14dd5f15fc3251fca6371f
+head_sha: b21a595ea78051604fb7352b466abdc581407c1d
+upstream_sha: c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15
+paths:
+- release_notes/fragments/20054.yaml
+- tests/e2e/nightly/single_node/ops/singlecard_ops/triton/test_attention_update.py
+- vllm_ascend/ops/triton/attention_update.py
+lines: 235
+id: pr-20054
+domain: triton
+domains:
+- ci
+- release-note
+- triton
+defects:
+- id: F001
+  rule: L2-rn#no-fragment-for-internal
+  severity: SHOULD-FIX
+  reference: https://github.com/vllm-project/vllm-ascend/pull/20054
+  path: release_notes/fragments/20054.yaml
+  line: 4
+  description: Release note narrates internal function and Triton kernel names (`prepare_attention_update`, `numel/dtype/device`)
+    for an internal-only direct-call guard that released-wheel users cannot trigger.
+  suggestion: Remove the release note fragment for this internal-only test/guard PR (per `L2-rn#no-fragment-for-internal`
+    and `L2-rn#user-language`).
+  evidence: The production caller already supplies flattened score vectors. The change covers internal error handling
+    and test cases, not an observable change to released model execution.
+- id: F002
+  path: release_notes/fragments/20054.yaml
+  line: null
+  rule: L1#commit-format
+  metadata_check: subject
+  severity: MUST-FIX
+  description: The PR contains commit subjects outside the permitted Conventional Commits types.
+  evidence: The affected commits are 50ab6a74f.
+  suggestion: Use feat, fix, perf, refactor, test, docs or chore with a description for the affected commits.
+followup:
+  base_sha: d189c0f6c3cc2e7907002db6082afca4b9e81bbc
+  head_sha: e2eb98f23c70dbe01c9e6969d8551813a9867c09
+  upstream_sha: c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15
+  paths:
+  - tests/e2e/nightly/single_node/ops/singlecard_ops/triton/test_attention_update.py
+  lines: 155
+  updates:
+  - id: F001
+    status: resolved
+    reason: The internal-only fragment is removed.
+  - id: F002
+    status: resolved
+    reason: The new commit set has valid subject prefixes.
+  defects: []
+  comments: []
+  title: '[Test][Ops] Add regression coverage for prepare_attention_update'
+  body: Guard prepare_attention_update against empty or more than 16 LSE inputs and mismatched element counts, dtype
+    or device, which can otherwise crash the kernel or produce incorrect results. New reference-based tests cover
+    prior anchors, infinities, empty rows and invalid inputs; the author reports 15 passes on Ascend 910B with CANN
+    9.2.0 and torch-npu 2.10.0.post7.
+  commit_metadata:
+  - sha: e2eb98f23c70dbe01c9e6969d8551813a9867c09
+    subject: 'test(ops): add regression coverage for prepare_attention_update'
+    signed: true
+  repo_release_tag: v0.34.0
+  release_tag: v0.34.0
+  release_sha: 62d4bc3c7e33b1b6c906e233e6af2d3506c482ca
+  domains:
+  - ci
+  - triton
+  as_of: '2026-12-03T01:49:37Z'
+  body_revision: '2026-12-03T01:22:50Z'
+  body_source: historical PR description, condensed
+body: Guard prepare_attention_update against empty or more than 16 LSE inputs and mismatched element counts, dtype
+  or device, which can otherwise crash the kernel or produce incorrect results. New reference-based tests cover prior
+  anchors, infinities, empty rows and invalid inputs; the author reports 15 passes on Ascend 910B with CANN 9.2.0
+  and torch-npu 2.10.0.post7.
+commit_metadata:
+- sha: b21a595ea78051604fb7352b466abdc581407c1d
+  subject: 'fix(ops): use ValueError instead of assert in prepare_attention_update'
+  signed: true
+- sha: 50ab6a74f8a881888bab8645944ce738133ea81c
+  subject: 'style(ops): apply ruff format to prepare_attention_update guards'
+  signed: true
+- sha: 6ed060ef556970b8190cba2328e2359bd1c000fc
+  subject: 'chore(release-notes): add fragment for PR #20054'
+  signed: true
+- sha: 628d1cbb02b991fca32f5bd3f41233abba386655
+  subject: 'test(ops): add coverage for prepare_attention_update'
+  signed: true
+- sha: 6ffc9f7b88a36c1259261656e85944b5c564d3a8
+  subject: 'fix(ops): guard prepare_attention_update against mismatched LSE inputs'
+  signed: true
+repo_release_tag: v0.34.0
+release_tag: v0.34.0
+release_sha: 62d4bc3c7e33b1b6c906e233e6af2d3506c482ca
+as_of: '2026-12-02T13:37:08Z'
+body_revision: '2026-11-25T02:31:41Z'
+body_source: historical PR description, condensed

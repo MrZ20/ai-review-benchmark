@@ -1,0 +1,192 @@
+pr_number: 21985
+url: https://github.com/vllm-project/vllm-ascend/pull/21985
+title: '[BugFix][PCP] Reuse profile budget for prefill MC2 capacity'
+base_sha: 7a3225366f63e4bf134d17167f1b9ef3eba596be
+head_sha: e69154c80f263952d6354b3747cbd3fe1162a981
+upstream_sha: ba15685ab7f4f5fbed8630bbb7441f8837e76fbe
+paths:
+- tests/ut/test_ascend_forward_context.py
+- tests/ut/worker/test_model_runner_v2.py
+- tests/ut/worker/test_pcp_profile_budget.py
+- vllm_ascend/ascend_forward_context.py
+- vllm_ascend/mrv2_utils.py
+- vllm_ascend/worker/v2/model_runner.py
+lines: 138
+id: pr-21985
+domain: model-execution
+domains:
+- ci
+- model-execution
+- graph-mode
+defects:
+- id: F001
+  rule: L2-graph-mode#capture-invariants
+  severity: MUST-FIX
+  reference: https://github.com/vllm-project/vllm-ascend/pull/21985#discussion_r4594974202
+  path: vllm_ascend/ascend_forward_context.py
+  line: 271
+  description: '`set_mc2_tokens_capacity` sets `max_num_tokens` solely from `get_pcp_profile_num_tokens(...)` without
+    bounding it from below by the largest enabled prefill/cudagraph capture size, so a PIECEWISE prefill graph (e.g.
+    4096 rows) exceeding the PCP-divided budget (e.g. 3048 rows) raises `ValueError` during capture.'
+  suggestion: Take the maximum of the PCP profiling budget and the largest configured graph capture size when computing
+    MC2 token capacity.
+  evidence: With 16384 tokens, 500 requests, PCP 8 and width 1, the new capacity is 3048. A 4096-row PIECEWISE capture
+    exceeds it because the branch skips the maximum capture size.
+- id: F002
+  rule: general#logic-boundary
+  severity: MUST-FIX
+  path: vllm_ascend/mrv2_utils.py
+  line: 47
+  description: '`get_pcp_profile_num_tokens()` computes `max(ceil(max_num_tokens / pcp_size), max_num_reqs * query_per_req)
+    + 2 * max_num_reqs`, which (1) under-allocates mixed replicated+sharded PCP batches relative to `replicated_tokens
+    + ceil((max_num_tokens - replicated_tokens) / pcp_size)` and (2) omits the PCP+DCP short-prefill replication bound
+    `(2 * pcp_size - 1) ** 2` when `decode_context_parallel_size > 1`.'
+  suggestion: Account for `(2 * pcp_size - 1) ** 2` when `decode_context_parallel_size > 1` and sum replicated tokens
+    plus sharded remaining tokens (`replicated_tokens + ceil((max_num_tokens - replicated_tokens) / pcp_size) + 2
+    * max_num_reqs`).
+  evidence: At PCP 8, 499 replicated four-token decodes plus 14388 sharded prefill tokens require about 3795 local
+    rows, above 3048. Short DCP-prefills may also require replication.
+- id: F003
+  rule: L2-rn#fragment-required
+  severity: SHOULD-FIX
+  path: vllm_ascend/ascend_forward_context.py
+  line: null
+  description: The change to prefill capacity and startup profiling has no release fragment.
+  suggestion: Describe the affected PCP deployment and corrected profiling behavior.
+  evidence: The change affects the prefill memory budget and startup profiling for users of PCP with MC2 or MegaMoE.
+    The PR includes no release note.
+  defect_path: release_notes/fragments/21985.yaml
+followup:
+  base_sha: 3489ff62d4d9399a159930fe55d474807430228a
+  head_sha: 32b6d629641fdb59991b30baabbb535878a7d768
+  upstream_sha: ba15685ab7f4f5fbed8630bbb7441f8837e76fbe
+  paths:
+  - tests/ut/models/test_deepseek_v41_cache.py
+  - tests/ut/patch/worker/test_deepseek_pp_embedding.py
+  - tests/ut/test_ascend_forward_context.py
+  - tests/ut/worker/test_model_runner_v2.py
+  - tests/ut/worker/test_pcp_profile_budget.py
+  - vllm_ascend/ascend_forward_context.py
+  - vllm_ascend/utils.py
+  - vllm_ascend/worker/v2/model_runner.py
+  lines: 257
+  updates:
+  - id: F001
+    status: resolved
+    reason: The final capacity accounts for the largest relevant capture.
+  - id: F002
+    status: resolved
+    reason: The final calculation adds replicated and sharded allowances and accounts for the short-prefill bound.
+  - id: F003
+    status: open
+    reason: The user-facing resource change still lacks a release fragment.
+  defects:
+  - id: F004
+    path: tests/ut/models/test_deepseek_v41_cache.py
+    line: null
+    rule: L1#commit-format
+    metadata_check: subject
+    severity: MUST-FIX
+    description: The PR contains commit subjects outside the permitted Conventional Commits types.
+    evidence: The affected commits are 32b6d6296, 9fd23913c, 4e0741fc9.
+    suggestion: Use feat, fix, perf, refactor, test, docs or chore with a description for the affected commits.
+  comments:
+  - id: C001
+    finding_id: F001
+    author: pr-author
+    body: I changed the shared PCP profiling budget to include the largest enabled prefill graph capture size without
+      dividing the rank-local size by PCP again.
+  title: '[BugFix][PCP] Reuse profile budget for prefill MC2 capacity'
+  body: Share a conservative PCP-local budget between profiling and prefill MC2/MegaMoE initialization, accounting
+    for replicated rows, sharded tokens, DualChunkSwap rounding, DCP short prefills and the largest enabled prefill
+    graph capture. Block/context drafters retain the global budget. In the stated DCP1/PCP8/TP1 example the calculated
+    input and receive capacities are 3923 and 251072 rows rather than 16384 and 1048576; these are not measured memory
+    savings. The author reports 86 isolated source-function tests with stubs, not a full-package or NPU run.
+  commit_metadata:
+  - sha: 32b6d629641fdb59991b30baabbb535878a7d768
+    subject: Simplify PCP profile budget flow
+    signed: true
+  - sha: 9fd23913c676ae6c701a92ee13e017926f5c7b8c
+    subject: Fix CPU fixtures for unified cache and draft TP helpers
+    signed: true
+  - sha: 4e0741fc9e94f5658afdbbad88e25d347ab2e918
+    subject: Fix mixed PCP profile budget without DCP
+    signed: true
+  - sha: b0ba3832d5f227eb921e356a0930bc05ccf5b839
+    subject: 'fix: cover replicated PCP queries when DCP is enabled'
+    signed: true
+  - sha: 0fc03ecfd22c1c0faa73672e11dda7aa073ceaf4
+    subject: 'refactor: move PCP profile budget helper to shared utils'
+    signed: true
+  - sha: a96ecc3355a5de50b2196dd0841b2d8e1ce7d25a
+    subject: 'fix: cover prefill graph capture sizes in PCP token budget'
+    signed: true
+  - sha: bef2e52074f7ab0033b5d2a08d554945fa10a0d7
+    subject: 'chore: remove release note fragment for PCP capacity fix'
+    signed: true
+  - sha: 836582a6f3f2a882736ed8305b59123ae9b27456
+    subject: 'test: initialize request capacity in model runner fixtures'
+    signed: true
+  - sha: 6ea9247c35ceb7681cf56539eb52019fad7ba852
+    subject: 'fix: allow PCP chunk rounding in shared profile token budget'
+    signed: true
+  - sha: f48fa4342b64138e27763b5938fc8b02596abb57
+    subject: 'fix: preserve original MC2 capacity branch selection'
+    signed: true
+  - sha: 0685486a44b857f7cfdb7b3df0b790430c4a608f
+    subject: 'refactor: share PCP profile budget and preserve local graph capacity'
+    signed: true
+  - sha: e4df9c7d1700bc1e89ade96070ee676ce826137f
+    subject: 'fix: reuse PCP profile budget for prefill MC2 capacity'
+    signed: true
+  - sha: 99a891a00add451cddb4171acef4bf1a3080bf83
+    subject: 'docs: add release note for PCP communication capacity'
+    signed: true
+  - sha: a9725bef05f9e1f6dd86299561e756573a66d303
+    subject: 'fix: bound prefill MC2 capacity by PCP-local token demand'
+    signed: true
+  repo_release_tag: v0.33.0
+  release_tag: v0.33.0
+  release_sha: 4ba787ec9959e566d3b587a796dff07673324da5
+  domains:
+  - ci
+  - model-execution
+  - graph-mode
+  as_of: '2026-11-19T02:48:57Z'
+  body_revision: '2026-11-19T02:09:44Z'
+  body_source: historical PR description, condensed
+body: Share the PCP profiling token budget with prefill MC2 and MegaMoE capacity initialization to avoid reserving
+  the global scheduler budget per rank. For the stated PCP8, TP1, 16384-token, 500-request MTP example, the author
+  calculates 3048 input rows and 195072 receive rows rather than 16384 and 1048576, without claiming measured memory
+  savings. Isolated CPU tests reported 52 passes; runtime hardware validation remained pending.
+commit_metadata:
+- sha: e69154c80f263952d6354b3747cbd3fe1162a981
+  subject: 'chore: remove release note fragment for PCP capacity fix'
+  signed: true
+- sha: 19909d77f7b2b4f9cdcc6b3766506e293ac39761
+  subject: 'test: initialize request capacity in model runner fixtures'
+  signed: true
+- sha: 7548d7fa0e114b88dd073a58e06578b5464bc421
+  subject: 'fix: allow PCP chunk rounding in shared profile token budget'
+  signed: true
+- sha: fea68f67405e2cf5507d43ccc716442fe777e414
+  subject: 'fix: preserve original MC2 capacity branch selection'
+  signed: true
+- sha: d6ef0e4c57e0d81f1d96a55cba14d37042c691dd
+  subject: 'refactor: share PCP profile budget and preserve local graph capacity'
+  signed: true
+- sha: c967346ec04e5e08d3232529f574cc4833e2ca31
+  subject: 'fix: reuse PCP profile budget for prefill MC2 capacity'
+  signed: true
+- sha: fe0958b1789298446b955aa3dd54cd7596dbf5d6
+  subject: 'docs: add release note for PCP communication capacity'
+  signed: true
+- sha: 28daa5895a1c82a541865eb2111517f55504245f
+  subject: 'fix: bound prefill MC2 capacity by PCP-local token demand'
+  signed: true
+repo_release_tag: v0.33.0
+release_tag: v0.33.0
+release_sha: 4ba787ec9959e566d3b587a796dff07673324da5
+as_of: '2026-11-17T03:36:13Z'
+body_revision: '2026-11-17T03:34:15Z'
+body_source: historical PR description, condensed

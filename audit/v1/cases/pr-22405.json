@@ -1,0 +1,135 @@
+{
+  "leads": [
+    {
+      "id": "GT-1",
+      "line": 953,
+      "path": "vllm_ascend/ascend_config.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/22405#discussion_r4624049036"
+      ],
+      "votes": {
+        "astra": {
+          "r2": "resolved",
+          "reason": "The fallback excludes MegaMoe. select_mega_moe_activation_kwargs returns only activation_clamp for SWIGLUSTEP, providing no way to select the required post-SiLU operation. R2 no longer exempts MegaMoe for these per-layer limits.",
+          "rule": "general#logic-boundary",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "resolved",
+          "reason": "A shape-eligible Ling model with nonzero expert_swiglu_limit_list and MegaMoe enabled bypasses the guard in derive_and_validate. select_mega_moe_activation_kwargs returns only the standard activation_clamp argument for swiglustep, losing the post-SiLU activation selection made by the factory. R2 disables fused MC2 on that condition even with MegaMoe available and clears the derived flags.",
+          "rule": "general#contract-break",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "r2": "open",
+          "reason": "MegaMoE remains eligible for per-layer limits but select_mega_moe_activation_kwargs returns only activation_clamp for swiglustep; its operator path does not select the post-SiLU SWIGLUSTEP implementation used by the regular path.",
+          "rule": "general#silent-corruption",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        }
+      }
+    },
+    {
+      "id": "GT-2",
+      "line": 105,
+      "path": "tests/ut/ops/test_moe_runtime_args.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/22405#discussion_r4624263007"
+      ],
+      "votes": {
+        "astra": {
+          "reason": "The literals are test data asserting the known default. L1#no-magic-numbers explicitly exempts test data.",
+          "vote": "reject"
+        },
+        "sol": {
+          "reason": "The flagged 7.0 values are expected test data, explicitly exempt under L1#no-magic-numbers. R2 names them.",
+          "vote": "reject"
+        },
+        "terra": {
+          "reason": "Repeating the tested default in expectations is not a demonstrated behavioral defect and the baseline excludes stylistic refactoring preferences.",
+          "vote": "reject"
+        }
+      }
+    },
+    {
+      "id": "GT-3",
+      "line": 85,
+      "path": "vllm_ascend/ops/fused_moe/dataclass/moe_mlp.py",
+      "references": [],
+      "votes": {
+        "astra": {
+          "reason": "The pinned FusedMoEConfig default is None. bailing_moe_v3._get_layer_swiglu_limit normalizes 0 to None and then chooses silu. No supported Ling SWIGLUSTEP call with a zero limit is established.",
+          "vote": "reject"
+        },
+        "sol": {
+          "reason": "BailingMoeV3 maps zero to None and Step3p5 selects silu for zero. The upstream MoE config default is None. The synthetic zero-limit test alone does not establish a reachable SWIGLUSTEP failure, although R2 changes the builder.",
+          "vote": "reject"
+        },
+        "terra": {
+          "r2": "resolved",
+          "reason": "build_mlp_compute_input preserves the MoEConfig default 0.0 as the SWIGLUSTEP clamp instead of the previous default 7.0, changing output. Followup explicitly maps zero to 7.0.",
+          "rule": "general#silent-corruption",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        }
+      }
+    },
+    {
+      "id": "GT-4",
+      "line": 953,
+      "path": "vllm_ascend/ascend_config.py",
+      "references": [],
+      "votes": {
+        "astra": {
+          "reason": "enable_fused_mc2 already exists. The mandatory external-interface documentation rule covers new fields or keys. R1 describes the local fallback in its release note, and no changed table text contradicts the implementation.",
+          "vote": "reject"
+        },
+        "sol": {
+          "reason": "The key already existed. L2-external-interface#config-documentation covers new keys. R1 describes local fallback in the fragment and R2 also updates the option table.",
+          "vote": "reject"
+        },
+        "terra": {
+          "r2": "open",
+          "reason": "The existing enable_fused_mc2 table says 1 selects dispatch-FFN-combine but does not explain the new per-layer-limit automatic disablement, a changed user-visible configuration behavior.",
+          "rule": "L2-external-interface#config-documentation",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        }
+      }
+    }
+  ],
+  "pr": 22405,
+  "r1": {
+    "base_sha": "b64139a5ec48d36f22c63f5d14e774cc1fcdf644",
+    "head_sha": "bec58f3b9fd8276538e6c0c5358f9b978e5e681a",
+    "lines": 197,
+    "upstream_sha": "ba15685ab7f4f5fbed8630bbb7441f8837e76fbe"
+  },
+  "r2": {
+    "base_sha": "538e6320bb14df08d56bfd8e2c7edc51488cb6b3",
+    "head_sha": "2f26a3a6b89555d7b3b5d076f292cf6287be5589",
+    "lines": 220,
+    "upstream_sha": "c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15"
+  },
+  "reserve": "Retain another multi-path patch case with explicit registration and cleanup. This narrow activation guard follows a single resolved thread.",
+  "reviews": {
+    "astra": {
+      "additional": [],
+      "assessment": "Checked per-layer activation selection against pinned Ling limit normalization and the MegaMoe activation wrapper. The explicit zero sentinel alleged by one lead is normalized before this builder.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [],
+      "assessment": "Checked the Ling factory, layer-bound activation arguments, regular and fused dispatch, quantization and tests. The pinned upstream selects swiglustep only for nonzero expert limits. R2 expands the fallback and documents its conditions.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "The PR derives per-layer SwiGLU limits and disables one fused MC2 path for configured limits. Followup treats zero as unset and adjusts MC2 fallback.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/22405"
+}

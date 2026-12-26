@@ -1,0 +1,126 @@
+pr_number: 22517
+url: https://github.com/vllm-project/vllm-ascend/pull/22517
+title: '[Performance][Model] Integrate AscendC HC forward operator for Qwen4Exp'
+base_sha: 2f41be5d8f579cab1cf6c1b09b1b1c55ccea8eb1
+head_sha: 441c6f6b2ebd0f016a5509229e9403cc115eaa2a
+upstream_sha: c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15
+paths:
+- tests/e2e/nightly/single_node/ops/singlecard_ops/triton/test_qwen4_exp_hc_fused.py
+- vllm_ascend/models/qwen4_exp/hc_fused.py
+- vllm_ascend/models/qwen4_exp/model.py
+- vllm_ascend/models/qwen4_exp/mtp.py
+lines: 262
+id: pr-22517
+domain: models
+domains:
+- ci
+- rl
+- triton
+defects:
+- id: F001
+  rule: general#runtime-crash
+  severity: MUST-FIX
+  reference: https://github.com/vllm-project/vllm-ascend/pull/22517#discussion_r4651212742
+  path: vllm_ascend/models/qwen4_exp/model.py
+  line: 49
+  description: Unconditionally monkey-patching `upstream_hc.GatedResidual = AscendTextGatedResidual` breaks environments
+    without `cann_ops_transformer_custom` installed (failing with `ModuleNotFoundError` on the first `mix()` call).
+  suggestion: Gate the fused `GatedResidual` path on operator/extension availability and fall back to the upstream
+    implementation when unavailable.
+  evidence: The patch installs the fused class for both model paths. The first forward imports the optional custom
+    package before any availability check or fallback.
+- id: F002
+  rule: L2-rn#fragment-required
+  severity: SHOULD-FIX
+  path: vllm_ascend/models/qwen4_exp/hc_fused.py
+  line: null
+  description: User-facing `[Performance][Model]` PR accelerating Qwen3.8-Flash-Next HyperConnections via fused TextGatedResidual
+    omits `release_notes/fragments/22517.yaml` in Round 1.
+  suggestion: Add `release_notes/fragments/22517.yaml` with the measured performance scenario and CANN extension requirement.
+  evidence: The operator visibly accelerates the supported inference path and the PR has no release note.
+  defect_path: release_notes/fragments/22517.yaml
+followup:
+  base_sha: 45f5fc4c037cdd649898283933b0b4bef0c2a2c0
+  head_sha: d7402078ac1ad8c08417b648074dbd8bd2ba70e7
+  upstream_sha: c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15
+  paths:
+  - release_notes/fragments/22517.yaml
+  - tests/e2e/nightly/single_node/ops/singlecard_ops/triton/test_qwen4_exp_hc_fused.py
+  - vllm_ascend/models/qwen4_exp/hc_fused.py
+  - vllm_ascend/models/qwen4_exp/model.py
+  - vllm_ascend/models/qwen4_exp/mtp.py
+  - vllm_ascend/ops/triton/README.md
+  - vllm_ascend/ops/triton/docs/qwen4_exp_hc_combine_final.md
+  - vllm_ascend/ops/triton/qwen4_exp/hc.py
+  lines: 456
+  updates:
+  - id: F001
+    status: resolved
+    reason: Preparation probes the standard package registration and uses the parent implementation when unavailable.
+  - id: F002
+    status: resolved
+    reason: A performance fragment now describes the workload, dependency and measured change.
+  defects:
+  - id: F003
+    rule: general#contract-break
+    severity: MUST-FIX
+    path: vllm_ascend/models/qwen4_exp/hc_fused.py
+    line: 52
+    description: The fused HC hook sets the ND conversion exemption after the linear weight conversion pass.
+    suggestion: Choose the fused path and exempt its linear weights before the layer pass, or explicitly prepare ND
+      weights for the vendor ABI.
+    evidence: With BF16 and weight_nz_mode=2, AscendUnquantizedLinearMethod reads the flag before maybe_trans_nz,
+      during the quantized-layer pass. The upstream loader only runs the parent preparation hook afterward. The fused
+      path then reads the converted weights without restoring ND.
+  comments:
+  - id: C001
+    finding_id: F001
+    author: pr-author
+    body: I added checks for the CANN extension and operator during weight preparation, retaining the upstream implementation
+      when unavailable.
+  title: '[Performance][Model] Integrate AscendC HC forward operator for Qwen4Exp'
+  body: Integrate AscendC TextGatedResidual into Qwen4Exp HyperConnections, preparing weights once and combining final
+    injection weights without repeating sigmoid or scaling. The fused path requires matching CANN and Torch extensions;
+    unavailable packages and shared HC normalization retain the upstream implementation. The author reports A3 BF16
+    graph-replay latency measurements across 16 token sizes and output checks, noting the two implementations were
+    measured in separate runs.
+  commit_metadata:
+  - sha: d7402078ac1ad8c08417b648074dbd8bd2ba70e7
+    subject: 'perf: integrate AscendC TextGatedResidual for Qwen4Exp HC'
+    signed: true
+  repo_release_tag: v0.33.0
+  release_tag: v0.33.0
+  release_sha: 4ba787ec9959e566d3b587a796dff07673324da5
+  domains:
+  - doc-quality
+  - ci
+  - release-note
+  - rl
+  - triton
+  as_of: '2026-11-24T12:56:43Z'
+  body_revision: '2026-11-24T01:45:45Z'
+  body_source: historical PR description, condensed
+body: Integrate the AscendC TextGatedResidual operator into Qwen4Exp HyperConnections, preparing projection and normalization
+  weights and using a Triton combine kernel for final injection weights. The original description requires matching
+  CANN and Torch extension packages and says there is no automatic fallback. On A3, standalone graph-replay tests
+  report speedups ranging from slower at small token counts to 1.816x at 32768 tokens, with output checks passing
+  at all 16 sizes.
+commit_metadata:
+- sha: 441c6f6b2ebd0f016a5509229e9403cc115eaa2a
+  subject: 'chore: keep HC PR focused on implementation and required tests'
+  signed: true
+- sha: 09539a267147395bac0d7ad15337a92586a41631
+  subject: 'docs: reference HC dependency instructions within the checkout'
+  signed: true
+- sha: 159ecbd2898d6ea443f07252d2de7d388f15a6e9
+  subject: 'docs: add release note for fused Qwen4Exp HC'
+  signed: true
+- sha: 0c83a666b84870474eca9f9dbdb9ad7685b763e7
+  subject: 'perf: integrate AscendC TextGatedResidual for Qwen4Exp HC'
+  signed: true
+repo_release_tag: v0.33.0
+release_tag: v0.33.0
+release_sha: 4ba787ec9959e566d3b587a796dff07673324da5
+as_of: '2026-11-21T06:55:17Z'
+body_revision: '2026-11-19T14:49:43Z'
+body_source: historical PR description, condensed

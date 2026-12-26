@@ -1,0 +1,41 @@
+pr_number: 28049
+url: https://github.com/vllm-project/vllm-ascend/pull/28049
+title: '[Feature][Model] Support Mistral 5 Flash text generation on Ascend (6/N)'
+base_sha: ff4a0999dff50608ffa282f107ce249f35130345
+head_sha: 169a07f65a7daf4a71d2ee69262e5e30634b325c
+upstream_sha: 1d22502093e57b0b8edbe2a4ee9d5c5ad42c80c2
+paths:
+- tests/ut/models/test_mistral5.py
+- vllm_ascend/models/mistral5/config.py
+- vllm_ascend/models/mistral5/sparse.py
+lines: 98
+id: pr-28049
+domain: models
+domains:
+- ci
+defects:
+- id: F001
+  rule: L2-rn#fragment-required
+  severity: SHOULD-FIX
+  path: vllm_ascend/models/mistral5/config.py
+  line: 14
+  description: The new Flash checkpoint support lacks a release note.
+  suggestion: Add a fragment describing Flash text serving and its BF16 and language-model-only requirements.
+  evidence: The geometry validator now accepts a Flash checkpoint where only Nano was supported. No release fragment
+    announces Flash text generation.
+body: Add Ascend 950DT text generation support for NemoChonk Flash using the Mistral 5 model and its eight indexer
+  heads, while Nano retains four-head padding. The tested TP4 setup depends on a separate packed MXFP4 expert change;
+  the author reports 7/7 long-context retrieval checks and 26 graph sequences matching eager execution.
+commit_metadata:
+- sha: 169a07f65a7daf4a71d2ee69262e5e30634b325c
+  subject: 'test(mistral5): verify Flash and Nano indexer dispatch'
+  signed: true
+- sha: b21ef921fe71ef8cb7eb7f5de39f0e4617d5628f
+  subject: 'feat(mistral5): support Nano-compatible Flash text generation'
+  signed: true
+repo_release_tag: v0.35.0
+release_tag: v0.35.0
+release_sha: 4cc0dd4cb95e7cbe783e2532778520cfda95b914
+as_of: '2026-12-24T05:35:54Z'
+body_revision: '2026-12-24T05:00:57Z'
+body_source: historical PR description, condensed

@@ -1,0 +1,51 @@
+{
+  "leads": [],
+  "pr": 24063,
+  "r1": {
+    "base_sha": "40fcc14443ad9174b1bef1f22e2cca02dd11e20e",
+    "head_sha": "d104413d4a4600ded984bce6666ef1c0f5e5b2ca",
+    "lines": 2653,
+    "upstream_sha": "c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15"
+  },
+  "reserve": "Reserve a large generated contributor table for a separate data-maintenance slice. Current candidates mostly identify title and commit metadata.",
+  "reviews": {
+    "astra": {
+      "additional": [
+        {
+          "description": "The PR title has two change-type tags.",
+          "evidence": "[CI] and [Doc] are both accepted change types under the frozen title rule.",
+          "id": "A1",
+          "introduced": "r1",
+          "rule": "L1#commit-format",
+          "severity": "MUST-FIX",
+          "suggestion": "Keep the primary type and remove the second type tag."
+        }
+      ],
+      "assessment": "tools/collect_contributors.py replaces the shell collector and formatter with separate cached main, releases/* and v*-dev refs. The import checker explicitly allows its stock-Python use. No workflow call to the removed scripts was found.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [
+        {
+          "description": "Deleted official branches survive in the collector's persistent branch cache.",
+          "evidence": "fetch_heads fetches into local heads without pruning and then enumerates all matching local refs. After a remote release or dev branch is deleted, a normal cache still supplies that tip to full scans and add's official-branch check, unlike a fresh cache.",
+          "id": "A1",
+          "introduced": "r1",
+          "line": 86,
+          "path": "tools/collect_contributors.py",
+          "rule": "general#state-lifecycle",
+          "severity": "MUST-FIX",
+          "suggestion": "Prune the scoped refspecs when fetching and derive the scan from current official heads."
+        }
+      ],
+      "assessment": "Compared the replaced scripts with the new collector, import exemption, caching and Markdown serialization. All 870 table rows match the documented format with unique IDs, sequential numbers and matching commit prefixes. GitHub account attribution was unavailable for live verification.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "The diff rebuilds contributors.md and adds a Git/GitHub-backed collector with saved branch heads, account IDs, incremental scanning and confirmation before removals. Attribution requires external API and branch history not available for this offline review.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/24063"
+}

@@ -1,0 +1,71 @@
+{
+  "adjudication": {
+    "decisions": {
+      "T1": {
+        "decision": "reject",
+        "reason": "Zero local query rows for an existing request still supply a cumulative end. The zero-token path short-circuits and there is no demonstrated zero-request kernel invocation reaching [-1]."
+      },
+      "qa-release": {
+        "decision": "accept",
+        "finding": "F001",
+        "reason": "The existing sparse path passes unwritten query rows into inverse rotation. The change masks those rows to prevent NaNs or allocator residue from reaching projections and collectives, but no release fragment describes that behavior."
+      }
+    },
+    "notes": "The SFA helper is reached only on a nonempty local query batch. It uses the same device prefix that the kernel already consumed."
+  },
+  "leads": [
+    {
+      "id": "T1",
+      "line": 914,
+      "path": "vllm_ascend/attention/sfa_v1.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/28005#discussion_r5030742076"
+      ],
+      "votes": {
+        "astra": {
+          "reason": "Zero local query rows for an existing request still supply a cumulative end. The zero-token path short-circuits and there is no demonstrated zero-request kernel invocation reaching [-1].",
+          "vote": "reject"
+        },
+        "sol": {
+          "reason": "An empty batch is excluded by has_local_query before the masking helper runs. The lengths are already passed to the same device operator before masking. The proposed empty-vector and cross-device cases are not established production inputs, though R2 adds both guards.",
+          "vote": "reject"
+        },
+        "terra": {
+          "reason": "The production call site supplies the kernel query-length metadata and no reachable empty tensor or device mismatch is identified; the followup itself states the call site always has at least one length. The suggested fallback is speculative.",
+          "vote": "reject"
+        }
+      }
+    }
+  ],
+  "pr": 28005,
+  "r1": {
+    "base_sha": "83f1af0118c170f4f0c98930380f16abd76b1113",
+    "head_sha": "bcf7e777782595d88c5f58bbd1a2238acbb309ab",
+    "lines": 38,
+    "upstream_sha": "f990bbe307ffeeecf9cdcde976cbbed038ed6cf1"
+  },
+  "r2": {
+    "base_sha": "9f7d6425e39da0e7228b02d4fe828d4cea84369f",
+    "head_sha": "a40e1e6e84a3ead627b823d9048cce89a75b2078",
+    "lines": 42,
+    "upstream_sha": "1d22502093e57b0b8edbe2a4ee9d5c5ad42c80c2"
+  },
+  "reviews": {
+    "astra": {
+      "additional": [],
+      "assessment": "SFA cumulative ends derive from query_start_loc[1:num_reqs+1]. The changed helper masks invalid padded rows while preserving the auxiliary tuple. R2 also handles an empty tensor.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [],
+      "assessment": "The SFA builder slices the device query-start prefix to num_reqs. Forward calls the sparse operator only with local query tokens. Both TQ and DCP consumers use the same cumulative lengths. The tests cover 3-D padded NaNs and 2-D unpadded output identity.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "The sparse attention path masks output rows beyond its actual query boundary using a device arange; followup adds an empty-length fallback.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/28005"
+}

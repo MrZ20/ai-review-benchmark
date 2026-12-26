@@ -1,0 +1,192 @@
+{
+  "adjudication": {
+    "decisions": {
+      "T4": {
+        "decision": "accept",
+        "finding": "F001",
+        "reason": "build_mqa_rows launches the kernel directly while the registry binds arguments independently through _ROWS. The cache-key assertion cannot detect reordered arguments of the same dtype."
+      },
+      "T5": {
+        "decision": "accept",
+        "finding": "F002",
+        "reason": "The worker test mocks both registration and registry.warmup. A misplaced call still satisfies the mocks while leaving the registry empty."
+      },
+      "T6": {
+        "decision": "reject",
+        "reason": "The naming recommendation matches the Triton guide. R1's do_not_specialize and warmup bindings use exactly the actual Tokens and Requests names, so no dispatch failure follows. The frozen general criteria exclude naming alone."
+      },
+      "astra:A1": {
+        "decision": "accept",
+        "finding": "F003",
+        "reason": "The performance fragment describes cache behavior for DeepSeek V4.1 on Ascend 950. A calculated variant bound does not measure the change to startup or serving compilation counts."
+      },
+      "r1:subject": {
+        "decision": "accept",
+        "finding": "F004",
+        "reason": "The affected commits are 558ff8a02, cca7f5423, 472b98720, 2af2cb01e, 42685526c."
+      },
+      "sol:A1": {
+        "decision": "accept",
+        "finding": "F003",
+        "reason": "The performance fragment describes cache behavior for DeepSeek V4.1 on Ascend 950. A calculated variant bound does not measure the change to startup or serving compilation counts."
+      }
+    },
+    "reply_sources": [
+      {
+        "created_at": "2026-12-21T13:09:08Z",
+        "id": "C001",
+        "parent": "https://github.com/vllm-project/vllm-ascend/pull/27408#discussion_r5001126226",
+        "url": "https://github.com/vllm-project/vllm-ascend/pull/27408#discussion_r5001573244"
+      },
+      {
+        "created_at": "2026-12-21T13:09:38Z",
+        "id": "C002",
+        "parent": "https://github.com/vllm-project/vllm-ascend/pull/27408#discussion_r5001126207",
+        "url": "https://github.com/vllm-project/vllm-ascend/pull/27408#discussion_r5001580943"
+      }
+    ]
+  },
+  "leads": [
+    {
+      "id": "T4",
+      "line": 168,
+      "path": "vllm_ascend/ops/triton/paged_mqa_rows.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/27408#discussion_r5001126207"
+      ],
+      "votes": {
+        "astra": {
+          "r2": "resolved",
+          "reason": "R1 build_mqa_rows launches _paged_mqa_rows_kernel directly while _ROWS supplies a separate warmup argument map. Their independent pointer and scalar bindings bypass the required same-wrapper contract. R2 routes both through _ROWS with the runtime grid preserved.",
+          "rule": "L2-triton#specialization",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "resolved",
+          "reason": "R1 launches the kernel directly from build_mqa_rows and independently binds warmup inputs. Native key reuse does not check same-dtype argument order. R2 uses _ROWS for both paths and retains the bounded grid.",
+          "rule": "L2-triton#specialization",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "r2": "resolved",
+          "reason": "Runtime binds the kernel arguments directly while warmup independently binds the same kernel through _ROWS; this leaves the registered wrapper and runtime launch separate, with no shared argument-contract validation. Follow-up routes both through _ROWS with the runtime grid.",
+          "rule": "L2-triton#specialization",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        }
+      }
+    },
+    {
+      "id": "T5",
+      "line": 180,
+      "path": "tests/ut/model_executor/warmup/test_kernel_warmup.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/27408#discussion_r5001126226"
+      ],
+      "votes": {
+        "astra": {
+          "r2": "resolved",
+          "reason": "Mocking both register_paged_mqa_rows_warmup and registry.warmup only checks a call. A registration outside registry.activate would pass with no collected layouts. R2 checks _ROWS layouts before compilation and verifies the inactive window collects nothing.",
+          "rule": "general#test-validity",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "resolved",
+          "reason": "R1 mocks register_paged_mqa_rows_warmup in the worker switch test. Moving the call outside registry.activate would leave the mock assertion intact. R2 checks the real two layouts and 13 keys before compilation, plus the outside-window no-op.",
+          "rule": "general#test-validity",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "r2": "resolved",
+          "reason": "The switch test mocks register_paged_mqa_rows_warmup, so it still passes if real registration is outside registry.activate and collects no keys. Follow-up asserts real registrations before compilation and checks the inactive window.",
+          "rule": "general#test-validity",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        }
+      }
+    },
+    {
+      "id": "T6",
+      "line": 33,
+      "path": "vllm_ascend/ops/triton/paged_mqa_rows.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/27408#discussion_r5001126229"
+      ],
+      "votes": {
+        "astra": {
+          "reason": "The naming recommendation matches the Triton guide. R1's do_not_specialize and warmup bindings use exactly the actual Tokens and Requests names, so no dispatch failure follows. The frozen general criteria exclude naming alone.",
+          "vote": "reject"
+        },
+        "sol": {
+          "reason": "The runtime names break naming convention but the decorator, signature and warmup bindings agree. The frozen rules exclude naming-only preferences. R2 renames all three sites.",
+          "vote": "reject"
+        },
+        "terra": {
+          "reason": "Renaming runtime parameters is a naming preference with no demonstrated behavior change.",
+          "vote": "reject"
+        }
+      }
+    }
+  ],
+  "pr": 27408,
+  "r1": {
+    "base_sha": "1f6b39791f53cc2cac685bd8cf54e4923b89c31c",
+    "head_sha": "558ff8a028c185e82b71babe752814ed35a0b4e2",
+    "lines": 342,
+    "upstream_sha": "99330f377dc502ffdfeec5a9912aa884f61cf871"
+  },
+  "r2": {
+    "base_sha": "cb987b37282155f7aa0306a45f76cfadc84657d8",
+    "head_sha": "ac9760cf17435bda0064e14beb1b0ff9f0d96787",
+    "lines": 482,
+    "upstream_sha": "f990bbe307ffeeecf9cdcde976cbbed038ed6cf1"
+  },
+  "reviews": {
+    "astra": {
+      "additional": [
+        {
+          "description": "The performance note describes precompilation without reporting a measured effect.",
+          "evidence": "The fragment names DeepSelect and Ascend 950 but gives no measured variant-count or startup/serving comparison in either revision.",
+          "id": "A1",
+          "introduced": "r1",
+          "line": 4,
+          "path": "release_notes/fragments/27408.yaml",
+          "r2": "open",
+          "rule": "L2-rn#perf-scenario",
+          "severity": "SHOULD-FIX",
+          "suggestion": "Include the observed compilation-count change or latency measurement with the workload."
+        }
+      ],
+      "assessment": "The patch changes exact row and request counts from specialization parameters to live scalars. R2 binds the runtime and warmup arguments on _ROWS and checks collection on the runner's active registry.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [
+        {
+          "description": "The performance entry gives no measured effect.",
+          "evidence": "It identifies DeepSeek V4.1, Ascend 950 and the two warmup modes, but only describes cache behavior. The 13-key example is a calculated domain size.",
+          "id": "A1",
+          "introduced": "r1",
+          "line": 5,
+          "path": "release_notes/fragments/27408.yaml",
+          "r2": "open",
+          "rule": "L2-rn#perf-scenario",
+          "severity": "SHOULD-FIX",
+          "suggestion": "Include measured compilation counts or latency for a stated workload and baseline."
+        }
+      ],
+      "assessment": "The operator now takes runtime row and request counts with bounded reduction widths. The graph-independent device test checks native cache keys across unseen chunks. R2 shares positional arguments and tests real registry placement.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "Paged MQA bounds row specializations and registers cache-dependent keys for startup warmup.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/27408"
+}

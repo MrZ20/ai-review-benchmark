@@ -1,0 +1,116 @@
+{
+  "leads": [
+    {
+      "id": "GT-1",
+      "line": 1583,
+      "path": "vllm_ascend/attention/dsa_v41.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/22823"
+      ],
+      "votes": {
+        "astra": {
+          "reason": "DeviceMetadataExecutor.submit sorts by prior wait order, but ordinary ratios are derived in layer order and qsmla waits in model order. Compact replay runs task.run() directly. No supported target execution reversing the compressed ratios was established.",
+          "vote": "uncertain"
+        },
+        "sol": {
+          "reason": "Reversing the two nonzero tasks would hit assert visible is not None. The target builder uses first occurrence in compress_ratios, matching model.py layer order, and the compact decoder replay runs tasks directly in order. I could not establish a supported batch that reverses the same plan IDs in DeviceMetadataExecutor.",
+          "vote": "uncertain"
+        },
+        "terra": {
+          "reason": "Each plan uses id(buffer) as its group and executor sorts by learned group order, while the closure assigns refresh_lengths to the first nonzero ratio at construction. A later ratio scheduled first accesses visible before initialization or reuses a prior value.",
+          "rule": "general#concurrency-order",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        }
+      }
+    },
+    {
+      "id": "GT-2",
+      "line": 9,
+      "path": "release_notes/fragments/20508.yaml",
+      "references": [],
+      "votes": {
+        "astra": {
+          "reason": "20508.yaml names A5 and DeepSeek V4.1 bounded replay but reports no measured effect of overlap or plan sharing.",
+          "rule": "L2-rn#perf-scenario",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "reason": "The performance entry in 20508.yaml gives the DeepSeek V4.1 replay mechanism but no measured latency or throughput change.",
+          "rule": "L2-rn#perf-scenario",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "reason": "The performance entry names DeepSeek V4.1 and plan overlap but supplies no measured effect.",
+          "rule": "L2-rn#perf-scenario",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        }
+      }
+    },
+    {
+      "id": "GT-3",
+      "line": 3,
+      "path": "release_notes/fragments/20508.yaml",
+      "references": [],
+      "votes": {
+        "astra": {
+          "reason": "The bugfix text lists async construction and serialization of shared scratch, giving no user-observable symptom or triggering workload.",
+          "rule": "L2-rn#bugfix-symptom",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "reason": "The bugfix entry identifies A5 and the internal plan and scratch changes. It omits the observable pre-fix symptom and the workload that triggers it.",
+          "rule": "L2-rn#bugfix-symptom",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "reason": "The bugfix entry describes asynchronous plan construction and scratch serialization without the user-visible symptom or its trigger.",
+          "rule": "L2-rn#bugfix-symptom",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        }
+      }
+    }
+  ],
+  "pr": 20508,
+  "r1": {
+    "base_sha": "3f2232d404a0a2c70a2acd91c4b88a58706bb320",
+    "head_sha": "acdbc0315f45545c2f5e214b03144e2116d9bb38",
+    "lines": 712,
+    "upstream_sha": "c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15"
+  },
+  "reserve": "The reordering defect requires an inversion that was not shown on a supported path. Performance-note omissions and double tags are covered elsewhere.",
+  "reviews": {
+    "astra": {
+      "additional": [
+        {
+          "description": "The supplied PR title contains two change-type tags.",
+          "evidence": "Both [BugFix] and [Performance] are accepted change types, while the frozen title rule requires exactly one.",
+          "id": "A1",
+          "introduced": "r1",
+          "rule": "L1#commit-format",
+          "severity": "MUST-FIX",
+          "suggestion": "Keep one change type and use a module tag if needed."
+        }
+      ],
+      "assessment": "The A5 builder shares visibility across deferred ratio tasks. Compact replay explicitly runs tasks in insertion order. Target execution uses a separate sorting executor. The additional DFlash loader fixture only patches optional PP getters present in the active loader.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [],
+      "assessment": "A5 plan production uses distinct buffers per ratio. The new tests replay tasks in builder order and compare lengths on repeated execution. The actual executor sorts attention tasks by previously recorded consumer order. The DFlash loader fixture now checks for optional upstream PP getters and still patches the Ascend DSpark getter used by the pinned code.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "The original head also updates the draft-loading fixture to patch upstream PP getters only when present. A5 plan tasks remain individually ordered by learned consumption, with a construction-time refresh owner; release entries are unchanged.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/20508"
+}

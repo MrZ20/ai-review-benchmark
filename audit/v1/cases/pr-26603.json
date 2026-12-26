@@ -1,0 +1,105 @@
+{
+  "adjudication": {
+    "decisions": {
+      "T1": {
+        "decision": "accept",
+        "finding": "F001",
+        "reason": "The four-device experiment reports fewer compute kernels and functional checks. A reduced kernel count does not measure the effect on KV materialization or the projection path."
+      },
+      "astra:A1": {
+        "decision": "accept",
+        "finding": "F002",
+        "reason": "The C8 inference projection and output layout change on eligible Qwen layers. No performance fragment accompanies the optimization."
+      },
+      "r1:subject": {
+        "decision": "accept",
+        "finding": "F003",
+        "reason": "The affected commits are 67bc06e74."
+      }
+    },
+    "reply_sources": [
+      {
+        "created_at": "2026-12-23T05:55:53Z",
+        "id": "C001",
+        "parent": "https://github.com/vllm-project/vllm-ascend/pull/26603#discussion_r4975814565",
+        "url": "https://github.com/vllm-project/vllm-ascend/pull/26603#discussion_r5028365596"
+      }
+    ]
+  },
+  "leads": [
+    {
+      "id": "T1",
+      "line": 756,
+      "path": "vllm_ascend/ops/triton/linearnorm/split_qkv_rmsnorm_mrope.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/26603#discussion_r4975814565"
+      ],
+      "votes": {
+        "astra": {
+          "r2": "resolved",
+          "reason": "R1 adds a fused C8 projection and planar layout with correctness tests but no before/after measurement in the packet. R2 reports mean TPOT on Ascend 950 for TP2/DP2/MTP3, including low and high concurrency. The separate test request does not establish a requirement for a CI timing assertion.",
+          "rule": "L2-triton#performance-evidence",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "open",
+          "reason": "R1 tests values and strides but supplies no timing comparison for the new layout or merged projection. R2 reports TPOT for a specific workload, but the packet has no matched baseline revision or isolated operator comparison. The reported end-to-end metric cannot isolate the layout change.",
+          "rule": "L2-triton#performance-evidence",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "r2": "resolved",
+          "reason": "The changed operator path has functional tests but no operator performance comparison in the supplied candidate evidence, despite the performance claim. Follow-up records an Ascend 950 workload comparison in the release fragment.",
+          "rule": "L2-triton#performance-evidence",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        }
+      }
+    }
+  ],
+  "pr": 26603,
+  "r1": {
+    "base_sha": "6e6a0d53074c8353ddab1dce71f27274fbd2b726",
+    "head_sha": "67bc06e741667b590e38adeb5c1e8179c948fa94",
+    "lines": 57,
+    "upstream_sha": "ebf0f0c00ceaff5d77d097b8aedd73dfe8d06c71"
+  },
+  "r2": {
+    "base_sha": "1d4e02cbad0b57d47c0b02b37efd95e04223203a",
+    "head_sha": "2187d0feb4f539e573719bce2e7d5b195acecc74",
+    "lines": 208,
+    "upstream_sha": "1d22502093e57b0b8edbe2a4ee9d5c5ad42c80c2"
+  },
+  "reviews": {
+    "astra": {
+      "additional": [
+        {
+          "description": "A user-facing change lacks a release fragment.",
+          "evidence": "R1 changes the Qwen C8 inference projection and output layout without a release note. R2 adds the affected scenario and measured TPOT.",
+          "id": "A1",
+          "introduced": "r1",
+          "path": "release_notes/fragments/26603.yaml",
+          "r2": "resolved",
+          "rule": "L2-rn#fragment-required",
+          "severity": "SHOULD-FIX",
+          "suggestion": "Document the affected workload and user-visible effect in a release fragment."
+        }
+      ],
+      "assessment": "The MXFP8 C8 projection gate excludes PCP and MTP. The planar allocation preserves logical [tokens,2,width] with individually contiguous slices. R2 checks real and fake strides and adds a workload-specific performance release entry.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [],
+      "assessment": "The Triton wrapper passes actual K and V token strides and the fake implementation mirrors the planar view. R2 makes the PCP payload optional and adds a release-note measurement for Qwen3.8-Flash-Next.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "Qwen4Exp fuses QKV/indexer projection outputs into planar cache writes.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/26603"
+}

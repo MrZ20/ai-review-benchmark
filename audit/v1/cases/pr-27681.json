@@ -1,0 +1,84 @@
+{
+  "leads": [
+    {
+      "id": "T1",
+      "line": 286,
+      "path": "docs/source/tutorials/models/Qwen3.5-27B-Qwen3.6-27B.md",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/27681#discussion_r5027392360"
+      ],
+      "votes": {
+        "astra": {
+          "reason": "The Atlas 300I Duo warning explicitly says 310P only and distinguishes the A2/A3 flags in R1.",
+          "vote": "reject"
+        },
+        "sol": {
+          "reason": "The warning at line 286 already identifies Atlas 300I Duo as 310P, limits the commands to that hardware and directs A2/A3 users to their own tab. R2 also adds 310P to the warning title.",
+          "vote": "reject"
+        },
+        "terra": {
+          "reason": "The short comment does not identify a specific incorrect claim or actionable failure; the modified text explicitly labels the 310P-only section.",
+          "vote": "reject"
+        }
+      }
+    },
+    {
+      "id": "T2",
+      "line": 203,
+      "path": "docs/source/tutorials/models/Qwen3.5-27B-Qwen3.6-27B.md",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/27681#discussion_r5028822597"
+      ],
+      "votes": {
+        "astra": {
+          "r2": "resolved",
+          "reason": "The BF16 SSM override displaces the checkpoint choice. The repository's 27B fixture uses float32 and Qwen3.5 config warns on mismatch. The guide conflates model scale dtype with the separate SSM choice. R2 removes that override.",
+          "rule": "L2-doc-quality#upstream-rule",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "resolved",
+          "reason": "Qwen3_5ForConditionalGenerationConfig.verify_and_update_config warns only if hf_text_config.mamba_ssm_dtype is present and differs. The cited W8A8 checkpoint files are absent, so the FP32 defaults and accuracy effect cannot be verified. R2 drops both explicit BF16 cache overrides.",
+          "vote": "uncertain"
+        },
+        "terra": {
+          "reason": "The pinned Qwen3.5 config uses the checkpoint mamba_ssm_dtype when auto and warns for a different explicit value, but the checkpoint values and accuracy effect are not present locally. Follow-up removes the BF16 flag.",
+          "vote": "uncertain"
+        }
+      }
+    }
+  ],
+  "pr": 27681,
+  "r1": {
+    "base_sha": "6f42e36a9631427fa2a6b8e424111460854c8f1f",
+    "head_sha": "d00943220a4e73e96d53d2cebf685b2dac4c8c41",
+    "lines": 51,
+    "upstream_sha": "99330f377dc502ffdfeec5a9912aa884f61cf871"
+  },
+  "r2": {
+    "base_sha": "7086a09e3bb8bd20923ede26b96aebf7edcf68ad",
+    "head_sha": "d0beedaa1019cd4622539b77e1b842625e551421",
+    "lines": 24,
+    "upstream_sha": "cd32c411e0366decdf6bfd28e821072977a9b4e2"
+  },
+  "reserve": "A test fixture uses FP32 but the exact checkpoint configuration used by these commands is unavailable. Its default and the claimed accuracy effect cannot be established from the snapshot.",
+  "reviews": {
+    "astra": {
+      "additional": [],
+      "assessment": "The A2/A3 model dtype and SSM state dtype are distinct settings. Compared the guide with Qwen3.5 auto-selection and the 27B hybrid fixture.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [],
+      "assessment": "The A2/A3 commands set BF16 for model and SSM state, while the Atlas 300I Duo commands retain FP16. The new Chinese entries preserve the same device restrictions and flags. R2 removes the A2/A3 state override and retains the 310P restriction.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "Tutorial adds BF16 Mamba cache flags for A2/A3 and distinguishes 310P FP16 commands.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/27681"
+}

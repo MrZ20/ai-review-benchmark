@@ -1,0 +1,93 @@
+pr_number: 28451
+url: https://github.com/vllm-project/vllm-ascend/pull/28451
+title: '[Performance][Model] Speed up Flash wide residual reads on Ascend 950'
+base_sha: 4c8b17926a253bcd4380937939e494b2ed80aae0
+head_sha: 364012a8054101919fa0615576433a11ad917378
+upstream_sha: c966421b26cc6fbb0bbaffdd97eaf24235f0a099
+paths:
+- vllm_ascend/models/mistral5/model.py
+- vllm_ascend/models/mistral5/wide_residual.py
+lines: 47
+id: pr-28451
+domain: models
+domains: []
+defects:
+- id: F001
+  rule: L2-rn#fragment-required
+  severity: SHOULD-FIX
+  path: vllm_ascend/models/mistral5/wide_residual.py
+  line: 34
+  description: The Flash readout speedup has no release note.
+  suggestion: Add release_notes/fragments/28451.yaml with the workload, hardware and measured effect.
+  evidence: The PR reports a measured change to inference performance on Ascend 950 and adds no release fragment.
+- id: F002
+  rule: L1#simplify-conditions
+  severity: SHOULD-FIX
+  path: vllm_ascend/models/mistral5/wide_residual.py
+  line: 17
+  description: The new fast-path guard leaves its non-obvious constraints unexplained.
+  suggestion: Document the measured crossover and the shape and numerical constraints that require the fallback.
+  evidence: The new guard combines a 64-row minimum, three streams, fixed width and batch invariance. Its nearby contraction
+    comment does not explain these restrictions.
+followup:
+  base_sha: e1dd2eb6250fc662fd3fbdcef688461a1819b3b8
+  head_sha: 4b0246234da4736f45c129123d80fa1699371359
+  upstream_sha: cd32c411e0366decdf6bfd28e821072977a9b4e2
+  paths:
+  - vllm_ascend/models/mistral5/model.py
+  - vllm_ascend/models/mistral5/wide_residual.py
+  lines: 60
+  updates:
+  - id: F001
+    status: open
+    reason: The wide residual optimization remains without a release fragment.
+  - id: F002
+    status: open
+    reason: The extracted helper still omits the reasons for these eligibility boundaries.
+  defects:
+  - id: F003
+    path: vllm_ascend/models/mistral5/model.py
+    line: null
+    rule: L1#commit-format
+    metadata_check: subject
+    severity: MUST-FIX
+    description: The PR contains commit subjects outside the permitted Conventional Commits types.
+    evidence: The affected commits are 4b0246234.
+    suggestion: Use feat, fix, perf, refactor, test, docs or chore with a description for the affected commits.
+  comments: []
+  title: '[Performance][Model] Speed up Flash wide residual reads on Ascend 950'
+  body: Replace the wide residual contraction with batched matrix-vector multiplication for contiguous BF16 Flash-width
+    inputs of at least 64 rows on Ascend 950; other shapes and batch-invariant mode retain upstream behavior. In operator
+    A/B tests the author reports 758.51 to 80.57 microseconds at 1920 rows and exact sampled outputs. A revised 18-trial
+    950DT serving comparison reports 4096-token cold-prefill TTFT falling from 995.81 to 813.64 ms and prompt throughput
+    rising from 4113 to 5034 tokens/s at concurrency one.
+  commit_metadata:
+  - sha: 4b0246234da4736f45c129123d80fa1699371359
+    subject: '[Fix] Apply formatting to Flash residual model'
+    signed: true
+  - sha: 9cf3b1cf69d519fca2585000a3f51dd1ca663cdb
+    subject: 'refactor(mistral5): make Flash residual readout dispatch explicit'
+    signed: true
+  - sha: 5aff9d2fa06cf2616ad37afb83344b801f59520b
+    subject: 'perf(mistral5): optimize Flash wide residual reads on Ascend 950'
+    signed: true
+  repo_release_tag: v0.35.0
+  release_tag: v0.35.0
+  release_sha: 4cc0dd4cb95e7cbe783e2532778520cfda95b914
+  domains: []
+  as_of: '2026-12-25T13:05:23Z'
+  body_revision: '2026-12-25T11:16:50Z'
+  body_source: historical PR description, condensed
+body: Replace the wide residual contraction with batched matrix-vector multiplication for contiguous BF16 Flash-width
+  inputs of at least 64 rows on Ascend 950; other shapes and batch-invariant mode retain upstream behavior. In operator
+  A/B tests the author reports 758.51 to 80.57 microseconds at 1920 rows and exact sampled outputs.
+commit_metadata:
+- sha: 364012a8054101919fa0615576433a11ad917378
+  subject: 'perf(mistral5): optimize Flash wide residual reads on Ascend 950'
+  signed: true
+repo_release_tag: v0.35.0
+release_tag: v0.35.0
+release_sha: 4cc0dd4cb95e7cbe783e2532778520cfda95b914
+as_of: '2026-12-25T06:45:42Z'
+body_revision: '2026-12-25T06:44:45Z'
+body_source: historical PR description, condensed

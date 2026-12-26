@@ -1,0 +1,39 @@
+pr_number: 24159
+url: https://github.com/vllm-project/vllm-ascend/pull/24159
+title: '[BugFix] Remove redundant Kimi RecoverSSM cache-mode validation'
+base_sha: 3e37193fea1aae6e1c60a9baa42aa410d52400ac
+head_sha: ad1430cd28566ee29fbac1cb351454f9c635aa16
+upstream_sha: 65ada0c40e18d1100deee9c3deb351326a309e82
+paths:
+- tests/ut/models/test_kimi_recoverssm_config.py
+- vllm_ascend/models/kimi_k3/recoverssm_config.py
+lines: 30
+id: pr-24159
+domain: replay-ssm
+domains:
+- ci
+- replay-ssm
+- speculative-decoding-common
+defects:
+- id: F001
+  rule: L2-rn#fragment-required
+  severity: SHOULD-FIX
+  path: vllm_ascend/models/kimi_k3/recoverssm_config.py
+  line: null
+  description: The Kimi RecoverSSM startup correction is missing a release fragment.
+  evidence: AscendStore selects aligned Mamba pages on Decode even with local prefix caching off. Removing the redundant
+    Kimi validation now allows that previously rejected combination. The PR has no release fragment.
+  suggestion: Add a bugfix entry describing the startup failure and the affected AscendStore setting.
+body: Remove Kimi RecoverSSM’s duplicate cache-mode check so AscendStore can use aligned Mamba pages with local prefix
+  caching disabled, while retaining the other configuration checks. The author reports 101 CPU tests passed before
+  a subsequent main merge; those tests were not rerun after the merge.
+commit_metadata:
+- sha: ad1430cd28566ee29fbac1cb351454f9c635aa16
+  subject: 'fix: remove redundant Kimi RecoverSSM cache-mode validation'
+  signed: true
+repo_release_tag: v0.34.0
+release_tag: v0.34.0
+release_sha: 62d4bc3c7e33b1b6c906e233e6af2d3506c482ca
+as_of: '2026-12-04T07:08:09Z'
+body_revision: '2026-12-04T06:40:49Z'
+body_source: historical PR description, condensed

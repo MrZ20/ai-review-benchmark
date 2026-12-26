@@ -1,0 +1,206 @@
+{
+  "adjudication": {
+    "decisions": {
+      "GT-1": {
+        "decision": "accept",
+        "finding": "F001",
+        "reason": "The new PR trigger selects the PR commit for the test selector while this coverage workflow also has privileged upload steps."
+      },
+      "GT-2": {
+        "decision": "accept",
+        "finding": "F002",
+        "reason": "The temporary event predicate excludes manual selection and the release branch value is replaced with none."
+      },
+      "GT-3": {
+        "decision": "accept",
+        "finding": "F003",
+        "reason": "After requesting all tests the new helper replaces any nonempty plan with one CPU test, allowing partial coverage to stand in for full coverage."
+      },
+      "GT-4": {
+        "decision": "accept",
+        "finding": "F004",
+        "reason": "The new PR checkout retains credentials even though the selector job has no push step."
+      },
+      "r1:subject": {
+        "decision": "accept",
+        "finding": "F006",
+        "reason": "The affected commits are ad4c09902."
+      },
+      "sol:A1": {
+        "decision": "accept",
+        "finding": "F005",
+        "reason": "Opened, reopened, labeled and synchronize all satisfy the selection condition and allocate runners without a controlled request."
+      }
+    }
+  },
+  "leads": [
+    {
+      "id": "GT-1",
+      "line": 20,
+      "path": ".github/workflows/schedule_test_coverage.yaml",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/23020#discussion_r4680029031"
+      ],
+      "votes": {
+        "astra": {
+          "r2": "resolved",
+          "reason": "The new pull_request checkout uses github.sha and executes the checked-out select_tests.py with a job token. The downstream coverage workflow also receives OBS secret bindings. This establishes unsafe coupling, without assuming fork events receive repository secrets. R2 removes PR triggering.",
+          "rule": "L2-ci#untrusted-code-isolation",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "resolved",
+          "reason": "The new pull_request path passes the checked-out merge SHA to _selected_tests.yaml. Its upload job executes repository scripts with OBS credentials in job scope. This is a credential-bearing execution path even though actual secret availability depends on the event. R2 removes the trigger.",
+          "rule": "L2-ci#untrusted-code-isolation",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "r2": "resolved",
+          "reason": "The new pull_request trigger selects github.sha and passes OBS credentials into reusable jobs that execute selected PR test code. R2 removes the trigger and restores dispatch.",
+          "rule": "L2-ci#untrusted-code-isolation",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        }
+      }
+    },
+    {
+      "id": "GT-2",
+      "line": 51,
+      "path": ".github/workflows/schedule_test_coverage.yaml",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/23020#discussion_r4680029052"
+      ],
+      "votes": {
+        "astra": {
+          "r2": "resolved",
+          "reason": "select-full-tests is newly restricted to pull_request despite workflow_dispatch remaining declared. COVERAGE_BRANCH=none also suppresses the extra release target. R2 restores manual selection and latest.",
+          "rule": "general#logic-boundary",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "resolved",
+          "reason": "R1 retains workflow_dispatch but its first job runs only for pull_request, blocking the downstream matrix. COVERAGE_BRANCH=none also bypasses release selection. R2 restores both defaults.",
+          "rule": "general#logic-boundary",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "r2": "resolved",
+          "reason": "The select-full-tests job only runs on pull_request although workflow_dispatch remains supported, and COVERAGE_BRANCH becomes none. R2 restores dispatch and latest.",
+          "rule": "general#logic-boundary",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        }
+      }
+    },
+    {
+      "id": "GT-3",
+      "line": 147,
+      "path": ".github/workflows/schedule_test_coverage.yaml",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/23020#discussion_r4680029061"
+      ],
+      "votes": {
+        "astra": {
+          "r2": "resolved",
+          "reason": "select_tests calls --all-tests then unconditionally passes its result to shrink_to_smoke_test, emitting one selected CPU test as the coverage plan. R2 returns the original selection.",
+          "rule": "general#silent-corruption",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "resolved",
+          "reason": "select_tests invokes --all-tests then replaces any nonempty result with a single test group and one file. The resulting coverage plan can publish incomplete main coverage. R2 returns parsed groups directly.",
+          "rule": "general#logic-boundary",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "r2": "resolved",
+          "reason": "shrink_to_smoke_test reduces selection to one test even for all-tests, preventing full coverage collection. R2 removes it.",
+          "rule": "general#logic-boundary",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        }
+      }
+    },
+    {
+      "id": "GT-4",
+      "line": 68,
+      "path": ".github/workflows/schedule_test_coverage.yaml",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/23020#discussion_r4680029071"
+      ],
+      "votes": {
+        "astra": {
+          "r2": "resolved",
+          "reason": "The modified checkout newly selects a PR SHA and persists credentials while its job does not push. R2 drops PR checkout, leaving the prior manual checkout outside this change.",
+          "rule": "L2-ci#persist-credentials-false",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "open",
+          "reason": "R1 checks out the PR merge ref with token persistence enabled although the job only fetches and reads. R2 removes the PR ref but still omits persist-credentials: false on the checkout.",
+          "rule": "L2-ci#persist-credentials-false",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "r2": "open",
+          "reason": "The changed PR checkout does not set persist-credentials: false although the job does not push. R2 removes the PR-triggered checkout change but leaves the preexisting checkout default.",
+          "rule": "L2-ci#persist-credentials-false",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        }
+      }
+    }
+  ],
+  "pr": 23020,
+  "r1": {
+    "base_sha": "b776261e32d347095327b77228c6727e001509e8",
+    "head_sha": "f6a3e5eba336f4032a3abbe52254c1bc78d53f73",
+    "lines": 81,
+    "upstream_sha": "c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15"
+  },
+  "r2": {
+    "base_sha": "b776261e32d347095327b77228c6727e001509e8",
+    "head_sha": "629b7bf35de358dada70d7940172e095b45c5122",
+    "lines": 26,
+    "upstream_sha": "c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15"
+  },
+  "reviews": {
+    "astra": {
+      "additional": [],
+      "assessment": "The changes go beyond pip setup. The schedule workflow runs PR-controlled selection code, replaces the usual event, and reduces the selected plan. R2 drops that workflow diff.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [
+        {
+          "description": "Automatic PR events launch coverage jobs without a controlled request.",
+          "evidence": "Opened, reopened, labeled and synchronize all satisfy the select-full-tests condition. This can allocate runners on every push. R2 returns to workflow_dispatch.",
+          "id": "A1",
+          "introduced": "r1",
+          "line": 21,
+          "path": ".github/workflows/schedule_test_coverage.yaml",
+          "r2": "resolved",
+          "rule": "L2-ci#skip-by-default-and-gate-triggers",
+          "severity": "MUST-FIX",
+          "suggestion": "Limit coverage collection to the manual dispatch."
+        }
+      ],
+      "assessment": "Reviewed the schedule workflow, reusable coverage uploader, lint image dependencies and shell settings. The final patch keeps the container and module checks and restores dispatch and full coverage selection.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "The coverage workflow temporarily selects PR runs, disables extra release-branch coverage, and reduces selected tests to a single smoke test. Followup reverts all of those workflow edits.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/23020"
+}

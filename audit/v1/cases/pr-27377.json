@@ -1,0 +1,31 @@
+{
+  "adjudication": {
+    "notes": "The revised merge identifies consecutive, empty KV slices from host endpoints. The added tests include mixed and empty chunks and register the new case."
+  },
+  "leads": [],
+  "pr": 27377,
+  "r1": {
+    "base_sha": "2887c8292cc688a9cc5d8e00c051d6732c88a4c3",
+    "head_sha": "8e06841cb6976ada2ca162894460f64b20725ba9",
+    "lines": 158,
+    "upstream_sha": "1d22502093e57b0b8edbe2a4ee9d5c5ad42c80c2"
+  },
+  "reviews": {
+    "astra": {
+      "additional": [],
+      "assessment": "_mask_empty_context_lse uses host cumulative endpoints to mark consecutive empty KV slices with the split-RoPE sentinel before merging. Tests cover mixed chunks and register the new single-card case in both scheduling files.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [],
+      "assessment": "Chunked MLA builds cumulative query and KV lengths from the same prefill rows. _mask_empty_context_lse masks adjacent empty spans before both direct and staged merging. CPU fixtures cover HT and TH1, and the 12-head NPU case is registered in both CI configs. The release note names the observable symptom.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "The MLA prefill merge marks empty history LSE slices as positive infinity for relevant FIA paths, using host cumulative request boundaries; unit cases cover mixed and consecutive empty ranges, multiple layouts and merge boundaries.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/27377"
+}

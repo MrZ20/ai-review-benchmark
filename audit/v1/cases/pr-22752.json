@@ -1,0 +1,29 @@
+{
+  "leads": [],
+  "pr": 22752,
+  "r1": {
+    "base_sha": "7844c213dc4ee84f24b21471466ce2f25196626a",
+    "head_sha": "d771188b859178fb6d993776b9b74b7e08ad4787",
+    "lines": 8,
+    "upstream_sha": "c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15"
+  },
+  "reserve": "The only confirmed finding concerns the title prefix. Other draft cases exercise actual target/draft coupling.",
+  "reviews": {
+    "astra": {
+      "additional": [],
+      "assessment": "README includes vLLM v0.33.0, where TargetDependentARSpeculator inherits DraftModelSpeculator.attn_vllm_config returning self.vllm_config. Replacing parallel_config there could mutate the target's PP or DCP topology. The new shallow copy isolates that assignment. Pinned main already returns a copy.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [],
+      "assessment": "The v0.33.0 parent returns the target config itself, while the main pin returns a shallow copy with draft overrides. The new outer copy isolates assignment of draft parallel_config in both cases. set_attn still passes the draft topology to attention builders.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "The property now shallow-copies upstream attn_vllm_config before replacing parallel_config, preventing reassignment of the original config object while retaining other upstream fields.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/22752"
+}

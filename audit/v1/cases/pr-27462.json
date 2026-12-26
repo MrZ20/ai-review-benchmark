@@ -1,0 +1,134 @@
+{
+  "adjudication": {
+    "decisions": {
+      "T1": {
+        "decision": "accept",
+        "finding": "F001",
+        "reason": "The compressed-tensors MXFP4 method registers w2_weight_packed. The local non-MegaMoE override reads w2_weight before the base post-load rename."
+      },
+      "T2": {
+        "decision": "reject",
+        "reason": "The factory-backed experts provide routed_experts. A mock with a missing field is not evidence of a supported alternate production runner."
+      },
+      "astra:A1": {
+        "decision": "accept",
+        "finding": "F002",
+        "reason": "The fragment is removed while the shared GMM2 path still enables NZ for eligible W4A4 MXFP4 weights."
+      },
+      "sol:A1": {
+        "decision": "accept",
+        "finding": "F002",
+        "reason": "The fragment is removed while the shared GMM2 path still enables NZ for eligible W4A4 MXFP4 weights."
+      }
+    }
+  },
+  "leads": [
+    {
+      "id": "T1",
+      "line": 1111,
+      "path": "vllm_ascend/models/minimax_m3/minimax_m3.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/27462#discussion_r4998361525"
+      ],
+      "votes": {
+        "astra": {
+          "r2": "resolved",
+          "reason": "The supported compressed-tensors method selects w2_weight_packed. The subclass reads w2_weight before super calls _rename_packed_weight_parameter, failing when MegaMoE is off. R2 converts after renaming.",
+          "rule": "general#runtime-crash",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "resolved",
+          "reason": "AscendCompressedTensorsConfig selects W4A4_MXFP4 and wraps it in AscendFusedMoEMethod. get_weight registers w2_weight_packed. The MiniMax override reads w2_weight before the base rename on the non-MegaMoE path. R2 moves conversion after the rename and adds compressed coverage.",
+          "rule": "general#runtime-crash",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "r2": "resolved",
+          "reason": "The shared W4A4 MXFP4 method names compressed-tensors parameters w2_weight_packed and the parent renames them only during postprocessing; the new subclass accesses w2_weight first and raises for that supported format. Follow-up removes the subclass path.",
+          "rule": "general#runtime-crash",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        }
+      }
+    },
+    {
+      "id": "T2",
+      "line": 1201,
+      "path": "vllm_ascend/models/minimax_m3/minimax_m3.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/27462#discussion_r4998361551"
+      ],
+      "votes": {
+        "astra": {
+          "reason": "The factory-backed experts provide routed_experts. A mock with a missing field is not evidence of a supported alternate production runner.",
+          "vote": "reject"
+        },
+        "sol": {
+          "reason": "FusedMoEFactory constructs a runner with routed_experts, and AscendMoERunner also dereferences this attribute. The mocks needed to model that contract. No production runner lacking the attribute is identified.",
+          "vote": "reject"
+        },
+        "terra": {
+          "reason": "An artificial mock lacking routed_experts does not establish a supported production runner without that attribute.",
+          "vote": "reject"
+        }
+      }
+    }
+  ],
+  "pr": 27462,
+  "r1": {
+    "base_sha": "0766e3b30f85261466cfad966426f3dee2089f29",
+    "head_sha": "d937448dae006284eb7b44b7dd5d5d8f126707b9",
+    "lines": 63,
+    "upstream_sha": "99330f377dc502ffdfeec5a9912aa884f61cf871"
+  },
+  "r2": {
+    "base_sha": "e34b9eac55c2dc465ab1ec29f530c5b5478f7d06",
+    "head_sha": "d1026196d6c127fa281ef801cbfe55c559f2a570",
+    "lines": 65,
+    "upstream_sha": "99330f377dc502ffdfeec5a9912aa884f61cf871"
+  },
+  "reviews": {
+    "astra": {
+      "additional": [
+        {
+          "description": "The follow-up drops the performance fragment while retaining the NZ optimization.",
+          "evidence": "R2 enables NZ under the shared W4A4 MXFP4 path for aligned W2 without EPLB.",
+          "id": "A1",
+          "introduced": "r2",
+          "path": "release_notes/fragments/27462.yaml",
+          "rule": "L2-rn#fragment-required",
+          "severity": "SHOULD-FIX",
+          "suggestion": "Update the measured scenario and eligibility rather than dropping the entry."
+        }
+      ],
+      "assessment": "The R1 model-specific method runs before its base class normalizes compressed-tensors parameter names. R2 moves the conversion into the shared quantization method.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [
+        {
+          "description": "R2 removes the performance fragment while broadening the optimization.",
+          "evidence": "The initial performance fragment is deleted in update.diff. The final shared GMM2 path still enables NZ for eligible W4A4 MXFP4 weights.",
+          "id": "A1",
+          "introduced": "r2",
+          "line": 418,
+          "path": "vllm_ascend/quantization/methods/w4a4/w4a4_mxfp4.py",
+          "rule": "L2-rn#fragment-required",
+          "severity": "SHOULD-FIX",
+          "suggestion": "Restore the fragment and describe the measured scenario and eligibility restrictions."
+        }
+      ],
+      "assessment": "R1 changes MiniMax M3's local MoE method. R2 moves W2 conversion into the shared W4A4 MXFP4 method, after packed-name resolution and before transpose. It excludes EPLB, unaligned packed K and MegaMoE from the new cast.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "MiniMax MXFP4 W2 NZ processing runs before the parent conversion when MegaMoE is disabled.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/27462"
+}

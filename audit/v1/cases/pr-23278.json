@@ -1,0 +1,29 @@
+{
+  "leads": [],
+  "pr": 23278,
+  "r1": {
+    "base_sha": "ce7ab864e81dafee9bb0355bf45d0054ab0f92bd",
+    "head_sha": "f6a6199cd6ce382713ecb101449276e334a7c408",
+    "lines": 76,
+    "upstream_sha": "c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15"
+  },
+  "reserve": "Routine removal of stale catalog entries. Other retained patch controls also include upstream and registration checks.",
+  "reviews": {
+    "astra": {
+      "additional": [],
+      "assessment": "patch/__init__.py changes comment headings for previously deleted patches and renumbers a surviving entry. The removed MLA and tool-choice modules are absent from this head.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [],
+      "assessment": "Verified all five removed catalog paths are absent from the candidate and have no remaining imports under vllm_ascend. patch_torch_utils.py still exists and its registration remains. The patch changes only catalog comments.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "The catalog-only diff removes entries for deleted platform and worker patch files and renumbers one entry; the corresponding named patch paths are absent from the reviewed tree.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/23278"
+}

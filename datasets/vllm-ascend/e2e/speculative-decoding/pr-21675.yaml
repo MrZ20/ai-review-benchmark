@@ -1,0 +1,130 @@
+pr_number: 21675
+url: https://github.com/vllm-project/vllm-ascend/pull/21675
+title: '[Feature] support MLA attention mode for Kimi-K3.1 DFlash2 draft models'
+base_sha: ae9a697311b02421ca6cb09157f0414a5521a71a
+head_sha: 8c1322dde695603afa38eb7dfbd0cc6a0c531d5d
+upstream_sha: c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15
+paths:
+- release_notes/fragments/21675.yaml
+- tests/ut/attention/test_flashmla_auto_select.py
+- tests/ut/models/test_kimi_k31.py
+- tests/ut/models/test_kimi_k3_gate_loading.py
+- tests/ut/models/test_kimi_k3_pp_sp.py
+- tests/ut/models/test_qwen3_dflash2_causal.py
+- tests/ut/patch/platform/test_patch_swa_bounded_replay.py
+- tests/ut/spec_decode/test_dflash2_v2.py
+- tests/ut/spec_decode/test_dflash_group_attn.py
+- tests/ut/worker/test_model_runner_v2.py
+- vllm_ascend/attention/mla_v1.py
+- vllm_ascend/models/kimi_k3/kimi_k3.py
+- vllm_ascend/models/qwen3_dflash2.py
+- vllm_ascend/ops/linear.py
+- vllm_ascend/patch/platform/patch_swa_bounded_replay.py
+- vllm_ascend/worker/v2/model_runner.py
+- vllm_ascend/worker/v2/spec_decode/dflash/aclgraph.py
+- vllm_ascend/worker/v2/spec_decode/dflash/speculator.py
+lines: 1030
+id: pr-21675
+domain: speculative-decoding
+domains:
+- ci
+- release-note
+- patch
+- model-execution
+- graph-mode
+- speculative-decoding
+- speculative-decoding-common
+defects:
+- id: F001
+  rule: general#silent-corruption
+  severity: MUST-FIX
+  reference: https://github.com/vllm-project/vllm-ascend/pull/21675#discussion_r4665313439
+  path: vllm_ascend/worker/v2/model_runner.py
+  line: 1428
+  description: Allowing Kimi-K3.1 DFlash2 to skip exact CPU length sync lets MLA build `actual_seq_kvlen` from `seq_lens_cpu_upper_bound`,
+    which overestimates KV length after token rejections relative to DFlash's rejection-adjusted device length, corrupting
+    windowed attention positions.
+  suggestion: Either keep host length sync enabled for windowed drafts or update `input_buffers.seq_lens` with rejection-adjusted
+    lengths before windowed MLA execution.
+  evidence: The DFlash kernel subtracts num_rejected for device lengths. The CPU upper bound omits this subtraction.
+    The MLA decode builder supplies the CPU list as actual_seq_kvlen on the windowed path.
+- id: F002
+  rule: general#contract-break
+  severity: MUST-FIX
+  reference: https://github.com/vllm-project/vllm-ascend/pull/21675#discussion_r4665313428
+  path: vllm_ascend/models/qwen3_dflash2.py
+  line: 39
+  description: The draft causal resolver ignores an explicit is_causal=false when sliding_attention layers are present,
+    changing the GQA DFlash2 contract.
+  suggestion: Resolve layer causality with the same precedence as upstream vLLM, honoring explicit `is_causal` first.
+  evidence: The pinned qwen3_dflash resolver checks is_causal before the layer-type fallback. The new GQA resolver
+    skips that check, turning an explicit false into true on a sliding layer.
+- id: F003
+  rule: general#contract-break
+  severity: MUST-FIX
+  path: vllm_ascend/models/kimi_k3/kimi_k3.py
+  line: 1163
+  description: When consuming mapped `.self_attn.indexer.` weights (`.indexer.wk.` / `.indexer.weights_proj.` -> `.indexer.wk_weights_proj.`),
+    line 1174 calls `standalone_gate_params.add(name)` instead of `mapped_name`, causing `load_weights()` to return
+    the unmapped checkpoint key and omit the actual model parameter name from `loaded_params`.
+  suggestion: Record `standalone_gate_params.add(mapped_name)` so weight-load completeness verification sees `wk_weights_proj`
+    as loaded.
+  evidence: Kimi load_weights writes wk_weights_proj but returns the two source names. The pinned loader subtracts
+    returned names from named_parameters, so the actual fused parameter can appear missing.
+- id: F004
+  rule: general#claim-mismatch
+  severity: SHOULD-FIX
+  path: release_notes/fragments/21675.yaml
+  line: 12
+  description: The bugfix entry claims explicit is_causal takes precedence, contradicting the new causal resolver.
+  suggestion: Describe the implemented precedence after correcting the causal resolver.
+  evidence: The release note lists is_causal first, but _resolve_draft_layer_causal does not read it.
+- id: F005
+  path: release_notes/fragments/21675.yaml
+  line: 5
+  rule: L2-rn#perf-scenario
+  severity: SHOULD-FIX
+  description: The performance entry reports the optimization but no measured performance effect.
+  evidence: The Kimi entry describes eliminating CPU length synchronization without a before-and-after result.
+  suggestion: Supply a measured effect and workload or describe only the supported feature.
+- id: F006
+  path: release_notes/fragments/21675.yaml
+  line: 20
+  rule: L2-rn#user-language
+  severity: SHOULD-FIX
+  description: The bugfix entries describe private symbols instead of the symptoms a user would recognize.
+  evidence: The entries name loaded_shard_ids and Scheduler._make_cached_request_data without translating the implementation
+    detail into user impact.
+  suggestion: Name the triggering model and failed operation in user-facing terms.
+body: Add MLA-mode DFlash2 draft support for Kimi K3.1 and enforce the checkpoint’s 1024-token sliding window using
+  the FIA V2 band, disabling the window-free FlashMLA path for windowed drafts. The author reports an earlier TP32
+  A5 run at about 131k context with mean acceptance length 4.33, versus approximately 1.3–2.5 before the fix; the
+  later auxiliary-stream A/B and broader benchmark sweep were pending.
+commit_metadata:
+- sha: 8c1322dde695603afa38eb7dfbd0cc6a0c531d5d
+  subject: 'fix(kimi_k3): load DSA indexer weights into the Ascend indexer stack'
+  signed: true
+- sha: f6f4280a96e6fe1236cd3b04881511237881070f
+  subject: 'fix(platform): tolerate the upstream cached-data scheduler refactor'
+  signed: true
+- sha: e8719327c9ea55b8c19d62f9607b1dd00f0aa0e3
+  subject: 'fix(kimi_k3): capture the AttnRes aux stream for DFlash2 drafts that declare it'
+  signed: true
+- sha: 54f3a371054c1c36b37e8fb743a0611e2695e4b0
+  subject: 'feat(dflash2): enforce the draft sliding window in MLA decode attention'
+  signed: true
+- sha: b1f8e53ba8153f8738d4923ea927483c81aed52e
+  subject: 'fix(kimi_k3): build target embedding on last PP stage for target-embed drafts'
+  signed: true
+- sha: b97e19791547d33f11476f457ba74635e178dd6b
+  subject: 'fix(dflash2): reject mixed-causal draft layers and mirror upstream causality resolution'
+  signed: true
+- sha: 4dab22aa6918d81f2c0aef875fbc6424f7c38c03
+  subject: 'feat(dflash2): support MLA attention mode for DFlash2 draft models'
+  signed: true
+repo_release_tag: v0.33.0
+release_tag: v0.33.0
+release_sha: 4ba787ec9959e566d3b587a796dff07673324da5
+as_of: '2026-11-23T11:41:59Z'
+body_revision: '2026-11-23T09:41:52Z'
+body_source: historical PR description, condensed

@@ -1,0 +1,54 @@
+{
+  "leads": [
+    {
+      "id": "GT-1",
+      "line": 1805,
+      "path": "vllm_ascend/distributed/kv_transfer/kv_pool/ascend_store/pool_worker.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/23195"
+      ],
+      "votes": {
+        "astra": {
+          "reason": "Memcache already calls batch_get_into_layers on the base path. This Mooncake-specific fix neither changes that implementation nor claims to address it. The shared call site alone does not establish the native Memcache stream contract.",
+          "vote": "reject"
+        },
+        "sol": {
+          "reason": "Memcache calls batch_get_into_layers on raw addresses. The baseline already issued that GET without waiting, and R1 changes only the Mooncake branch. The shared caller does not establish a new Memcache regression or the native backend's ordering semantics.",
+          "vote": "reject"
+        },
+        "terra": {
+          "reason": "The synchronization helper checks backend_name == mooncake, while the synchronous KVPoolWorker path also calls MemcacheBackend.get with the target block addresses. The same pending compute-stream zeroing can overwrite that restored prefix without the fence.",
+          "rule": "general#logic-boundary",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        }
+      }
+    }
+  ],
+  "pr": 22488,
+  "r1": {
+    "base_sha": "23fe9339327cb38678b9c4da9a5fdb9081d46575",
+    "head_sha": "3801411517a2b30b2093bd36adc32ed2db8f850e",
+    "lines": 61,
+    "upstream_sha": "c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15"
+  },
+  "reserve": "The active issue is a commit-format violation. Retain cases with a directly testable transfer failure and clean transfer controls.",
+  "reviews": {
+    "astra": {
+      "additional": [],
+      "assessment": "Both regular and TP-mismatch GET sites now order synchronous Mooncake prefill reads. The changed tests cover role and async exclusions.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [],
+      "assessment": "Compared both KVPoolWorker GET paths with the baseline and inspected the Memcache implementation and synchronous prefill ordering tests. The added stream wait is Mooncake-specific.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "Synchronous prefill restores now synchronize the current NPU stream before native Mooncake GET, both for normal and TP-mismatch paths. The same calls dispatch to the selected backend.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/22488"
+}

@@ -1,0 +1,101 @@
+pr_number: 25901
+url: https://github.com/vllm-project/vllm-ascend/pull/25901
+title: '[BugFix][Quantization][MoE] Fix W4A8 MoE dp/pcp tp_size and fused SiLU fallback when EP is disabled'
+base_sha: f88154b34f7b82769292c6c7bcf9f263c90b20c3
+head_sha: 47e67f3c80696a58f0af8cd7baa4c9a7e3d3d54a
+upstream_sha: 9d86a6a39254f81fc16a0d45b6c1c4c6162f9d27
+paths:
+- tests/ut/quantization/methods/w4a8/test_w4a8.py
+- vllm_ascend/quantization/methods/w4a8/w4a8.py
+lines: 73
+id: pr-25901
+domain: quantization
+domains:
+- ci
+defects:
+- id: F001
+  rule: general#logic-boundary
+  severity: MUST-FIX
+  reference: https://github.com/vllm-project/vllm-ascend/pull/25901#discussion_r4905897248
+  path: vllm_ascend/quantization/methods/w4a8/w4a8.py
+  line: 151
+  description: The expanded MoE partition count can silently drop W2 bias columns.
+  suggestion: Reject partition counts that do not divide 16 and cover DP=3 in the validation test.
+  evidence: With EP off, TP=1, DP=3 and PCP=1 the code floor-divides 16 partitions into five columns per rank. The
+    weight loader assigns only 15 and the bias reduction cannot recover column 15.
+- id: F002
+  rule: L2-rn#fragment-required
+  severity: SHOULD-FIX
+  path: vllm_ascend/quantization/methods/w4a8/w4a8.py
+  line: 151
+  description: The W4A8 correction lacks a user-facing fragment.
+  suggestion: Describe the corrected ModelSlim serving path with EP off and the supported partition sizes.
+  evidence: The existing ModelSlim loader accounts only for ordinary TP. The change alters partitioning and the SiLU
+    fallback for EP-disabled serving without a release note.
+- id: F003
+  path: tests/ut/quantization/methods/w4a8/test_w4a8.py
+  line: null
+  rule: L1#commit-format
+  metadata_check: subject
+  severity: MUST-FIX
+  description: The PR contains commit subjects outside the permitted Conventional Commits types.
+  evidence: The affected commits are 47e67f3c8.
+  suggestion: Use feat, fix, perf, refactor, test, docs or chore with a description for the affected commits.
+followup:
+  base_sha: bba96d32bf3e0d94643ad789e1068295d8061f8e
+  head_sha: 49feb9b8eb86167b906eb2fa31cde50e006ce928
+  upstream_sha: 99330f377dc502ffdfeec5a9912aa884f61cf871
+  paths:
+  - tests/ut/quantization/methods/w4a8/test_w4a8.py
+  - vllm_ascend/quantization/methods/w4a8/w4a8.py
+  lines: 94
+  updates:
+  - id: F001
+    status: resolved
+    reason: The check rejects non-divisors of 16 and the regression test includes DP=3.
+  - id: F002
+    status: open
+    reason: The distributed W4A8 correction still lacks a release fragment.
+  - id: F003
+    status: open
+    reason: The affected commits are dc05f3fd4, d0e86c3a7.
+  defects: []
+  comments:
+  - id: C001
+    finding_id: F001
+    author: pr-author
+    body: I added an upfront divisibility check for the ModelSlim partitions and coverage for the DP=3 case.
+  title: '[BugFix][Quantization][MoE] Fix W4A8 MoE dp/pcp tp_size and fused SiLU fallback when EP is disabled'
+  body: Fix non-EP W4A8 MoE by including DP and PCP in the flattened tensor-parallel size and correcting the fused
+    SiLU fallback. The author describes preventing bias corruption and partition-check errors for sharded deployments.
+  commit_metadata:
+  - sha: 49feb9b8eb86167b906eb2fa31cde50e006ce928
+    subject: 'fix: guard tp_size with getattr in supports_fused_activation for __new__ tests'
+    signed: true
+  - sha: dc05f3fd4ab2118b50f8f6ebe93b502ccfe95170
+    subject: '[CI] Wrap long line in test_w4a8.py for ruff format/E501'
+    signed: true
+  - sha: d0e86c3a721f5a15f565167c20743577b4af087e
+    subject: '[BugFix][Quantization][MoE] Fix W4A8 MoE dp/pcp tp_size and fused SiLU fallback when EP is disabled'
+    signed: true
+  repo_release_tag: v0.35.0
+  release_tag: v0.35.0
+  release_sha: 4cc0dd4cb95e7cbe783e2532778520cfda95b914
+  domains:
+  - ci
+  as_of: '2026-12-21T07:50:59Z'
+  body_revision: '2026-12-21T01:52:23Z'
+  body_source: historical PR description, condensed
+body: Fix W4A8 MoE without expert parallelism by accounting for flattened TP×DP×PCP sharding in the MoE tensor-parallel
+  size and disabling a fused SiLU path that diverged for sharded multi-expert inputs. The change targets dequantization
+  bias and activation correctness.
+commit_metadata:
+- sha: 47e67f3c80696a58f0af8cd7baa4c9a7e3d3d54a
+  subject: '[BugFix][Quantization][MoE] Fix W4A8 MoE dp/pcp tp_size and fused SiLU fallback when EP is disabled'
+  signed: true
+repo_release_tag: v0.34.0
+release_tag: v0.34.0
+release_sha: 62d4bc3c7e33b1b6c906e233e6af2d3506c482ca
+as_of: '2026-12-13T19:47:04Z'
+body_revision: '2026-12-13T17:06:23Z'
+body_source: historical PR description, condensed

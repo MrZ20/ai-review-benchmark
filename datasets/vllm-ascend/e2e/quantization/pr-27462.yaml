@@ -1,0 +1,97 @@
+pr_number: 27462
+url: https://github.com/vllm-project/vllm-ascend/pull/27462
+title: '[Performance][MiniMax] Use NZ for MXFP4 MoE down projections on Ascend 950'
+base_sha: 0766e3b30f85261466cfad966426f3dee2089f29
+head_sha: d937448dae006284eb7b44b7dd5d5d8f126707b9
+upstream_sha: 99330f377dc502ffdfeec5a9912aa884f61cf871
+paths:
+- release_notes/fragments/27462.yaml
+- tests/ut/models/minimax_m3/test_minimax_m3.py
+- tests/ut/models/minimax_m3/test_minimax_m3_eplb.py
+- vllm_ascend/models/minimax_m3/minimax_m3.py
+lines: 63
+id: pr-27462
+domain: quantization
+domains:
+- ci
+- release-note
+defects:
+- id: F001
+  rule: general#runtime-crash
+  severity: MUST-FIX
+  reference: https://github.com/vllm-project/vllm-ascend/pull/27462#discussion_r4998361525
+  path: vllm_ascend/models/minimax_m3/minimax_m3.py
+  line: 1111
+  description: The new MiniMax W2 conversion reads a weight name that compressed checkpoints have not registered yet.
+  suggestion: Convert the weight in the shared method after resolving packed names, and test the compressed path.
+  evidence: The compressed-tensors MXFP4 method registers w2_weight_packed. The local non-MegaMoE override reads w2_weight
+    before the base post-load rename.
+followup:
+  base_sha: e34b9eac55c2dc465ab1ec29f530c5b5478f7d06
+  head_sha: d1026196d6c127fa281ef801cbfe55c559f2a570
+  upstream_sha: 99330f377dc502ffdfeec5a9912aa884f61cf871
+  paths:
+  - tests/ut/quantization/methods/w4a4/test_w4a4_mxfp4.py
+  - vllm_ascend/quantization/methods/w4a4/w4a4_mxfp4.py
+  lines: 65
+  updates:
+  - id: F001
+    status: resolved
+    reason: The conversion now follows the shared rename and includes compressed checkpoint coverage.
+  defects:
+  - id: F002
+    rule: L2-rn#fragment-required
+    severity: SHOULD-FIX
+    path: vllm_ascend/quantization/methods/w4a4/w4a4_mxfp4.py
+    line: 418
+    description: The expanded MXFP4 optimization has lost its release note.
+    suggestion: Restore the fragment and describe the measured scenario and eligibility restrictions.
+    evidence: The fragment is removed while the shared GMM2 path still enables NZ for eligible W4A4 MXFP4 weights.
+  comments: []
+  title: '[Performance][Quantization] Enable NZ for W2 in the shared W4A4 MXFP4 MoE path'
+  body: Move MXFP4 W2 NZ conversion into the shared W4A4 MoE path, normalizing packed parameter names before conversion
+    and retaining the existing transpose interpretation. On 950DT the author reports lower GMM2 time for all 13 tested
+    checkpoints at 272 rows, while the 4352-row changes ranged from 0.26% slower to 0.29% faster.
+  commit_metadata:
+  - sha: 9efe6438cd4e4fba41cc35e8dae77865bc3d84d8
+    subject: 'perf: allow MXFP4 W2 NZ with a global LoRA configuration'
+    signed: true
+  - sha: 6349270ba8c2d7d6c3cc23d0bf9417a53cdc1ac7
+    subject: 'refactor: inline the W2 NZ alignment check'
+    signed: true
+  - sha: 3a9609db7b87178fd0f973622c37225a8bf33f80
+    subject: 'perf: use NZ for aligned W2 weights in the shared W4A4 MXFP4 MoE path'
+    signed: true
+  - sha: 6f88f9980f9abe6c53137583588ff1c819603c2a
+    subject: 'docs: remove the release note fragment from #27462'
+    signed: true
+  - sha: d937448dae006284eb7b44b7dd5d5d8f126707b9
+    subject: 'docs: add the MiniMax MXFP4 performance note for #27462'
+    signed: true
+  - sha: 84b2434797cc8c54357229c6e9055e263f39c33d
+    subject: 'perf: use NZ for MiniMax M3 MXFP4 routed expert W2'
+    signed: true
+  repo_release_tag: v0.35.0
+  release_tag: v0.35.0
+  release_sha: 4cc0dd4cb95e7cbe783e2532778520cfda95b914
+  domains:
+  - ci
+  as_of: '2026-12-22T07:55:34Z'
+  body_revision: '2026-12-21T10:28:36Z'
+  body_source: historical PR description, condensed
+body: Convert MiniMax M3 packed MXFP4 W2 to NZ before its existing transpose using the weight_nz_mode policy, while
+  keeping MegaMoE per-expert conversion. Checkpoints exposing only w2_weight_packed, dynamic EPLB migration and end-to-end
+  serving are outside the validated scope; a 950DT isolated GMM2 microbenchmark is reported.
+commit_metadata:
+- sha: d937448dae006284eb7b44b7dd5d5d8f126707b9
+  subject: 'docs: add the MiniMax MXFP4 performance note for #27462'
+  signed: true
+- sha: 84b2434797cc8c54357229c6e9055e263f39c33d
+  subject: 'perf: use NZ for MiniMax M3 MXFP4 routed expert W2'
+  signed: true
+repo_release_tag: v0.35.0
+release_tag: v0.35.0
+release_sha: 4cc0dd4cb95e7cbe783e2532778520cfda95b914
+as_of: '2026-12-21T07:57:05Z'
+body_revision: '2026-12-21T07:57:05Z'
+body_source: historical PR description, condensed

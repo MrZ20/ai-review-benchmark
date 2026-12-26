@@ -1,0 +1,113 @@
+pr_number: 27675
+url: https://github.com/vllm-project/vllm-ascend/pull/27675
+title: '[BugFix][MRV2] Order PCP input reuse between target and draft graph capture'
+base_sha: 60eefc2ac81d8a907aa4bee3c2fc4047f2082037
+head_sha: 9a24aef4c7efad58c0adc7578e523ea1804cc489
+upstream_sha: 99330f377dc502ffdfeec5a9912aa884f61cf871
+paths:
+- tests/ut/worker/test_pcp_manager_v2.py
+- tests/ut/worker/v2/test_speculator.py
+- vllm_ascend/worker/v2/pcp_manager.py
+- vllm_ascend/worker/v2/spec_decode/target_dependent_ar/speculator.py
+lines: 60
+id: pr-27675
+domain: graph-mode
+domains:
+- ci
+- model-execution
+- speculative-decoding
+- speculative-decoding-common
+defects:
+- id: F001
+  rule: general#test-validity
+  severity: SHOULD-FIX
+  reference: https://github.com/vllm-project/vllm-ascend/pull/27675#discussion_r5029502548
+  path: vllm_ascend/worker/v2/spec_decode/target_dependent_ar/speculator.py
+  line: 442
+  description: The new capture wait breaks the MTP and EAGLE contract tests.
+  suggestion: Exercise the wait with a representative manager or move synchronization to the component providing the
+    stream.
+  evidence: Both fixtures provide object() as pcp_manager. The truthy needs_capture mock reaches wait_for_target_capture
+    on that sentinel and raises AttributeError before the assertions.
+- id: F002
+  rule: L2-graph-mode#graph-hooks
+  severity: SHOULD-FIX
+  reference: https://github.com/vllm-project/vllm-ascend/pull/27675#discussion_r5029502558
+  path: vllm_ascend/worker/v2/pcp_manager.py
+  line: 599
+  description: PCP duplicates the graph manager’s capture-stream tracking.
+  suggestion: Wait on the existing stream in the graph manager when draft prefill actually reuses the inputs.
+  evidence: Dummy preparation infers target capture by comparing data pointers and stores a stream that the speculator
+    must consume. The target graph manager already holds capture_stream at this point.
+followup:
+  base_sha: 8b10471307e2145a2411a8c57e8d4318c960afd9
+  head_sha: 4d0cd8b7a048f7a47e80b72057f052ac7356a8dc
+  upstream_sha: c966421b26cc6fbb0bbaffdd97eaf24235f0a099
+  paths:
+  - tests/ut/worker/v2/test_aclgraph.py
+  - vllm_ascend/worker/v2/aclgraph_utils.py
+  lines: 49
+  updates:
+  - id: F001
+    status: resolved
+    reason: The speculator no longer invokes the new PCP method. The graph manager owns the wait.
+  - id: F002
+    status: resolved
+    reason: The existing capture_stream supplies the wait after target capture and the shared-input behavior has a
+      test.
+  defects: []
+  comments:
+  - id: C001
+    finding_id: F001
+    author: pr-author
+    body: I removed the target-capture wait call so the existing sentinel remains valid, and reran the focused MTP
+      and EAGLE tests.
+  - id: C002
+    finding_id: F002
+    author: pr-author
+    body: I moved the wait to graph capture and limited it to target-dependent drafts that share the PCP manager and
+      capture prefill graphs.
+  title: '[BugFix][MRV2] Order PCP input reuse between target and draft graph capture'
+  body: Prevent shared PCP query offsets and sequence lengths from being overwritten during target and draft graph
+    capture. After target capture, the calling stream waits on the graph manager capture stream only when a target-dependent
+    draft needs PCP prefill graphs; replay is unchanged. Focused tests and an A5 PD serving run are described.
+  commit_metadata:
+  - sha: 4d0cd8b7a048f7a47e80b72057f052ac7356a8dc
+    subject: 'fix: order PCP input reuse between target and draft graph capture'
+    signed: true
+  repo_release_tag: v0.35.0
+  release_tag: v0.35.0
+  release_sha: 4cc0dd4cb95e7cbe783e2532778520cfda95b914
+  domains:
+  - ci
+  - model-execution
+  - graph-mode
+  as_of: '2026-12-24T09:26:52Z'
+  body_revision: '2026-12-24T06:49:02Z'
+  body_source: historical PR description, condensed
+body: Prevent draft prefill from overwriting shared query offsets and sequence lengths while target PCP graph capture
+  still reads them. The original design records the target preparation stream in the PCP manager and waits before
+  the first target-dependent draft dummy batch. The author reports 197 unit tests and a four-prefill/four-decode A5
+  run completing 290 requests.
+commit_metadata:
+- sha: 9a24aef4c7efad58c0adc7578e523ea1804cc489
+  subject: 'docs: explain the PCP capture buffer address check'
+  signed: true
+- sha: bbae20ed6833e048bdc25d9de87e62eca7485e4c
+  subject: 'fix: order PCP input reuse at draft prefill capture'
+  signed: true
+- sha: f5f491b6b9499f05634c203ec17ba9d646615784
+  subject: 'test: use speculator mocks for both PCP capture branches'
+  signed: true
+- sha: 1646437a70855f60d7b11a3b21e96685524fa804
+  subject: 'fix: limit the PCP capture wait to draft prefill input reuse'
+  signed: true
+- sha: aab8e19380f04a046148b35f3997318134f04327
+  subject: 'fix: order PCP input reuse between target and draft graph capture'
+  signed: true
+repo_release_tag: v0.35.0
+release_tag: v0.35.0
+release_sha: 4cc0dd4cb95e7cbe783e2532778520cfda95b914
+as_of: '2026-12-23T08:02:15Z'
+body_revision: '2026-12-23T03:58:16Z'
+body_source: historical PR description, condensed

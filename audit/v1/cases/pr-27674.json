@@ -1,0 +1,467 @@
+{
+  "adjudication": {
+    "decisions": {
+      "T1": {
+        "decision": "accept",
+        "finding": "F001",
+        "reason": "The script sends the supplied ref to the ancestry query without resolving it. A branch available only under origin fails for every PR."
+      },
+      "T10": {
+        "decision": "accept",
+        "finding": "F009",
+        "reason": "The new rule requires exact matrix names, but the example uses lowercase deepseek-v4.1 and gives no convention for unlisted names."
+      },
+      "T2": {
+        "decision": "accept",
+        "finding": "F002",
+        "reason": "Only exit status 1 from merge-base --is-ancestor proves non-ancestry. Other nonzero statuses also enter the uncontained list."
+      },
+      "T3": {
+        "decision": "accept",
+        "finding": "F003",
+        "reason": "A missing local commit only triggers a warning and is skipped, so an incomplete checkout can incorrectly pass the gate."
+      },
+      "T4": {
+        "decision": "exclude",
+        "reason": "Same unresolved-ref problem as T1. Remote-only branches are included in that finding."
+      },
+      "T5": {
+        "decision": "accept",
+        "finding": "F004",
+        "reason": "The change can have a different commit ID on the release branch. A direct ancestry test cannot detect equivalent backports."
+      },
+      "T6": {
+        "decision": "accept",
+        "finding": "F005",
+        "reason": "The documented archive example omits the optional release ref, so following it bypasses the check used in the skill."
+      },
+      "T7": {
+        "decision": "accept",
+        "finding": "F006",
+        "reason": "It identifies fused paths but supplies no measured result for them."
+      },
+      "T8": {
+        "decision": "accept",
+        "finding": "F007",
+        "reason": "It drops the whole-block qualifier even though the layerwise worker still marks every key missing after a probe failure and starts puts for those keys."
+      },
+      "T9": {
+        "decision": "accept",
+        "finding": "F008",
+        "reason": "The figures do not specify the decode-only scope, MTP mode, context lengths or parallel setup."
+      },
+      "sol:A1": {
+        "decision": "exclude",
+        "reason": "The release ref is explicitly a placeholder in a template for the release manager. It needs replacement with a real branch or tag before use."
+      }
+    },
+    "reply_sources": [
+      {
+        "created_at": "2026-12-22T08:04:09Z",
+        "id": "C001",
+        "parent": "https://github.com/vllm-project/vllm-ascend/pull/27674#discussion_r5012900526",
+        "url": "https://github.com/vllm-project/vllm-ascend/pull/27674#discussion_r5013617790"
+      },
+      {
+        "created_at": "2026-12-22T08:04:13Z",
+        "id": "C002",
+        "parent": "https://github.com/vllm-project/vllm-ascend/pull/27674#discussion_r5012901166",
+        "url": "https://github.com/vllm-project/vllm-ascend/pull/27674#discussion_r5013618769"
+      },
+      {
+        "created_at": "2026-12-22T08:04:14Z",
+        "id": "C003",
+        "parent": "https://github.com/vllm-project/vllm-ascend/pull/27674#discussion_r5012901449",
+        "url": "https://github.com/vllm-project/vllm-ascend/pull/27674#discussion_r5013619254"
+      },
+      {
+        "created_at": "2026-12-22T08:04:16Z",
+        "id": "C004",
+        "parent": "https://github.com/vllm-project/vllm-ascend/pull/27674#discussion_r5012901818",
+        "url": "https://github.com/vllm-project/vllm-ascend/pull/27674#discussion_r5013619793"
+      },
+      {
+        "created_at": "2026-12-22T08:04:19Z",
+        "id": "C005",
+        "parent": "https://github.com/vllm-project/vllm-ascend/pull/27674#discussion_r5012902163",
+        "url": "https://github.com/vllm-project/vllm-ascend/pull/27674#discussion_r5013620610"
+      },
+      {
+        "created_at": "2026-12-22T08:04:21Z",
+        "id": "C006",
+        "parent": "https://github.com/vllm-project/vllm-ascend/pull/27674#discussion_r5012902610",
+        "url": "https://github.com/vllm-project/vllm-ascend/pull/27674#discussion_r5013621096"
+      },
+      {
+        "created_at": "2026-12-22T08:04:23Z",
+        "id": "C007",
+        "parent": "https://github.com/vllm-project/vllm-ascend/pull/27674#discussion_r5012902985",
+        "url": "https://github.com/vllm-project/vllm-ascend/pull/27674#discussion_r5013621553"
+      },
+      {
+        "created_at": "2026-12-22T08:04:27Z",
+        "id": "C008",
+        "parent": "https://github.com/vllm-project/vllm-ascend/pull/27674#discussion_r5012724767",
+        "url": "https://github.com/vllm-project/vllm-ascend/pull/27674#discussion_r5013622588"
+      },
+      {
+        "created_at": "2026-12-22T08:04:29Z",
+        "id": "C009",
+        "parent": "https://github.com/vllm-project/vllm-ascend/pull/27674#discussion_r5012724778",
+        "url": "https://github.com/vllm-project/vllm-ascend/pull/27674#discussion_r5013623103"
+      }
+    ]
+  },
+  "leads": [
+    {
+      "id": "T1",
+      "line": 485,
+      "path": ".agents/skills/vllm-ascend-release/scripts/collect_release_notes.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/27674#discussion_r5012724767"
+      ],
+      "votes": {
+        "astra": {
+          "r2": "resolved",
+          "reason": "An invalid ref reaches every ancestry probe and is reported as missing PRs, bypassable with --allow-uncontained. R2 resolves the ref before checking.",
+          "rule": "general#logic-boundary",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "resolved",
+          "reason": "R1 can classify every located PR as uncontained for a missing local ref. R2 verifies a commit and tries origin/<ref> before checking ancestry, rejecting an invalid ref independently of the override.",
+          "rule": "general#logic-boundary",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "r2": "resolved",
+          "reason": "An invalid release ref makes merge-base fail and is treated as proof every PR is uncontained, while override can archive anyway. R2 resolves the ref before checking and fails if absent.",
+          "rule": "general#logic-boundary",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        }
+      }
+    },
+    {
+      "id": "T2",
+      "line": 135,
+      "path": ".agents/skills/vllm-ascend-release/scripts/collect_release_notes.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/27674#discussion_r5012724778"
+      ],
+      "votes": {
+        "astra": {
+          "r2": "resolved",
+          "reason": "merge-base exit codes above 1 denote command failures but enter the same uncontained set as exit 1. R2 separates the errors.",
+          "rule": "general#logic-boundary",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "open",
+          "reason": "R1 conflates Git errors with negative ancestry. R2 distinguishes status 1 but puts other errors into a warning-only list. A failed ancestry query can still allow archival when the two refusal lists are empty.",
+          "rule": "general#logic-boundary",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "r2": "open",
+          "reason": "The check treats every nonzero merge-base status as not-an-ancestor, including fatal errors. R2 distinguishes exit 1, but still only warns for other lookup errors and can archive; the failure remains open.",
+          "rule": "general#logic-boundary",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        }
+      }
+    },
+    {
+      "id": "T3",
+      "line": 128,
+      "path": ".agents/skills/vllm-ascend-release/scripts/collect_release_notes.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/27674#discussion_r5012900526"
+      ],
+      "votes": {
+        "astra": {
+          "r2": "resolved",
+          "reason": "find_merge_commit returning None produces only a warning and leaves the refusal set empty, allowing archive. R2 refuses unverifiable PRs by default.",
+          "rule": "general#logic-boundary",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "resolved",
+          "reason": "R1 skips PRs whose squash commit cannot be found and only warns, so a missing-history checkout can archive unverified fragments. R2 puts these PRs into the refusal set.",
+          "rule": "general#logic-boundary",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "r2": "resolved",
+          "reason": "A missing local merge commit only generates a warning and is not in uncontained, so archive proceeds despite unknown containment. R2 puts it into an unverifiable map that blocks unless overridden.",
+          "rule": "general#logic-boundary",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        }
+      }
+    },
+    {
+      "id": "T4",
+      "line": 134,
+      "path": ".agents/skills/vllm-ascend-release/scripts/collect_release_notes.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/27674#discussion_r5012900837"
+      ],
+      "votes": {
+        "astra": {
+          "r2": "resolved",
+          "reason": "Same return-code defect as T2. A Git error is treated as evidence of absence until R2 distinguishes exit 1.",
+          "rule": "general#logic-boundary",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "reason": "This repeats the invalid-ref and ancestry-error findings in T1 and T2.",
+          "vote": "reject"
+        },
+        "terra": {
+          "r2": "resolved",
+          "reason": "The documented local release branch name may exist only under origin; an unknown ref produces git error 128 yet is reported as uncontained. R2 resolves both forms first.",
+          "rule": "general#logic-boundary",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        }
+      }
+    },
+    {
+      "id": "T5",
+      "line": 130,
+      "path": ".agents/skills/vllm-ascend-release/scripts/collect_release_notes.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/27674#discussion_r5012901166"
+      ],
+      "votes": {
+        "astra": {
+          "r2": "resolved",
+          "reason": "A release containing a cherry-picked squash with a different parent need not descend from the original SHA. R1 refuses that shipped change. R2 compares stable patch IDs of release-only commits.",
+          "rule": "general#logic-boundary",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "resolved",
+          "reason": "An equivalent cherry-pick has a different commit identity. R1 states that changes did not ship solely from failed ancestry. R2 compares stable patch IDs against release-only commits when origin/main is available. The specific backport SHA is unavailable locally.",
+          "rule": "general#logic-boundary",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "r2": "resolved",
+          "reason": "A release cherry-pick has a different SHA and cannot satisfy the new ancestry-only check even if the equivalent change ships. R2 computes release-branch patch IDs to recognize equivalent backports.",
+          "rule": "general#logic-boundary",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        }
+      }
+    },
+    {
+      "id": "T6",
+      "line": null,
+      "path": "release_notes/README.md",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/27674#discussion_r5012901449"
+      ],
+      "votes": {
+        "astra": {
+          "r2": "resolved",
+          "reason": "The release manager example includes --archive but omits the new optional --release-ref guard, so copying it bypasses verification. R2 adds the guard and explains the override.",
+          "rule": "L2-doc-quality#upstream-rule",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "resolved",
+          "reason": "The skill adds a guarded archive command, while the human release guide's example omits the optional release ref and runs without any containment check. R2 includes the guard in both guides.",
+          "rule": "L2-agent-instructions#instruction-conflict",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "r2": "resolved",
+          "reason": "README archival instructions omit the new optional release-ref guard, allowing the documented archival workflow to skip the containment check. R2 updates the command and flag explanation.",
+          "rule": "general#claim-mismatch",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        }
+      }
+    },
+    {
+      "id": "T7",
+      "line": 16,
+      "path": "release_notes/fragments/21014.yaml",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/27674#discussion_r5012901818"
+      ],
+      "votes": {
+        "astra": {
+          "r2": "resolved",
+          "reason": "21014 describes fusions without a measured effect. R2 adds the 950DT scenario, batch range and latency change.",
+          "rule": "L2-rn#perf-scenario",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "resolved",
+          "reason": "The 21014 performance entry names fused paths but gives no measured effect. R2 supplies the latency reduction, hardware, token counts and replay condition.",
+          "rule": "L2-rn#perf-scenario",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "r2": "resolved",
+          "reason": "The rewritten 21014 performance entry identifies model, hardware and full-decode scenario but gives no measured effect. R2 adds the latency reduction and test conditions.",
+          "rule": "L2-rn#perf-scenario",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        }
+      }
+    },
+    {
+      "id": "T8",
+      "line": 8,
+      "path": "release_notes/fragments/26698.yaml",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/27674#discussion_r5012902163"
+      ],
+      "votes": {
+        "astra": {
+          "r2": "resolved",
+          "reason": "The unqualified skip-on-error claim conflicts with layerwise/pool_worker.py:_probe_pool_missing_keys, which returns all keys on exceptions. R2 restores whole-block scope.",
+          "rule": "general#claim-mismatch",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "resolved",
+          "reason": "The 26698 rewrite removes the whole-block limit. The layerwise worker still returns all keys as missing on a probe failure and block_key.py starts puts for those keys. R2 restores the qualifier.",
+          "rule": "general#claim-mismatch",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "r2": "resolved",
+          "reason": "The rewritten 26698 note omits whole-block scope while layerwise _probe_pool_missing_keys explicitly treats failed existence checks as missing. R2 restores the qualifier.",
+          "rule": "general#claim-mismatch",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        }
+      }
+    },
+    {
+      "id": "T9",
+      "line": 10,
+      "path": "release_notes/fragments/23973.yaml",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/27674#discussion_r5012902610"
+      ],
+      "votes": {
+        "astra": {
+          "r2": "resolved",
+          "reason": "23973 lists gains for eight GLM-5.3 configurations without identifying whether speculative verification was measured. R2 confines the figures to a specified MTP-disabled decode workload.",
+          "rule": "L2-rn#perf-scenario",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "resolved",
+          "reason": "The 23973 figures lack the decode-only workload, MTP state, context sizes and parallel setup. R2 states those conditions and limits the measured claims to the tested configurations.",
+          "rule": "L2-rn#perf-scenario",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "r2": "resolved",
+          "reason": "23973 reports percentage ranges for eight configurations without identifying input lengths, concurrency or decode-only/MTP scope. R2 adds those conditions.",
+          "rule": "L2-rn#perf-scenario",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        }
+      }
+    },
+    {
+      "id": "T10",
+      "line": 134,
+      "path": "release_notes/README.md",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/27674#discussion_r5012902985"
+      ],
+      "votes": {
+        "astra": {
+          "r2": "resolved",
+          "reason": "The model field example uses lowercase deepseek-v4.1 while the new text mandates canonical names. R2 changes the example to DeepSeek-V4-Flash. A missing tutorial alone does not invalidate other models.",
+          "rule": "L2-doc-quality#upstream-rule",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "resolved",
+          "reason": "R1 requires canonical matrix names but uses deepseek-v4.1 in the example and includes model names absent from the matrix. R2 uses DeepSeek-V4-Flash and provides a naming rule for unlisted models.",
+          "rule": "general#claim-mismatch",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "r2": "resolved",
+          "reason": "The new canonical model rule requires matrix/tutorial spelling, but its own example uses lowercase deepseek-v4.1 and changed fragments include models not listed there. R2 corrects the example and adds an explicit fallback.",
+          "rule": "general#claim-mismatch",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        }
+      }
+    }
+  ],
+  "pr": 27674,
+  "r1": {
+    "base_sha": "60eefc2ac81d8a907aa4bee3c2fc4047f2082037",
+    "head_sha": "05ebf7f5e4ba7fa3c298e351afa813c18b8c2624",
+    "lines": 227,
+    "upstream_sha": "99330f377dc502ffdfeec5a9912aa884f61cf871"
+  },
+  "r2": {
+    "base_sha": "60eefc2ac81d8a907aa4bee3c2fc4047f2082037",
+    "head_sha": "8ea64d0066bfb6e9f0c635cd3a508b9924246144",
+    "lines": 361,
+    "upstream_sha": "99330f377dc502ffdfeec5a9912aa884f61cf871"
+  },
+  "reviews": {
+    "astra": {
+      "additional": [],
+      "assessment": "Reviewed collector control flow, the release guide, and affected YAML. The ancestry and lookup failure paths are independently observable. The cited backport object was unavailable locally.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [
+        {
+          "description": "The new Bash example uses an unquoted angle-bracket placeholder.",
+          "evidence": "The shell parses --release-ref <release branch or tag> as redirections, leaving the final > without a destination. A copied command fails before the collector starts.",
+          "id": "A1",
+          "introduced": "r2",
+          "line": 285,
+          "path": "release_notes/README.md",
+          "rule": "L2-doc-quality#upstream-rule",
+          "severity": "SHOULD-FIX",
+          "suggestion": "Use a defined and quoted release-ref variable in the example."
+        }
+      ],
+      "assessment": "Checked the release script and both guides, the eight fragment revisions and the relevant local merge history. R2 adds ref resolution and patch matching, and blocks missing merge commits. The reported separate backport SHA is absent from this checkout.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "The release collector adds optional git ancestry verification before archiving and rewrites several fragments and field rules. Followup validates refs, checks patch-equivalent backports, blocks missing merge commits and revises the affected notes.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/27674"
+}

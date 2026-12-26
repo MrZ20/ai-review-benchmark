@@ -1,0 +1,50 @@
+pr_number: 28214
+url: https://github.com/vllm-project/vllm-ascend/pull/28214
+title: '[Misc] Add deprecation warnings for sparse KV offload and legacy C8 quantization'
+base_sha: a4950186b2ac2acafd8f94ab598217ec443bcef2
+head_sha: 7ab9b70d3df720ebd5d088ba4821cf9bf04822e8
+upstream_sha: c966421b26cc6fbb0bbaffdd97eaf24235f0a099
+paths:
+- release_notes/fragments/28214.yaml
+- vllm_ascend/ascend_config.py
+- vllm_ascend/quantization/methods/kv_cache/kv_c8.py
+lines: 38
+id: pr-28214
+domain: release-note
+domains:
+- external-interface
+- release-note
+- rl
+defects:
+- id: F001
+  rule: L2-rn#breaking-migration
+  severity: SHOULD-FIX
+  path: release_notes/fragments/28214.yaml
+  line: 14
+  description: The MLA entry omits the affected switch and an action for users of legacy checkpoints.
+  suggestion: Name --kv-cache-dtype int8 with fa_quant_type=FAKQuant and state the supported migration or the lack
+    of a replacement.
+  evidence: The warning checks cache_dtype == 'int8'. enable_fa_quant requires --kv-cache-dtype int8 and a matching
+    recipe. The fragment identifies the unaffected FP8 draft path but gives no migration for legacy MLA users.
+- id: F002
+  rule: L2-rn#breaking-migration
+  severity: SHOULD-FIX
+  path: release_notes/fragments/28214.yaml
+  line: 5
+  description: The sparse offload migration omits the required disabling step and deployment constraints.
+  suggestion: Tell users to disable the old setting before enabling HiSparse and state the A3 prerequisites.
+  evidence: The HiSparse guide forbids combining HiSparse with sparse_kv_offload_config.enabled and requires Model
+    Runner V2 and INT8 C8 on A3. The old setting may still be enabled when users add the new connector.
+body: Add one-time deprecation warnings for sparse KV offload, legacy GQA INT8 C8 pseudo-quantization and legacy MLA
+  INT8 C8/FIA, with migration guidance where applicable. The features remain functional in this release; Kimi DSpark
+  FP8 QuantFlashMLA is unaffected.
+commit_metadata:
+- sha: 7ab9b70d3df720ebd5d088ba4821cf9bf04822e8
+  subject: 'chore: add deprecation warnings for legacy KV features'
+  signed: true
+repo_release_tag: v0.35.0
+release_tag: v0.35.0
+release_sha: 4cc0dd4cb95e7cbe783e2532778520cfda95b914
+as_of: '2026-12-24T13:53:10Z'
+body_revision: '2026-12-24T11:46:22Z'
+body_source: historical PR description, condensed

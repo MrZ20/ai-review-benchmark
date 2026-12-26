@@ -17,29 +17,48 @@ from .adjudication import (
 from .bundle import Sources, prepare
 from .corpus import Dataset, digest, dump, load
 from .metrics import e2e_metrics, followup_score, operational, quality, ut_metrics
-from .replay import natural_history
+from .replay import input_fingerprint, natural_history
 
 
-def find_inputs(db: Dataset, root: Path, suite: str | None):
+def find_inputs(db: Dataset, root: Path, suite: str | None, *, regrade=False):
     if (root / "run.json").is_file():
         manifest = load(root / "run.json")
         if suite and suite != manifest["suite"]:
             raise ValueError("Suite does not match run.json")
-        if manifest["dataset"] != db.root.name or manifest["corpus"] != db.fingerprint(manifest["suite"]):
-            raise ValueError("Dataset or rules changed. Evaluate against the frozen run version.")
+        if manifest["dataset"] != db.root.name:
+            raise ValueError("Dataset does not match run.json")
+        current = db.fingerprint(manifest["suite"])
+        if current != manifest["corpus"]:
+            if not regrade:
+                raise ValueError("Dataset or rules changed. Evaluate against the frozen run version.")
+            selection = manifest["selection"]
+            cases = db.cases(manifest["suite"])
+            inputs = input_fingerprint(db, manifest["suite"], [cases[uid] for uid in selection], selection)
+            if inputs != manifest["inputs"]:
+                raise ValueError("Review inputs changed. Run the selected reviews again.")
+            manifest["regraded_from"] = {"version": manifest["version"], "corpus": manifest["corpus"]}
+            manifest.update(version=db.config["version"], corpus=current)
         return manifest
 
+    if regrade:
+        raise ValueError("Regrading requires the original run.json")
     if not suite:
         raise ValueError("Specify --suite ut or --suite e2e when importing external results")
     selected = {}
-    for task in sorted(root.glob("*/result.json")):
-        selected[task.parent.name] = ["r1"]
-    for task in sorted(root.glob("*/*/result.json")):
-        lane = task.parent.name
-        if lane in {"r1", "seeded", "natural"}:
-            selected.setdefault(task.parent.parent.name, []).append(lane)
+    # External runners may have a status but no result for a failed task.
+    folders = {
+        path.parent
+        for name in ("result.json", "status.json")
+        for pattern in (f"*/{name}", f"*/*/{name}")
+        for path in root.glob(pattern)
+    }
+    for folder in sorted(folders):
+        if folder.parent == root:
+            selected[folder.name] = ["r1"]
+        elif folder.name in {"r1", "seeded", "natural"}:
+            selected.setdefault(folder.parent.name, []).append(folder.name)
     if not selected:
-        raise ValueError("No result.json files found under the supplied directory")
+        raise ValueError("No result.json or status.json files found under the supplied directory")
     return {
         "suite": suite,
         "dataset": db.root.name,
@@ -85,7 +104,7 @@ def markdown(report):
         "|---:|---:|---:|---:|",
         "| "
         + " | ".join(
-            str(ops["seconds"][k]) if ops["seconds"][k] is not None else "—"
+            str(round(ops["seconds"][k], 3)) if ops["seconds"][k] is not None else "—"
             for k in ("n", "p50", "p90", "p95")
         )
         + " |",
@@ -163,8 +182,9 @@ def evaluate(
     judge=None,
     sources: Sources | None = None,
     model_records=None,
+    regrade=False,
 ):
-    run = find_inputs(db, results, suite)
+    run = find_inputs(db, results, suite, regrade=regrade)
     suite = run["suite"]
     cases = db.cases(suite)
     records, queue = [], []
@@ -336,8 +356,17 @@ def compare(left, right):
         }
 
     a, b = numbers(left), numbers(right)
+    new_defects = sorted(
+        {
+            row["id"] + "/" + row["lane"]
+            for report in (left, right)
+            for row in report["records"]
+            if any(d["verdict"] == "NEW_VALID" for d in row["judgments"])
+        }
+    )
     return {
-        "provisional": left["provisional"] or right["provisional"],
+        "provisional": left["provisional"] or right["provisional"] or bool(new_defects),
+        "review_for_shared_gold": new_defects,
         "left": a,
         "right": b,
         "delta": {k: b[k] - a[k] if a[k] is not None and b[k] is not None else None for k in a},

@@ -1,0 +1,32 @@
+pr_number: 26806
+url: https://github.com/vllm-project/vllm-ascend/pull/26806
+title: '[Misc][KV Transfer] Warn legacy Mooncake connector users to migrate to MooncakeConnectorV2'
+base_sha: 0b0df36e74934c0099097849f6903f965298b353
+head_sha: d451af2f680f7867557b3dded4c35c8a5413a4b8
+upstream_sha: d85892a64f90a9df1c03af975ee7010fee535c6d
+paths:
+- release_notes/fragments/26806.yaml
+- vllm_ascend/distributed/kv_transfer/kv_p2p/mooncake_hybrid_connector.py
+- vllm_ascend/distributed/kv_transfer/kv_p2p/mooncake_layerwise_connector.py
+lines: 17
+id: pr-26806
+domain: distributed
+domains:
+- release-note
+defects: []
+body: Warn scheduler processes once when legacy Mooncake layerwise or hybrid connectors are selected, with migration
+  guidance to MooncakeConnectorV2; the connectors continue to work. Isolated CPU checks verified warning deduplication
+  and no worker warnings.
+commit_metadata:
+- sha: 635357cf6cc30aa6da9c200d69f2ea85e4f40103
+  subject: 'docs: add release note for legacy Mooncake connector warnings'
+  signed: true
+- sha: 012a1479884f89c93bbb980eb408436f799bea76
+  subject: 'feat: warn legacy Mooncake connector users to migrate to V2'
+  signed: true
+repo_release_tag: v0.35.0
+release_tag: v0.35.0
+release_sha: 4cc0dd4cb95e7cbe783e2532778520cfda95b914
+as_of: '2026-12-18T03:51:55Z'
+body_revision: '2026-12-17T12:29:42Z'
+body_source: historical PR description, condensed

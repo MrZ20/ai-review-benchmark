@@ -1,0 +1,113 @@
+pr_number: 25880
+url: https://github.com/vllm-project/vllm-ascend/pull/25880
+title: '[BugFix] Keep GEMM+ReduceScatter fusions off while CANN MegaMoe is active'
+base_sha: 9743dfe97716ecb62bd3640b24c29939d15c7703
+head_sha: ef50333def9f4dd7abbff986e7672e676cb88175
+upstream_sha: 9d86a6a39254f81fc16a0d45b6c1c4c6162f9d27
+paths:
+- tests/ut/compilation/test_graph_fusion_pass_manager.py
+- tests/ut/config/test_ascend_config.py
+- tests/ut/ops/test_mmrs.py
+- vllm_ascend/ascend_config.py
+- vllm_ascend/compilation/graph_fusion_pass_manager.py
+- vllm_ascend/ops/mmrs.py
+lines: 114
+id: pr-25880
+domain: graph-mode
+domains:
+- external-interface
+- ci
+- model-execution
+- rl
+- graph-mode
+- triton
+defects:
+- id: F001
+  rule: general#test-validity
+  severity: SHOULD-FIX
+  path: vllm_ascend/compilation/graph_fusion_pass_manager.py
+  line: 53
+  description: An existing CPU registration test cannot import the new gate.
+  suggestion: Expose the effective guard in that stub and rerun the registration cases.
+  evidence: test_minimax_fa3.py replaces ascend_config with a namespace exposing only get_ascend_config, then executes
+    configure. The new unconditional helper import fails before enable_sp is evaluated.
+- id: F002
+  rule: L2-rn#fragment-required
+  severity: SHOULD-FIX
+  path: vllm_ascend/ops/mmrs.py
+  line: 102
+  description: The MegaMoe communication failure fix lacks a release note.
+  suggestion: Describe the affected MegaMoe configuration and the avoided communication error.
+  evidence: Both changed call sites identify HcclAllocComResourceByTiling error 507018 when MegaMoe and a second fused
+    reduce-scatter operator use the same resources. This affects startup or serving with sequence parallelism.
+followup:
+  base_sha: c3b92a67fcdcd74492370cc29ce90f6ab83ed39d
+  head_sha: 645b33268dbdf6396b42d5dd0067a287403772cc
+  upstream_sha: d85892a64f90a9df1c03af975ee7010fee535c6d
+  paths:
+  - tests/ut/attention/test_minimax_fa3.py
+  - tests/ut/compilation/test_graph_fusion_pass_manager.py
+  - tests/ut/models/test_deepseek_v41_wo_b_mmrs.py
+  - tests/ut/ops/test_mmrs.py
+  - vllm_ascend/compilation/graph_fusion_pass_manager.py
+  - vllm_ascend/ops/mmrs.py
+  lines: 97
+  updates:
+  - id: F001
+    status: resolved
+    reason: The registration stub now exports both symbols imported by configure.
+  - id: F002
+    status: open
+    reason: The communication fix still has no user-facing fragment.
+  defects:
+  - id: F003
+    path: tests/ut/attention/test_minimax_fa3.py
+    line: null
+    rule: L1#commit-format
+    metadata_check: subject
+    severity: MUST-FIX
+    description: The PR contains commit subjects outside the permitted Conventional Commits types.
+    evidence: The affected commits are 3c5439839, 4b413d354, 5528882ff.
+    suggestion: Use feat, fix, perf, refactor, test, docs or chore with a description for the affected commits.
+  comments: []
+  title: '[BugFix] Keep GEMM+ReduceScatter fusions off while CANN MegaMoe is active'
+  body: Prevent GEMM plus ReduceScatter fusion from competing with active CANN MegaMoe for device communication resources.
+    The described A2 DeepSeek-V4.1 W4A8 configuration fails on prefills from 256 to below 16384 tokens when both paths
+    allocate those resources.
+  commit_metadata:
+  - sha: 3c54398390596816130025cbede746227f227811
+    subject: Patch the ascend config in the wo_b mmrs integration tests
+    signed: true
+  - sha: 4b413d354f45d537da55d78acec2b8dd7bb8bc5f
+    subject: Fix graph-fusion test stub for the inlined MegaMoe gate
+    signed: true
+  - sha: 5528882ff55b57f6865be33c52033ecfd3a39c8b
+    subject: Inline the MegaMoe gate per review
+    signed: true
+  - sha: 6a020e8f3902cd3a4779e31334a9f4cd58d31eee
+    subject: 'fix: keep GEMM+ReduceScatter fusions off while CANN MegaMoe is active'
+    signed: true
+  repo_release_tag: v0.35.0
+  release_tag: v0.35.0
+  release_sha: 4cc0dd4cb95e7cbe783e2532778520cfda95b914
+  domains:
+  - ci
+  - model-execution
+  - graph-mode
+  - triton
+  as_of: '2026-12-18T01:21:12Z'
+  body_revision: '2026-12-17T06:38:10Z'
+  body_source: historical PR description, condensed
+body: Prevent GEMM plus ReduceScatter fusion from competing with active CANN MegaMoe for device communication resources.
+  The described A2 DeepSeek-V4.1 W4A8 configuration fails on prefills from 256 to below 16384 tokens when both paths
+  allocate those resources.
+commit_metadata:
+- sha: ef50333def9f4dd7abbff986e7672e676cb88175
+  subject: 'fix: keep GEMM+ReduceScatter fusions off while CANN MegaMoe is active'
+  signed: true
+repo_release_tag: v0.34.0
+release_tag: v0.34.0
+release_sha: 62d4bc3c7e33b1b6c906e233e6af2d3506c482ca
+as_of: '2026-12-15T14:11:48Z'
+body_revision: '2026-12-13T10:26:14Z'
+body_source: historical PR description, condensed

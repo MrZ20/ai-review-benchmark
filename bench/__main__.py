@@ -73,6 +73,11 @@ def parser():
             cmd.add_argument(
                 "--suite", choices=["ut", "e2e"], help="Required for external predictions without run.json"
             )
+            cmd.add_argument(
+                "--regrade",
+                action="store_true",
+                help="Apply revised annotations to identical reviewer inputs",
+            )
             cmd.add_argument("--human", type=Path, help="Reviewed audit sheet")
             cmd.add_argument("--model-records", type=Path, help="Reuse model.json judgments")
             cmd.add_argument("--judge-command", help="Trusted external semantic judge")
@@ -155,6 +160,7 @@ def main():
             args.out,
             suite=args.suite,
             human=args.human,
+            regrade=args.regrade,
             model_records=args.model_records,
             judge=args.judge_command,
             sources=sources,

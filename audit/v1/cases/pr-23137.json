@@ -1,0 +1,29 @@
+{
+  "leads": [],
+  "pr": 23137,
+  "r1": {
+    "base_sha": "9b8c54e0d189f34259ab5112f2378ccf558a4e18",
+    "head_sha": "9b9a7d39d935fffef93250d2dba58c3410694290",
+    "lines": 25,
+    "upstream_sha": "c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15"
+  },
+  "reserve": "The production handle fix is consistent. Its only finding concerns commit formatting. Other small native changes test both detection and abstention.",
+  "reviews": {
+    "astra": {
+      "additional": [],
+      "assessment": "camem_allocator.cpp now clears the physical handle after a successful release. my_free still releases the virtual address and pointer when sleep has already unmapped the allocation. The fragment names the sleep-mode failure.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [],
+      "assessment": "Traced the C++ handle through sleep, wake and my_free. Clearing the handle after physical release makes the second unmap a no-op while my_free still releases the address. create_and_map writes a new handle. The fragment names the abort and shutdown trigger.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "The allocator clears the physical handle after unmap/free and treats a null handle as already unmapped; create_and_map repopulates it on wake. The fragment describes the sleeping-engine abort.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/23137"
+}

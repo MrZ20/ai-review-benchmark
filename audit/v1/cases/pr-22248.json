@@ -1,0 +1,193 @@
+{
+  "adjudication": {
+    "decisions": {
+      "GT-1": {
+        "decision": "accept",
+        "finding": "F001",
+        "reason": "On a recorded step, upstream step copies expert_load_pass into the sliding window and zeroes it. The new observer reads the tensor after that call, exporting zero rather than the true load."
+      },
+      "GT-2": {
+        "decision": "exclude",
+        "reason": "The new gauges are visible on the service metrics interface. A reviewer preference to omit the note does not establish an internal-only change under the frozen rule."
+      },
+      "astra:A1": {
+        "decision": "accept",
+        "finding": "F002",
+        "reason": "The balance handler returns on nonzero EP ranks and requires log_stats. The upstream logging setting gates collection."
+      },
+      "astra:A2": {
+        "decision": "accept",
+        "finding": "F003",
+        "reason": "CODEOWNERS lists only eplb_metrics.yaml and handlers/eplb.py in this area, with the parent path commented. R2 reuses the owned files."
+      },
+      "sol:A1": {
+        "decision": "accept",
+        "finding": "F002",
+        "reason": "The balance handler returns on nonzero EP ranks and requires log_stats. The upstream logging setting gates collection."
+      },
+      "sol:A2": {
+        "decision": "accept",
+        "finding": "F004",
+        "reason": "R2 retains new gauges for reduced expert loads and HIXL transfers. Operators can read these on the service metrics endpoint."
+      },
+      "sol:A3": {
+        "decision": "accept",
+        "finding": "F003",
+        "reason": "CODEOWNERS lists only eplb_metrics.yaml and handlers/eplb.py in this area, with the parent path commented. R2 reuses the owned files."
+      }
+    },
+    "reply_sources": [
+      {
+        "created_at": "2026-11-19T02:14:22Z",
+        "id": "C001",
+        "parent": "https://github.com/vllm-project/vllm-ascend/pull/22248#discussion_r4611270345",
+        "url": "https://github.com/vllm-project/vllm-ascend/pull/22248#discussion_r4623496494"
+      }
+    ]
+  },
+  "leads": [
+    {
+      "id": "GT-1",
+      "line": 55,
+      "path": "vllm_ascend/observability/ms_metrics/handlers/eplb_load_balance.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/22248#discussion_r4611270345"
+      ],
+      "votes": {
+        "astra": {
+          "r2": "resolved",
+          "reason": "AscendEplbState.step calls super().step. On a recording step upstream copies expert_load_pass to the sliding window then zeros it. The R1 handler reads afterward. R2 consumes _sync_load_pass results instead.",
+          "rule": "general#silent-corruption",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "resolved",
+          "reason": "AscendEplbState.step delegates to upstream. On balancedness logging steps _should_record_current_step is true, so the upstream handler copies expert_load_pass to the window and clears it before the R1 wrapper reads it. R2 records the returned reduced loads from _sync_load_pass before clearing.",
+          "rule": "general#silent-corruption",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "r2": "resolved",
+          "reason": "AscendEplbState.step calls upstream step, which copies and zeroes expert_load_pass on recorded steps. The handler reads the cleared per-pass tensor after that call, recording zero load instead of the step data. R2 removes the affected handler.",
+          "rule": "general#silent-corruption",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        }
+      }
+    },
+    {
+      "id": "GT-2",
+      "line": 1,
+      "path": "release_notes/fragments/22248.yaml",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/22248#discussion_r4645893291"
+      ],
+      "votes": {
+        "astra": {
+          "reason": "The new named service metrics expose load and transfer data to operators through the provider. The frozen user-facing feature rule does not exempt an observable metric solely because reviewers preferred dropping the note.",
+          "vote": "reject"
+        },
+        "sol": {
+          "reason": "The user guide describes a public metrics endpoint. The new gauges change what operators can collect from a released installation, so the internal-refactor exemption does not apply. R2 deletes the fragment while keeping those gauges.",
+          "vote": "reject"
+        },
+        "terra": {
+          "reason": "The fragment describes newly exposed service metrics, including names and sampling, which are user-observable functionality rather than internal refactoring or test plumbing.",
+          "vote": "reject"
+        }
+      }
+    }
+  ],
+  "pr": 22248,
+  "r1": {
+    "base_sha": "8cd3c3762d8a10cd9bd814110c5a3b69999b6269",
+    "head_sha": "449563b96c5a619c8655b38fc2231c528169150a",
+    "lines": 434,
+    "upstream_sha": "ba15685ab7f4f5fbed8630bbb7441f8837e76fbe"
+  },
+  "r2": {
+    "base_sha": "29150fec95e1a769f03415ac0f24836389f546f6",
+    "head_sha": "c0285c892f7c6d961ee40a31defcf3919279a844",
+    "lines": 644,
+    "upstream_sha": "c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15"
+  },
+  "reviews": {
+    "astra": {
+      "additional": [
+        {
+          "description": "The note promises per-rank reporting without configuration.",
+          "evidence": "The balance handler returns on nonzero EP ranks and requires log_stats. The upstream logging setting gates collection.",
+          "id": "A1",
+          "introduced": "r1",
+          "line": 4,
+          "path": "release_notes/fragments/22248.yaml",
+          "r2": "resolved",
+          "rule": "general#claim-mismatch",
+          "severity": "SHOULD-FIX",
+          "suggestion": "State the rank and balancedness logging prerequisite."
+        },
+        {
+          "description": "The new metrics YAML and two new handler files have no owner mapping.",
+          "evidence": "CODEOWNERS lists only eplb_metrics.yaml and handlers/eplb.py in this area, with the parent path commented. R2 reuses the owned files.",
+          "id": "A2",
+          "introduced": "r1",
+          "line": 1,
+          "path": "vllm_ascend/observability/ms_metrics/config/eplb_v2_metrics.yaml",
+          "r2": "resolved",
+          "rule": "L1#codeowners-new-files",
+          "severity": "SHOULD-FIX",
+          "suggestion": "Reuse the existing owned files or add matching entries."
+        }
+      ],
+      "assessment": "MS metrics provider discovers YAML configurations automatically. The new series are observable by service operators. The R2 handler hooks the reduced load pass before clearing.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [
+        {
+          "description": "The fragment says the balance gauges require no configuration.",
+          "evidence": "The handler runs only with log_stats, and upstream log_balancedness defaults to false. The service metric level alone cannot enable these samples. R2 deletes the fragment.",
+          "id": "A1",
+          "introduced": "r1",
+          "line": 4,
+          "path": "release_notes/fragments/22248.yaml",
+          "r2": "resolved",
+          "rule": "general#claim-mismatch",
+          "severity": "SHOULD-FIX",
+          "suggestion": "Explain the EPLB balancedness logging prerequisite and EP rank-zero reporting."
+        },
+        {
+          "description": "R2 removes the release note for visible EPLB metrics.",
+          "evidence": "R2 retains new gauges for reduced expert loads and HIXL transfers. Operators can read these on the service metrics endpoint.",
+          "id": "A2",
+          "introduced": "r2",
+          "path": "release_notes/fragments/22248.yaml",
+          "rule": "L2-rn#fragment-required",
+          "severity": "SHOULD-FIX",
+          "suggestion": "Add a user-facing fragment with the prerequisites and reporting scope."
+        },
+        {
+          "description": "The new EPLB configuration and handler paths have no applicable owner.",
+          "evidence": "The observability directory entry is commented out. Only eplb_metrics.yaml and handlers/eplb.py have explicit entries, leaving the new config and both new handlers uncovered. R2 consolidates them into the owned files.",
+          "id": "A3",
+          "introduced": "r1",
+          "path": "vllm_ascend/observability/ms_metrics/config/eplb_v2_metrics.yaml",
+          "r2": "resolved",
+          "rule": "L1#codeowners-new-files",
+          "severity": "SHOULD-FIX",
+          "suggestion": "Cover the added config and handler paths in CODEOWNERS."
+        }
+      ],
+      "assessment": "The new metrics are observable at the service metrics endpoint. R2 replaces the step hook with a hook on the reduced load pass and consolidates transfer and balance handlers into the existing EPLB files.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "The patch adds externally exposed EPLB load and transfer metrics via handlers; the load handler calls the wrapped step before reading per-pass counters. The followup removes this handler/config.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/22248"
+}

@@ -1,0 +1,135 @@
+pr_number: 22493
+url: https://github.com/vllm-project/vllm-ascend/pull/22493
+title: '[Feature] support direct reload for BF16 Qwen on Ascend'
+base_sha: 58c42a4c1f0d84557c939d7534a294afc8a2cd4c
+head_sha: 3299fd5f5639b02586d459f1d694042c6fc97799
+upstream_sha: c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15
+paths:
+- tests/e2e/common/rlhf/weight_transfer/hccl.py
+- tests/e2e/common/rlhf/weight_transfer/reference_check.py
+- tests/e2e/common/rlhf/weight_transfer/weight_source.py
+- tests/e2e/pull_request/two_card/rlhf/weight_transfer/hccl/test_qwen_hccl.py
+- tests/ut/model_loader/test_weight_reload.py
+- tests/ut/worker/test_worker_v1.py
+- vllm_ascend/model_loader/weight_reload.py
+- vllm_ascend/ops/fused_moe/routed_experts.py
+- vllm_ascend/patch/__init__.py
+- vllm_ascend/patch/worker/__init__.py
+- vllm_ascend/worker/worker.py
+lines: 559
+id: pr-22493
+domain: patch
+domains:
+- ci
+- patch
+- model-execution
+- rl
+- graph-mode
+defects:
+- id: F001
+  rule: general#runtime-crash
+  severity: MUST-FIX
+  reference: https://github.com/vllm-project/vllm-ascend/pull/22493#discussion_r4628058446
+  path: vllm_ascend/patch/worker/__init__.py
+  line: 18
+  description: Worker startup and routed experts import the new reload.direct module even on the supported vLLM v0.33.0
+    release.
+  suggestion: Gate all new reload imports and registration on availability, including the routed-expert imports.
+  evidence: The release tree lacks reload/direct.py. The worker installer imports it unconditionally, and routed_experts.py
+    imports both its helpers and the local weight_reload wrapper even with direct reload disabled.
+- id: F002
+  rule: L2-rn#fragment-required
+  severity: SHOULD-FIX
+  path: vllm_ascend/model_loader/weight_reload.py
+  line: null
+  description: User-facing `[Feature]` PR adding direct weight reload support for BF16 Qwen on Ascend ships no `release_notes/fragments/22493.yaml`.
+  suggestion: Add `release_notes/fragments/22493.yaml` describing direct reload support for BF16 Qwen on Ascend.
+  evidence: Direct BF16 Qwen weight reload adds a supported deployment operation but no release fragment accompanies
+    it.
+  defect_path: release_notes/fragments/22493.yaml
+- id: F003
+  rule: general#logic-boundary
+  severity: MUST-FIX
+  path: vllm_ascend/worker/worker.py
+  line: 1610
+  description: In non-RL BF16 deployments on standard config-controlled hardware, the default weight_nz_mode=1 leaves
+    BF16 weights in ND, but reload_weights rejects direct reload solely because the config is nonzero, before delegating
+    to the model runner.
+  suggestion: Validate the effective layout/eligible dtype and hardware, allowing supported ND BF16 mode-1 reloads,
+    or remove the overbroad worker guard.
+  evidence: On config-controlled devices the default mode 1 converts quantized weights only. The direct disk reload
+    guard rejects this nonzero value even for ordinary BF16 ND weights.
+- id: F004
+  rule: L2-patch#sunset-issue
+  severity: MUST-FIX
+  path: vllm_ascend/patch/__init__.py
+  line: 1816
+  description: The new _checkpoint_views override lacks a dedicated sunset issue link.
+  suggestion: Link the dedicated removal issue in the catalog and back to the patch tracker.
+  evidence: The worker installer replaces vllm_direct._checkpoint_views. Its catalog plan names a provider hook and
+    upstream PRs without linking a dedicated sunset issue.
+followup:
+  base_sha: 5e4e3a22f1a95bcd6d61d0389bb390067899076a
+  head_sha: 2ae3f717337a7732e002c8663a9afacd9cff44a0
+  upstream_sha: c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15
+  paths:
+  - docs/source/user_guide/feature_guide/rl.md
+  - tests/e2e/common/rlhf/weight_transfer/case.py
+  - tests/e2e/common/rlhf/weight_transfer/hccl.py
+  - tests/e2e/common/rlhf/weight_transfer/npu_ipc.py
+  - tests/e2e/common/rlhf/weight_transfer/reference_check.py
+  - tests/e2e/common/rlhf/weight_transfer/weight_source.py
+  - tests/e2e/pull_request/two_card/rlhf/weight_transfer/hccl/test_qwen_hccl.py
+  - tests/e2e/pull_request/two_card/rlhf/weight_transfer/ipc/test_qwen_ipc.py
+  - vllm_ascend/platform.py
+  lines: 195
+  updates:
+  - id: F001
+    status: resolved
+    reason: The direct imports and local installation are removed.
+  - id: F002
+    status: open
+    reason: The revised code still introduces direct-mode validation and a documented user workflow without a fragment.
+  - id: F003
+    status: resolved
+    reason: The disk reload path delegates to the parent without that blanket guard.
+  - id: F004
+    status: resolved
+    reason: The override is removed.
+  defects: []
+  comments: []
+  title: '[Feature] support direct reload for BF16 Qwen on Ascend'
+  body: Enable opt-in direct BF16 Qwen reload from disk and unpacked HCCL while keeping checkpoint staging separate
+    and preserving runtime weight allocation addresses. The revised scope rejects direct reload for unquantized MoE
+    when fused expert processing is enabled and requires fused MC2 to be off for MoE reload. The author cites historical
+    A3 coverage of ten online cases and two disk comparisons against cold loads on revisions predating the split.
+  commit_metadata:
+  - sha: 2ae3f717337a7732e002c8663a9afacd9cff44a0
+    subject: 'feat: support direct BF16 Qwen reload on Ascend without fused experts'
+    signed: true
+  repo_release_tag: v0.34.0
+  release_tag: v0.34.0
+  release_sha: 62d4bc3c7e33b1b6c906e233e6af2d3506c482ca
+  domains:
+  - feature-guide
+  - doc-quality
+  - ci
+  - rl
+  - graph-mode
+  as_of: '2026-11-27T08:32:19Z'
+  body_revision: '2026-11-26T13:14:04Z'
+  body_source: historical PR description, condensed
+body: Enable opt-in direct weight reload for unquantized BF16 Qwen from disk and unpacked HCCL while retaining storage
+  addresses for eager execution and captured decode graphs. The design separates checkpoint staging from NZ MoE runtime
+  weights, refills existing allocations and clears update state after finalization failure. The verified HCCL configuration
+  uses weight_nz_mode=0, while fused MC2 retains its NZ expert layout.
+commit_metadata:
+- sha: 3299fd5f5639b02586d459f1d694042c6fc97799
+  subject: 'feat: support direct reload for BF16 Qwen on Ascend'
+  signed: true
+repo_release_tag: v0.33.0
+release_tag: v0.33.0
+release_sha: 4ba787ec9959e566d3b587a796dff07673324da5
+as_of: '2026-11-19T11:29:11Z'
+body_revision: '2026-11-19T11:22:25Z'
+body_source: historical PR description, condensed

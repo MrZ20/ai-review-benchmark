@@ -1,0 +1,173 @@
+{
+  "adjudication": {
+    "decisions": {
+      "GT-1": {
+        "decision": "accept",
+        "finding": "F001",
+        "reason": "The new early success path verifies the title and label, but omits a check on who applied the waiver and which files it covers."
+      },
+      "GT-2": {
+        "decision": "accept",
+        "finding": "F002",
+        "reason": "Every label removal enters the same cancel-in-progress group even when the label is unrelated to the running tests."
+      },
+      "GT-3": {
+        "decision": "accept",
+        "finding": "F003",
+        "reason": "The new waiver uses the Revert type but the ordinary title checker lacks it. Removing the waiver rejects a valid Revert-only title."
+      }
+    },
+    "reply_sources": [
+      {
+        "created_at": "2026-11-28T03:26:27Z",
+        "id": "C001",
+        "parent": "https://github.com/vllm-project/vllm-ascend/pull/23537#discussion_r4725145935",
+        "url": "https://github.com/vllm-project/vllm-ascend/pull/23537#discussion_r4725245751"
+      },
+      {
+        "created_at": "2026-11-28T05:27:39Z",
+        "id": "C002",
+        "parent": "https://github.com/vllm-project/vllm-ascend/pull/23537#discussion_r4725145935",
+        "url": "https://github.com/vllm-project/vllm-ascend/pull/23537#discussion_r4725668591"
+      },
+      {
+        "created_at": "2026-11-28T05:27:50Z",
+        "id": "C003",
+        "parent": "https://github.com/vllm-project/vllm-ascend/pull/23537#discussion_r4725238502",
+        "url": "https://github.com/vllm-project/vllm-ascend/pull/23537#discussion_r4725669053"
+      },
+      {
+        "created_at": "2026-11-28T05:28:02Z",
+        "id": "C004",
+        "parent": "https://github.com/vllm-project/vllm-ascend/pull/23537#discussion_r4725146043",
+        "url": "https://github.com/vllm-project/vllm-ascend/pull/23537#discussion_r4725669644"
+      }
+    ]
+  },
+  "leads": [
+    {
+      "id": "GT-1",
+      "line": 990,
+      "path": ".github/workflows/pr_test.yaml",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/23537#discussion_r4725238502"
+      ],
+      "votes": {
+        "astra": {
+          "r2": "resolved",
+          "reason": "R1 rechecks head, title, state and label but accepts any labeler and changed path before CODEOWNERS evaluation. R2 checks the actor's write access and excludes .github paths.",
+          "rule": "general#logic-boundary",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "resolved",
+          "reason": "R1 grants ci-gate success using a title substring and label alone. The API check verifies freshness but neither label authority nor protected paths. R2 requires write access or higher and rejects files under .github, including rename sources.",
+          "rule": "general#contract-break",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "r2": "resolved",
+          "reason": "The waiver succeeds after verifying only title, label and current SHA, allowing a triage-applied label on arbitrary changes to bypass tests and CODEOWNERS. R2 verifies label authority and blocks protected workflow paths before waiver.",
+          "rule": "L2-ci#skip-by-default-and-gate-triggers",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        }
+      }
+    },
+    {
+      "id": "GT-2",
+      "line": 28,
+      "path": ".github/workflows/pr_test.yaml",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/23537#discussion_r4725033583"
+      ],
+      "votes": {
+        "astra": {
+          "r2": "resolved",
+          "reason": "R1 subscribes to every unlabeled event in the same workflow/ref cancel-in-progress group. Removing an unrelated label can displace a real run. R2 removes that trigger from E2E.",
+          "rule": "L2-ci#skip-by-default-and-gate-triggers",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "resolved",
+          "reason": "R1 sends every unlabeled event into the PR-wide cancel-in-progress group. Removing an unrelated label can replace active E2E work. R2 removes unlabeled from E2E and separately filters the waiver relay by label name.",
+          "rule": "L2-ci#skip-by-default-and-gate-triggers",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "r2": "resolved",
+          "reason": "Every unlabeled event starts the same PR concurrency group with cancel-in-progress, so removing an unrelated label cancels running E2E. R2 removes this trigger and handles waiver revocation separately.",
+          "rule": "L2-ci#concurrency-group",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        }
+      }
+    },
+    {
+      "id": "GT-3",
+      "line": 66,
+      "path": ".github/workflows/pr_test.yaml",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/23537#discussion_r4725146043"
+      ],
+      "votes": {
+        "astra": {
+          "r2": "resolved",
+          "reason": "Removing the waiver returns a [Revert]-only PR to VALID_PREFIXES, which lacks Revert. R2 adds it to the validator and diagnostic.",
+          "rule": "general#contract-break",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "resolved",
+          "reason": "R1 allows [Revert] alone for the waiver but its ordinary validator lists nine other tags. Removal runs that validator and fails. R2 includes Revert in the regex and diagnostic.",
+          "rule": "general#logic-boundary",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "r2": "resolved",
+          "reason": "The new waiver requires [Revert], but VALID_PREFIXES omits Revert, so ordinary CI rejects a [Revert]-only title when the label is removed. R2 adds Revert to the validator.",
+          "rule": "general#logic-boundary",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        }
+      }
+    }
+  ],
+  "pr": 23537,
+  "r1": {
+    "base_sha": "4728b5d4afd939fcc49ae91632340964fb2d5732",
+    "head_sha": "7bb4ddfff753d62886b6faf543edb6bb6df4be45",
+    "lines": 45,
+    "upstream_sha": "c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15"
+  },
+  "r2": {
+    "base_sha": "4728b5d4afd939fcc49ae91632340964fb2d5732",
+    "head_sha": "48d7983a97e8b20fe44e7963ca36438ca50bd371",
+    "lines": 598,
+    "upstream_sha": "c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15"
+  },
+  "reviews": {
+    "astra": {
+      "additional": [],
+      "assessment": "The CI waiver in pr_test.yaml short-circuits the gate. The follow-up adds a separate label workflow and trusted checks in revert_waiver.py.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [],
+      "assessment": "Traced the pre-commit dependencies and final gate on both revisions. R2 introduces a separate relay for label removal and checks the live PR, actor permissions, complete file list, head and base before granting the waiver.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "The workflow allows title-plus-label waivers and triggers on label removal; followup adds a base-branch authorization/path checker and a dedicated revocation workflow.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/23537"
+}

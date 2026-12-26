@@ -1,0 +1,36 @@
+pr_number: 25132
+url: https://github.com/vllm-project/vllm-ascend/pull/25132
+title: '[Test][Attention] Limit DCP remap graph coverage to INT32'
+base_sha: cad15ec6d1850f9085307207f24c7341f5b65253
+head_sha: 2beeb5a23fef6ce7870fe94891028fb04372e913
+upstream_sha: bb3c77db33af7fe5117a125bbf138a38099f59bc
+paths:
+- tests/e2e/nightly/single_node/ops/singlecard_ops/triton/test_dcp_pre_post.py
+lines: 42
+id: pr-25132
+domain: triton
+domains:
+- ci
+- triton
+defects:
+- id: F001
+  rule: L2-triton#delivery-evidence
+  severity: SHOULD-FIX
+  path: tests/e2e/nightly/single_node/ops/singlecard_ops/triton/test_dcp_pre_post.py
+  line: 152
+  description: The last graph replay case for the tiled INT64 remap path is removed.
+  suggestion: Keep a single odd-layout INT64 case above 1024 entries with mixed-width replay and an exact oracle.
+  evidence: The deleted 1025-wide INT64 case with interleave 127 selects _remap_sort_tiles with narrow_int64=True.
+    Remaining INT64 tests exercise the direct row kernel and the retained tiled cases are INT32.
+body: Remove synthetic INT64 DCP remap cases while retaining all nine INT32 boundary and changed-input graph-replay
+  combinations, reflecting production Top-K index dtype. Static and file checks passed; NPU testing was left to CI.
+commit_metadata:
+- sha: 2beeb5a23fef6ce7870fe94891028fb04372e913
+  subject: 'test: limit DCP remap graph coverage to int32'
+  signed: true
+repo_release_tag: v0.34.0
+release_tag: v0.34.0
+release_sha: 62d4bc3c7e33b1b6c906e233e6af2d3506c482ca
+as_of: '2026-12-08T09:00:04Z'
+body_revision: '2026-12-08T09:00:04Z'
+body_source: historical PR description, condensed

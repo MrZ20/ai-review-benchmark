@@ -1,0 +1,142 @@
+pr_number: 22230
+url: https://github.com/vllm-project/vllm-ascend/pull/22230
+title: '[Performance][MoE] Quantize W8A8 activations before PCP AllGather'
+base_sha: 9b8c54e0d189f34259ab5112f2378ccf558a4e18
+head_sha: a91c90a4d2487363406de4e3e4771fd746734754
+upstream_sha: c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15
+paths:
+- release_notes/fragments/22230.yaml
+- tests/e2e/nightly/single_node/ops/singlecard_ops/test_pcp_w8a8_routing.py
+- tests/ut/ops/test_prepare_finalize.py
+- tests/ut/ops/test_routed_experts.py
+- vllm_ascend/ops/fused_moe/prepare_finalize.py
+- vllm_ascend/ops/fused_moe/routed_experts.py
+lines: 186
+id: pr-22230
+domain: quantization
+domains:
+- ci
+- release-note
+- triton
+defects:
+- id: F001
+  rule: general#contract-break
+  severity: MUST-FIX
+  reference: https://github.com/vllm-project/vllm-ascend/pull/22230#discussion_r4691100248
+  path: vllm_ascend/ops/fused_moe/routed_experts.py
+  line: 731
+  description: The guard only disables pre-AllGather W8A8 quantization for `CustomRoutingRouter`, missing model-supplied
+    routers (`FusedMoE(router=...)`) that also read activation values and would silently receive INT8 tensors without
+    per-token scales, selecting wrong experts.
+  suggestion: Preserve floating-point activations (set `prepare_quant_type = QuantType.NONE`) for custom/model-supplied
+    routers that consume hidden states.
+  evidence: FusedMoE accepts an injected router. The new preparation step supplies quantized hidden states to _select_experts
+    without corresponding activation scales, including routers outside the CustomRoutingRouter class.
+- id: F002
+  rule: L2-rn#perf-scenario
+  severity: SHOULD-FIX
+  reference: https://github.com/vllm-project/vllm-ascend/pull/22230#discussion_r4691063666
+  path: release_notes/fragments/22230.yaml
+  line: 1
+  description: The PCP performance entry supplies no measured improvement or reproducible workload.
+  suggestion: Give the model, hardware, workload and measured effect, or remove the unmeasured claim.
+  evidence: The fragment names W8A8 and bytes transferred, but supplies no model, hardware or measured result.
+followup:
+  base_sha: 11577d4e83d9d5b40c6ddb780b7dc994efe4c33f
+  head_sha: a18c97025a54cddbc3cb53a307f8fb00f6b093da
+  upstream_sha: c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15
+  paths:
+  - .github/workflows/scripts/estimated_times.yaml
+  - .github/workflows/scripts/test_config.yaml
+  - tests/e2e/pull_request/two_card/ops/test_pcp_quantized_routing.py
+  - vllm_ascend/ops/fused_moe/prepare_finalize.py
+  - vllm_ascend/ops/fused_moe/routed_experts.py
+  lines: 142
+  updates:
+  - id: F001
+    status: resolved
+    reason: The follow-up preserves floating point inputs when routing still needs activations.
+  - id: F002
+    status: resolved
+    reason: The unmeasured performance entry is removed.
+  defects:
+  - id: F003
+    rule: L2-rn#fragment-required
+    severity: SHOULD-FIX
+    path: vllm_ascend/ops/fused_moe/prepare_finalize.py
+    line: null
+    description: The revised user-visible PCP quantization optimization has no release note.
+    suggestion: Add a performance entry with a measured workload and effect.
+    evidence: The PCP optimization remains in prepare_finalize.py and adds MXFP8. The new comparison test checks numerical
+      agreement, with no performance entry.
+    defect_path: release_notes/fragments/22230.yaml
+  - id: F004
+    path: .github/workflows/scripts/estimated_times.yaml
+    line: null
+    rule: L1#commit-format
+    metadata_check: subject
+    severity: MUST-FIX
+    description: The PR contains commit subjects outside the permitted Conventional Commits types.
+    evidence: The affected commits are a7ffebbbd, 3bc8dfe7e.
+    suggestion: Use feat, fix, perf, refactor, test, docs or chore with a description for the affected commits.
+  comments: []
+  title: '[Performance][MoE] Quantize W8A8 activations before PCP AllGather'
+  body: Quantize local padded W8A8 INT8 and A5 W8A8 MXFP8 MoE activations before PCP AllGather and gather corresponding
+    token or block scales in matching row order. LoRA, custom routing and router-weight-on-input paths retain floating
+    inputs; DP still gathers before PCP. The author reports a two-rank Ascend 950DT regression with matching INT8
+    routes within one quantization step and byte-identical MXFP8 payloads and scales; earlier model accuracy and throughput
+    measurements apply only to the INT8 candidate.
+  commit_metadata:
+  - sha: a18c97025a54cddbc3cb53a307f8fb00f6b093da
+    subject: 'test(moe): keep one two-rank PCP routing regression'
+    signed: true
+  - sha: 3d51822629ec23d8af798f24d6cd09c39b1893ef
+    subject: 'test(moe): share the two-rank PCP quantized routing regression'
+    signed: true
+  - sha: a7ffebbbdcaae42e65de5f1f805aa63e9d98ebaf
+    subject: 'ci(moe): register the two-card PCP MXFP8 test duration'
+    signed: true
+  - sha: aa6368de2cc38bb05cc400d08c0902c1b5582c35
+    subject: 'feat(moe): enable MXFP8 quantization before PCP all-gather'
+    signed: true
+  - sha: 8cdb36adbcc599b18b9df5a337edacbdcee1401b
+    subject: 'fix(moe): exclude 310P from PCP prequantization and simplify routing tests'
+    signed: true
+  - sha: 41653a50560c4c5d775ba9169b02bfa055128584
+    subject: 'fix(moe): preserve float activations for model-supplied routers'
+    signed: true
+  - sha: 3bc8dfe7e7a871fe90f456ec67b86fbc0232ad57
+    subject: Remove release note for PCP W8A8 routing optimization
+    signed: true
+  - sha: d414dcaf97dc68eebfc297db3b01e1840e387603
+    subject: 'docs: add W8A8 PCP all-gather release note'
+    signed: true
+  - sha: 144d8b342fff977698ea938bd2e91214a270ad3e
+    subject: 'perf(moe): quantize W8A8 activations before PCP all-gather'
+    signed: true
+  repo_release_tag: v0.34.0
+  release_tag: v0.34.0
+  release_sha: 62d4bc3c7e33b1b6c906e233e6af2d3506c482ca
+  domains:
+  - ci
+  as_of: '2026-11-26T09:26:43Z'
+  body_revision: '2026-11-26T09:06:54Z'
+  body_source: historical PR description, condensed
+body: Quantize padded local W8A8 activations before PCP AllGather and gather their per-token scales alongside the
+  INT8 rows, reducing redundant transfer and quantization. Preserve floating inputs for LoRA, custom routing and router-weight-on-input
+  paths; DP ordering remains unchanged. An earlier implementation passed 33 focused unit tests and four NPU routing
+  cases with identical routing and at most one INT8 step of difference; validation of the rebased revision remained
+  pending.
+commit_metadata:
+- sha: a91c90a4d2487363406de4e3e4771fd746734754
+  subject: 'docs: add W8A8 PCP all-gather release note'
+  signed: true
+- sha: aedc183e785c78dcf72e85eaae7e93ead868103e
+  subject: 'perf(moe): quantize W8A8 activations before PCP all-gather'
+  signed: true
+repo_release_tag: v0.34.0
+release_tag: v0.34.0
+release_sha: 62d4bc3c7e33b1b6c906e233e6af2d3506c482ca
+as_of: '2026-11-25T06:09:29Z'
+body_revision: '2026-11-24T03:05:40Z'
+body_source: historical PR description, condensed

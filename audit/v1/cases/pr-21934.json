@@ -1,0 +1,286 @@
+{
+  "adjudication": {
+    "decisions": {
+      "GT-1": {
+        "decision": "accept",
+        "finding": "F001",
+        "reason": "In the per-cluster loop the model list is filtered, but the same dataset file is read for every cluster. A one-cluster request can therefore dispatch elsewhere."
+      },
+      "GT-2": {
+        "decision": "accept",
+        "finding": "F002",
+        "reason": "After a deadline break, result entries may still be empty. The terminal loop only rejects the literal failed, so incomplete requests are announced as downloaded."
+      },
+      "GT-3": {
+        "decision": "accept",
+        "finding": "F003",
+        "reason": "The Scope section still lists the three AI-review commands, but their corresponding authorization rows disappear from the Permission table."
+      },
+      "GT-4": {
+        "decision": "accept",
+        "finding": "F004",
+        "reason": "The new checkout reads a manifest. No following step pushes changes back to this checkout."
+      },
+      "GT-5": {
+        "decision": "accept",
+        "finding": "F005",
+        "reason": "The workflow_ref prefix differs between the pull_request merge ref and the repository_dispatch default branch, giving the same PR two independent concurrency keys."
+      },
+      "GT-6": {
+        "decision": "accept",
+        "finding": "F006",
+        "reason": "The matching key is derived from GITHUB_RUN_ID and cluster. A rerun shares both with the previous attempt and can match its job before the new one is visible."
+      },
+      "GT-7": {
+        "decision": "accept",
+        "finding": "F007",
+        "reason": "The dispatch discovery query stops at the first 15 runs. Fifteen newer runs can push an unobserved request permanently out of that page."
+      },
+      "r1:subject": {
+        "decision": "accept",
+        "finding": "F008",
+        "reason": "The affected commits are b08568896, c5f100bcd."
+      }
+    }
+  },
+  "leads": [
+    {
+      "id": "GT-1",
+      "line": 158,
+      "path": ".github/workflows/pr_download_command.yml",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/21934#discussion_r4691679583"
+      ],
+      "votes": {
+        "astra": {
+          "r2": "resolved",
+          "reason": "The R1 loop scopes only models to the selected manual cluster and tests the shared dataset file on every iteration. R2 copies datasets to a per-cluster file only for selected clusters.",
+          "rule": "general#logic-boundary",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "resolved",
+          "reason": "For manual a2 with a dataset, the global dataset file satisfies every cluster's inclusion test even when its model file is empty. R2 uses per-cluster files and copies datasets only for selected manual clusters.",
+          "rule": "general#logic-boundary",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "r2": "resolved",
+          "reason": "For manual dispatch the cluster predicate gates only the models file, but every iteration checks and sends the global datasets file. R2 creates and filters a per-cluster datasets file.",
+          "rule": "general#logic-boundary",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        }
+      }
+    },
+    {
+      "id": "GT-2",
+      "line": 325,
+      "path": ".github/workflows/pr_download_command.yml",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/21934#discussion_r4691679592"
+      ],
+      "votes": {
+        "astra": {
+          "r2": "resolved",
+          "reason": "A deadline break leaves pending results empty. The R1 final loop fails only literal failed, so success reports downloads finished. R2 requires every request to be ok.",
+          "rule": "general#silent-corruption",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "resolved",
+          "reason": "The deadline breaks the loop with empty result entries. R1 only fails for failed, so the success comment says downloaded. R2 checks all request IDs and fails for pending and other non-ok states.",
+          "rule": "general#silent-corruption",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "r2": "resolved",
+          "reason": "The deadline breaks with empty results, while the final check only treats failed as failure; unfinished downloads are reported as successful. R2 handles incomplete results.",
+          "rule": "general#logic-boundary",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        }
+      }
+    },
+    {
+      "id": "GT-3",
+      "line": 346,
+      "path": "docs/source/community/slash-commands.md",
+      "references": [],
+      "votes": {
+        "astra": {
+          "r2": "resolved",
+          "reason": "The Permission table loses all three AI review commands even though Scope still lists them. R2 restores their authorization rows.",
+          "rule": "L2-doc-quality#upstream-rule",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "resolved",
+          "reason": "The R1 Permission table replaces the three AI review rows with /download while Scope still lists all three. This loses the authorization guidance for those commands. R2 restores their rows with current permissions.",
+          "rule": "general#claim-mismatch",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "r2": "resolved",
+          "reason": "The permission table loses all three AI-review rows even though the commands remain in Scope. R2 restores them.",
+          "rule": "general#claim-mismatch",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        }
+      }
+    },
+    {
+      "id": "GT-4",
+      "line": 74,
+      "path": ".github/workflows/pr_download_command.yml",
+      "references": [],
+      "votes": {
+        "astra": {
+          "r2": "open",
+          "reason": "The new checkout reads a manifest and never pushes, yet both revisions omit persist-credentials: false.",
+          "rule": "L2-ci#persist-credentials-false",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "open",
+          "reason": "Both revisions use checkout@v7 without disabling persisted credentials. The planning job reads the PR list and fetches main but never pushes.",
+          "rule": "L2-ci#persist-credentials-false",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "r2": "open",
+          "reason": "Checkout PR head omits persist-credentials: false and the job does not push; R2 retains the omission.",
+          "rule": "L2-ci#persist-credentials-false",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        }
+      }
+    },
+    {
+      "id": "GT-5",
+      "line": 51,
+      "path": ".github/workflows/pr_download_command.yml",
+      "references": [],
+      "votes": {
+        "astra": {
+          "r2": "open",
+          "reason": "The PR number is prefixed with workflow_ref, which differs for merge-ref pull_request and default-branch repository_dispatch. Their wait jobs can therefore overlap. R2 retains the prefix.",
+          "rule": "L2-ci#concurrency-group",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "open",
+          "reason": "The two PR triggers share the PR number but workflow_ref includes the pull-request merge ref or the default branch ref. The resulting keys differ, defeating the stated single wait across triggers. R2 retains the expression.",
+          "rule": "L2-ci#concurrency-group",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "r2": "open",
+          "reason": "The group includes github.workflow_ref, which differs between PR merge-ref and default-branch repository_dispatch; same-PR trigger types therefore cannot cancel one another. R2 preserves the expression.",
+          "rule": "L2-ci#concurrency-group",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        }
+      }
+    },
+    {
+      "id": "GT-6",
+      "line": 207,
+      "path": ".github/workflows/pr_download_command.yml",
+      "references": [],
+      "votes": {
+        "astra": {
+          "r2": "open",
+          "reason": "A rerun retains GITHUB_RUN_ID and cluster. Discovery saves the first matching job permanently, so a previous attempt can supply the retry result before the new job appears. R2 omits the attempt too.",
+          "rule": "general#state-lifecycle",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "open",
+          "reason": "A rerun preserves GITHUB_RUN_ID. Both attempts dispatch the same cluster suffix and the first matching job name permanently binds run_of. The prior attempt wins if the new job is not yet listed. R2 still omits the attempt.",
+          "rule": "general#state-lifecycle",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "r2": "open",
+          "reason": "The request correlation uses GITHUB_RUN_ID and cluster only, so a rerun can match its prior downstream run and retain its old result before the new job appears. R2 retains this id.",
+          "rule": "general#state-lifecycle",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        }
+      }
+    },
+    {
+      "id": "GT-7",
+      "line": 290,
+      "path": ".github/workflows/pr_download_command.yml",
+      "references": [],
+      "votes": {
+        "astra": {
+          "r2": "open",
+          "reason": "The search uses per_page=15 with no pagination. Once 15 newer dispatches precede an unmatched job, polling cannot reach it. R2 still misses it, now failing at the deadline.",
+          "rule": "general#logic-boundary",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "open",
+          "reason": "The discovery query inspects only the first 15 repository_dispatch runs on every poll. If 15 newer runs precede the unmatched request, it never reaches the job lookup. R2 keeps the page limit and fails the incomplete request at the deadline.",
+          "rule": "general#logic-boundary",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "r2": "open",
+          "reason": "The repeated list request fixes per_page=15 and never pages. If a request falls outside the first page before matching, it is never found; R2 still polls this way and ultimately reports timeout.",
+          "rule": "general#logic-boundary",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        }
+      }
+    }
+  ],
+  "pr": 21934,
+  "r1": {
+    "base_sha": "2b1a0514511b67b751580cef0fa11c9b053bce65",
+    "head_sha": "b085688963a15a62d479c57535015ccee7ab9b8e",
+    "lines": 561,
+    "upstream_sha": "c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15"
+  },
+  "r2": {
+    "base_sha": "cc10dddf5b5bba8b81a5c80d657ca388c2fd9de2",
+    "head_sha": "bd5478cef7b8302c6a0a14c2e6088c813838e8a1",
+    "lines": 568,
+    "upstream_sha": "c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15"
+  },
+  "reviews": {
+    "astra": {
+      "additional": [],
+      "assessment": "Traced the triage-gated slash command, label and manual triggers through planning, remote job discovery, timeout and final comment. R2 fixes cluster scoping and incomplete status.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [],
+      "assessment": "The new workflow delegates per-cluster requests to sync-tools. The slash dispatcher restricts /download to triage+ PR comments. The download plan, status handling and permission table changed in R2.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "The new download workflow plans per-cluster dispatches and polls downstream runs; its followup filters manual datasets and fails pending downloads, and restores the permission rows.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/21934"
+}

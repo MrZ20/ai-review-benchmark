@@ -1,0 +1,115 @@
+{
+  "adjudication": {
+    "decisions": {
+      "T1": {
+        "decision": "reject",
+        "reason": "release_notes/fragments/22722.yaml exists in R1 and documents both switches and default behavior."
+      },
+      "T2": {
+        "decision": "accept",
+        "finding": "F001",
+        "reason": "NPUWorker.profile forwards profiler_kwargs before start, but the wrapper inherits the no-op setter and constructs the profiler once. A session cannot disable a stack capture enabled at startup."
+      }
+    },
+    "reply_sources": [
+      {
+        "created_at": "2026-12-02T02:26:11Z",
+        "id": "C001",
+        "parent": "https://github.com/vllm-project/vllm-ascend/pull/22722#discussion_r4754788345",
+        "url": "https://github.com/vllm-project/vllm-ascend/pull/22722#discussion_r4763904988"
+      },
+      {
+        "created_at": "2026-12-02T11:27:50Z",
+        "id": "C002",
+        "parent": "https://github.com/vllm-project/vllm-ascend/pull/22722#discussion_r4754788345",
+        "url": "https://github.com/vllm-project/vllm-ascend/pull/22722#discussion_r4768819595"
+      }
+    ]
+  },
+  "leads": [
+    {
+      "id": "T1",
+      "line": 753,
+      "path": "vllm_ascend/ascend_config.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/22722#discussion_r4651177613"
+      ],
+      "votes": {
+        "astra": {
+          "reason": "release_notes/fragments/22722.yaml exists in R1 and documents both switches and default behavior.",
+          "vote": "reject"
+        },
+        "sol": {
+          "reason": "R1 already includes release_notes/fragments/22722.yaml with the startup switches, default and overhead.",
+          "vote": "reject"
+        },
+        "terra": {
+          "reason": "release_notes/fragments/22722.yaml exists in the candidate and describes the new opt-in setting.",
+          "vote": "reject"
+        }
+      }
+    },
+    {
+      "id": "T2",
+      "line": 73,
+      "path": "vllm_ascend/profiler/torch_npu_profiler.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/22722#discussion_r4754788345"
+      ],
+      "votes": {
+        "astra": {
+          "r2": "resolved",
+          "reason": "NPUWorker.profile forwards kwargs before start, but the wrapper inherits WorkerProfiler's no-op setter and fixes with_stack in the constructor. R2 applies and resets a boolean session override when creating each profiler.",
+          "rule": "general#contract-break",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "resolved",
+          "reason": "The worker forwards session kwargs, but the R1 wrapper inherits the upstream no-op and reuses one profiler. A session requesting with_stack=False cannot disable the new startup opt-in. R2 validates and consumes the override on each start while retaining with_modules.",
+          "rule": "general#contract-break",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "r2": "resolved",
+          "reason": "The worker supplies session profiler_kwargs, but the candidate wrapper inherits the no-op setter and constructs torch_npu.profiler once, so a session with_stack override is ignored. Follow-up implements a session override and creates the profiler on start.",
+          "rule": "general#claim-mismatch",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        }
+      }
+    }
+  ],
+  "pr": 22722,
+  "r1": {
+    "base_sha": "02cb557f063908725aabffb5fc78ea1a39c0c583",
+    "head_sha": "97ccd280b71a562a22e1ebcaf4807a3030123445",
+    "lines": 146,
+    "upstream_sha": "c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15"
+  },
+  "r2": {
+    "base_sha": "0435242dee9f76cce17a2fc1ff903997d13f495a",
+    "head_sha": "90f0eed3023d7859f933fdc202385a998baa8255",
+    "lines": 381,
+    "upstream_sha": "025fef082a7791d391c0943b8f0bce1fbe327cf4"
+  },
+  "reviews": {
+    "astra": {
+      "additional": [],
+      "assessment": "The initial tree contains a release fragment. Both supported upstream revisions expose per-session profiler_kwargs and a default no-op worker setter.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [],
+      "assessment": "R1 includes an operator-stack flag, configuration guides, release fragment, CPU flag matrix and an NPU trace test. R2 creates a fresh profiler per session and tests overrides, delay, stopping and trace-name reuse. The upstream main and v0.33.0 APIs both expose profiler_kwargs.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "Profiler wrapper adds opt-in torch_npu operator stack capture and a release fragment.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/22722"
+}

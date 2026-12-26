@@ -1,0 +1,195 @@
+{
+  "leads": [
+    {
+      "id": "T1",
+      "line": 183,
+      "path": "vllm_ascend/models/qwen4_exp/attention_dispatch.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/26204#discussion_r4924001570"
+      ],
+      "votes": {
+        "astra": {
+          "r2": "uncertain",
+          "reason": "capacity_idx is uninitialized, but the binding only forwards it to the metadata operator. Evidence does not show whether values are read or just tensor dimensions. R2 retains torch.empty.",
+          "vote": "uncertain"
+        },
+        "sol": {
+          "reason": "The existing MiniMax M3 prepare_union_gbsa_metadata uses torch.empty for the same Union metadata operator and explicitly documents that it reads counts and index shape. The actual QSA attention gets union_idx, not capacity_idx. R2 also uses zero counts.",
+          "vote": "reject"
+        },
+        "terra": {
+          "reason": "The candidate passes uninitialized capacity_idx to the native metadata operator; the local wrapper exposes no native operator contract showing whether it reads index values or only shape and counts.",
+          "vote": "uncertain"
+        }
+      }
+    },
+    {
+      "id": "T2",
+      "line": 182,
+      "path": "vllm_ascend/models/qwen4_exp/attention_dispatch.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/26204#discussion_r4924001588"
+      ],
+      "votes": {
+        "astra": {
+          "r2": "resolved",
+          "reason": "prepare_qsa_union_batches imports the local gbsa module and _common per call. gbsa_union is already imported, and gbsa defers vendor loading internally. R2 moves the imports to module scope.",
+          "rule": "L1#top-level-imports",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "resolved",
+          "reason": "attention_dispatch already imports both sibling modules at module scope, and gbsa.py imports the shared ops.gbsa wrapper. That wrapper loads the vendor package lazily inside the operator call. R2 moves both new imports to module scope.",
+          "rule": "L1#top-level-imports",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "reason": "This is an import placement preference, with no demonstrated runtime regression; the module already imports gbsa_union at module scope.",
+          "vote": "reject"
+        }
+      }
+    },
+    {
+      "id": "T3",
+      "line": 167,
+      "path": "vllm_ascend/models/qwen4_exp/attention_dispatch.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/26204#discussion_r4924001591"
+      ],
+      "votes": {
+        "astra": {
+          "r2": "resolved",
+          "reason": "The multi-request branch already produces kv_lengths from the CPU tensor, then repeats tolist for capacity. R2 reuses kv_lengths and the single-request length, avoiding the second conversion.",
+          "rule": "L2-graph-mode#hot-path",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "reason": "The list conversion takes place after the existing CPU copy. A page-table width bound can overallocate compared with the actual sequence length. R2 reuses fixed_kv_length or kv_lengths without a second conversion.",
+          "vote": "reject"
+        },
+        "terra": {
+          "reason": "seq_lens_cpu is already on the CPU before tolist; the lead does not establish a new device synchronization or measured improvement.",
+          "vote": "reject"
+        }
+      }
+    },
+    {
+      "id": "T4",
+      "line": 1357,
+      "path": "vllm_ascend/models/qwen4_exp/qsa.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/26204#discussion_r4924001601"
+      ],
+      "votes": {
+        "astra": {
+          "reason": "_qsa_cache_is_bound checks isinstance(kv_cache, tuple) first. A missing member gives None and short-circuits before _compact_qsa_width. An empty tuple is also rejected by not cache.",
+          "vote": "reject"
+        },
+        "sol": {
+          "reason": "_qsa_cache_is_bound begins with isinstance(kv_cache, tuple), so None short-circuits the condition before _compact_qsa_width. The subsequent not cache check covers empty tuples.",
+          "vote": "reject"
+        },
+        "terra": {
+          "reason": "_qsa_cache_is_bound checks isinstance(tuple) and short-circuiting stops before accessing a missing member, so None is safely rejected.",
+          "vote": "reject"
+        }
+      }
+    }
+  ],
+  "pr": 26204,
+  "r1": {
+    "base_sha": "d6833e04b6449994729bb64924894f86e0f401ac",
+    "head_sha": "9db7121337170f357387de5f4e3736778c8aa2ea",
+    "lines": 108,
+    "upstream_sha": "9d86a6a39254f81fc16a0d45b6c1c4c6162f9d27"
+  },
+  "r2": {
+    "base_sha": "1b91894563bd2ad75cb9239908285a47657478c3",
+    "head_sha": "00e909d26e1bbfaaffaaf07046592851d78894dd",
+    "lines": 210,
+    "upstream_sha": "c966421b26cc6fbb0bbaffdd97eaf24235f0a099"
+  },
+  "reserve": "The reviewers disagree on the vendor metadata ABI, and the local checkout does not establish whether padded rows are consumed. Avoid prescribing a kernel contract from inference alone.",
+  "reviews": {
+    "astra": {
+      "additional": [
+        {
+          "description": "A user-facing change lacks a release fragment.",
+          "evidence": "The optimization changes metadata preparation cost for Qwen4Exp Union GBSA prefill.",
+          "id": "A1",
+          "introduced": "r1",
+          "path": "release_notes/fragments/26204.yaml",
+          "r2": "open",
+          "rule": "L2-rn#fragment-required",
+          "severity": "SHOULD-FIX",
+          "suggestion": "Document the affected workload and user-visible effect in a release fragment."
+        }
+      ],
+      "assessment": "The patch shares scheduling metadata across matching QSA geometry. The native binding forwards sparse indices to external ACLNN. Its internal read contract is not in this checkout.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [
+        {
+          "description": "The new _common call raises NameError in the existing Union ABI test.",
+          "evidence": "test_gbsa_optional_out.py extracts only _run_union_gbsa into an isolated namespace. The new _common reference is unbound for all four ABI cases. R2 includes the renamed helper in the filter.",
+          "id": "A1",
+          "introduced": "r1",
+          "line": 86,
+          "path": "vllm_ascend/models/qwen4_exp/gbsa_union.py",
+          "r2": "resolved",
+          "rule": "general#runtime-crash",
+          "severity": "MUST-FIX",
+          "suggestion": "Load the helper together with _run_union_gbsa."
+        },
+        {
+          "description": "The new cache query raises AttributeError in the existing step metadata unit test.",
+          "evidence": "test_qsa_layerwise_hooks.py passes a SimpleNamespace builder with a nonempty Union plan. R1 calls self.uses_c8_cache() before checking cache availability, but the test builder lacks that method. R2 removes that call.",
+          "id": "A2",
+          "introduced": "r1",
+          "line": 1347,
+          "path": "vllm_ascend/models/qwen4_exp/qsa.py",
+          "r2": "resolved",
+          "rule": "general#runtime-crash",
+          "severity": "MUST-FIX",
+          "suggestion": "Provide the builder method or instantiate the real builder."
+        },
+        {
+          "description": "The new schedule duplicates the Union geometry as literals.",
+          "evidence": "The group width, block width and page size are hard-coded as 8, 4 and 128 in attention_dispatch.py. gbsa_union.py defines UNION_SIZE, BLOCK_Y and GBSA_PAGE_SIZE for execution. R2 repeats the same literals.",
+          "id": "A3",
+          "introduced": "r1",
+          "line": 166,
+          "path": "vllm_ascend/models/qwen4_exp/attention_dispatch.py",
+          "r2": "open",
+          "rule": "L1#no-magic-numbers",
+          "severity": "SHOULD-FIX",
+          "suggestion": "Import the existing geometry constants for the capacity calculation and metadata call."
+        },
+        {
+          "description": "The performance change has no release note fragment.",
+          "evidence": "Neither revision includes a fragment for the per-layer scheduling optimization in Qwen4Exp prefill.",
+          "id": "A4",
+          "introduced": "r1",
+          "line": 184,
+          "path": "vllm_ascend/models/qwen4_exp/attention_dispatch.py",
+          "r2": "open",
+          "rule": "L2-rn#fragment-required",
+          "severity": "SHOULD-FIX",
+          "suggestion": "Add release_notes/fragments/26204.yaml with the workload, hardware and measured effect."
+        }
+      ],
+      "assessment": "R1 prepares one Union schedule per request batch when layer geometry agrees. R2 caches that geometry on the builder, reuses CPU length values and sets placeholder counts to zero. The per-layer call still supplies actual indices, counts and masks.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "QSA union metadata is prepared once per batch and reused across compatible layers.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/26204"
+}

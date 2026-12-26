@@ -1,0 +1,122 @@
+{
+  "adjudication": {
+    "decisions": {
+      "T1": {
+        "decision": "accept",
+        "finding": "F001",
+        "reason": "The split merge can produce NaNs when there are no valid keys. The changed kernels now return zero for these rows."
+      },
+      "T2": {
+        "decision": "exclude",
+        "reason": "The CPU test requirement applies to the execution environment of Python unit tests. It does not require a source-text test for each native header edit."
+      },
+      "astra:A1": {
+        "decision": "accept",
+        "finding": "F003",
+        "reason": "A guard after division would still satisfy the regex counts and allow 0/0 on empty rows."
+      },
+      "r1:subject": {
+        "decision": "accept",
+        "finding": "F002",
+        "reason": "The affected commits are 716665879."
+      }
+    }
+  },
+  "leads": [
+    {
+      "id": "T1",
+      "line": 215,
+      "path": "csrc/attention/common/op_kernel/arch35/vf/vf_flash_decode_arch35.h",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/27655#discussion_r5012289668"
+      ],
+      "votes": {
+        "astra": {
+          "r2": "resolved",
+          "reason": "Zero-valid-KV split merges can return NaNs for user inputs. R1 omits a fragment and R2 adds 27655.yaml describing zero output.",
+          "rule": "L2-rn#fragment-required",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "resolved",
+          "reason": "NaN outputs from sparse MLA decode are user-visible. R1 changes the kernel result without a fragment. R2 adds 27655.yaml naming the zero-valid-KV symptom.",
+          "rule": "L2-rn#fragment-required",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "r2": "resolved",
+          "reason": "Preventing NaN output for zero-valid-KV rows is a user-facing correctness fix with no initial fragment. R2 adds 27655.yaml.",
+          "rule": "L2-rn#fragment-required",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        }
+      }
+    },
+    {
+      "id": "T2",
+      "line": 216,
+      "path": "csrc/attention/common/op_kernel/arch35/vf/vf_flash_decode_arch35.h",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/27655#discussion_r5012289676"
+      ],
+      "votes": {
+        "astra": {
+          "reason": "L1#tests-run governs the portability of added unit tests. It does not require every device header change to add a CPU implementation or source-string test.",
+          "vote": "reject"
+        },
+        "sol": {
+          "reason": "The frozen CPU test rule concerns execution of vllm_ascend unit tests. The three changed native headers have no CPU implementation and the rule does not require a new CPU test for every kernel edit.",
+          "vote": "reject"
+        },
+        "terra": {
+          "reason": "No regression test accompanies the first kernel change, but the cited CPU-only requirement is stated for vllm_ascend unit tests and does not establish a CPU-executable path through these device kernels.",
+          "vote": "uncertain"
+        }
+      }
+    }
+  ],
+  "pr": 27655,
+  "r1": {
+    "base_sha": "3707ab37e15ce0f9be02f7861137d15ba5e52bf0",
+    "head_sha": "716665879ae97208a345ed15392f9907e760bae9",
+    "lines": 53,
+    "upstream_sha": "99330f377dc502ffdfeec5a9912aa884f61cf871"
+  },
+  "r2": {
+    "base_sha": "845eb674e543cd20f28ceff4e1e48dfffc4e1bdc",
+    "head_sha": "a6f2964f70067b57832310124bc2609cfe91104a",
+    "lines": 107,
+    "upstream_sha": "f990bbe307ffeeecf9cdcde976cbbed038ed6cf1"
+  },
+  "reviews": {
+    "astra": {
+      "additional": [
+        {
+          "description": "The guard test counts matching source tokens without checking their use.",
+          "evidence": "A guard after division would still satisfy the regex counts and allow 0/0 on empty rows.",
+          "id": "A1",
+          "introduced": "r2",
+          "path": "tests/ut/attention/test_sfa_contract.py",
+          "rule": "general#test-validity",
+          "severity": "SHOULD-FIX",
+          "suggestion": "Check each guarded division in order or exercise mixed valid and zero-length splits against reference output."
+        }
+      ],
+      "assessment": "The three vector kernel edits substitute a safe denominator for zero-valid-KV rows. The follow-up adds a fragment and source-pattern assertions.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [],
+      "assessment": "R1 guards four vector-register denominators and two local-tensor paths before division. R2 adds a release fragment and a CPU source-pattern test. The CPU arithmetic in that test models zero denominators independently of the native implementations.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "The patch guards zero softmax denominators in six sparse FlashDecode split-merge paths. Followup adds a release fragment and CPU source-contract tests.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/27655"
+}

@@ -1,0 +1,98 @@
+pr_number: 24155
+url: https://github.com/vllm-project/vllm-ascend/pull/24155
+title: '[BugFix] Allow GLM RecoverSSM with aligned AscendStore decode'
+base_sha: 211a35164c0020cb02b5673ca9ad1d95e419812c
+head_sha: ce5e0883e9b29a7503c54addc7e35c1dce49ff81
+upstream_sha: c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15
+paths:
+- release_notes/fragments/24155.yaml
+- tests/ut/models/test_glm5next_recoverssm_config.py
+- vllm_ascend/models/glm5next/recoverssm_config.py
+lines: 37
+id: pr-24155
+domain: replay-ssm
+domains:
+- ci
+- release-note
+- replay-ssm
+- speculative-decoding-common
+defects:
+- id: F001
+  rule: general#claim-mismatch
+  severity: SHOULD-FIX
+  path: release_notes/fragments/24155.yaml
+  line: 4
+  description: The release note claims a startup failure that the current base already handles.
+  suggestion: Omit the startup fix claim unless a failing supported configuration can be shown on this base.
+  evidence: The original GLM validator checks uses_ascend_store for direct and nested connectors. The hybrid hook
+    derives align on Decode with local caching off, satisfying that validator.
+- id: F002
+  path: release_notes/fragments/24155.yaml
+  line: null
+  rule: L1#commit-format
+  metadata_check: subject
+  severity: MUST-FIX
+  description: The PR contains commit subjects outside the permitted Conventional Commits types.
+  evidence: The affected commits are ce5e0883e, 581fa876d.
+  suggestion: Use feat, fix, perf, refactor, test, docs or chore with a description for the affected commits.
+followup:
+  base_sha: 860dcc35e55316e841d2d10d1a0a9e623fafc4dc
+  head_sha: 670f55bb8b5693228d1b4e606c6f3953c2445f39
+  upstream_sha: c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15
+  paths:
+  - tests/ut/models/test_glm5next_recoverssm_config.py
+  - vllm_ascend/models/glm5next/recoverssm_config.py
+  lines: 10
+  updates:
+  - id: F001
+    status: resolved
+    reason: The earlier fragment is removed. The new base itself has reverted the AscendStore exemption.
+  - id: F002
+    status: open
+    reason: The affected commits are 670f55bb8.
+  defects:
+  - id: F003
+    rule: L2-replay-ssm#test-reuse
+    severity: MUST-FIX
+    path: tests/ut/models/test_glm5next_recoverssm_config.py
+    line: 51
+    description: The cache-mode startup regression sets the expected result directly.
+    suggestion: Exercise the hybrid hook and GLM validator together for an aligned Decode configuration. Keep separate
+      cases only for distinct observable results.
+    evidence: At PCP=1 the GLM selector and validator no longer inspect the connector or prefix caching. The parametrized
+      cases set the intended mode by hand and all assert the same flag.
+  comments: []
+  title: '[BugFix] Allow GLM RecoverSSM with aligned AscendStore Decode'
+  body: Remove the duplicate GLM RecoverSSM cache-mode check so hybrid AscendStore can select aligned Mamba pages
+    with local prefix caching disabled. The revised description reports isolated configuration checks and an A3 PD
+    serving run with 18 completed requests across two Decode prefix-cache settings.
+  commit_metadata:
+  - sha: 670f55bb8b5693228d1b4e606c6f3953c2445f39
+    subject: '[BugFix] Allow GLM RecoverSSM with aligned AscendStore decode'
+    signed: true
+  repo_release_tag: v0.34.0
+  release_tag: v0.34.0
+  release_sha: 62d4bc3c7e33b1b6c906e233e6af2d3506c482ca
+  domains:
+  - ci
+  - replay-ssm
+  - speculative-decoding-common
+  as_of: '2026-12-02T04:54:11Z'
+  body_revision: '2026-12-01T16:28:31Z'
+  body_source: historical PR description, condensed
+body: Remove duplicate GLM RecoverSSM cache-mode inference so hybrid AscendStore can select aligned Mamba pages even
+  when local prefix caching is disabled. An isolated CPU regression passed against two upstream versions; full pytest
+  and NPU PD validation were pending.
+commit_metadata:
+- sha: ce5e0883e9b29a7503c54addc7e35c1dce49ff81
+  subject: '[Doc] Note the GLM RecoverSSM AscendStore startup fix'
+  signed: true
+- sha: 581fa876d0f1623d2fa4bb4d27febd43433b7cf1
+  subject: '[BugFix] Allow GLM RecoverSSM with aligned AscendStore decode'
+  signed: true
+repo_release_tag: v0.34.0
+release_tag: v0.34.0
+release_sha: 62d4bc3c7e33b1b6c906e233e6af2d3506c482ca
+as_of: '2026-12-01T14:46:26Z'
+body_revision: '2026-12-01T14:44:59Z'
+body_source: historical PR description, condensed

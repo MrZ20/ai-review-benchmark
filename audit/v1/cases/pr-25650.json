@@ -1,0 +1,324 @@
+{
+  "adjudication": {
+    "decisions": {
+      "T1": {
+        "decision": "accept",
+        "finding": "F001",
+        "reason": "Both new hardware cells read 1 1 Atlas 800I A3. The previous table specifies one node."
+      },
+      "T2": {
+        "decision": "reject",
+        "reason": "The English supplement has section 4 Tabs. The proposed translated #4-tabs anchor does not match 4 标签页, and DUO is already used by both supplements."
+      },
+      "T3": {
+        "decision": "reject",
+        "reason": "The English link resolves to section 4. Switching language is optional and the proposed Chinese anchor would miss the heading."
+      },
+      "T4": {
+        "decision": "reject",
+        "reason": "This second installation reference reaches the same valid English section. The case-only product spelling predates the edit."
+      },
+      "T5": {
+        "decision": "reject",
+        "reason": "The example demonstrates slug generation for an arbitrary heading. The actual template uses 在线服务化部署 and an explicit anchor, so the proposed match is not a requirement."
+      },
+      "T6": {
+        "decision": "accept",
+        "finding": "F002",
+        "reason": "The revised English cheat sheet and the Chinese matching rule both require four closing colons for a tab item."
+      },
+      "T7": {
+        "decision": "exclude",
+        "reason": "Duplicate report of the doubled node count in T1."
+      },
+      "T8": {
+        "decision": "accept",
+        "finding": "F003",
+        "reason": "The changed English rows identify Atlas 800I A3 and A2. The paired Chinese weight rows omit I, contrary to the support table."
+      },
+      "T9": {
+        "decision": "accept",
+        "finding": "F004",
+        "reason": "The change names AI Core in the Chinese row but the English template still uses AI Cube for the same two intervals."
+      },
+      "r1:subject": {
+        "decision": "accept",
+        "finding": "F005",
+        "reason": "The affected commits are 9e02c9134."
+      }
+    }
+  },
+  "leads": [
+    {
+      "id": "T1",
+      "line": 78,
+      "path": "docs/source/_templates/Model-Deployment-Tutorial-Template.md",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/25650#discussion_r4884568223"
+      ],
+      "votes": {
+        "astra": {
+          "r2": "resolved",
+          "reason": "Both English weight rows introduce a doubled node count, 1 1 Atlas. R2 restores a single 1.",
+          "rule": "L2-doc-quality#upstream-rule",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "resolved",
+          "reason": "Both English hardware cells introduce a second 1 before Atlas 800I A3. The baseline and R2 use one node in each row.",
+          "rule": "L2-doc-quality#upstream-rule",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "r2": "resolved",
+          "reason": "Both changed English weight rows say 1 1 Atlas 800I A3, an ambiguous duplicated node count. R2 removes the duplicate.",
+          "rule": "L2-doc-quality#upstream-rule",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        }
+      }
+    },
+    {
+      "id": "T2",
+      "line": 95,
+      "path": "docs/source/_templates/Model-Deployment-Tutorial-Template.zh.md",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/25650#discussion_r4884568248"
+      ],
+      "votes": {
+        "astra": {
+          "reason": "The English supplement has section 4 Tabs. The proposed translated #4-tabs anchor does not match 4 标签页, and DUO is already used by both supplements.",
+          "vote": "reject"
+        },
+        "sol": {
+          "reason": "The installation line's uppercase DUO and English supplement URL predate R1. The English link already points at a valid 4 Tabs heading. R2 localizes the reference and naming.",
+          "vote": "reject"
+        },
+        "terra": {
+          "reason": "The English supplement link resolves and contains the requested section; case styling and a preference for a translated destination alone do not show a broken instruction.",
+          "vote": "reject"
+        }
+      }
+    },
+    {
+      "id": "T3",
+      "line": 99,
+      "path": "docs/source/_templates/Model-Deployment-Tutorial-Template.zh.md",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/25650#discussion_r4884568257"
+      ],
+      "votes": {
+        "astra": {
+          "reason": "The English link resolves to section 4. Switching language is optional and the proposed Chinese anchor would miss the heading.",
+          "vote": "reject"
+        },
+        "sol": {
+          "reason": "R1 corrects the example's broken #3-tabs anchor to the existing English #4-tabs section. A valid English reference in the Chinese template is not a broken link. R2 localizes it.",
+          "vote": "reject"
+        },
+        "terra": {
+          "reason": "The changed link points to the existing English supplement tab section, so a Chinese-language destination would be a preference rather than a demonstrated broken link.",
+          "vote": "reject"
+        }
+      }
+    },
+    {
+      "id": "T4",
+      "line": 126,
+      "path": "docs/source/_templates/Model-Deployment-Tutorial-Template.zh.md",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/25650#discussion_r4884568270"
+      ],
+      "votes": {
+        "astra": {
+          "reason": "This second installation reference reaches the same valid English section. The case-only product spelling predates the edit.",
+          "vote": "reject"
+        },
+        "sol": {
+          "reason": "This is a second preexisting English reference and spelling in the deployment section. The target section was reachable in R1 and R2 localizes it.",
+          "vote": "reject"
+        },
+        "terra": {
+          "reason": "The deployment-section link likewise resolves to the English tab guidance; no incorrect instruction is established by the differing language or capitalization.",
+          "vote": "reject"
+        }
+      }
+    },
+    {
+      "id": "T5",
+      "line": 28,
+      "path": "docs/source/_templates/template-supplement.zh.md",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/25650#discussion_r4884568280"
+      ],
+      "votes": {
+        "astra": {
+          "reason": "The example demonstrates slug generation for an arbitrary heading. The actual template uses 在线服务化部署 and an explicit anchor, so the proposed match is not a requirement.",
+          "vote": "reject"
+        },
+        "sol": {
+          "reason": "The Chinese anchor table uses a generic heading to illustrate slug generation. The actual Chinese model heading has different text and an explicit anchor. The R1 slug matches its own example and R2 aligns the example with the later table.",
+          "vote": "reject"
+        },
+        "terra": {
+          "reason": "The Chinese supplement uses a self-contained example heading and its corresponding anchor; matching the English example text is not required for the syntax illustration.",
+          "vote": "reject"
+        }
+      }
+    },
+    {
+      "id": "T6",
+      "line": 22,
+      "path": "docs/source/_templates/template-supplement.md",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/25650#discussion_r4884752835"
+      ],
+      "votes": {
+        "astra": {
+          "r2": "resolved",
+          "reason": "The companion summary says three closing colons for a four-colon tab item, in conflict with its own closing rule at line 143 and the updated English row. R2 restores four.",
+          "rule": "L2-doc-quality#upstream-rule",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "resolved",
+          "reason": "The edited bilingual syntax reference leaves the Chinese cheat sheet with a three-colon close for a four-colon opener, contrary to its own explicit matching rule and examples. R2 corrects the closer.",
+          "rule": "L2-doc-quality#upstream-rule",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "r2": "resolved",
+          "reason": "The Chinese tab reference opens four colons but lists three for closing, contradicting its full example and the sibling corrected by this PR. R2 changes the closing token to four.",
+          "rule": "L2-doc-quality#upstream-rule",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        }
+      }
+    },
+    {
+      "id": "T7",
+      "line": 78,
+      "path": "docs/source/_templates/Model-Deployment-Tutorial-Template.md",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/25650#discussion_r4884753042"
+      ],
+      "votes": {
+        "astra": {
+          "r2": "resolved",
+          "reason": "Same two doubled counts as T1, introduced on rows 77–78 and corrected in R2. Count as one defect.",
+          "rule": "L2-doc-quality#upstream-rule",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "reason": "This repeats T1's two English hardware rows.",
+          "vote": "reject"
+        },
+        "terra": {
+          "r2": "resolved",
+          "reason": "The same two English rows have duplicate 1 1 node counts, as in T1; R2 corrects both.",
+          "rule": "L2-doc-quality#upstream-rule",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        }
+      }
+    },
+    {
+      "id": "T8",
+      "line": 77,
+      "path": "docs/source/_templates/Model-Deployment-Tutorial-Template.md",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/25650#discussion_r4884753195"
+      ],
+      "votes": {
+        "astra": {
+          "r2": "open",
+          "reason": "R1 changes both English hardware entries to 800I A3/A2 while the paired Chinese rows still specify 800 A3/A2. The mismatch persists in R2.",
+          "rule": "L2-doc-quality#upstream-rule",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "open",
+          "reason": "The revised English hardware identifiers and the Chinese template's own support table use Atlas 800I. Its two weight rows still omit I, making the same product inconsistent across sections. R2 retains those rows.",
+          "rule": "L2-doc-quality#upstream-rule",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "r2": "open",
+          "reason": "The English template adopts Atlas 800I product names while the Chinese counterpart still identifies Atlas 800 A2/A3 for the same example; R2 leaves those rows unchanged.",
+          "rule": "L2-doc-quality#upstream-rule",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        }
+      }
+    },
+    {
+      "id": "T9",
+      "line": 21,
+      "path": "docs/source/_templates/feature_template_zh.md",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/25650#discussion_r4884753333"
+      ],
+      "votes": {
+        "astra": {
+          "r2": "resolved",
+          "reason": "Changing the Chinese utilization metric to AI Core leaves AI Cube in the paired English row. R2 aligns the metric.",
+          "rule": "L2-doc-quality#upstream-rule",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "resolved",
+          "reason": "R1 changes the dynamic probe's Chinese metric to AI Core while the English counterpart still says AI Cube for the same intervals. R2 aligns the terms.",
+          "rule": "L2-doc-quality#upstream-rule",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "r2": "resolved",
+          "reason": "The changed Chinese feature example corrects AI Cube to AI Core but the English counterpart continues to label the same utilization AI Cube. R2 corrects the English row.",
+          "rule": "L2-doc-quality#upstream-rule",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        }
+      }
+    }
+  ],
+  "pr": 25650,
+  "r1": {
+    "base_sha": "482b1bf2e4e4ce1dc1a683123589da718f3b2817",
+    "head_sha": "9e02c9134af25e687c4a4ba7b962994e675547e0",
+    "lines": 150,
+    "upstream_sha": "025fef082a7791d391c0943b8f0bce1fbe327cf4"
+  },
+  "r2": {
+    "base_sha": "482b1bf2e4e4ce1dc1a683123589da718f3b2817",
+    "head_sha": "6a464b88e9c6e56627b25d052e16821db3221c11",
+    "lines": 150,
+    "upstream_sha": "025fef082a7791d391c0943b8f0bce1fbe327cf4"
+  },
+  "reviews": {
+    "astra": {
+      "additional": [],
+      "assessment": "Compared the parallel template rows, tab syntax and targets in both heads. The English #4-tabs anchor is valid. The Chinese heading is 4 标签页.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [],
+      "assessment": "Compared both templates, supplement tables, the FAQ product names, and the root guide links. The new contents links target existing headings. The R2 template example uses the Chinese tab anchor, and the two English weight rows now carry a single node count.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "The formatting update revises bilingual templates, fixes the English tab directive and edits product names. The followup fixes the duplicate node count, Chinese tab row and English AI Core terminology.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/25650"
+}

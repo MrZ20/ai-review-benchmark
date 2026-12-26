@@ -1,0 +1,49 @@
+{
+  "adjudication": {
+    "decisions": {
+      "sol:A1": {
+        "decision": "accept",
+        "finding": "F001",
+        "reason": "The new section says to run the issue lookup and body search before proposing a PR. The contributor guide invites direct documentation fixes and the template's issue reference is optional. A standalone correction has no issue number to supply."
+      }
+    }
+  },
+  "leads": [],
+  "pr": 23257,
+  "r1": {
+    "base_sha": "cc4c76ef067273b07c6344cbb65b885ef1ed20d7",
+    "head_sha": "641018f98c8f856dcc310d9f1487dcb971026378",
+    "lines": 14,
+    "upstream_sha": "c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15"
+  },
+  "reviews": {
+    "astra": {
+      "additional": [],
+      "assessment": "AGENTS.md adds a linked section describing issue comments and open-PR searches scoped to the intended repository. The issue and keyword placeholders are identified by the surrounding instructions.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [
+        {
+          "description": "The unconditional issue checks require an issue number even for a standalone documentation contribution.",
+          "evidence": "The new section says to run the issue lookup and body search before proposing a PR. The contributor guide invites direct documentation fixes and the template's issue reference is optional. A standalone correction has no issue number to supply.",
+          "id": "A1",
+          "introduced": "r1",
+          "line": 265,
+          "path": "AGENTS.md",
+          "rule": "L2-agent-instructions#unsupported-requirement",
+          "severity": "SHOULD-FIX",
+          "suggestion": "Make issue-specific checks conditional on a linked issue and retain the keyword search for all PRs."
+        }
+      ],
+      "assessment": "The new section is reachable from the contents table. The PR template puts Fixes # in a comment and the contribution guide permits direct documentation PRs.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "AGENTS.md adds issue and open-PR duplicate checks before proposing a PR and specifies how to handle an existing implementation.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/23257"
+}

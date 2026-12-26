@@ -1,0 +1,92 @@
+{
+  "adjudication": {
+    "decisions": {
+      "T1": {
+        "decision": "reject",
+        "reason": "unittest.mock is part of the supported Python standard library. No deployment missing that module or rule banning its use was established."
+      },
+      "T2": {
+        "decision": "reject",
+        "reason": "patch.object receives an explicit replacement and restores the original when leaving the scope. The claimed significant overhead is unmeasured and no per-token invocation was shown."
+      }
+    },
+    "notes": "The scoped patch runs at compile time. Neither use of a standard-library context manager nor an unmeasured overhead claim establishes a defect."
+  },
+  "leads": [
+    {
+      "id": "T1",
+      "line": 24,
+      "path": "vllm_ascend/compilation/compiler_interface.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/27069#discussion_r4976536633"
+      ],
+      "votes": {
+        "astra": {
+          "reason": "unittest.mock is part of the supported Python standard library. No deployment missing that module or rule banning its use was established.",
+          "vote": "reject"
+        },
+        "sol": {
+          "reason": "unittest.mock is in Python's standard library. Other production modules including acl_graph already import it. No missing dependency is demonstrated.",
+          "vote": "reject"
+        },
+        "terra": {
+          "reason": "unittest.mock is Python standard library and the comment does not establish an unavailable supported runtime or failure.",
+          "vote": "reject"
+        }
+      }
+    },
+    {
+      "id": "T2",
+      "line": 199,
+      "path": "vllm_ascend/compilation/compiler_interface.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/27069#discussion_r4976536646"
+      ],
+      "votes": {
+        "astra": {
+          "reason": "patch.object receives an explicit replacement and restores the original when leaving the scope. The claimed significant overhead is unmeasured and no per-token invocation was shown.",
+          "vote": "reject"
+        },
+        "sol": {
+          "reason": "The context manager performs one patch per compile, outside graph execution. No measured overhead or incorrect restoration is established. The alternative is a style preference.",
+          "vote": "reject"
+        },
+        "terra": {
+          "reason": "No measured overhead or functional issue is shown; scoped patch restoration already handles exceptions.",
+          "vote": "reject"
+        }
+      }
+    }
+  ],
+  "pr": 27069,
+  "r1": {
+    "base_sha": "84132bfc13e6cd5d87dfcb2a5d431edf2f795d40",
+    "head_sha": "ce237479d07caecaff12f47b08888fea61862d26",
+    "lines": 138,
+    "upstream_sha": "d85892a64f90a9df1c03af975ee7010fee535c6d"
+  },
+  "r2": {
+    "base_sha": "0766e3b30f85261466cfad966426f3dee2089f29",
+    "head_sha": "9a85e11a29f1c8218569b03bb61113193d4f7368",
+    "lines": 65,
+    "upstream_sha": "99330f377dc502ffdfeec5a9912aa884f61cf871"
+  },
+  "reviews": {
+    "astra": {
+      "additional": [],
+      "assessment": "The scoped compiler hook saves cached compilations only and restores the original method on scope exit. R2 implements its own finally block.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [],
+      "assessment": "The cache hook is scoped around backend invocations and restored on exceptions. R1 verifies a failed target compile followed by separate draft and uncached compilations. R2 switches to try/finally and checks restoration with and without a cache directory.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "Compiler cache patch is scoped to a compilation and restored on exit.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/27069"
+}

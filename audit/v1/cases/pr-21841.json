@@ -1,0 +1,52 @@
+{
+  "leads": [],
+  "pr": 21841,
+  "r1": {
+    "base_sha": "97af565d51137c5db6f9d4c70cebad9fabafaff0",
+    "head_sha": "7ce81356fbf3cc096016718d75a2f0fd1d01dc17",
+    "lines": 44,
+    "upstream_sha": "c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15"
+  },
+  "reserve": "Another support change with only a missing release fragment. Keep the smaller removed-key case with a title change and a still-open migration issue.",
+  "reviews": {
+    "astra": {
+      "additional": [
+        {
+          "description": "The newly accepted A5 communication mode lacks a fragment.",
+          "evidence": "A5 users can now select mc2_comm_alg=hierarchy under the documented constraints.",
+          "id": "A1",
+          "introduced": "r1",
+          "path": "release_notes/fragments/21841.yaml",
+          "rule": "L2-rn#fragment-required",
+          "severity": "SHOULD-FIX",
+          "suggestion": "Describe A5 hierarchy eligibility and the fused-MC2 constraint."
+        }
+      ],
+      "assessment": "The A5 hardware profile now includes MC2_HIERARCHY_COMM. Configuration tests and both documentation versions agree on hierarchy with fused MC2 disabled.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [
+        {
+          "description": "The A5 support change and removal of the deprecated key lack a release fragment.",
+          "evidence": "A5 now accepts mc2_comm_alg=hierarchy. Existing enable_mc2_hierarchy_comm input loses its mapping and becomes an unknown key under extra=forbid.",
+          "id": "A1",
+          "introduced": "r1",
+          "line": 745,
+          "path": "vllm_ascend/ascend_config.py",
+          "rule": "L2-rn#fragment-required",
+          "severity": "SHOULD-FIX",
+          "suggestion": "Describe the A5 support and migration from enable_mc2_hierarchy_comm to mc2_comm_alg."
+        }
+      ],
+      "assessment": "The A5 profile gains hierarchical MC2 support and the dispatcher sends the selected algorithm to dispatch and combine. Tests cover 512 experts on A5 and rejection on 310P. The English and Chinese configuration rows agree on the fused MC2 restriction.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "The A5 hardware profile gains MC2_HIERARCHY_COMM and unit coverage; config docs and Chinese translation describe the capability and removal of the deprecated alias.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/21841"
+}

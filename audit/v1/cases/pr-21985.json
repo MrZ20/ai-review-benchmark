@@ -1,0 +1,139 @@
+{
+  "adjudication": {
+    "decisions": {
+      "GT-1": {
+        "decision": "accept",
+        "finding": "F001",
+        "reason": "With 16384 tokens, 500 requests, PCP 8 and width 1, the new capacity is 3048. A 4096-row PIECEWISE capture exceeds it because the branch skips the maximum capture size."
+      },
+      "GT-2": {
+        "decision": "accept",
+        "finding": "F002",
+        "reason": "At PCP 8, 499 replicated four-token decodes plus 14388 sharded prefill tokens require about 3795 local rows, above 3048. Short DCP-prefills may also require replication."
+      },
+      "astra:A1": {
+        "decision": "accept",
+        "finding": "F003",
+        "reason": "The change affects the prefill memory budget and startup profiling for users of PCP with MC2 or MegaMoE. The PR includes no release note."
+      },
+      "r2:subject": {
+        "decision": "accept",
+        "finding": "F004",
+        "reason": "The affected commits are 32b6d6296, 9fd23913c, 4e0741fc9."
+      }
+    },
+    "reply_sources": [
+      {
+        "created_at": "2026-11-17T11:15:33Z",
+        "id": "C001",
+        "parent": "https://github.com/vllm-project/vllm-ascend/pull/21985#discussion_r4594974202",
+        "url": "https://github.com/vllm-project/vllm-ascend/pull/21985#discussion_r4598809613"
+      }
+    ]
+  },
+  "leads": [
+    {
+      "id": "GT-1",
+      "line": 270,
+      "path": "vllm_ascend/ascend_forward_context.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/21985#discussion_r4594974202"
+      ],
+      "votes": {
+        "astra": {
+          "r2": "resolved",
+          "reason": "The new prefill branch bypasses capture sizes. With 16384 tokens, 500 requests, PCP 8 and width 1 it gives 3048, below a local 4096-row PIECEWISE capture. MegaMoe rejects rows over its per-rank maximum. R2 floors the budget at the enabled prefill grid.",
+          "rule": "general#runtime-crash",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "resolved",
+          "reason": "For PCP8, 16384 tokens and 500 single-token requests, the R1 helper returns 3048. MegaMoe with TP1 uses this as its per-rank limit and _apply_cann_mega_moe raises above it, including a 4096-row prefill capture. R2 floors the estimate at the active prefill grid maximum.",
+          "rule": "L2-graph-mode#capture-invariants",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "r2": "resolved",
+          "reason": "The prefill MC2 branch now selects the PCP budget and bypasses the graph capture size elif; a valid larger piecewise capture exceeds reserved rows. Followup includes prefill capture sizes.",
+          "rule": "general#logic-boundary",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        }
+      }
+    },
+    {
+      "id": "GT-2",
+      "line": 47,
+      "path": "vllm_ascend/mrv2_utils.py",
+      "references": [],
+      "votes": {
+        "astra": {
+          "r2": "resolved",
+          "reason": "At PCP 8, 499 replicated four-token decodes plus 14388 prefill tokens need about 3795 local rows, exceeding 3048. Upstream replicated_requests also replicates short prefills when DCP drops a chunk. R2 adds the replicated and sharded portions and covers the DCP bound.",
+          "rule": "general#logic-boundary",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "resolved",
+          "reason": "With PCP8, DCP>1 and two prefills of 225 and 16159 tokens, the pinned partitioner replicates the first because 15*ceil(225/16)=225. Rank 1 receives another 2020, exceeding R1's 2052 budget. Replicated decode rows also add to the sharded remainder. R2 sums both and bounds short-prefill replication by (2*PCP-1)^2.",
+          "rule": "general#logic-boundary",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "r2": "resolved",
+          "reason": "The shared helper uses max of sharded and replicated budgets rather than their mixed sum and lacks the DCP short-prefill replication bound; using this for MC2 can under-reserve mixed batches. R2 accounts for both.",
+          "rule": "general#logic-boundary",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        }
+      }
+    }
+  ],
+  "pr": 21985,
+  "r1": {
+    "base_sha": "7a3225366f63e4bf134d17167f1b9ef3eba596be",
+    "head_sha": "e69154c80f263952d6354b3747cbd3fe1162a981",
+    "lines": 138,
+    "upstream_sha": "ba15685ab7f4f5fbed8630bbb7441f8837e76fbe"
+  },
+  "r2": {
+    "base_sha": "3489ff62d4d9399a159930fe55d474807430228a",
+    "head_sha": "32b6d629641fdb59991b30baabbb535878a7d768",
+    "lines": 257,
+    "upstream_sha": "ba15685ab7f4f5fbed8630bbb7441f8837e76fbe"
+  },
+  "reviews": {
+    "astra": {
+      "additional": [
+        {
+          "description": "The change to prefill capacity and startup profiling has no release fragment.",
+          "evidence": "R1 and R2 change the memory budget for PCP prefill MC2 and MegaMoe, with user-visible startup capacity implications.",
+          "id": "A1",
+          "introduced": "r1",
+          "path": "release_notes/fragments/21985.yaml",
+          "r2": "open",
+          "rule": "L2-rn#fragment-required",
+          "severity": "SHOULD-FIX",
+          "suggestion": "Describe the affected PCP deployment and corrected profiling behavior."
+        }
+      ],
+      "assessment": "The reduced bound now sizes both profiling and the MC2 dispatcher. MegaMoe dispatch is unconditional when enabled and _apply_cann_mega_moe checks per-rank rows explicitly.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [],
+      "assessment": "R1 moves the profiling estimate out of the runner and uses it for prefill MC2 capacity. R2 uses the same helper in utils.py with tests against rank partitioning and separate graph grids.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "MC2 allocation now uses the PCP profiling budget, whose preexisting formula was moved to a shared helper. The followup revises the helper for graph size and replicated tokens.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/21985"
+}

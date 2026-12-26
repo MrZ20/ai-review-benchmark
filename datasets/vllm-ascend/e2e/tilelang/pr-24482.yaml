@@ -1,0 +1,220 @@
+pr_number: 24482
+url: https://github.com/vllm-project/vllm-ascend/pull/24482
+title: '[Performance][DeepSeek-V4.1] Score decode indices from existing KV pages'
+base_sha: 504edf31c58a5222640c636a675ccec0eefe6803
+head_sha: a75f6bc5ee839d3a54bfbc83a9740f34103b9322
+upstream_sha: 65ada0c40e18d1100deee9c3deb351326a309e82
+paths:
+- docs/source/user_guide/configuration/additional_config.md
+- release_notes/fragments/24482.yaml
+- vllm_ascend/ascend_config.py
+- vllm_ascend/attention/dsa_v41.py
+- vllm_ascend/models/deepseek_v41/flashmla_native/__init__.py
+- vllm_ascend/models/deepseek_v41/flashmla_native/flashmla_c1_indexer.py
+- vllm_ascend/models/deepseek_v41/flashmla_native/flashmla_c2_indexer.py
+- vllm_ascend/models/deepseek_v41/indexer.py
+- vllm_ascend/models/deepseek_v41/model.py
+lines: 482
+id: pr-24482
+domain: tilelang
+domains:
+- doc-quality
+- external-interface
+- release-note
+- model-execution
+- rl
+defects:
+- id: F001
+  rule: L1#top-level-imports
+  severity: SHOULD-FIX
+  reference: https://github.com/vllm-project/vllm-ascend/pull/24482#discussion_r4782932663
+  path: vllm_ascend/attention/dsa_v41.py
+  line: 692
+  description: The per-layer predicate imports CUDAGraphMode locally without needing deferred loading.
+  suggestion: Move CUDAGraphMode to the existing module-level import.
+  evidence: The same module already imports VllmConfig from vllm.config at module initialization. This symbol does
+    not add an isolated worker dependency.
+- id: F002
+  rule: L2-external-interface#config-startup-validation
+  severity: MUST-FIX
+  path: vllm_ascend/ascend_config.py
+  line: 683
+  description: The new MQA switch permits absent optional runtime packages.
+  suggestion: Validate the dependencies before enabling the backend.
+  evidence: The opt-in flag accepts a missing runtime package. Eligible decode requests reach imports of deep_select
+    and candidate_blocks for the first time in select_c1.
+- id: F003
+  rule: L1#no-new-globals
+  severity: MUST-FIX
+  path: vllm_ascend/models/deepseek_v41/flashmla_native/flashmla_c1_indexer.py
+  line: 16
+  description: New mutable logging sets retain observations across model instances.
+  suggestion: Use scoped logging or a once-only logger.
+  evidence: The C1 _observed set tracks layers globally and C2 tracks audits and selections. The mutable sets outlive
+    individual model instances.
+- id: F004
+  rule: L2-triton#delivery-evidence
+  severity: SHOULD-FIX
+  path: vllm_ascend/models/deepseek_v41/flashmla_native/flashmla_c2_indexer.py
+  line: 90
+  description: The new paged MQA row kernel lacks an operator document and focused accuracy coverage.
+  suggestion: Document the row contract and test C1/C2 lengths, padded rows, and fallback dispatch.
+  evidence: The new _c2_mqa_rows kernel handles row ownership, invalid slots, visible lengths and page gathering.
+    The PR includes neither an operator guide nor focused tests for those behaviors.
+- id: F005
+  rule: L2-triton#specialization
+  severity: SHOULD-FIX
+  path: vllm_ascend/models/deepseek_v41/flashmla_native/flashmla_c2_indexer.py
+  line: 101
+  description: Changing token and request counts can trigger new MQA row kernel compilations during serving.
+  suggestion: Use runtime counts where feasible and prewarm the remaining bounded keys, verifying compile counts across
+    varying batches.
+  evidence: The launch passes tokens and ends.numel() as constexpr Tokens and Requests. Each distinct pair can require
+    a specialization, with no matching warmup coverage.
+- id: F006
+  rule: L2-rn#perf-scenario
+  severity: SHOULD-FIX
+  path: release_notes/fragments/24482.yaml
+  line: 4
+  description: The performance fragment omits a measured effect.
+  suggestion: Report the measured effect with the scenario or classify this as capability support if no performance
+    result is available.
+  evidence: The performance fragment describes direct C1/C2 scoring on Ascend 950 without a measured effect for a
+    workload.
+followup:
+  base_sha: 3fc470de45fde6e52802349efb507a728abb29e7
+  head_sha: e9698a76e468c7493c1f1902d031a51605f112c1
+  upstream_sha: 5799338f25e53178765f3878425e29b81eedd6ad
+  paths:
+  - docs/source/tutorials/models/DeepSeek-V4.1-Flash.md
+  - release_notes/fragments/24482.yaml
+  - tests/e2e/nightly/single_node/ops/singlecard_ops/tilelang/test_candidate_block_max.py
+  - tests/e2e/nightly/single_node/ops/singlecard_ops/tilelang/test_candidate_compact_lengths.py
+  - tests/e2e/nightly/single_node/ops/singlecard_ops/tilelang/test_restore_candidate_indices.py
+  - tests/e2e/nightly/single_node/ops/singlecard_ops/triton/test_paged_mqa_rows.py
+  - tests/e2e/nightly/single_node/ops/singlecard_ops/triton/test_quantize_mxfp4_indexer.py
+  - tests/ut/attention/test_dsa_v41.py
+  - tests/ut/attention/test_dsa_v41_mqa.py
+  - tests/ut/models/test_deepseek_v41_preprocess.py
+  - tests/ut/tools/test_deepgemm_support.py
+  - vllm_ascend/attention/dsa_v41.py
+  - vllm_ascend/attention/dsa_v41_flashmla.py
+  - vllm_ascend/attention/dsa_v41_flashmla_metadata.py
+  - vllm_ascend/models/deepseek_v41/indexer.py
+  - vllm_ascend/models/deepseek_v41/mixed_quant_attention.py
+  - vllm_ascend/models/deepseek_v41/model.py
+  - vllm_ascend/ops/tilelang/README.md
+  - vllm_ascend/ops/tilelang/candidate_block_max.py
+  - vllm_ascend/ops/tilelang/candidate_compact_lengths.py
+  - vllm_ascend/ops/tilelang/docs/candidate_block_max.md
+  - vllm_ascend/ops/tilelang/docs/candidate_compact_lengths.md
+  - vllm_ascend/ops/tilelang/docs/restore_candidate_indices.md
+  - vllm_ascend/ops/tilelang/restore_candidate_indices.py
+  - vllm_ascend/ops/triton/README.md
+  - vllm_ascend/ops/triton/docs/paged_mqa_rows.md
+  - vllm_ascend/ops/triton/docs/quantize_mxfp4_indexer.md
+  - vllm_ascend/ops/triton/paged_mqa_rows.py
+  - vllm_ascend/ops/triton/quantize_mxfp4_indexer.py
+  - vllm_ascend/utils.py
+  lines: 2307
+  updates:
+  - id: F001
+    status: resolved
+    reason: CUDAGraphMode is now imported at module scope.
+  - id: F002
+    status: resolved
+    reason: The replacement backend selection checks support before choosing the operator.
+  - id: F003
+    status: resolved
+    reason: The module-level tracking sets have been removed.
+  - id: F004
+    status: resolved
+    reason: The extracted row operator gains documentation, focused tests and dispatch coverage.
+  - id: F005
+    status: open
+    reason: Both live counts remain constexpr in paged_mqa_rows.py without warmup coverage.
+  - id: F006
+    status: open
+    reason: The performance fragment mentions reduced planning but gives no measured effect.
+  defects:
+  - id: F007
+    rule: L2-tilelang#warmup-and-specialization
+    severity: SHOULD-FIX
+    path: vllm_ascend/ops/tilelang/candidate_block_max.py
+    line: 16
+    description: The new C1 kernels compile at first selection without a registered warmup path.
+    suggestion: Register the actual specializations and test capture immediately after worker warmup.
+    evidence: _make_candidates and _sparse_select call three direct TileLang factories. No matching registration appears
+      in kernel_warmup.py. The nightly graph test primes the operator manually before capture, leaving first-use capture
+      untested.
+  - id: F008
+    rule: L2-tilelang#delivery-evidence
+    severity: SHOULD-FIX
+    path: tests/e2e/nightly/single_node/ops/singlecard_ops/tilelang/test_candidate_block_max.py
+    line: 1
+    description: The three new candidate tests use a different nightly directory from the TileLang operator convention.
+    suggestion: Place the tests under the shared TileLang nightly directory.
+    evidence: The candidate tests are under ops/singlecard_ops/tilelang instead of ops/tilelang. They do have device
+      and package guards.
+  comments: []
+  title: '[Performance][DeepSeek-V4.1] Prepare and score C1/C2 MQA decode indices'
+  body: Implement DeepSeek V4.1 C1/C2 decode index scoring on Ascend 950 using paged DeepGEMM MQA and DeepSelect over
+    existing split pages, with C1 candidate reuse and dense C2 scoring. The revision also shares row preparation and
+    schedules for eligible FULL decode graphs and fuses query formatting with folded index-cache writes; PP receive
+    retains per-slot updates.
+  commit_metadata:
+  - sha: e9698a76e468c7493c1f1902d031a51605f112c1
+    subject: 'test: split V4.1 single-card coverage by TileLang and Triton operator'
+    signed: true
+  - sha: 39d287735f0e19c0a5c52e7afaec54d6e04dc036
+    subject: 'docs: describe paged MQA rows and fused index cache writes by operator'
+    signed: true
+  - sha: 37dd2db3af26c93c02ba346f19bef09e22eebf5a
+    subject: 'chore: drop the extra TileLang test ownership rule'
+    signed: true
+  - sha: c0bf6af205c0aafe688d660bc9ed3649bf1a2bc1
+    subject: 'docs: split C1 TileLang documentation by operator'
+    signed: true
+  - sha: 814e82299594e0ce19fb6f794e0b29d8c699bbc5
+    subject: 'test: supply the model context in the V4.1 QW selection test'
+    signed: true
+  - sha: f78f9f5823ec69ef66e2cd5c8ecf848805fc485d
+    subject: 'refactor: group C1 TileLang kernels by operator and isolate paged MQA rows'
+    signed: true
+  - sha: 5b0309c5918fef202e7ba358dfd0010fbc136ae8
+    subject: 'test: move candidate block coverage into the single-card nightly suite'
+    signed: true
+  - sha: 4ed450cb358f0d5743aa5b19399d0580b19c0924
+    subject: 'perf: prepare and score DeepSeek V4.1 C1/C2 MQA decode indices'
+    signed: true
+  repo_release_tag: v0.34.0
+  release_tag: v0.34.0
+  release_sha: 62d4bc3c7e33b1b6c906e233e6af2d3506c482ca
+  domains:
+  - model-tutorial
+  - doc-quality
+  - ci
+  - release-note
+  - model-execution
+  - rl
+  - triton
+  - tilelang
+  as_of: '2026-12-10T07:51:34Z'
+  body_revision: '2026-12-10T07:41:44Z'
+  body_source: historical PR description, condensed
+body: Use paged DeepGEMM MQA and DeepSelect over existing C1/C2 index pages for decode, reusing compatible C1 candidate
+  plans. The feature is disabled by default and requires the bundled runtime, DeepSelect and matching candidate-block
+  module; runtime and Ascend 950 tests were pending.
+commit_metadata:
+- sha: a75f6bc5ee839d3a54bfbc83a9740f34103b9322
+  subject: 'docs: add the DeepSeek V4.1 release note'
+  signed: true
+- sha: 477f06e386777209d97f3b32013971624e2cdc7f
+  subject: 'perf: score V4.1 decode indices from existing KV pages'
+  signed: true
+repo_release_tag: v0.34.0
+release_tag: v0.34.0
+release_sha: 62d4bc3c7e33b1b6c906e233e6af2d3506c482ca
+as_of: '2026-12-03T09:59:22Z'
+body_revision: '2026-12-03T09:58:28Z'
+body_source: historical PR description, condensed

@@ -1,0 +1,38 @@
+{
+  "adjudication": {
+    "decisions": {
+      "qa-release": {
+        "decision": "accept",
+        "finding": "F001",
+        "reason": "AscendStore selects aligned Mamba pages on Decode even with local prefix caching off. Removing the redundant Kimi validation now allows that previously rejected combination. The PR has no release fragment."
+      }
+    },
+    "notes": "The Kimi validator is reached through the plugin overrides. KV transfer enables aligned caching without requiring prefix caching, and a new test exercises this configuration."
+  },
+  "leads": [],
+  "pr": 24159,
+  "r1": {
+    "base_sha": "3e37193fea1aae6e1c60a9baa42aa410d52400ac",
+    "head_sha": "ad1430cd28566ee29fbac1cb351454f9c635aa16",
+    "lines": 30,
+    "upstream_sha": "65ada0c40e18d1100deee9c3deb351326a309e82"
+  },
+  "reviews": {
+    "astra": {
+      "additional": [],
+      "assessment": "Removing the Kimi cache-mode guard agrees with patch_mamba_config.py's hybrid align selection even without prefix caching. The DSpark, stochastic rounding, adaptive and transfer restrictions remain. The revised tests exercise align with caching disabled.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [],
+      "assessment": "The v0.34.0 Kimi validator previously rejected align without prefix caching. patch_mamba_config sets align for KV transfer, and patch_replayssm_config delegates Kimi validation to the changed helper. The new test covers this combination with AscendStoreConnector.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "Kimi RecoverSSM removes duplicate cache-mode validation and relies on the upstream hybrid cache configuration, with tests.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/24159"
+}

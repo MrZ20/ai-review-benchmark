@@ -1,0 +1,35 @@
+pr_number: 27069
+url: https://github.com/vllm-project/vllm-ascend/pull/27069
+title: '[BugFix][Compilation] Scope the npugraph_ex hook to cached compilations'
+base_sha: 84132bfc13e6cd5d87dfcb2a5d431edf2f795d40
+head_sha: ce237479d07caecaff12f47b08888fea61862d26
+upstream_sha: d85892a64f90a9df1c03af975ee7010fee535c6d
+paths:
+- release_notes/fragments/27069.yaml
+- tests/ut/compilation/test_compiler_interface.py
+- vllm_ascend/compilation/compiler_interface.py
+lines: 138
+id: pr-27069
+domain: graph-mode
+domains:
+- ci
+- release-note
+- model-execution
+- graph-mode
+defects: []
+body: Scope the npugraph_ex compiler cache hook to construction and compilation so a failed backbone compile cannot
+  leave it installed for a later draft compile. Uncached calls leave the compiler untouched; the change does not repair
+  old caches or isolate concurrent class patches. Eight isolated tests passed; full model restart remained unverified.
+commit_metadata:
+- sha: ce237479d07caecaff12f47b08888fea61862d26
+  subject: 'docs: add release note for npugraph_ex cache isolation'
+  signed: true
+- sha: 29cb029250837b379f976d3eb21063bc3b5c7ca0
+  subject: 'fix: scope the npugraph_ex cache hook to cached compilations'
+  signed: true
+repo_release_tag: v0.35.0
+release_tag: v0.35.0
+release_sha: 4cc0dd4cb95e7cbe783e2532778520cfda95b914
+as_of: '2026-12-18T11:07:05Z'
+body_revision: '2026-12-18T11:06:34Z'
+body_source: historical PR description, condensed

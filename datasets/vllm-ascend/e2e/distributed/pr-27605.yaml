@@ -1,0 +1,156 @@
+pr_number: 27605
+url: https://github.com/vllm-project/vllm-ascend/pull/27605
+title: '[BugFix][KV Pool] Defer preemption only when AscendStore saves can free blocks'
+base_sha: 4d3b537d19d7cb7788c66a3eea4ef088432c5bd0
+head_sha: b453ecb0e44d2d648a1e8b40cbdaed48a088987f
+upstream_sha: 99330f377dc502ffdfeec5a9912aa884f61cf871
+paths:
+- release_notes/fragments/27605.yaml
+- tests/e2e/pull_request/four_card/model_runner_v2/test_spec_decode_data_parallel.py
+- tests/ut/distributed/ascend_store/test_pool_scheduler.py
+- vllm_ascend/distributed/kv_transfer/kv_pool/ascend_store/ascend_store_connector.py
+- vllm_ascend/distributed/kv_transfer/kv_pool/ascend_store/in_flight_save_blocks.py
+- vllm_ascend/distributed/kv_transfer/kv_pool/ascend_store/pool_scheduler.py
+lines: 68
+id: pr-27605
+domain: distributed
+domains:
+- ci
+- release-note
+defects:
+- id: F001
+  rule: general#logic-boundary
+  severity: MUST-FIX
+  reference: https://github.com/vllm-project/vllm-ascend/pull/27605#discussion_r5041448380
+  path: vllm_ascend/distributed/kv_transfer/kv_pool/ascend_store/pool_scheduler.py
+  line: 973
+  description: Alternative schedulers still preempt when a pending bulk save could free enough space.
+  suggestion: Consult the connector pending-free hook before preempting in these paths.
+  evidence: Both the mixed-role BalanceScheduler and the consumer DyntraLBScheduler can go directly from failed slot
+    allocation to victim selection. Their per-victim check cannot detect a different block held only by saves.
+- id: F002
+  rule: general#logic-boundary
+  severity: MUST-FIX
+  reference: https://github.com/vllm-project/vllm-ascend/pull/27605#discussion_r5041448533
+  path: vllm_ascend/distributed/kv_transfer/kv_pool/ascend_store/ascend_store_connector.py
+  line: 726
+  description: The layerwise wrapper hides the pending-free result of the bulk scheduler it delegates to.
+  suggestion: Delegate the pending-free query through the wrapper.
+  evidence: LayerwisePoolConnector delegates pending pushes, block binding and completion to a bulk KVPoolScheduler
+    but inherits the base false result for pending block frees.
+- id: F003
+  rule: L2-rn#bugfix-symptom
+  severity: SHOULD-FIX
+  reference: https://github.com/vllm-project/vllm-ascend/pull/27605#discussion_r5041448675
+  path: release_notes/fragments/27605.yaml
+  line: 7
+  description: The release entry omits the long-prefill symptom.
+  suggestion: Explain the prefill stall and affected configuration.
+  evidence: The note describes preemption and releasing blocks, but the removed A3 skip identifies a timeout during
+    long KV Pool prefills.
+followup:
+  base_sha: 7383baedcb5ad0e18ab05ec9523515c003109243
+  head_sha: 9ac34d6d4dd76327a78e51510370e27c6d4ed4e4
+  upstream_sha: c966421b26cc6fbb0bbaffdd97eaf24235f0a099
+  paths:
+  - tests/e2e/pull_request/four_card/model_runner_v2/test_spec_decode_data_parallel.py
+  - tests/ut/distributed/ascend_store/test_pool_scheduler.py
+  - vllm_ascend/distributed/kv_transfer/kv_pool/ascend_store/ascend_store_connector.py
+  - vllm_ascend/distributed/kv_transfer/kv_pool/ascend_store/in_flight_save_blocks.py
+  - vllm_ascend/distributed/kv_transfer/kv_pool/ascend_store/pool_scheduler.py
+  lines: 56
+  updates:
+  - id: F001
+    status: open
+    reason: Neither scheduler consults the new hook.
+  - id: F002
+    status: open
+    reason: The wrapper has not added this delegation.
+  - id: F003
+    status: resolved
+    reason: The original text was removed. The absence of a replacement fragment is tracked separately.
+  defects:
+  - id: F004
+    path: vllm_ascend/distributed/kv_transfer/kv_pool/ascend_store/ascend_store_connector.py
+    line: null
+    severity: SHOULD-FIX
+    rule: L2-rn#fragment-required
+    description: The prefill stall fix lacks a release note.
+    evidence: The user-observable long-prefill behavior changes and the affected A3 case is reenabled, but the update
+      deletes the fragment.
+    suggestion: Restore a bugfix entry describing the long-prefill stall under KV Pool load.
+    defect_path: release_notes/fragments/27605.yaml
+  - id: F005
+    path: tests/e2e/pull_request/four_card/model_runner_v2/test_spec_decode_data_parallel.py
+    line: null
+    rule: L1#commit-format
+    metadata_check: subject
+    severity: MUST-FIX
+    description: The PR contains commit subjects outside the permitted Conventional Commits types.
+    evidence: The affected commits are d50817049.
+    suggestion: Use feat, fix, perf, refactor, test, docs or chore with a description for the affected commits.
+  comments: []
+  title: '[BugFix][KV Pool] Defer preemption only when AscendStore saves can free blocks'
+  body: Defer preemption on an AscendStore allocation failure only if pending bulk saves can actually release at least
+    one KV block, distinguishing block frees from transfer draining. A regression and isolated reference-count combinations
+    cover live requests, shared saves and worker completion; layerwise behavior remains unchanged. A four-card DeepSeek-V4
+    reproduction reports a 16384-token prefill repeatedly preempted with 646 free blocks against 712 needed while
+    a bulk save retained blocks.
+  commit_metadata:
+  - sha: 9ac34d6d4dd76327a78e51510370e27c6d4ed4e4
+    subject: 'chore: remove the release note fragment for PR #27605'
+    signed: true
+  - sha: d5081704909af8634b7cdacdb5456487042213bd
+    subject: 'Revert "fix: honor pending KV frees across Ascend schedulers"'
+    signed: true
+  - sha: 4bd730cad8f44a2483118db867c452178acdbaf4
+    subject: 'fix: honor pending KV frees across Ascend schedulers'
+    signed: true
+  - sha: 06f6e7cf230c8f02059cf01afdd4790d70ff8e87
+    subject: 'test: re-enable the A3 DeepSeek V4 DSpark KV Pool regression'
+    signed: true
+  - sha: 81637c8983fe3ff6966268e8ae38d0ca2713b155
+    subject: 'test: restore the upstream A3 DeepSeek V4 DSpark skip'
+    signed: true
+  - sha: 2aeb248a713ad1a763207f7fbaef18b8fdae0be0
+    subject: 'test: exercise A3 DeepSeek V4 DSpark with Breakable enabled'
+    signed: true
+  - sha: 07b95e67f687b8b0e9e25879e118fab09d38f6e8
+    subject: 'docs: note AscendStore preemption fix for long prefills'
+    signed: true
+  - sha: 6bfad27131ea49a2fa21f4406930be6b50468fd5
+    subject: 'fix: defer AscendStore preemption only for reclaimable blocks'
+    signed: true
+  repo_release_tag: v0.35.0
+  release_tag: v0.35.0
+  release_sha: 4cc0dd4cb95e7cbe783e2532778520cfda95b914
+  domains:
+  - ci
+  as_of: '2026-12-24T15:29:59Z'
+  body_revision: '2026-12-24T11:50:02Z'
+  body_source: historical PR description, condensed
+body: Defer preemption on an AscendStore allocation failure only if pending bulk saves can actually release at least
+  one KV block, distinguishing block frees from transfer draining. A regression and isolated reference-count combinations
+  cover live requests, shared saves and worker completion; layerwise behavior remains unchanged.
+commit_metadata:
+- sha: b453ecb0e44d2d648a1e8b40cbdaed48a088987f
+  subject: 'test: re-enable the A3 DeepSeek V4 DSpark KV Pool regression'
+  signed: true
+- sha: cbbce5478c6502ef7eb959d2c881dbd196218ca3
+  subject: 'test: restore the upstream A3 DeepSeek V4 DSpark skip'
+  signed: true
+- sha: 31c981f427aefafd0694580444f4ec5f254f5a26
+  subject: 'test: exercise A3 DeepSeek V4 DSpark with Breakable enabled'
+  signed: true
+- sha: c876c2948f4cad49bc0a03d36b6209e42d79d90f
+  subject: 'docs: note AscendStore preemption fix for long prefills'
+  signed: true
+- sha: e3ecda93f423f362918691131e8328245ff234aa
+  subject: 'fix: defer AscendStore preemption only for reclaimable blocks'
+  signed: true
+repo_release_tag: v0.35.0
+release_tag: v0.35.0
+release_sha: 4cc0dd4cb95e7cbe783e2532778520cfda95b914
+as_of: '2026-12-24T03:13:00Z'
+body_revision: '2026-12-22T08:03:21Z'
+body_source: historical PR description, condensed

@@ -1,0 +1,97 @@
+pr_number: 23444
+url: https://github.com/vllm-project/vllm-ascend/pull/23444
+title: '[Doc] Fix Volcano Kthena PD disaggregation guide'
+base_sha: ebaaeeec5b50a5769cf665666072a0db62df8645
+head_sha: fc1d0e9426854305fe974e2b0fcee4dc061e368c
+upstream_sha: c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15
+paths:
+- docs/source/user_guide/deployment_guide/using_volcano_kthena.md
+lines: 66
+id: pr-23444
+domain: doc-quality
+domains:
+- doc-quality
+defects:
+- id: F001
+  rule: L2-doc-quality#upstream-rule
+  severity: SHOULD-FIX
+  path: docs/source/user_guide/deployment_guide/using_volcano_kthena.md
+  line: 386
+  description: The unquoted cat << EOF heredoc expands the backticks around MooncakeConnectorV1 in a YAML comment
+    before kubectl sees it, attempting to execute a command.
+  suggestion: Quote the heredoc delimiter (cat <<'EOF') or escape command substitutions in this literal YAML example.
+  evidence: The ModelServer example uses an unquoted EOF delimiter. Shell substitution runs on backticks in the newly
+    added YAML comment before kubectl sees it.
+- id: F002
+  rule: general#claim-mismatch
+  severity: SHOULD-FIX
+  path: docs/source/user_guide/deployment_guide/using_volcano_kthena.md
+  line: 351
+  description: The new topology table requires matching data parallel sizes, but both example roles declare dp_size=2
+    with a single DP rank.
+  suggestion: Use dp_size=1 in each connector or document and configure the intended two-rank deployment.
+  evidence: The new table requires matching topology. Each role sets a single replica and tensor parallel size two.
+    No data-parallel override changes the default of one.
+- id: F003
+  path: docs/source/user_guide/deployment_guide/using_volcano_kthena.md
+  line: null
+  rule: L1#commit-format
+  metadata_check: subject
+  severity: MUST-FIX
+  description: The PR contains commit subjects outside the permitted Conventional Commits types.
+  evidence: The affected commits are fc1d0e942, a3429195c.
+  suggestion: Use feat, fix, perf, refactor, test, docs or chore with a description for the affected commits.
+followup:
+  base_sha: ebaaeeec5b50a5769cf665666072a0db62df8645
+  head_sha: b4071d39028beb6f3abe15b4b853abb8ca2e7bb8
+  upstream_sha: c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15
+  paths:
+  - docs/source/user_guide/deployment_guide/using_volcano_kthena.md
+  lines: 67
+  updates:
+  - id: F001
+    status: open
+    reason: The same unquoted delimiter remains around the new inline names.
+  - id: F002
+    status: open
+    reason: Both connector examples still set dp_size to two without setting up a second data-parallel rank.
+  - id: F003
+    status: open
+    reason: The affected commits are b4071d390, a3429195c.
+  defects: []
+  comments: []
+  title: '[Doc] Fix Volcano Kthena PD disaggregation guide'
+  body: Correct the Volcano Kthena PD disaggregation guide by documenting launch and KV-transfer settings, injecting
+    pod and namespace values, matching the Mooncake connector and creating the example namespace. The original description
+    supplies no test results.
+  commit_metadata:
+  - sha: b4071d39028beb6f3abe15b4b853abb8ca2e7bb8
+    subject: '[Doc] Quote heredoc delimiter for the Kthena ModelServing example'
+    signed: true
+  - sha: a3429195c1be27846c762587ad2da8b7b76ba1db
+    subject: '[Doc] Fix Volcano Kthena PD disaggregation guide'
+    signed: true
+  repo_release_tag: v0.34.0
+  release_tag: v0.34.0
+  release_sha: 62d4bc3c7e33b1b6c906e233e6af2d3506c482ca
+  domains:
+  - doc-quality
+  as_of: '2026-11-27T04:09:12Z'
+  body_revision: '2026-11-26T13:42:00Z'
+  body_source: historical PR description, condensed
+body: Correct the Volcano Kthena PD disaggregation guide by documenting launch and KV-transfer settings, injecting
+  pod and namespace values, matching the Mooncake connector and creating the example namespace. The original description
+  supplies no test results.
+commit_metadata:
+- sha: fc1d0e9426854305fe974e2b0fcee4dc061e368c
+  subject: '[Doc] Quote heredoc delimiter for the Kthena ModelServing example'
+  signed: true
+- sha: a3429195c1be27846c762587ad2da8b7b76ba1db
+  subject: '[Doc] Fix Volcano Kthena PD disaggregation guide'
+  signed: true
+repo_release_tag: v0.34.0
+release_tag: v0.34.0
+release_sha: 62d4bc3c7e33b1b6c906e233e6af2d3506c482ca
+as_of: '2026-11-27T02:59:44Z'
+body_revision: '2026-11-26T13:42:00Z'
+body_source: historical PR description, condensed

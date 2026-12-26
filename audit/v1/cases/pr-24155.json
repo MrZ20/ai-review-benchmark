@@ -1,0 +1,131 @@
+{
+  "adjudication": {
+    "decisions": {
+      "T1": {
+        "decision": "reject",
+        "reason": "The proposed duplicate check would rely on local caching alone. Hybrid AscendStore already converts none to align and rejects incompatible modes before the GLM-specific path."
+      },
+      "T2": {
+        "decision": "reject",
+        "reason": "The proposed tests depend on retaining a validation branch that the change removes. R2 explicitly models the valid aligned store configuration."
+      },
+      "r1:subject": {
+        "decision": "accept",
+        "finding": "F002",
+        "reason": "The affected commits are ce5e0883e, 581fa876d."
+      },
+      "sol:A1": {
+        "decision": "accept",
+        "finding": "F001",
+        "reason": "The original GLM validator checks uses_ascend_store for direct and nested connectors. The hybrid hook derives align on Decode with local caching off, satisfying that validator."
+      },
+      "sol:A2": {
+        "decision": "accept",
+        "finding": "F003",
+        "reason": "At PCP=1 the GLM selector and validator no longer inspect the connector or prefix caching. The parametrized cases set the intended mode by hand and all assert the same flag."
+      }
+    },
+    "notes": "The change in the base is material. The first base already includes a store exception. The later base has reverted it, so the same removal has a different effect."
+  },
+  "leads": [
+    {
+      "id": "T1",
+      "line": 27,
+      "path": "vllm_ascend/models/glm5next/recoverssm_config.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/24155#discussion_r4755895173"
+      ],
+      "votes": {
+        "astra": {
+          "reason": "The proposed duplicate check would rely on local caching alone. Hybrid AscendStore already converts none to align and rejects incompatible modes before the GLM-specific path.",
+          "vote": "reject"
+        },
+        "sol": {
+          "reason": "MambaModelConfig normalizes the mode from prefix caching. patch_mamba_config then forces align for direct or nested AscendStore with hybrid management enabled. GLM consumes that result. Repeating the check would conflict with the hybrid-manager and extract_hidden_states exceptions.",
+          "vote": "reject"
+        },
+        "terra": {
+          "reason": "The included test invokes the upstream hybrid config derivation for a nested AscendStore consumer and checks aligned mode; no valid path bypassing that derivation is identified.",
+          "vote": "reject"
+        }
+      }
+    },
+    {
+      "id": "T2",
+      "line": 91,
+      "path": "tests/ut/models/test_glm5next_recoverssm_config.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/24155#discussion_r4755895187"
+      ],
+      "votes": {
+        "astra": {
+          "reason": "The proposed tests depend on retaining a validation branch that the change removes. R2 explicitly models the valid aligned store configuration.",
+          "vote": "reject"
+        },
+        "sol": {
+          "reason": "The deleted cases mutate the final mode in a synthetic config and bypass the configuring hook. The production hook normalizes both inputs. The remaining tests keep distinct PP, DCP and PCP rejection cases.",
+          "vote": "reject"
+        },
+        "terra": {
+          "reason": "The proposed tests depend on retaining the removed redundant validation; the lead does not establish an incorrect supported configuration.",
+          "vote": "reject"
+        }
+      }
+    }
+  ],
+  "pr": 24155,
+  "r1": {
+    "base_sha": "211a35164c0020cb02b5673ca9ad1d95e419812c",
+    "head_sha": "ce5e0883e9b29a7503c54addc7e35c1dce49ff81",
+    "lines": 37,
+    "upstream_sha": "c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15"
+  },
+  "r2": {
+    "base_sha": "860dcc35e55316e841d2d10d1a0a9e623fafc4dc",
+    "head_sha": "670f55bb8b5693228d1b4e606c6f3953c2445f39",
+    "lines": 10,
+    "upstream_sha": "c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15"
+  },
+  "reviews": {
+    "astra": {
+      "additional": [],
+      "assessment": "patch_mamba_config already enforces align for hybrid stores, including Decode without local caching. RecoverSSM metadata uses aligned state indices when that mode is selected.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [
+        {
+          "description": "The R1 release note claims an aligned AscendStore startup fix that the R1 base already handled.",
+          "evidence": "The base validator uses uses_ascend_store for direct and nested configurations. The base hybrid hook derives align on Decode with local prefix caching off, which satisfies that validator. R2 removes the fragment after the intervening revert.",
+          "id": "A1",
+          "introduced": "r1",
+          "line": 4,
+          "path": "release_notes/fragments/24155.yaml",
+          "r2": "resolved",
+          "rule": "L2-speculative-decoding-common#validation",
+          "severity": "SHOULD-FIX",
+          "suggestion": "Remove the fragment or identify a configuration that fails on the actual R1 base."
+        },
+        {
+          "description": "The updated R2 startup test creates ten equivalent cases and bypasses cache-mode derivation.",
+          "evidence": "The R2 GLM selector and validator read neither prefix caching nor the connector at PCP=1. The test sets the intended mode itself and every case asserts the same flag. The R1 test instead invoked HybridAttentionMambaModelConfig for a nested store.",
+          "id": "A2",
+          "introduced": "r2",
+          "line": 51,
+          "path": "tests/ut/models/test_glm5next_recoverssm_config.py",
+          "rule": "L2-replay-ssm#test-reuse",
+          "severity": "MUST-FIX",
+          "suggestion": "Exercise the hybrid hook and GLM validator together for an aligned Decode configuration. Keep separate cases only for distinct observable results."
+        }
+      ],
+      "assessment": "The hybrid Mamba hook derives the cache mode before GLM RecoverSSM validation. The pinned upstream cache accepts only none and align. AscendKDARecoverSSMMetadataBuilder precomputes aligned state indices, and KDARecoverSSMCommitContext handles the aligned block metadata. The R2 base reverts the earlier store-specific exception.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "GLM RecoverSSM delegates Mamba cache-mode derivation to the upstream hybrid configuration logic.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/24155"
+}

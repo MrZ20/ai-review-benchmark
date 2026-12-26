@@ -1,0 +1,50 @@
+pr_number: 25970
+url: https://github.com/vllm-project/vllm-ascend/pull/25970
+title: '[BugFix][GLM][A3] Preserve FP32 KDA Verify records for Commit'
+base_sha: 86e5d7adc9ba54365cc85911362d20ca76275571
+head_sha: 1fec4fac9a4458d39c56c59dc56d529526107cec
+upstream_sha: 9d86a6a39254f81fc16a0d45b6c1c4c6162f9d27
+paths:
+- tests/e2e/nightly/single_node/ops/singlecard_ops/triton/test_kda_recoverssm_chunked_verify_npu.py
+- tests/e2e/nightly/single_node/ops/singlecard_ops/triton/test_kda_recoverssm_npu.py
+- tests/ut/ops/test_kimi_kda_recoverssm.py
+- vllm_ascend/models/glm5next/kda.py
+- vllm_ascend/ops/kda_recoverssm_records.py
+- vllm_ascend/ops/triton/docs/kda_chunked_verify.md
+- vllm_ascend/ops/triton/docs/kda_recoverssm.md
+- vllm_ascend/ops/triton/kda/recoverssm.py
+lines: 150
+id: pr-25970
+domain: replay-ssm
+domains:
+- doc-quality
+- ci
+- rl
+- replay-ssm
+- triton
+- speculative-decoding-common
+defects:
+- id: F001
+  rule: L2-rn#fragment-required
+  severity: SHOULD-FIX
+  path: vllm_ascend/models/glm5next/kda.py
+  line: null
+  description: The GLM A3 precision fix lacks a release fragment.
+  suggestion: Document the affected workload and user-visible effect in a release fragment.
+  evidence: The existing GLM A3 path narrows recurrent records before Commit and now retains FP32 precision. The PR
+    describes the accuracy effect and includes no corresponding release note.
+  defect_path: release_notes/fragments/25970.yaml
+body: Allocate GLM-5.3-Flash Verify decay and normalized-key records in FP32 to avoid BF16 rounding degrading recurrent
+  state accuracy on long speculative decoding. Commit reads the allocation dtype; Kimi keeps its BF16 record ABI,
+  and the two GLM buffers use twice the prior memory for the same shape. The author reports 16 focused CPU tests and
+  an A3 accuracy experiment.
+commit_metadata:
+- sha: 1fec4fac9a4458d39c56c59dc56d529526107cec
+  subject: 'fix: preserve FP32 GLM KDA Verify records for Commit'
+  signed: true
+repo_release_tag: v0.34.0
+release_tag: v0.34.0
+release_sha: 62d4bc3c7e33b1b6c906e233e6af2d3506c482ca
+as_of: '2026-12-14T07:43:40Z'
+body_revision: '2026-12-14T05:00:32Z'
+body_source: historical PR description, condensed

@@ -1,0 +1,144 @@
+{
+  "adjudication": {
+    "decisions": {
+      "T1": {
+        "decision": "reject",
+        "reason": "A2 explicitly includes CANN_MEGAMOE and CANN_MEGAMOE_SHARED_EXPERT_FUSION. The quoted A3/A5 error is behind a failed capability check, which A2 passes."
+      },
+      "T2": {
+        "decision": "reject",
+        "reason": "The Chinese entry describes the same capability check. The hardware profile, including A2 at lines 467–468, supports its claim."
+      },
+      "T3": {
+        "decision": "reject",
+        "reason": "Mentioning a retired variable for migration is not an instruction to use it. Removing the sentence is optional."
+      },
+      "T4": {
+        "decision": "reject",
+        "reason": "The English note similarly identifies the obsolete variable without recommending its use."
+      }
+    },
+    "notes": "The A2 hardware profile explicitly overrides the default. The two language variants agree. Mentioning a retired setting in migration guidance is not an instruction to enable it."
+  },
+  "leads": [
+    {
+      "id": "T1",
+      "line": 275,
+      "path": "docs/source/user_guide/feature_guide/expert_parallelism_load_balancer.md",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/25467#discussion_r4868406448"
+      ],
+      "votes": {
+        "astra": {
+          "reason": "A2 explicitly includes CANN_MEGAMOE and CANN_MEGAMOE_SHARED_EXPERT_FUSION. The quoted A3/A5 error is behind a failed capability check, which A2 passes.",
+          "vote": "reject"
+        },
+        "sol": {
+          "reason": "A2 explicitly declares CANN_MEGAMOE_SHARED_EXPERT_FUSION. The startup error is inside the failed capability check and does not run on A2. The English row distinguishes that check from operator eligibility.",
+          "vote": "reject"
+        },
+        "terra": {
+          "reason": "The startup check tests CANN_MEGAMOE_SHARED_EXPERT_FUSION; the A2 hardware profile declares that capability. The error text is narrower than the predicate and does not prove A2 is rejected.",
+          "vote": "reject"
+        }
+      }
+    },
+    {
+      "id": "T2",
+      "line": 761,
+      "path": "docs/source/locale/zh_CN/LC_MESSAGES/user_guide/feature_guide/expert_parallelism_load_balancer.po",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/25467#discussion_r4868406455"
+      ],
+      "votes": {
+        "astra": {
+          "reason": "The Chinese entry describes the same capability check. The hardware profile, including A2 at lines 467–468, supports its claim.",
+          "vote": "reject"
+        },
+        "sol": {
+          "reason": "The Chinese entry preserves the same distinction. The A2 profile passes the capability check, while actual fusion depends on the operator.",
+          "vote": "reject"
+        },
+        "terra": {
+          "reason": "The same A2 capability makes the translated description consistent with the actual startup predicate; the error message alone is not the condition.",
+          "vote": "reject"
+        }
+      }
+    },
+    {
+      "id": "T3",
+      "line": 695,
+      "path": "docs/source/locale/zh_CN/LC_MESSAGES/user_guide/feature_guide/expert_parallelism_load_balancer.po",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/25467#discussion_r4909474710"
+      ],
+      "votes": {
+        "astra": {
+          "reason": "Mentioning a retired variable for migration is not an instruction to use it. Removing the sentence is optional.",
+          "vote": "reject"
+        },
+        "sol": {
+          "reason": "The brief Chinese migration note identifies a retired environment variable and points users to enable_fused_mc2. The configuration guide independently confirms the retirement.",
+          "vote": "reject"
+        },
+        "terra": {
+          "reason": "The legacy-variable note is accurate migration context; removing it is a stylistic request.",
+          "vote": "reject"
+        }
+      }
+    },
+    {
+      "id": "T4",
+      "line": 258,
+      "path": "docs/source/user_guide/feature_guide/expert_parallelism_load_balancer.md",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/25467#discussion_r4909482919"
+      ],
+      "votes": {
+        "astra": {
+          "reason": "The English note similarly identifies the obsolete variable without recommending its use.",
+          "vote": "reject"
+        },
+        "sol": {
+          "reason": "The English text accurately identifies the legacy setting as unsupported. Removing that migration context is an editorial choice.",
+          "vote": "reject"
+        },
+        "terra": {
+          "reason": "Same editorial request for the English sentence; no incorrect behavior is identified.",
+          "vote": "reject"
+        }
+      }
+    }
+  ],
+  "pr": 25467,
+  "r1": {
+    "base_sha": "3fc470de45fde6e52802349efb507a728abb29e7",
+    "head_sha": "dbaca5e0662cbac69b802520b52d1e71b76f289c",
+    "lines": 293,
+    "upstream_sha": "5799338f25e53178765f3878425e29b81eedd6ad"
+  },
+  "r2": {
+    "base_sha": "e7af962ae3142faa58876c0deb7126281e2f0d9c",
+    "head_sha": "d4bf5040d3f91306d2b321ae9c81fba0131aaee9",
+    "lines": 265,
+    "upstream_sha": "d85892a64f90a9df1c03af975ee7010fee535c6d"
+  },
+  "reviews": {
+    "astra": {
+      "additional": [],
+      "assessment": "Checked the paired English and translated statements against the A2 hardware profile and _validate_megamoe_shared_expert_fusion. The capability test determines whether the diagnostic executes.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [],
+      "assessment": "R1 explains fused MC2 modes, operand constraints and fallback paths in both languages. R2 adopts a narrower compatibility matrix and explicitly conditions A2 shared-expert fusion on the installed operator.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "EPLB guide and Chinese catalog document fused MC2 compatibility and legacy configuration.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/25467"
+}

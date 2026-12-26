@@ -1,0 +1,48 @@
+{
+  "adjudication": {
+    "decisions": {
+      "astra:A1": {
+        "decision": "accept",
+        "finding": "F001",
+        "reason": "The A5 images now ship tilelang 0.1.15 and apache-tvm-ffi 0.1.12 and expose Ascend JIT warmup integration. These are shipped toolchain additions with no fragment."
+      }
+    }
+  },
+  "leads": [],
+  "pr": 23525,
+  "r1": {
+    "base_sha": "a3b7e23f68f9618f618979395ca3fa3f2ae8e813",
+    "head_sha": "bc9556f6c0f1f82ca406435ee8a659d35f96ed5b",
+    "lines": 838,
+    "upstream_sha": "c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15"
+  },
+  "reviews": {
+    "astra": {
+      "additional": [
+        {
+          "description": "A user-facing change lacks a release fragment.",
+          "evidence": "The A5 images now ship tilelang 0.1.15 and apache-tvm-ffi 0.1.12 and expose Ascend JIT warmup integration. These are shipped toolchain additions with no fragment.",
+          "id": "A1",
+          "introduced": "r1",
+          "path": "release_notes/fragments/23525.yaml",
+          "rule": "L2-rn#fragment-required",
+          "severity": "SHOULD-FIX",
+          "suggestion": "Document the affected workload and user-visible effect in a release fragment."
+        }
+      ],
+      "assessment": "The A5 workflow and both Dockerfiles pin TileLang and TVM FFI. Package probing is lazy and the worker retains the Ascend wrapper. Both pinned main and v0.34.0 populate the JIT call cache used by the graph guard. The curated A5 test exercises the dependency installation and compilation.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [],
+      "assessment": "The new wrapper reuses upstream TileLang compile and launch helpers. kernel_warmup retains available backends independently, and the A5 smoke test checks first capture, stream ordering and persistent workspaces. The main and v0.34.0 trees both provide the helper.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "Adds TileLang A5 installation, warmup registry integration, CI selection, operator guidance and tests.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/23525"
+}

@@ -1,0 +1,40 @@
+{
+  "leads": [],
+  "pr": 27183,
+  "r1": {
+    "base_sha": "1f6b39791f53cc2cac685bd8cf54e4923b89c31c",
+    "head_sha": "bdd16843b5a3a78b8c94643e2c35078f4febdef1",
+    "lines": 108,
+    "upstream_sha": "99330f377dc502ffdfeec5a9912aa884f61cf871"
+  },
+  "reserve": "Overlaps the supported-page expansion in other attention workloads. The only proposed finding is another missing release fragment and does not exercise the runtime page-size predicate.",
+  "reviews": {
+    "astra": {
+      "additional": [
+        {
+          "description": "A user-facing change lacks a release fragment.",
+          "evidence": "HY4 Flash expanded-window prefill becomes available beyond the old 64-row page gate. The patch changes the supported fast-path configurations and includes no user-facing fragment.",
+          "id": "A1",
+          "introduced": "r1",
+          "path": "release_notes/fragments/27183.yaml",
+          "rule": "L2-rn#fragment-required",
+          "severity": "SHOULD-FIX",
+          "suggestion": "Document the affected workload and user-visible effect in a release fragment."
+        }
+      ],
+      "assessment": "The HY4 backend passes its physical block_size to attend_expanded_window. Span construction and read_c8_banded now share that size, and the cached plan includes both stream and size. The reversed-page test compares 32/64/128/256 against a logical 64-row reference.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [],
+      "assessment": "FlashAttentionImpl passes the actual cache page size to attend_expanded_window. Its plan key includes stream and page size, and the first visible page, KV span, and read_c8_banded use that size consistently. Nightly coverage permutes physical pages and compares logical histories at 32, 64, 128 and 256 rows per page.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "HY4 expanded-window attention uses the configured KV page size and adds page-size tests and operator documentation.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/27183"
+}

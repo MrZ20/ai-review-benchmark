@@ -1,0 +1,38 @@
+pr_number: 27502
+url: https://github.com/vllm-project/vllm-ascend/pull/27502
+title: '[BugFix][KV Pool] Skip local prefix lookup when layerwise offload shares KV buffers'
+base_sha: b8b08b0d2a77fe9a8650d92dae87a50f277bc324
+head_sha: 0e573deb066b742c191a633432fe1dac5b17721c
+upstream_sha: 99330f377dc502ffdfeec5a9912aa884f61cf871
+paths:
+- tests/ut/distributed/ascend_store/test_pool_scheduler.py
+- vllm_ascend/distributed/kv_transfer/kv_pool/ascend_store/layerwise/pool_scheduler.py
+lines: 62
+id: pr-27502
+domain: distributed
+domains:
+- ci
+defects:
+- id: F001
+  rule: L2-rn#fragment-required
+  severity: SHOULD-FIX
+  path: vllm_ascend/distributed/kv_transfer/kv_pool/ascend_store/layerwise/pool_scheduler.py
+  line: null
+  description: The layerwise offload correction has no release fragment.
+  evidence: Existing shared buffers can satisfy the local lookup for a longer prefix than the external pool restores.
+    The change disables that lookup to prevent the scheduler from skipping uncomputed tokens. There is no note for
+    operators using this mode.
+  suggestion: Document the affected shared-buffer mode and the correction to prefix reuse.
+body: Disable local prefix lookup when layerwise offload shares KV buffers, because a local hit can exceed the prefix
+  restored from the external pool and cause the scheduler to skip uncomputed tokens. External lookup and hashing remain
+  enabled, while bulk and dedicated layerwise transfers retain local lookup; local hit statistics may be absent.
+commit_metadata:
+- sha: 0e573deb066b742c191a633432fe1dac5b17721c
+  subject: 'fix: skip local prefix lookup when layerwise offload reuses KV buffers'
+  signed: true
+repo_release_tag: v0.35.0
+release_tag: v0.35.0
+release_sha: 4cc0dd4cb95e7cbe783e2532778520cfda95b914
+as_of: '2026-12-21T09:59:38Z'
+body_revision: '2026-12-21T09:59:21Z'
+body_source: historical PR description, condensed

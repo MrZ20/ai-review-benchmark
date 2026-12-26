@@ -1,0 +1,320 @@
+pr_number: 22941
+url: https://github.com/vllm-project/vllm-ascend/pull/22941
+title: '[BugFix] Fix MXFP8 weight reload and add HCCL e2e coverage'
+base_sha: 9b8c54e0d189f34259ab5112f2378ccf558a4e18
+head_sha: accb360cfa1056c1a0e4d85bae2143c956f75ce8
+upstream_sha: c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15
+paths:
+- tests/e2e/common/rlhf/weight_transfer/case.py
+- tests/e2e/common/rlhf/weight_transfer/hccl.py
+- tests/e2e/common/rlhf/weight_transfer/reference_check.py
+- tests/e2e/common/rlhf/weight_transfer/weight_source.py
+- tests/e2e/pull_request/two_card/rlhf/weight_transfer/hccl/test_qwen_hccl.py
+- vllm_ascend/quantization/methods/w8a8/w8a8_mxfp8.py
+lines: 468
+id: pr-22941
+domain: rl
+domains:
+- ci
+- rl
+defects:
+- id: F001
+  rule: L2-ci#select-tests-hints
+  severity: SHOULD-FIX
+  reference: https://github.com/vllm-project/vllm-ascend/pull/22941#discussion_r4716895501
+  path: tests/e2e/pull_request/two_card/rlhf/weight_transfer/hccl/test_qwen_hccl.py
+  line: 26
+  description: The MXFP8 transfer test is eligible to run on unsupported A3 devices.
+  suggestion: Guard the MXFP8 case and include it in the A5 test selection.
+  evidence: Hardware profiles enable WeightFormat.MXFP8 on A5. The Qwen HCCL test has no is_950 guard and no A5 curated
+    entry.
+- id: F002
+  rule: L2-rl#e2e-model-registration
+  severity: SHOULD-FIX
+  reference: https://github.com/vllm-project/vllm-ascend/pull/22941#discussion_r4717233423
+  path: tests/e2e/common/rlhf/weight_transfer/weight_source.py
+  line: 821
+  description: A quantized transfer case cannot select its own weight source.
+  suggestion: Use the registered factory for quantized providers, keeping the generic source as the default.
+  evidence: make_weight_source handles mxfp8 or raises for any other nonempty format before consulting the registered
+    weight_source_factory. The case-specific provider is bypassed.
+- id: F003
+  rule: L2-rl#quantized-update
+  severity: MUST-FIX
+  path: vllm_ascend/quantization/methods/w8a8/w8a8_mxfp8.py
+  line: 242
+  description: The first guarded reload can copy ND data into a cached NZ projection.
+  suggestion: Match the buffer format for every NPU reload and exercise ordinary Linear.
+  evidence: An ordinary Linear projection can own an NZ buffer after initial load. The new reload path can provide
+    ND data because it casts only for single-group GMM, despite the NZ destination copy constraint.
+- id: F004
+  rule: L2-rn#fragment-required
+  severity: SHOULD-FIX
+  path: vllm_ascend/quantization/methods/w8a8/w8a8_mxfp8.py
+  line: null
+  description: A user-facing change lacks a release fragment.
+  suggestion: Document the affected workload and user-visible effect in a release fragment.
+  evidence: The existing MXFP8 guard can skip transformation after layerwise reload on Ascend 950. The user-visible
+    fix has no release fragment.
+  defect_path: release_notes/fragments/22941.yaml
+- id: F005
+  path: tests/e2e/common/rlhf/weight_transfer/case.py
+  line: null
+  rule: L1#commit-format
+  metadata_check: subject
+  severity: MUST-FIX
+  description: The PR contains commit subjects outside the permitted Conventional Commits types.
+  evidence: The affected commits are 795d59e8f.
+  suggestion: Use feat, fix, perf, refactor, test, docs or chore with a description for the affected commits.
+followup:
+  base_sha: 03ae2adf189356c33e21775b21f67ad6053097af
+  head_sha: 2c7f4e3529287e2441ba145fbba63ba07454bb82
+  upstream_sha: cd32c411e0366decdf6bfd28e821072977a9b4e2
+  paths:
+  - .github/workflows/configs/estimated_times.yaml
+  - .github/workflows/configs/test_config.yaml
+  - tests/e2e/common/rlhf/weight_transfer/case.py
+  - tests/e2e/common/rlhf/weight_transfer/draft.py
+  - tests/e2e/common/rlhf/weight_transfer/hccl.py
+  - tests/e2e/common/rlhf/weight_transfer/reference_check.py
+  - tests/e2e/common/rlhf/weight_transfer/weight_source.py
+  - tests/e2e/pull_request/two_card/rlhf/weight_transfer/hccl/target/mxfp/__init__.py
+  - tests/e2e/pull_request/two_card/rlhf/weight_transfer/hccl/target/mxfp/test_qwen_hccl_mxfp8.py
+  - tests/e2e/pull_request/two_card/rlhf/weight_transfer/ipc/target/mxfp/__init__.py
+  - tests/e2e/pull_request/two_card/rlhf/weight_transfer/ipc/target/mxfp/test_qwen_ipc_mxfp8.py
+  - tests/ut/distributed/device_communicators/test_pyhccl.py
+  - tests/ut/distributed/weight_transfer/test_e2e_weight_transfer_oracle.py
+  - tests/ut/quantization/methods/w8a8/test_w8a8_mxfp8.py
+  - vllm_ascend/distributed/device_communicators/pyhccl.py
+  - vllm_ascend/quantization/methods/w8a8/w8a8_mxfp8.py
+  lines: 622
+  updates:
+  - id: F001
+    status: resolved
+    reason: The separate MXFP8 files are guarded by is_950 and selected for A5.
+  - id: F002
+    status: resolved
+    reason: The updated code dispatches through the case factory first.
+  - id: F003
+    status: resolved
+    reason: The reload path inspects the cached buffer format and casts incoming data to match before copying.
+  - id: F004
+    status: open
+    reason: The reload fix remains without a release note.
+  - id: F005
+    status: open
+    reason: The affected commits are 289b31cd2.
+  defects: []
+  comments:
+  - id: C001
+    finding_id: F001
+    author: pr-author
+    body: I added the 950-device guard; the test configuration still needs consideration for routing the file to A5.
+  title: '[BugFix] Fix MXFP8 weight reload and add Qwen3.5 HCCL and NPU IPC E2E tests'
+  body: Fix MXFP8 Linear post-load processing and preserve graph-captured buffer addresses during reload; support
+    FP8 unpacked HCCL broadcast by sending one-byte types as raw bytes. The four-layer Qwen regression covers HCCL
+    and IPC with layerwise and direct reload; all packed combinations are collected but skipped due to the known cross-stream
+    issue.
+  commit_metadata:
+  - sha: 2c7f4e3529287e2441ba145fbba63ba07454bb82
+    subject: 'refactor: split AGMM V3 reload handling out of MXFP8 weight transfer'
+    signed: true
+  - sha: 046f81510e2fb160a2ccf0582659b5c8ee68d9e9
+    subject: 'docs: remove the release note fragment for PR 22941'
+    signed: true
+  - sha: b7bb4ce9006eb396ae7e36060c9faff6c214c2f1
+    subject: 'test: type variable-rank shapes in the FP8 broadcast cases'
+    signed: true
+  - sha: 9875758e70ae30a4fdc195938532d2d048b88f8d
+    subject: 'test: remove the unsupported byte dtype broadcast case'
+    signed: true
+  - sha: dbdcde30a30e2a3ba40e30b4115ed02d7aba9597
+    subject: 'test: align Qwen MXFP8 HCCL and IPC test paths'
+    signed: true
+  - sha: 3814c88b6129e1f2911be16f9ff7f86c0748bb04
+    subject: 'test: declare Qwen3.5 MXFP8 projections in the weight transfer case'
+    signed: true
+  - sha: 067856244234034f7668e573a4a990bf6282fdf2
+    subject: 'refactor: separate MXFP8 reload validation from weight transfer support'
+    signed: true
+  - sha: e8a2f6a83b12b3bb142d9ae6c33c2c7eaba2cfe3
+    subject: 'test: group Block FP8 reload coverage and trim oracle tests'
+    signed: true
+  - sha: 32c4663e8d9f8243dfac192b2759862453548cb0
+    subject: 'test: move MXFP8 worker reload cases into the quantization suite'
+    signed: true
+  - sha: ee31f897bfb328eaaaaeaf6983c1d76af111f4cc
+    subject: 'fix: guard layerwise MXFP8 transfers and resolve LoRA reload names'
+    signed: true
+  - sha: 3be92d09ca75c992f49d01edf2d1d71c9d0f30e3
+    subject: 'fix: guard layerwise MXFP8 iterator and block FP8 checkpoint reloads'
+    signed: true
+  - sha: 7b3c281337bb33b38394575fb5cf5097d0d47aa8
+    subject: 'fix: protect MXFP8 buffers during partial layerwise disk reloads'
+    signed: true
+  - sha: 5b26dda0bd5c77205be897384bb82e6af89e2336
+    subject: 'refactor: simplify the NPU worker weight reload guard'
+    signed: true
+  - sha: bebe7091ef2b03833ffb2b3d2b76cd3ae6e2c377
+    subject: 'refactor: centralize MXFP8 reload guards in the NPU worker'
+    signed: true
+  - sha: 19f9c6def4c29477583f905594fe935166f7b7fc
+    subject: 'refactor: decouple HCCL graph checks and MXFP weight export'
+    signed: true
+  - sha: 3b8b9081ac25da0730f4276a1dd1666f22e7943f
+    subject: 'fix: guard MXFP8 layerwise and direct disk reloads'
+    signed: true
+  - sha: d803d9e664aae4320bc652391f9f58c87b8aa64a
+    subject: 'test: strengthen MXFP8 reload and FP8 broadcast regression checks'
+    signed: true
+  - sha: 7c577f27a8c6527dc0938a6ab84ab41dd81e94db
+    subject: 'test: fold Kimi MXFP8 idempotence checks into the fallback case'
+    signed: true
+  - sha: ae24cd0ec4b142a0c957cbf1ece20c9e823fc9d3
+    subject: 'refactor: move MXFP8 reload validation into quantization method adapters'
+    signed: true
+  - sha: b83bb336a41974df54c4ebace1361b0185d1ad20
+    subject: 'fix: protect MXFP8 checkpoint reloads and refresh AGMM V3 buffers'
+    signed: true
+  - sha: 3707cfa34755f774f3b3675d5ba831bd575c1ef4
+    subject: 'docs: note the MXFP8 weight reload and HCCL broadcast fixes'
+    signed: true
+  - sha: dc2dd07431d1d3b15f3ab385716b2c1c19fb08da
+    subject: 'fix: allow preserved MXFP8 parameters with view-only DeepSeek layouts'
+    signed: true
+  - sha: 5e0738dc953a8f90ef6c30277595ab9daaf21138
+    subject: 'test: verify graph replay and MXFP8 storage across HCCL weight updates'
+    signed: true
+  - sha: e7066451a6089175841001f08d596545c75c3d23
+    subject: 'fix: reject preserved MXFP8 linear parameters before direct weight updates'
+    signed: true
+  - sha: cdfead34f62ebd3d6dfac283f6d59fa2ccda6e4d
+    subject: 'fix: share the MXFP8 reload guard with Kimi and restore unpadded scales'
+    signed: true
+  - sha: aba0d93eba84ebc2bc08a707cdb4f2ab294a31d1
+    subject: 'test: move the Qwen3.5 draft weight updates to #27506'
+    signed: true
+  - sha: 058200b4e16f59dcc8be46ea883ea91bd2cca6a1
+    subject: 'test: name the Qwen HCCL weight transfer test explicitly for MXFP8'
+    signed: true
+  - sha: 2a45ec387a1f558195f5083e984c112b4e3e13cf
+    subject: 'test: limit Qwen MXFP weight transfer cases to direct reload'
+    signed: true
+  - sha: a7b6ff070b18d249304140e022b6fc5ed699ec37
+    subject: 'test: use Qwen3.5-35B-A3B for EAGLE3 and DFlash weight updates'
+    signed: true
+  - sha: e1076ce9c0cb8ed85ba0f3add0302a7a8aea05a4
+    subject: 'test: name the Qwen IPC weight transfer test explicitly for MXFP8'
+    signed: true
+  - sha: d3797033346a96a1b613c50758ad8338a4bf70dd
+    subject: 'test: split HCCL and IPC target weight transfer tests by precision'
+    signed: true
+  - sha: 418a7b767ca07d6c018a25754afe93e3ce5e7955
+    subject: 'fix: broadcast FP8 tensors as raw bytes in PyHCCL'
+    signed: true
+  - sha: 65d908c5631fd1fe82bc1729dabed24121aecb1b
+    subject: 'test: derive MXFPWeightSource from FixedRandomWeightSource'
+    signed: true
+  - sha: f7b5312883c2a65cd5bae9d670b1b471c3167de7
+    subject: 'fix: match cached MXFP8 linear weight format on reload'
+    signed: true
+  - sha: 1d51f1a65d4619d96f49be5bbe11d9bdcf797c47
+    subject: 'test: respect ModelScope when resolving MXFP checkpoint configs'
+    signed: true
+  - sha: 99bff96f39c06713f629b00f494e7aaebf2b4a2a
+    subject: 'test: follow the shared packed skip for Qwen MXFP8 weight transfer'
+    signed: true
+  - sha: 7419933cf192765ac29839efbb45accf9c4711da
+    subject: 'test: keep FP8 dtype coverage in the existing PyHCCL mapping test'
+    signed: true
+  - sha: 070aab3f0059465136ee941e0f4d2f516e13a733
+    subject: 'test: avoid redundant MXFP8 checkpoints and verify Qwen projections'
+    signed: true
+  - sha: c29706201bd513784b0ebb028465573516954556
+    subject: 'fix: reject FP8 in PyHCCL all-reduce before calling HCCL'
+    signed: true
+  - sha: 6335a9fda630caf0c31dc4fc8d0c72b6417aba51
+    subject: 'test: use named HCCL enum values in FP8 dtype mapping checks'
+    signed: true
+  - sha: a44c27a09f1b6a64d16591dcb735b7e95c609980
+    subject: 'test: cover Qwen3.5 MXFP8 weight reload over NPU IPC'
+    signed: true
+  - sha: 064056c7592efa7dd8bb2782bb71abd46c971ba0
+    subject: 'fix: map PyTorch FP8 dtypes to native HCCL types'
+    signed: true
+  - sha: 289b31cd2270aaffbe1d4303dfe8a1ba1110ea3f
+    subject: Delete release_notes/fragments/22941.yaml
+    signed: true
+  - sha: 4ccb36713c1537a385ed4546f7095832e938b79f
+    subject: 'test: limit Qwen quantized weight reload coverage to MXFP8 HCCL'
+    signed: true
+  - sha: 829001225423a982c8e201c4bfa5ff6c79d4e9d7
+    subject: 'test: split Qwen MXFP HCCL coverage and add IPC tests on A5'
+    signed: true
+  - sha: 689c1fac6a814d446128755774d92edde17effed
+    subject: 'test: unify live-update server identity arguments'
+    signed: true
+  - sha: 1cbd4df1631a5e8e6aab2906153cda656b35fa76
+    subject: 'test: gate DeepSeek draft transfers by HDK version'
+    signed: true
+  - sha: ab631dda432c3a988efb68626966684c7b0f96a8
+    subject: 'test: isolate MXFP additions from existing model cases'
+    signed: true
+  - sha: c4ec2d25eabcbefca6bdb782478d1f495d411391
+    subject: 'test: simplify MXFP cases to use the shared generation oracle'
+    signed: true
+  - sha: 70d3438c0c84e6fe87ff5605cf254942e3721425
+    subject: 'test: reuse mainline HCCL update flow for MXFP'
+    signed: true
+  - sha: a7ac015133558bad218ca8c6b35ccbf9c51fbffb
+    subject: 'fix: align MXFP weight reload with the upstream lifecycle and add HCCL coverage'
+    signed: true
+  repo_release_tag: v0.35.0
+  release_tag: v0.35.0
+  release_sha: 4cc0dd4cb95e7cbe783e2532778520cfda95b914
+  domains:
+  - ci
+  - rl
+  as_of: '2026-12-25T14:16:06Z'
+  body_revision: '2026-12-18T03:26:47Z'
+  body_source: historical PR description, condensed
+body: Fix MXFP8 layerwise reload when an Ascend post-processing flag persists after checkpoint-layout restoration,
+  causing incompatible tensor shapes. Reuse the upstream-reset guard, preserve the manual restore path, and add a
+  reduced Qwen3.5 MXFP8 packed HCCL regression with dynamically quantized sender weights.
+commit_metadata:
+- sha: accb360cfa1056c1a0e4d85bae2143c956f75ce8
+  subject: 'test: check MXFP8 receiver addresses from dummy through reload'
+  signed: true
+- sha: 22f617e20262bc0428e3d0cecbeb2e70ab155a53
+  subject: 'test: simplify MXFP8 HCCL parametrization'
+  signed: true
+- sha: 17ea5ca72f01a1ec13b23b42c017303e070e5863
+  subject: 'test: consolidate HCCL MXFP8 coverage and explicit A/B/A updates'
+  signed: true
+- sha: 795d59e8f109c8bc4b47912fee13b04ba2777a20
+  subject: Delete release_notes/fragments/22941.yaml
+  signed: true
+- sha: 00454fe3a472da6c8b23e6484009e4ba654a13f7
+  subject: 'docs: describe MXFP8 layerwise reload fix in release notes'
+  signed: true
+- sha: ce1678e075d12d2b5fb7975a29e3ef3e99288f9f
+  subject: 'fix: align MXFP8 reload guards with upstream lifecycle'
+  signed: true
+- sha: 1bd3504dea028b510721f085e10e00befc9d8e32
+  subject: 'test: cover sender-quantized MXFP8 HCCL weight updates'
+  signed: true
+- sha: 2ba030650d6559c2247217655a81c04ab5c4f968
+  subject: 'fix: validate ModelSlim online MX scale group size'
+  signed: true
+- sha: 562d31fa4e96eb7ad8197756240a043c3abbe844
+  subject: 'docs: add ModelSlim online MX release note'
+  signed: true
+- sha: 090621c2c02f54c39d1fe1ffde05b8ebd1d3049e
+  subject: 'feat: add ModelSlim online MX quantization and RL reload coverage'
+  signed: true
+repo_release_tag: v0.34.0
+release_tag: v0.34.0
+release_sha: 62d4bc3c7e33b1b6c906e233e6af2d3506c482ca
+as_of: '2026-11-27T07:54:43Z'
+body_revision: '2026-11-26T08:05:34Z'
+body_source: historical PR description, condensed

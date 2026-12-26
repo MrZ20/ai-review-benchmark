@@ -1,0 +1,103 @@
+pr_number: 26918
+url: https://github.com/vllm-project/vllm-ascend/pull/26918
+title: '[BugFix][EPLB] Load redundant MTP expert weights for GLM-5.2 and GLM-5.3 MoE DSA'
+base_sha: b917fb47ae6b7582ef557d737cece66f65f4ebb6
+head_sha: 3200c70c2d66219d4c1211fe12c083c44fd48dff
+upstream_sha: 99330f377dc502ffdfeec5a9912aa884f61cf871
+paths:
+- release_notes/fragments/26918.yaml
+- tests/e2e/pull_request/two_card/model_runner_v2/test_spec_decode_data_parallel.py
+- tests/ut/models/test_glm_moe_dsa.py
+- vllm_ascend/patch/__init__.py
+- vllm_ascend/patch/worker/__init__.py
+- vllm_ascend/patch/worker/patch_deepseek_mtp.py
+lines: 94
+id: pr-26918
+domain: patch
+domains:
+- ci
+- release-note
+- patch
+defects:
+- id: F001
+  rule: L2-patch#sunset-issue
+  severity: MUST-FIX
+  reference: https://github.com/vllm-project/vllm-ascend/pull/26918#discussion_r5030190729
+  path: vllm_ascend/patch/__init__.py
+  line: 407
+  description: The new MTP loader patch has no dedicated sunset issue in the catalog.
+  suggestion: Link a dedicated removal issue from the catalog and associate it with the patch tracker.
+  evidence: The Future plan gives a removal condition but no tracking issue. The related Flash loader reference is
+    for a separate fix.
+followup:
+  base_sha: 06b7520cc8d5afe59fc8d1b5c3e21e7caf3ff3bb
+  head_sha: f7cfed44da342ed72bb7ef24fde7b90b014f8936
+  upstream_sha: 1d22502093e57b0b8edbe2a4ee9d5c5ad42c80c2
+  paths:
+  - release_notes/fragments/26918.yaml
+  - tests/e2e/pull_request/two_card/model_runner_v2/test_spec_decode_data_parallel.py
+  - tests/ut/models/test_glm_moe_dsa.py
+  - vllm_ascend/patch/__init__.py
+  - vllm_ascend/patch/worker/__init__.py
+  - vllm_ascend/patch/worker/patch_deepseek_mtp.py
+  lines: 95
+  updates:
+  - id: F001
+    status: resolved
+    reason: The catalog links Ascend issue 28170, which refers back to Patch Tracker 26187.
+  defects: []
+  comments:
+  - id: C001
+    finding_id: F001
+    author: pr-author
+    body: I registered a removal issue and linked it with the upstream fix in the patch catalog.
+  title: '[BugFix][EPLB] Load redundant MTP expert weights for GLM-5.2 and GLM-5.3 MoE DSA'
+  body: Supply the draft redundant-expert count when the shared DeepSeekMTP loader builds checkpoint mappings, preserving
+    explicit arguments and allowing local replicas to receive weights. The revised description links a specific upstream
+    fix and removal plan; cited hardware results are from an earlier combined GLM-5.3 change.
+  commit_metadata:
+  - sha: f7cfed44da342ed72bb7ef24fde7b90b014f8936
+    subject: 'docs: link the DeepSeekMTP patch removal plan'
+    signed: true
+  - sha: 4c7ceda3522a668f9b9763f244dd8a5b2e457f9b
+    subject: 'docs: link the upstream DeepSeekMTP loader fix in the patch catalog'
+    signed: true
+  - sha: bb095ee91f23183847827c27801bf89c87f109d5
+    subject: 'test: reserve NPU memory for the MTP EPLB regression on A3'
+    signed: true
+  - sha: 26a0ab6d411526f5abc720b72d43c20f52ca29af
+    subject: 'docs: add the GLM MTP release note for #26918'
+    signed: true
+  - sha: f1f1759e327fba0d7768a6b130414dab556e272d
+    subject: 'fix: include redundant expert weights in the GLM MoE DSA MTP draft'
+    signed: true
+  repo_release_tag: v0.35.0
+  release_tag: v0.35.0
+  release_sha: 4cc0dd4cb95e7cbe783e2532778520cfda95b914
+  domains:
+  - ci
+  - release-note
+  - patch
+  as_of: '2026-12-24T05:07:35Z'
+  body_revision: '2026-12-24T05:05:31Z'
+  body_source: historical PR description, condensed
+body: Supply the draft redundant-expert count when the shared DeepSeekMTP loader builds expert mappings, preserving
+  explicit arguments and covering local replicas whose primary experts are remote. The adapter is scoped to the loader
+  and should be removed when supported upstream versions handle the case; hardware results cited are from an earlier
+  combined GLM-5.3 change.
+commit_metadata:
+- sha: bb095ee91f23183847827c27801bf89c87f109d5
+  subject: 'test: reserve NPU memory for the MTP EPLB regression on A3'
+  signed: true
+- sha: 26a0ab6d411526f5abc720b72d43c20f52ca29af
+  subject: 'docs: add the GLM MTP release note for #26918'
+  signed: true
+- sha: f1f1759e327fba0d7768a6b130414dab556e272d
+  subject: 'fix: include redundant expert weights in the GLM MoE DSA MTP draft'
+  signed: true
+repo_release_tag: v0.35.0
+release_tag: v0.35.0
+release_sha: 4cc0dd4cb95e7cbe783e2532778520cfda95b914
+as_of: '2026-12-23T09:00:34Z'
+body_revision: '2026-12-21T02:29:28Z'
+body_source: historical PR description, condensed

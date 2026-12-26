@@ -1,0 +1,41 @@
+pr_number: 28031
+url: https://github.com/vllm-project/vllm-ascend/pull/28031
+title: '[Refactor][SpecDecode] Remove defensive dtype overrides from the DFlash loader'
+base_sha: 20ddff7ba9e248d79ec59308d384be0a71b2bfd9
+head_sha: feb1c8fb9bceb5a5016222f05bb9678277dee1c1
+upstream_sha: 1d22502093e57b0b8edbe2a4ee9d5c5ad42c80c2
+paths:
+- vllm_ascend/worker/v2/spec_decode/dflash/speculator.py
+lines: 7
+id: pr-28031
+domain: speculative-decoding
+domains:
+- model-execution
+- speculative-decoding
+- speculative-decoding-common
+defects:
+- id: F001
+  rule: L2-speculative-decoding#dispatch-eligibility
+  severity: MUST-FIX
+  reference: https://github.com/vllm-project/vllm-ascend/pull/28031#discussion_r5032115274
+  path: vllm_ascend/worker/v2/spec_decode/dflash/speculator.py
+  line: null
+  description: QuaRot can leave the draft logits cast out of sync with the replacement head.
+  suggestion: Refresh or clear the shared-head override when alignment replaces the head, and test unequal target
+    and draft dtypes.
+  evidence: On the pinned development version, a BF16 draft with a shared FP16 target head records FP16 in shared_head_dtype.
+    QuaRot rebuilds the head from the BF16 projection. The removed reset leaves input casts targeting the old head
+    dtype.
+body: Remove DFlash loader logic that tracks LM-head identity and overrides dtype after loading, and restore the direct
+  model post_process call while leaving dtype selection to vLLM. Static checks passed; local pytest collection and
+  NPU validation were pending.
+commit_metadata:
+- sha: feb1c8fb9bceb5a5016222f05bb9678277dee1c1
+  subject: 'refactor: remove defensive head dtype overrides from the DFlash loader'
+  signed: true
+repo_release_tag: v0.35.0
+release_tag: v0.35.0
+release_sha: 4cc0dd4cb95e7cbe783e2532778520cfda95b914
+as_of: '2026-12-23T11:56:48Z'
+body_revision: '2026-12-23T11:56:07Z'
+body_source: historical PR description, condensed

@@ -150,6 +150,9 @@ def fetch(db: Dataset, suite: str, cases: list[dict], sources: Sources) -> dict:
             ),
             "upstream": _acquire(sources.upstream, [ut["upstream_sha"]], db.config["upstream"], local_repos),
         }
+        if sources.repo is not None:
+            # --git also compares the inert fixture base with the original tree.
+            targets["repo"] = _acquire(sources.repo, [ut["source_sha"]], db.config["repository"], local_repos)
     else:
         if sources.repo is None:
             raise ValueError("Supply a source repository path for E2E")

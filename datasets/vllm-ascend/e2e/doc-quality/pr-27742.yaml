@@ -1,0 +1,91 @@
+pr_number: 27742
+url: https://github.com/vllm-project/vllm-ascend/pull/27742
+title: '[Doc] Clarify Experimental status for structured decision models'
+base_sha: 91decebbd1582c71f189e1a6471ca1e47efc6f38
+head_sha: dcc69c4e8c1ac7dadb196a2cbd7a8f0f6b221239
+upstream_sha: 99330f377dc502ffdfeec5a9912aa884f61cf871
+paths:
+- docs/source/user_guide/support_matrix/structured_decisions_models.md
+- docs/source/user_guide/support_matrix/supported_models.md
+lines: 45
+id: pr-27742
+domain: doc-quality
+domains:
+- doc-quality
+defects:
+- id: F001
+  rule: general#claim-mismatch
+  severity: SHOULD-FIX
+  reference: https://github.com/vllm-project/vllm-ascend/pull/27742#discussion_r5016259491
+  path: docs/source/user_guide/support_matrix/supported_models.md
+  line: null
+  description: The support matrix index still directs readers to the old location for structured decision models.
+  suggestion: Update the index description to match the new organization.
+  evidence: The section was removed from supported_models.md, while support_matrix/index.md still lists those models
+    under that page.
+- id: F002
+  rule: L2-doc-quality#upstream-rule
+  severity: SHOULD-FIX
+  reference: https://github.com/vllm-project/vllm-ascend/pull/27742#discussion_r5016259787
+  path: docs/source/user_guide/support_matrix/structured_decisions_models.md
+  line: 12
+  description: The revised guide loses the documented difference in HTTP support between the decision models.
+  suggestion: Preserve the tested endpoint and the unsupported model limitation.
+  evidence: The previous guide and validation summaries distinguish Nemotron HTTP 200 from Kanana HTTP 501. The new
+    serving section removes these constraints.
+followup:
+  base_sha: 91decebbd1582c71f189e1a6471ca1e47efc6f38
+  head_sha: 6c124756d6ab8f92c12077839908f79ad12a7ea7
+  upstream_sha: 99330f377dc502ffdfeec5a9912aa884f61cf871
+  paths:
+  - docs/source/user_guide/support_matrix/index.md
+  - docs/source/user_guide/support_matrix/structured_decisions_models.md
+  - docs/source/user_guide/support_matrix/supported_models.md
+  lines: 42
+  updates:
+  - id: F001
+    status: resolved
+    reason: The index now describes only the remaining text and multimodal models.
+  - id: F002
+    status: resolved
+    reason: Both serving notes and the Nemotron table are restored.
+  defects: []
+  comments: []
+  title: '[Doc] Clarify Experimental status for structured decision models'
+  body: Consolidate structured decision model documentation into one feature entry, mark the validated configurations
+    Experimental, and document System One serving and build requirements. The author reports a documentation build
+    and verification of all 11 rows.
+  commit_metadata:
+  - sha: 6c124756d6ab8f92c12077839908f79ad12a7ea7
+    subject: 'chore: retrigger pull request CI'
+    signed: true
+  - sha: 4126000d8932552c340be7661a2068c3a7d0e347
+    subject: 'docs: correct Supported Models landing-page summary'
+    signed: true
+  - sha: c35344b53ee6a001c450f81d221e0f8b3aea69e1
+    subject: 'docs: restore structured decisions endpoint coverage'
+    signed: true
+  - sha: dcc69c4e8c1ac7dadb196a2cbd7a8f0f6b221239
+    subject: 'docs: mark structured decision configurations experimental'
+    signed: true
+  repo_release_tag: v0.35.0
+  release_tag: v0.35.0
+  release_sha: 4cc0dd4cb95e7cbe783e2532778520cfda95b914
+  domains:
+  - doc-quality
+  as_of: '2026-12-22T12:22:57Z'
+  body_revision: '2026-12-22T11:34:52Z'
+  body_source: historical PR description, condensed
+body: Consolidate structured decision model documentation into one feature entry, mark the validated configurations
+  Experimental, and document System One serving and build requirements. The author reports a documentation build and
+  verification of all 11 rows.
+commit_metadata:
+- sha: dcc69c4e8c1ac7dadb196a2cbd7a8f0f6b221239
+  subject: 'docs: mark structured decision configurations experimental'
+  signed: true
+repo_release_tag: v0.35.0
+release_tag: v0.35.0
+release_sha: 4cc0dd4cb95e7cbe783e2532778520cfda95b914
+as_of: '2026-12-22T11:29:43Z'
+body_revision: '2026-12-22T10:10:13Z'
+body_source: historical PR description, condensed

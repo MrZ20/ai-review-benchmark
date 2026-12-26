@@ -160,6 +160,8 @@ def _context(review, bundle: Path, data: Path, repo: Path, runtime: Path, info: 
         repository[name + "_worktree"] = str(ascend)
         key = "upstream_path" if name == "head" else name + "_upstream_path"
         if name == "head":
+            # Preserve relative guide links in the standalone checklists.
+            (bundle / "head").symlink_to(ascend, target_is_directory=True)
             (bundle / "vllm").rename(upstream)
             repository[key] = str(upstream)
         elif name == "last" and previous["upstream"] != current["upstream"]:
@@ -204,10 +206,14 @@ def _context(review, bundle: Path, data: Path, repo: Path, runtime: Path, info: 
             "description": pr_info["body"],
             "round": info["round"],
             "commits": pr_info["commits"],
+            "commit_oids": pr_info.get("commit_oids", []),
         },
         "repository": repository,
         "snapshots": {"current": current, "previous": previous, "release": info.get("release_sha")},
         "comparison": comparison,
+        "compatibility": {
+            k: info[k] for k in ("release_tag", "repo_release_tag", "release_basis") if k in info
+        },
         "code": code,
         "required_paths": review.required_review_paths(pr["changed_files"], changed),
         "knowledge_base": {

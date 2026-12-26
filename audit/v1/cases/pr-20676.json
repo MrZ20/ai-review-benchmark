@@ -1,0 +1,216 @@
+{
+  "adjudication": {
+    "decisions": {
+      "GT-1": {
+        "decision": "accept",
+        "finding": "F001",
+        "reason": "A contiguous uint8 slice can still have a nonzero unaligned storage offset. The upstream dtype view runs before the owning callback can realign it."
+      },
+      "GT-2": {
+        "decision": "accept",
+        "finding": "F002",
+        "reason": "The added _owning_post_unpack factory has no callers and duplicates the local owning callback in packed_broadcast_consumer. This falls under the explicit duplicate-logic clause of L1."
+      },
+      "GT-3": {
+        "decision": "accept",
+        "finding": "F003",
+        "reason": "Selecting one mocked transfer test can leave fake streams cached under real device keys after the fixture exits. A cache clear at the beginning of a later fixture does not protect other tests."
+      },
+      "astra:A1": {
+        "decision": "accept",
+        "finding": "F004",
+        "reason": "hccl_engine passes model.load_weights to owning. Upstream lines 274–291 catch StopIteration around both next and receive_and_load, then receive the nonempty slot again. Base caught only iterator exhaustion."
+      },
+      "r1:signoff": {
+        "decision": "accept",
+        "finding": "F006",
+        "reason": "No Signed-off-by trailer was found for 3a347f8c0, 2d13da338, 1e98c7865, 064de2977, 260e4c3c3."
+      },
+      "r1:subject": {
+        "decision": "accept",
+        "finding": "F005",
+        "reason": "The affected commits are 2d13da338, 1e98c7865."
+      },
+      "sol:A1": {
+        "decision": "accept",
+        "finding": "F004",
+        "reason": "hccl_engine passes model.load_weights to owning. Upstream lines 274–291 catch StopIteration around both next and receive_and_load, then receive the nonempty slot again. Base caught only iterator exhaustion."
+      }
+    },
+    "reply_sources": [
+      {
+        "created_at": "2026-11-16T11:00:11Z",
+        "id": "C001",
+        "parent": "https://github.com/vllm-project/vllm-ascend/pull/20676#discussion_r4533786672",
+        "url": "https://github.com/vllm-project/vllm-ascend/pull/20676#discussion_r4584877889"
+      },
+      {
+        "created_at": "2026-11-16T11:00:35Z",
+        "id": "C002",
+        "parent": "https://github.com/vllm-project/vllm-ascend/pull/20676#discussion_r4533823360",
+        "url": "https://github.com/vllm-project/vllm-ascend/pull/20676#discussion_r4584881510"
+      },
+      {
+        "created_at": "2026-11-16T11:07:08Z",
+        "id": "C003",
+        "parent": "https://github.com/vllm-project/vllm-ascend/pull/20676#discussion_r4533769076",
+        "url": "https://github.com/vllm-project/vllm-ascend/pull/20676#discussion_r4584945358"
+      },
+      {
+        "created_at": "2026-11-16T11:08:06Z",
+        "id": "C004",
+        "parent": "https://github.com/vllm-project/vllm-ascend/pull/20676#discussion_r4533806918",
+        "url": "https://github.com/vllm-project/vllm-ascend/pull/20676#discussion_r4584954159"
+      }
+    ]
+  },
+  "leads": [
+    {
+      "id": "GT-1",
+      "line": 347,
+      "path": "vllm_ascend/distributed/weight_transfer/packed_tensor.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/20676#discussion_r4533786672"
+      ],
+      "votes": {
+        "astra": {
+          "r2": "resolved",
+          "reason": "Upstream unpack_tensor uses contiguous().view(dtype). A contiguous slice after three BF16 elements keeps byte offset 6, invalid for INT64. HCCL and IPC both reach this before cloning. R2 restores byte clones before dtype views.",
+          "rule": "L2-rl#packed-lifetime",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "resolved",
+          "reason": "The previous implementations cloned raw slices before view. R1 passes original dtypes to vLLM unpack_tensor in IPC and the HCCL consumer. Its contiguous byte slice at offset 6 remains misaligned for int64 before the callback can clone. R2 restores byte-first cloning in both.",
+          "rule": "L2-rl#packed-lifetime",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "r2": "resolved",
+          "reason": "Upstream unpack_tensor splits bytes then calls contiguous().view(dtype), before the new IPC clone and broadcast callback. Three BF16 elements leave an int64 slice at byte offset six, incompatible with its dtype view; R2 clones raw bytes before viewing.",
+          "rule": "L2-rl#packed-lifetime",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        }
+      }
+    },
+    {
+      "id": "GT-2",
+      "line": 61,
+      "path": "vllm_ascend/distributed/weight_transfer/packed_tensor.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/20676#discussion_r4533823360"
+      ],
+      "votes": {
+        "astra": {
+          "r2": "resolved",
+          "reason": "_owning_post_unpack has no callers and its clone-and-callback body is repeated verbatim inside packed_broadcast_consumer. R2 keeps a single restoration callback.",
+          "rule": "L1#reuse-upstream",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "resolved",
+          "reason": "The new _owning_post_unpack factory duplicates the inline owning callback's clone and load logic. Only the inline callback is passed upstream. R2 removes the unused implementation.",
+          "rule": "L1#reuse-upstream",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "reason": "The helper is unused and duplicates a local callback, but the frozen general baseline excludes purely refactoring preferences without a material behavioral consequence.",
+          "vote": "reject"
+        }
+      }
+    },
+    {
+      "id": "GT-3",
+      "line": 124,
+      "path": "tests/ut/distributed/weight_transfer/test_packed_tensor.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/20676#discussion_r4533806918"
+      ],
+      "votes": {
+        "astra": {
+          "r2": "resolved",
+          "reason": "A selected broadcast test populates upstream's @cache with fake streams. Fixture setup clears only before the test, and the last test's private finally cannot protect partial or reordered runs. R2 clears in fixture teardown.",
+          "rule": "general#state-lifecycle",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "resolved",
+          "reason": "_stub_torch_npu populates upstream's device/count stream cache with fake streams during packed transfers. Its setup clears prior entries, but a test ending with a transfer leaves these objects after the patches exit. R2 clears the cache in finally.",
+          "rule": "general#test-validity",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "r2": "resolved",
+          "reason": "The autouse fixture clears upstream cached streams only at entry; streams created under the fake NPU survive fixture teardown and can be reused by a later test with the same key. Followup clears the cache in finally.",
+          "rule": "general#test-validity",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        }
+      }
+    }
+  ],
+  "pr": 20676,
+  "r1": {
+    "base_sha": "37854b83ed4c91f90dc609d62d1e90e351005315",
+    "head_sha": "3a347f8c01e03d13507a44b8b1b012459799a0c8",
+    "lines": 480,
+    "upstream_sha": "24420b7a341af37a9bc3186e6fc6062512e0aa58"
+  },
+  "r2": {
+    "base_sha": "e445f28a29597aefe85b14abb72eea8a326b3082",
+    "head_sha": "b7bc021723c55564979305e84383a3883f7da881",
+    "lines": 719,
+    "upstream_sha": "c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15"
+  },
+  "reviews": {
+    "astra": {
+      "additional": [
+        {
+          "description": "A loader raising StopIteration on a full chunk can trigger a duplicate HCCL receive.",
+          "evidence": "hccl_engine passes model.load_weights to owning. Upstream lines 274–291 catch StopIteration around both next and receive_and_load, then receive the nonempty slot again. Base caught only iterator exhaustion.",
+          "id": "A1",
+          "introduced": "r1",
+          "line": 179,
+          "path": "vllm_ascend/distributed/weight_transfer/packed_tensor.py",
+          "r2": "resolved",
+          "rule": "L2-rl#transfer-order",
+          "severity": "MUST-FIX",
+          "suggestion": "Translate loader StopIteration to a distinct error before it escapes the callback."
+        }
+      ],
+      "assessment": "Both receive paths changed from cloning byte slices first to upstream typed views. The pinned upstream callback runs inside the consumer's iterator exception handler.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [
+        {
+          "description": "A loader raising StopIteration on a full HCCL chunk can cause a duplicate receive.",
+          "evidence": "The engine passes model.load_weights to owning. In the pinned packed_nccl_broadcast_consumer, receive_and_load runs inside the metadata iterator's try block when the chunk exceeds capacity. A callback StopIteration enters the exhaustion handler with the same nonempty chunk and receives again. The prior local receive loop caught exhaustion only around next(iterator).",
+          "id": "A1",
+          "introduced": "r1",
+          "line": 179,
+          "path": "vllm_ascend/distributed/weight_transfer/packed_tensor.py",
+          "r2": "resolved",
+          "rule": "L2-rl#transfer-order",
+          "severity": "MUST-FIX",
+          "suggestion": "Translate loader StopIteration to a distinct failure before it escapes the callback."
+        }
+      ],
+      "assessment": "Both packed transport paths delegate typed unpacking in R1. The existing test_packed_roundtrip_odd_bf16_followed_by_unaligned_int64 exercises each backend with a 14-byte payload and a 32-byte capacity.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "The refactor replaces independent byte-slice cloning with upstream unpacking before cloning, and introduces a cached fake-stream fixture. Followup clones bytes before reinterpretation and clears the fake stream cache at teardown.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/20676"
+}

@@ -1,0 +1,31 @@
+{
+  "adjudication": {
+    "notes": "Capture and replay use the same capped frame slot count from graph metadata."
+  },
+  "leads": [],
+  "pr": 22456,
+  "r1": {
+    "base_sha": "58c42a4c1f0d84557c939d7534a294afc8a2cd4c",
+    "head_sha": "eec1dc983f81e41bdf811beadc3ddc7f1e405623",
+    "lines": 71,
+    "upstream_sha": "c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15"
+  },
+  "reviews": {
+    "astra": {
+      "additional": [],
+      "assessment": "The capture call caps frame slots at min(configured maximum, token budget), stores that value on graph metadata and uses it during replay. This matches pinned EncoderCudaGraphManager and preserves the manager-level limit. Tests cover disabled video and different capture budgets.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [],
+      "assessment": "Reviewed capture arguments, graph metadata and replay lookups in encoder_acl_graph.py against the pinned EncoderCudaGraphManager. The per-budget cap mirrors upstream and preserves the global limit. Qwen uses the frame count for its capture grid and replay buffers. The revised tests cover both graph keys and the zero-video default.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "The encoder graph change caps capture frame slots to min(configured maximum, token budget), stores that limit in BudgetGraphMetadata, and passes the same captured limit to replay preparation; tests cover caps and both graph key forms.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/22456"
+}

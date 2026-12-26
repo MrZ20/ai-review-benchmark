@@ -1,0 +1,80 @@
+{
+  "adjudication": {
+    "decisions": {
+      "sol:A1": {
+        "decision": "accept",
+        "finding": "F001",
+        "reason": "The warning checks cache_dtype == 'int8'. enable_fa_quant requires --kv-cache-dtype int8 and a matching recipe. The fragment identifies the unaffected FP8 draft path but gives no migration for legacy MLA users."
+      },
+      "sol:A2": {
+        "decision": "exclude",
+        "reason": "The GQA entry names both the replacement QK_INT8_DYNAMIC_V_INT8 recipe and --kv-cache-dtype int8. It does not suggest that a CLI change alone converts weights."
+      },
+      "sol:A3": {
+        "decision": "accept",
+        "finding": "F002",
+        "reason": "The HiSparse guide forbids combining HiSparse with sparse_kv_offload_config.enabled and requires Model Runner V2 and INT8 C8 on A3. The old setting may still be enabled when users add the new connector."
+      }
+    }
+  },
+  "leads": [],
+  "pr": 28214,
+  "r1": {
+    "base_sha": "a4950186b2ac2acafd8f94ab598217ec443bcef2",
+    "head_sha": "7ab9b70d3df720ebd5d088ba4821cf9bf04822e8",
+    "lines": 38,
+    "upstream_sha": "c966421b26cc6fbb0bbaffdd97eaf24235f0a099"
+  },
+  "reviews": {
+    "astra": {
+      "additional": [],
+      "assessment": "The three deprecation messages target sparse offload, GQA C8 pseudo-quantization and the MLA int8 branch. The separate FP8 branch is explicitly excluded and the fragment provides migration guidance.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [
+        {
+          "description": "The MLA entry omits the affected switch and an action for users of legacy checkpoints.",
+          "evidence": "The warning checks cache_dtype == 'int8'. enable_fa_quant requires --kv-cache-dtype int8 and a matching recipe. The fragment identifies the unaffected FP8 draft path but gives no migration for legacy MLA users.",
+          "id": "A1",
+          "introduced": "r1",
+          "line": 14,
+          "path": "release_notes/fragments/28214.yaml",
+          "rule": "L2-rn#breaking-migration",
+          "severity": "SHOULD-FIX",
+          "suggestion": "Name --kv-cache-dtype int8 with fa_quant_type=FAKQuant and state the supported migration or the lack of a replacement."
+        },
+        {
+          "description": "The GQA entry omits the old checkpoint selector and the required recipe change.",
+          "evidence": "ModelSlim _add_kvcache_quant_metadata selects legacy C8 via kv_cache_type=C8 and k_proj.kv_cache_scale. enable_qfa_int8_quant requires a separate attention-layer quant_type in the checkpoint. The CLI dtype alone cannot migrate that checkpoint.",
+          "id": "A2",
+          "introduced": "r1",
+          "line": 9,
+          "path": "release_notes/fragments/28214.yaml",
+          "rule": "L2-rn#breaking-migration",
+          "severity": "SHOULD-FIX",
+          "suggestion": "Describe the old recipe and require a compatible checkpoint with QK_INT8_DYNAMIC_V_INT8 as well as --kv-cache-dtype int8."
+        },
+        {
+          "description": "The sparse offload migration omits the required disabling step and deployment constraints.",
+          "evidence": "The HiSparse guide forbids combining HiSparse with sparse_kv_offload_config.enabled and requires Model Runner V2 and INT8 C8 on A3. The old setting may still be enabled when users add the new connector.",
+          "id": "A3",
+          "introduced": "r1",
+          "line": 5,
+          "path": "release_notes/fragments/28214.yaml",
+          "rule": "L2-rn#breaking-migration",
+          "severity": "SHOULD-FIX",
+          "suggestion": "Tell users to disable the old setting before enabling HiSparse and state the A3 prerequisites."
+        }
+      ],
+      "assessment": "SparseKVOffloadConfig warns only after the enabled check. ModelSlim selects the legacy dense C8 method from checkpoint metadata, separately from the QFA recipe. AscendFAQuantAttentionMethod guards its warning by int8, leaving the FP8 draft path outside it. All three entries use valid breaking categories.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "Config and legacy C8 paths emit deprecation warnings, with a breaking-change release fragment.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/28214"
+}

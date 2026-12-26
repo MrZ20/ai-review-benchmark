@@ -1,0 +1,52 @@
+{
+  "leads": [],
+  "pr": 26602,
+  "r1": {
+    "base_sha": "b9980cec50ef6af16ad30b70715ef8ed0d8c3aec",
+    "head_sha": "d0cfd623724d7f02eaffa57f9d991feb66228774",
+    "lines": 85,
+    "upstream_sha": "d85892a64f90a9df1c03af975ee7010fee535c6d"
+  },
+  "reserve": "The verified issue is a missing optimization fragment and the metadata adds a commit-format violation. These are already covered for packed weights.",
+  "reviews": {
+    "astra": {
+      "additional": [
+        {
+          "description": "A user-facing change lacks a release fragment.",
+          "evidence": "A hot-path change reuses packed W4A8 MXFP4 expert views in MegaMoE.",
+          "id": "A1",
+          "introduced": "r1",
+          "path": "release_notes/fragments/26602.yaml",
+          "rule": "L2-rn#fragment-required",
+          "severity": "SHOULD-FIX",
+          "suggestion": "Document the affected workload and user-visible effect in a release fragment."
+        }
+      ],
+      "assessment": "MegaMoE views are stored per layer and field. Reuse verifies list length, tensor identity and the current data pointer against each cached view. Replacement and storage rebinding are exercised.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [
+        {
+          "description": "The performance change has no release note fragment.",
+          "evidence": "The fused_experts path previously rebuilt three per-expert view lists on each call. _megamoe_views now caches them for eager W4A8 MXFP4 MegaMoE execution. Neither changed file supplies a release fragment.",
+          "id": "A1",
+          "introduced": "r1",
+          "line": 261,
+          "path": "vllm_ascend/quantization/methods/w4a8/w4a8_mxfp4.py",
+          "rule": "L2-rn#fragment-required",
+          "severity": "SHOULD-FIX",
+          "suggestion": "Add release_notes/fragments/26602.yaml with the workload, hardware and measured effect."
+        }
+      ],
+      "assessment": "get_fused_mc2_weights reuses three views on the eager MegaMoE path. Slot identity and data_ptr guard replacements, while EPLB copy_ updates the shared storage. The compiler path builds fresh views and restore_weights_for_rl_loading rejects expert lists. The new tests cover independent replacements and in-place updates.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "MegaMoE caches dtype views of packed expert weights and refreshes when slots or backing storage change, with reload and compilation coverage.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/26602"
+}

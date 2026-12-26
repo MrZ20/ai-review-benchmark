@@ -1,0 +1,31 @@
+{
+  "adjudication": {
+    "notes": "The pinned upstream supervisor supplies the PCP handling. The change removes both the obsolete implementation and its registration."
+  },
+  "leads": [],
+  "pr": 26549,
+  "r1": {
+    "base_sha": "957536a33495f1dfaced371a2a512f91324e8bf9",
+    "head_sha": "1a0c870d043ac6fa53cb348b247bc3d90b43a8c2",
+    "lines": 90,
+    "upstream_sha": "c5e0ae883657bf60ef160c7bbd2f49a244a0fb51"
+  },
+  "reviews": {
+    "astra": {
+      "additional": [],
+      "assessment": "The v0.35.0 and main DP supervisor implementations include prefill_context_parallel_size in device partitioning. The local monkey patch, catalog entry, import and targeted tests were removed together.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [],
+      "assessment": "The v0.35.0 supervisor and pinned main _devices_per_rank both multiply TP, PP and PCP. They preserve explicit device ordering, reject short slices and default to relative indices. The deleted hook's activation probe would be false on both revisions. Its import, catalog entry and tests are removed together.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "Removes a platform monkey patch and its catalog and tests after the upstream PCP supervisor behavior became available.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/26549"
+}

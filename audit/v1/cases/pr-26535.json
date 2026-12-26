@@ -1,0 +1,315 @@
+{
+  "adjudication": {
+    "decisions": {
+      "T1": {
+        "decision": "reject",
+        "reason": "copy_weight_ uses tensor dtype and dst.copy_. The traced write is keyed by destination storage in reload/bake.py. param.data retains that storage."
+      },
+      "T2": {
+        "decision": "reject",
+        "reason": "The second scale-loader branch likewise shares destination storage. The helper contains no Parameter identity registration."
+      },
+      "T3": {
+        "decision": "reject",
+        "reason": "The C8 scalar write preserves the parameter's data pointer. Core tracing uses storage and byte offset, which the .data view shares."
+      },
+      "T4": {
+        "decision": "reject",
+        "reason": "The C8 vector copy has the same storage-backed destination. Reshaping the source does not change that destination identity."
+      },
+      "T5": {
+        "decision": "reject",
+        "reason": "The weight-switch loader copies into the target's underlying tensor. The upstream helper does not consult Parameter hooks or object identity."
+      },
+      "T6": {
+        "decision": "accept",
+        "finding": "F001",
+        "reason": "A 256-byte row pitch with a modulo-256 pattern yields identical values in columns 64 through 127 for each row. A loader repeating the first row would pass."
+      },
+      "T7": {
+        "decision": "accept",
+        "finding": "F002",
+        "reason": "The E8M0 support probe requires the same copy helper under test to preserve byte 128. An incorrect numeric conversion disables the assertion."
+      },
+      "T8": {
+        "decision": "accept",
+        "finding": "F003",
+        "reason": "The direct load_planned path batches copies via _copy_all. Only fallback entries reach the changed model loaders. The note promises correction across updates generally."
+      },
+      "sol:A1": {
+        "decision": "accept",
+        "finding": "F004",
+        "reason": "The W4A8 MXFP4 method stores two FP4 weights per byte in weight and a separate scale per group in weight_scale. The fragment calls both scales."
+      }
+    },
+    "reply_sources": [
+      {
+        "created_at": "2026-12-17T02:05:47Z",
+        "id": "C001",
+        "parent": "https://github.com/vllm-project/vllm-ascend/pull/26535#discussion_r4955948376",
+        "url": "https://github.com/vllm-project/vllm-ascend/pull/26535#discussion_r4956184030"
+      },
+      {
+        "created_at": "2026-12-17T02:05:48Z",
+        "id": "C002",
+        "parent": "https://github.com/vllm-project/vllm-ascend/pull/26535#discussion_r4955948379",
+        "url": "https://github.com/vllm-project/vllm-ascend/pull/26535#discussion_r4956184283"
+      },
+      {
+        "created_at": "2026-12-17T02:05:50Z",
+        "id": "C003",
+        "parent": "https://github.com/vllm-project/vllm-ascend/pull/26535#discussion_r4955948387",
+        "url": "https://github.com/vllm-project/vllm-ascend/pull/26535#discussion_r4956184484"
+      }
+    ]
+  },
+  "leads": [
+    {
+      "id": "T1",
+      "line": 56,
+      "path": "vllm_ascend/quantization/method_adapters.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/26535#discussion_r4943526906"
+      ],
+      "votes": {
+        "astra": {
+          "reason": "copy_weight_ uses tensor dtype and dst.copy_. The traced write is keyed by destination storage in reload/bake.py. param.data retains that storage.",
+          "vote": "reject"
+        },
+        "sol": {
+          "reason": "The exact-shape branch writes the same storage. plan._write looks up targets.by_storage[copy.storage], not the Parameter object.",
+          "vote": "reject"
+        },
+        "terra": {
+          "reason": "Pinned upstream LoadPlan traces copy operations by target storage identity, and copy_weight_ ends in dst.copy_; passing a tensor view does not establish loss of parameter tracking.",
+          "vote": "reject"
+        }
+      }
+    },
+    {
+      "id": "T2",
+      "line": 67,
+      "path": "vllm_ascend/quantization/method_adapters.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/26535#discussion_r4943526958"
+      ],
+      "votes": {
+        "astra": {
+          "reason": "The second scale-loader branch likewise shares destination storage. The helper contains no Parameter identity registration.",
+          "vote": "reject"
+        },
+        "sol": {
+          "reason": "Narrowing changes only the source. The destination storage and offset used by plan._write are unchanged by param.data.",
+          "vote": "reject"
+        },
+        "terra": {
+          "reason": "Same storage-based tracing contract applies to this copy.",
+          "vote": "reject"
+        }
+      }
+    },
+    {
+      "id": "T3",
+      "line": 11,
+      "path": "vllm_ascend/quantization/methods/kv_cache/mxfp_c8.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/26535#discussion_r4943526970"
+      ],
+      "votes": {
+        "astra": {
+          "reason": "The C8 scalar write preserves the parameter's data pointer. Core tracing uses storage and byte offset, which the .data view shares.",
+          "vote": "reject"
+        },
+        "sol": {
+          "reason": "The scalar path already passed param.data to copy_. The plan uses storage identity. R2 changes reshape_as to reshape(param.shape) and exercises direct reload with this same destination.",
+          "vote": "reject"
+        },
+        "terra": {
+          "reason": "Pinned tracing records destination storage and offset, not Python Parameter identity; no broken direct reload is established.",
+          "vote": "reject"
+        }
+      }
+    },
+    {
+      "id": "T4",
+      "line": 49,
+      "path": "vllm_ascend/quantization/methods/kv_cache/mxfp_c8.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/26535#discussion_r4943526986"
+      ],
+      "votes": {
+        "astra": {
+          "reason": "The C8 vector copy has the same storage-backed destination. Reshaping the source does not change that destination identity.",
+          "vote": "reject"
+        },
+        "sol": {
+          "reason": "The vector path copies through the same parameter storage. R2 changes view_as to view(param.shape) and tests planned writes to the local head slice.",
+          "vote": "reject"
+        },
+        "terra": {
+          "reason": "Same parameter-identity claim is contradicted by storage-based LoadPlan tracing.",
+          "vote": "reject"
+        }
+      }
+    },
+    {
+      "id": "T5",
+      "line": 379,
+      "path": "vllm_ascend/weight_switch/linear.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/26535#discussion_r4943527009"
+      ],
+      "votes": {
+        "astra": {
+          "reason": "The weight-switch loader copies into the target's underlying tensor. The upstream helper does not consult Parameter hooks or object identity.",
+          "vote": "reject"
+        },
+        "sol": {
+          "reason": "The nested loader sets param_data = target_param.data. copy_weight_ uses dst.copy_ and plan._write resolves the storage and byte offset, so substituting the Parameter does not fix the claimed tracking issue.",
+          "vote": "reject"
+        },
+        "terra": {
+          "reason": "copy_weight_ records a copy into the same target storage; the asserted identity requirement is absent from the pinned implementation.",
+          "vote": "reject"
+        }
+      }
+    },
+    {
+      "id": "T6",
+      "line": 215,
+      "path": "tests/ut/quantization/test_weight_switch.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/26535#discussion_r4955948376"
+      ],
+      "votes": {
+        "astra": {
+          "r2": "resolved",
+          "reason": "A 256-byte row pitch modulo 256 repeats bytes 64–127 for every selected row. A loader repeating row zero would pass. R2 varies shard and row patterns.",
+          "rule": "general#test-validity",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "open",
+          "reason": "The selected 4×64 slice repeats bytes 64–127 in every row. R2 covers all encodings, but output-sharded FP4 has 256 columns and arange(...).to(uint8) still produces identical rows there.",
+          "rule": "general#test-validity",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "r2": "resolved",
+          "reason": "The test slices columns 64:128 from rows of a modulo-256 pattern with row pitch 256, so each row has identical bytes and a repeated-first-row loader can pass. Follow-up uses a distinct pattern covering all encodings.",
+          "rule": "general#test-validity",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        }
+      }
+    },
+    {
+      "id": "T7",
+      "line": 110,
+      "path": "tests/ut/quantization/test_method_adapters.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/26535#discussion_r4955948379"
+      ],
+      "votes": {
+        "astra": {
+          "r2": "resolved",
+          "reason": "The skip probe requires the expected byte 128 to survive the helper being tested. A numeric-conversion regression skips the assertion. R2 parameterizes E8M0 directly.",
+          "rule": "general#test-validity",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "resolved",
+          "reason": "The E8M0 probe skips the test if byte 128 converts numerically, while delegation uses uint8 on both sides. R2 passes E8M0 directly to the parametrized test and asserts the bytes unconditionally.",
+          "rule": "general#test-validity",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "r2": "resolved",
+          "reason": "The candidate probes the same byte-preservation property and skips assertions if it fails, so a regression in the pinned helper can make the test pass by skipping. Follow-up removes that probe and exercises byte loads directly.",
+          "rule": "general#test-validity",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        }
+      }
+    },
+    {
+      "id": "T8",
+      "line": 9,
+      "path": "release_notes/fragments/26535.yaml",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/26535#discussion_r4955948387"
+      ],
+      "votes": {
+        "astra": {
+          "r2": "resolved",
+          "reason": "R1 broadly claims device-to-device updates are fixed, while load_planned slices and batches destinations without using the changed loaders. R2 scopes the note to byte-preserving loader paths.",
+          "rule": "general#claim-mismatch",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "resolved",
+          "reason": "The fragment describes device-to-device updates broadly. load_planned batches direct entries via _copy_all and only sends fallbacks to model.load_weights. R2 scopes the symptom to loading into byte tensors and drops the broad update claim.",
+          "rule": "L2-rn#bugfix-symptom",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "r2": "resolved",
+          "reason": "The fragment broadly claims device-to-device updates fixed, while pinned load_planned performs direct batched copies without these changed loaders; the claim includes an unaddressed direct path. Follow-up scopes the note to checkpoint loading and packed weights.",
+          "rule": "general#claim-mismatch",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        }
+      }
+    }
+  ],
+  "pr": 26535,
+  "r1": {
+    "base_sha": "eaa7dffa07ec217b32d28cd979cc3c68c974b1c0",
+    "head_sha": "04dbf4366c5867215d64a44241595ab9cea7f1f7",
+    "lines": 352,
+    "upstream_sha": "ebf0f0c00ceaff5d77d097b8aedd73dfe8d06c71"
+  },
+  "r2": {
+    "base_sha": "4cefcee3e3935b376ccfb1dec70278561b294886",
+    "head_sha": "ac172ae91dedba9936ed24262fca10b4b9b4b1bf",
+    "lines": 237,
+    "upstream_sha": "1d22502093e57b0b8edbe2a4ee9d5c5ad42c80c2"
+  },
+  "reviews": {
+    "astra": {
+      "additional": [],
+      "assessment": "Both v0.35.0 and the pinned main copy helper preserve byte containers. Main's direct plan associates writes with destination storage and offset. The updated tests distinguish rows and stop gating the byte contract on its own result.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [
+        {
+          "description": "The fragment describes packed FP4 weights as scales.",
+          "evidence": "The W4A8 MXFP4 method stores two weights per byte in weight and one scale per group in weight_scale. R2 names E8M0 scales and packed FP4 weights separately.",
+          "id": "A1",
+          "introduced": "r1",
+          "line": 7,
+          "path": "release_notes/fragments/26535.yaml",
+          "r2": "resolved",
+          "rule": "general#claim-mismatch",
+          "severity": "SHOULD-FIX",
+          "suggestion": "Describe the two checkpoint tensors separately."
+        }
+      ],
+      "assessment": "The changed scale, MiniMax M3 and weight-switch loaders use copy_weight_, which views byte containers as the destination dtype before copying. Reload planning resolves storage and offsets. R2 adds explicit C8 shapes and direct-reload coverage.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "MX byte-container loaders route copies through upstream copy_weight_; tests cover quantized scale and weight-switch loading.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/26535"
+}

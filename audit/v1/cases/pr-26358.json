@@ -1,0 +1,135 @@
+{
+  "adjudication": {
+    "decisions": {
+      "T2": {
+        "decision": "accept",
+        "finding": "F001",
+        "reason": "At DCP=1 the QSA builder inherits an enabled in-place capability backed by a no-op. Ascend builds compressed lengths and prepared plans from live inputs, which the new fused replay skips."
+      },
+      "T3": {
+        "decision": "reject",
+        "reason": "This closure is defined once during capture, and the fused branch never invokes it. R2 moves the branch, but no incorrect dispatch or material per-request overhead follows from the original placement."
+      },
+      "T4": {
+        "decision": "reject",
+        "reason": "Ascend capture already omitted the reset before the patch. The changed selection occurs after prefill capture, and live proposals reset the step in prepare_prefill_inputs. A stale dummy step during recapture is not shown to alter a live result introduced by this change."
+      }
+    },
+    "reply_sources": [
+      {
+        "created_at": "2026-12-16T09:34:41Z",
+        "id": "C001",
+        "parent": "https://github.com/vllm-project/vllm-ascend/pull/26358#discussion_r4942607042",
+        "url": "https://github.com/vllm-project/vllm-ascend/pull/26358#discussion_r4943573008"
+      }
+    ]
+  },
+  "leads": [
+    {
+      "id": "T2",
+      "line": 464,
+      "path": "vllm_ascend/worker/v2/spec_decode/target_dependent_ar/speculator.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/26358#discussion_r4942607042"
+      ],
+      "votes": {
+        "astra": {
+          "r2": "resolved",
+          "reason": "At DCP=1 AscendQSAMetadataBuilder inherits True and a no-op upstream update. Its extra compressed lengths and prepared plans are built from live rows. Fused replay bypasses their refresh. R2 forces the builder capability off for all DCP values.",
+          "rule": "L2-speculative-decoding#dispatch-eligibility",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "resolved",
+          "reason": "The inherited QSA builder advertises in-place updates with an empty method. Ascend prepares compressed lengths from live sequence lengths separately, which the fused replay skips. R2 disables the flag for every DCP size and tests it.",
+          "rule": "L2-speculative-decoding#dispatch-eligibility",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "r2": "resolved",
+          "reason": "AscendQSAMetadataBuilder inherits the upstream true capability and no-op update for DCP=1, but its QSA compressed lengths and prepared plans require rebuilding; fused replay retains dummy values. Follow-up disables the capability for QSA.",
+          "rule": "general#silent-corruption",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        }
+      }
+    },
+    {
+      "id": "T3",
+      "line": 199,
+      "path": "vllm_ascend/worker/v2/spec_decode/target_dependent_ar/aclgraph.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/26358#discussion_r4942638613"
+      ],
+      "votes": {
+        "astra": {
+          "reason": "This closure is defined once during capture, and the fused branch never invokes it. R2 moves the branch, but no incorrect dispatch or material per-request overhead follows from the original placement.",
+          "vote": "reject"
+        },
+        "sol": {
+          "reason": "The unused closure is created once per capture and does not run on fused decode. R2 moves the branch before the definition. No execution defect is established.",
+          "vote": "reject"
+        },
+        "terra": {
+          "reason": "Moving an unused closure is a nonfunctional style preference.",
+          "vote": "reject"
+        }
+      }
+    },
+    {
+      "id": "T4",
+      "line": 464,
+      "path": "vllm_ascend/worker/v2/spec_decode/target_dependent_ar/speculator.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/26358#discussion_r4942729216"
+      ],
+      "votes": {
+        "astra": {
+          "reason": "Ascend capture already omitted the reset before the patch. The changed selection occurs after prefill capture, and live proposals reset the step in prepare_prefill_inputs. A stale dummy step during recapture is not shown to alter a live result introduced by this change.",
+          "vote": "reject"
+        },
+        "sol": {
+          "reason": "The omitted reset predates the dispatch change. Both upstream loops already write the step, while prepare_prefill_inputs resets it for live proposals. The unchanged prefill capture path has no newly demonstrated failure.",
+          "vote": "reject"
+        },
+        "terra": {
+          "reason": "The prefill capture and omission of the step reset predate this change, and the previous decode loop also updates the persistent step; no newly introduced or worsened trigger is shown.",
+          "vote": "reject"
+        }
+      }
+    }
+  ],
+  "pr": 26358,
+  "r1": {
+    "base_sha": "956ebbde60abe12aeae9d5012953170bd1debe5a",
+    "head_sha": "639609bd90e4e12f342b6f0936c29e1e78923f72",
+    "lines": 91,
+    "upstream_sha": "ebf0f0c00ceaff5d77d097b8aedd73dfe8d06c71"
+  },
+  "r2": {
+    "base_sha": "27601f309c21d0411cd36dda4b30a1962b59ce37",
+    "head_sha": "a582b69f1cbf74400f52215792e2a7e2c747581b",
+    "lines": 100,
+    "upstream_sha": "ebf0f0c00ceaff5d77d097b8aedd73dfe8d06c71"
+  },
+  "reviews": {
+    "astra": {
+      "additional": [],
+      "assessment": "The capture, graph replay and metadata update branches now choose the fused path on supports_decode_metadata_update. The follow-up changes the QSA builder capability and moves the fused branch ahead of closure creation.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [],
+      "assessment": "The new branch delegates fused decode capture and replay to SpeculatorCudaGraphManager. The fallback still builds draft metadata per step. R2 disables in-place updates for Ascend QSA.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "Target-dependent AR selects upstream fused decode capture when attention builders claim metadata updates.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/26358"
+}

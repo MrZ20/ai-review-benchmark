@@ -1,0 +1,148 @@
+{
+  "adjudication": {
+    "decisions": {
+      "T1": {
+        "decision": "reject",
+        "reason": "The small reduction dimension and transpose alone do not prove the alternative is faster. The proposed performance claim needs measurements on the eligible shape."
+      },
+      "T2": {
+        "decision": "reject",
+        "reason": "The pinned WideResidualConnection subclasses WideResidualReadout without overriding read. The current MRO reaches the Ascend override. A possible future method is hypothetical."
+      },
+      "astra:A1": {
+        "decision": "accept",
+        "finding": "F001",
+        "reason": "The PR reports a measured change to inference performance on Ascend 950 and adds no release fragment."
+      },
+      "r2:subject": {
+        "decision": "accept",
+        "finding": "F003",
+        "reason": "The affected commits are 4b0246234."
+      },
+      "sol:A1": {
+        "decision": "accept",
+        "finding": "F001",
+        "reason": "The PR reports a measured change to inference performance on Ascend 950 and adds no release fragment."
+      },
+      "sol:A2": {
+        "decision": "accept",
+        "finding": "F002",
+        "reason": "The new guard combines a 64-row minimum, three streams, fixed width and batch invariance. Its nearby contraction comment does not explain these restrictions."
+      }
+    }
+  },
+  "leads": [
+    {
+      "id": "T1",
+      "line": 34,
+      "path": "vllm_ascend/models/mistral5/wide_residual.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/28451#discussion_r5053245755"
+      ],
+      "votes": {
+        "astra": {
+          "reason": "The small reduction dimension and transpose alone do not prove the alternative is faster. The proposed performance claim needs measurements on the eligible shape.",
+          "vote": "reject"
+        },
+        "sol": {
+          "reason": "The BMM contracts the three streams with the same sigmoid factors as upstream matmul. The transpose and expand are views. No measured regression or evidence that the proposed multiply and reduction is faster on 950 is available.",
+          "vote": "reject"
+        },
+        "terra": {
+          "reason": "The proposed vector reduction is an alternative implementation; no measured regression or equivalence evidence supports the claimed speed improvement.",
+          "vote": "reject"
+        }
+      }
+    },
+    {
+      "id": "T2",
+      "line": 38,
+      "path": "vllm_ascend/models/mistral5/wide_residual.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/28451#discussion_r5053245789"
+      ],
+      "votes": {
+        "astra": {
+          "reason": "The pinned WideResidualConnection subclasses WideResidualReadout without overriding read. The current MRO reaches the Ascend override. A possible future method is hypothetical.",
+          "vote": "reject"
+        },
+        "sol": {
+          "reason": "The pinned WideResidualConnection has no read override and inherits WideResidualReadout. Python resolves the Ascend override before the common base. A hypothetical upstream change does not establish a current dispatch bug.",
+          "vote": "reject"
+        },
+        "terra": {
+          "reason": "The current inheritance order can be resolved at the pinned source; hypothetical upstream refactoring is not a present defect.",
+          "vote": "reject"
+        }
+      }
+    }
+  ],
+  "pr": 28451,
+  "r1": {
+    "base_sha": "4c8b17926a253bcd4380937939e494b2ed80aae0",
+    "head_sha": "364012a8054101919fa0615576433a11ad917378",
+    "lines": 47,
+    "upstream_sha": "c966421b26cc6fbb0bbaffdd97eaf24235f0a099"
+  },
+  "r2": {
+    "base_sha": "e1dd2eb6250fc662fd3fbdcef688461a1819b3b8",
+    "head_sha": "4b0246234da4736f45c129123d80fa1699371359",
+    "lines": 60,
+    "upstream_sha": "cd32c411e0366decdf6bfd28e821072977a9b4e2"
+  },
+  "reviews": {
+    "astra": {
+      "additional": [
+        {
+          "description": "A user-facing change lacks a release fragment.",
+          "evidence": "The new optimized readout changes the Ascend 950 Flash performance path for eligible BF16 batches.",
+          "id": "A1",
+          "introduced": "r1",
+          "path": "release_notes/fragments/28451.yaml",
+          "r2": "open",
+          "rule": "L2-rn#fragment-required",
+          "severity": "SHOULD-FIX",
+          "suggestion": "Document the affected workload and user-visible effect in a release fragment."
+        }
+      ],
+      "assessment": "The new BF16 path contracts three streams on eligible Ascend 950 batches. The upstream readout applies the same sigmoid weights, and connection writes are inherited.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [
+        {
+          "description": "The performance change has no release note fragment.",
+          "evidence": "The new Flash read path changes serving performance on 950. Both revisions omit a fragment.",
+          "id": "A1",
+          "introduced": "r1",
+          "line": 34,
+          "path": "vllm_ascend/models/mistral5/wide_residual.py",
+          "r2": "open",
+          "rule": "L2-rn#fragment-required",
+          "severity": "SHOULD-FIX",
+          "suggestion": "Add release_notes/fragments/28451.yaml with the workload, hardware and measured effect."
+        },
+        {
+          "description": "The new fast-path guard leaves its non-obvious constraints unexplained.",
+          "evidence": "The nine-way test combines a 64-row threshold, a fixed stream count and width, and batch-invariance exclusion. The contraction comment does not explain those restrictions. R2 preserves the guard in _try_flash_readout.",
+          "id": "A2",
+          "introduced": "r1",
+          "line": 17,
+          "path": "vllm_ascend/models/mistral5/wide_residual.py",
+          "r2": "open",
+          "rule": "L1#simplify-conditions",
+          "severity": "SHOULD-FIX",
+          "suggestion": "Document the measured crossover and the shape and numerical constraints that require the fallback."
+        }
+      ],
+      "assessment": "The pinned main WideResidualConnection inherits WideResidualReadout. On NPU, wide_reads uses read_normed and dispatches to the overridden read. R2 switches both wrappers to a shared helper with the same fallback. The release registry gates Mistral5 on upstream availability.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "Mistral wide residual reads select a guarded NPU batched matmul, preserving upstream fallback.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/28451"
+}

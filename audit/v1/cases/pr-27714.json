@@ -1,0 +1,81 @@
+{
+  "adjudication": {
+    "decisions": {
+      "T1": {
+        "decision": "accept",
+        "finding": "F001",
+        "reason": "The tutorial targets vLLM v0.30.0, whose IndexerKVDType excludes int8. The single-node examples change to auto but A2/A3 DSpark PD and KV-pool variants still pass int8."
+      }
+    },
+    "notes": "The guide pins v0.30.0 and that version is supplied as the compatibility tree. Main accepts a wider type. The repository release tag is separately recorded.",
+    "reply_sources": [
+      {
+        "created_at": "2026-12-22T08:41:41Z",
+        "id": "C001",
+        "parent": "https://github.com/vllm-project/vllm-ascend/pull/27714#discussion_r5014106348",
+        "url": "https://github.com/vllm-project/vllm-ascend/pull/27714#discussion_r5014130833"
+      }
+    ]
+  },
+  "leads": [
+    {
+      "id": "T1",
+      "line": 207,
+      "path": "docs/source/tutorials/models/DeepSeek-V4-Flash.md",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/27714#discussion_r5014106348"
+      ],
+      "votes": {
+        "astra": {
+          "r2": "resolved",
+          "reason": "v0.30.0 attention.py:13,83 excludes int8. R1 still passes it in six commands, including DSpark PD at 804–807. R2 changes the remaining commands to auto.",
+          "rule": "general#logic-boundary",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "resolved",
+          "reason": "The same DSpark checkpoint and method appear in the ten A3/A2 PD and pool launch commands in §§5.2–5.3. R1 only changes §5.1. The documented v0.30.0 IndexerKVDType excludes int8. R2 switches all ten remaining commands to auto.",
+          "rule": "general#logic-boundary",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "reason": "The guide uses a v0.30 image and retains ten int8 commands, but the available pinned upstream accepts a string and the image or v0.30 validation source is unavailable locally; its asserted rejection cannot be verified.",
+          "vote": "uncertain"
+        }
+      }
+    }
+  ],
+  "pr": 27714,
+  "r1": {
+    "base_sha": "4d3b537d19d7cb7788c66a3eea4ef088432c5bd0",
+    "head_sha": "fbe069a5bc86278fc4e5593b9776bbfb45b85024",
+    "lines": 4,
+    "upstream_sha": "99330f377dc502ffdfeec5a9912aa884f61cf871"
+  },
+  "r2": {
+    "base_sha": "cd2251a9f8e7f2abe163b8375953a30e161ae73e",
+    "head_sha": "74f1eaf10f273472406b20938fa1abaaecbe5096",
+    "lines": 24,
+    "upstream_sha": "cd32c411e0366decdf6bfd28e821072977a9b4e2"
+  },
+  "reviews": {
+    "astra": {
+      "additional": [],
+      "assessment": "The guide names v0.30.0, whose IndexerKVDType is a closed literal unlike the broader main field.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [],
+      "assessment": "DeepSeek-V4-Flash.md targets v0.30.0. Its vLLM AttentionConfig uses a Literal for indexer_kv_dtype. The Ascend DeepSeek V4 get_indexer_k_dtype resolves auto to int8 on the non-compressed-cache path.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "Two DSpark examples change indexer dtype to auto; ten other commands retain int8.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/27714"
+}

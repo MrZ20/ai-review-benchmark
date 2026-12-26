@@ -1,0 +1,27 @@
+pr_number: 28311
+url: https://github.com/vllm-project/vllm-ascend/pull/28311
+title: '[Doc] Explain why greedy decoding can vary across batches'
+base_sha: c871fc7b11be20bfbcfdb90b0a126382552b0ca7
+head_sha: 92ca82bcd9096dfc476698b5c6c3772c3f517041
+upstream_sha: c966421b26cc6fbb0bbaffdd97eaf24235f0a099
+paths:
+- docs/source/faqs.md
+lines: 6
+id: pr-28311
+domain: doc-quality
+domains:
+- doc-quality
+defects: []
+body: Explain that changing batch composition can affect greedy token selection when scores are close, and direct
+  readers to the Batch Invariance guide. The documentation addresses reproducibility, leaving the separate memory-cleanup
+  issue open.
+commit_metadata:
+- sha: 92ca82bcd9096dfc476698b5c6c3772c3f517041
+  subject: 'docs: clarify greedy decoding and batch invariance in the FAQ'
+  signed: true
+repo_release_tag: v0.35.0
+release_tag: v0.35.0
+release_sha: 4cc0dd4cb95e7cbe783e2532778520cfda95b914
+as_of: '2026-12-24T12:52:39Z'
+body_revision: '2026-12-24T12:52:39Z'
+body_source: historical PR description, condensed

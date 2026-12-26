@@ -1,0 +1,200 @@
+pr_number: 27470
+url: https://github.com/vllm-project/vllm-ascend/pull/27470
+title: '[Performance][KV Cache] Pack QFA and DFlash pages for hybrid decode'
+base_sha: bba96d32bf3e0d94643ad789e1068295d8061f8e
+head_sha: 5d057b2c9f4eea6249169037a565e0027d7bb917
+upstream_sha: 99330f377dc502ffdfeec5a9912aa884f61cf871
+paths:
+- release_notes/fragments/27470.yaml
+- tests/ut/spec_decode/test_dflash_hybrid.py
+- vllm_ascend/attention/attention_v1.py
+- vllm_ascend/attention/dflash_cache.py
+- vllm_ascend/core/kv_cache_config_builder.py
+- vllm_ascend/worker/v2/attn_utils.py
+lines: 490
+id: pr-27470
+domain: model-execution
+domains:
+- ci
+- release-note
+- model-execution
+- speculative-decoding
+- speculative-decoding-common
+defects:
+- id: F001
+  rule: general#logic-boundary
+  severity: MUST-FIX
+  reference: https://github.com/vllm-project/vllm-ascend/pull/27470#discussion_r5015566466
+  path: vllm_ascend/worker/v2/attn_utils.py
+  line: 268
+  description: An FP16 draft can be assigned the INT8 target cache representation.
+  suggestion: Check the layer dtype at collection, allocation and reshape. Cover both dense draft dtypes.
+  evidence: The DFlash exception protects only BF16. An FP16 full-attention draft still reaches qfa_int8_cache_spec,
+    which replaces the layer dtype and adds packet state.
+- id: F002
+  rule: general#logic-boundary
+  severity: MUST-FIX
+  reference: https://github.com/vllm-project/vllm-ascend/pull/27470#discussion_r5015566480
+  path: vllm_ascend/worker/v2/attn_utils.py
+  line: 209
+  description: The common page size can invalidate the draft read-view stride.
+  suggestion: Retain the native page allocation or derive the read view from the actual common stride.
+  evidence: The resize assumes three segments. With a two-head 256-wide INT8 target the common page can use 1032 bytes
+    per token, above the resized draft’s 768. The resulting draft pitch fits neither accepted read-view layout.
+- id: F003
+  rule: general#logic-boundary
+  severity: MUST-FIX
+  reference: https://github.com/vllm-project/vllm-ascend/pull/27470#discussion_r5015566489
+  path: vllm_ascend/core/kv_cache_config_builder.py
+  line: 258
+  description: The proposed regrouping exits on native multi-layer groups.
+  suggestion: Handle the native groups or drop the special regrouping.
+  evidence: With four targets, four state layers and two full draft layers, upstream grouping can select width two.
+    The helper returns as soon as it sees a group with multiple specs, bypassing the intended optimization.
+- id: F004
+  rule: L2-graph-mode#hot-path
+  severity: SHOULD-FIX
+  reference: https://github.com/vllm-project/vllm-ascend/pull/27470#discussion_r5015566518
+  path: vllm_ascend/attention/attention_v1.py
+  line: 1000
+  description: The captured graph and replay provider duplicate block-table remapping.
+  suggestion: Use one source of the mapped table across capture and replay.
+  evidence: Capture bypasses the step cache and records a multiplication for each packed layer. FIAParamProvider.resolve
+    then separately maps the current table and replaces the task parameter during replay.
+- id: F005
+  rule: general#test-validity
+  severity: SHOULD-FIX
+  reference: https://github.com/vllm-project/vllm-ascend/pull/27470#discussion_r5015566539
+  path: tests/ut/spec_decode/test_dflash_hybrid.py
+  line: 86
+  description: The allocation regression bypasses the group shapes produced by the real planner.
+  suggestion: Exercise native planning and allocation, verifying draft dtype, offsets and independent writes.
+  evidence: The fixture manually supplies singleton groups and the read-view test assumes offset zero. It misses the
+    native multi-layer return and nonzero offsets.
+- id: F006
+  rule: L2-rn#perf-scenario
+  severity: SHOULD-FIX
+  path: release_notes/fragments/27470.yaml
+  line: 4
+  description: The claimed memory optimization has no measured effect.
+  suggestion: Give a measured memory comparison for a supported workload.
+  evidence: The 10% value is a planning limit for empty slots. The fragment gives no hardware or measured change in
+    memory use.
+- id: F007
+  path: release_notes/fragments/27470.yaml
+  line: null
+  rule: L1#commit-format
+  metadata_check: subject
+  severity: MUST-FIX
+  description: The PR contains commit subjects outside the permitted Conventional Commits types.
+  evidence: The affected commits are 5651ee1f7, 1ab232dd1, 367c5243a.
+  suggestion: Use feat, fix, perf, refactor, test, docs or chore with a description for the affected commits.
+followup:
+  base_sha: 8ea73d1b81cb97cc4b43fa625dcb0f145a712830
+  head_sha: 85dad63b22823f8ca2d888487475eaa7c4448893
+  upstream_sha: f990bbe307ffeeecf9cdcde976cbbed038ed6cf1
+  paths:
+  - tests/ut/worker/test_attn_utils_v2.py
+  - vllm_ascend/worker/v2/attn_utils.py
+  lines: 69
+  updates:
+  - id: F001
+    status: resolved
+    reason: The new checks use the per-layer dtype throughout and cover both FP16 and BF16 drafts.
+  - id: F002
+    status: resolved
+    reason: The custom draft resizing and associated read-view assumptions are removed.
+  - id: F003
+    status: resolved
+    reason: The updated code leaves the groups to the existing planner.
+  - id: F004
+    status: resolved
+    reason: The per-layer mapping and duplicate replay work are removed.
+  - id: F005
+    status: resolved
+    reason: The new tests use planning and allocation with both dense draft dtypes and verify write isolation.
+  - id: F006
+    status: resolved
+    reason: The regrouping and its standalone performance claim are removed.
+  - id: F007
+    status: resolved
+    reason: The new commit set has valid subject prefixes.
+  defects:
+  - id: F008
+    rule: L2-rn#fragment-required
+    severity: SHOULD-FIX
+    path: vllm_ascend/worker/v2/attn_utils.py
+    line: 189
+    description: The mixed-dtype QFA correction needs a release note.
+    suggestion: Describe the incorrect draft cache dtype under an INT8 target and the affected configurations.
+    evidence: The PR removes its fragment but still corrects the draft cache dtype when the target uses QFA INT8.
+  comments:
+  - id: C001
+    finding_id: F001
+    author: pr-author
+    body: I applied the per-layer INT8 check during layout collection, allocation, and reshape, and added regression
+      coverage for dense draft KV alongside quantized target KV.
+  - id: C002
+    finding_id: F002
+    author: pr-author
+    body: I removed the draft block resizing path and left block sizes and padding to the existing planner.
+  - id: C003
+    finding_id: F003
+    author: pr-author
+    body: I removed the custom page regrouping and empty-slot heuristic, leaving grouping to the upstream planner.
+  - id: C004
+    finding_id: F004
+    author: pr-author
+    body: I removed the FIA read-view hook and replay table remapping, leaving FIA capture and replay unchanged.
+  - id: C005
+    finding_id: F005
+    author: pr-author
+    body: I replaced synthetic tests with allocation coverage that verifies dense draft KV remains separate from quantized
+      target storage.
+  title: '[BugFix][KV Cache] Preserve per-layer KV cache dtypes with QFA INT8'
+  body: Fix QFA INT8 target cache allocation incorrectly assigning INT8 packets to BF16 or FP16 draft layers by checking
+    each layer’s dtype during collection, allocation and reshape. The revised change removes the earlier DFlash block
+    resizing, custom grouping, prefix retention and FIA table remapping, leaves grouping to the existing planner and
+    makes no performance claim.
+  commit_metadata:
+  - sha: 85dad63b22823f8ca2d888487475eaa7c4448893
+    subject: 'fix: respect each layer KV cache dtype when selecting QFA INT8'
+    signed: true
+  repo_release_tag: v0.35.0
+  release_tag: v0.35.0
+  release_sha: 4cc0dd4cb95e7cbe783e2532778520cfda95b914
+  domains:
+  - ci
+  - model-execution
+  as_of: '2026-12-23T02:36:42Z'
+  body_revision: '2026-12-23T01:57:13Z'
+  body_source: historical PR description, condensed
+body: Pack QFA and DFlash cache pages while keeping dense draft layers separate from INT8 target allocations, preserving
+  per-layer windows and handling supported layouts. The original proposal also regroups compatible singleton layers
+  using an estimated empty-slot threshold and remaps FIA reads; the author says the estimate does not predict actual
+  device memory or utilization.
+commit_metadata:
+- sha: 5d057b2c9f4eea6249169037a565e0027d7bb917
+  subject: 'perf: select DFlash KV group width from compatible layer counts'
+  signed: true
+- sha: 827e52fea7552b2d5d32befa2f7306d31ea47600
+  subject: 'perf: size DFlash draft blocks by local KV heads'
+  signed: true
+- sha: bce6040d2fbd9be92e85b3f26680b035610e7aca
+  subject: 'perf: reuse DFlash FIA block tables in eager execution and replay'
+  signed: true
+- sha: 5651ee1f7df50b377b576bcb7010440c4df24722
+  subject: Share draft cache views with FA3 and reuse mapped tables across replay providers
+  signed: true
+- sha: 1ab232dd106eaaa967c84593e6c6e9878fd209b0
+  subject: 'Document the user-facing change in PR #27470'
+  signed: true
+- sha: 367c5243a418a0147a1f03e9ae9de6d316ea0687
+  subject: '[Performance][KV Cache] Pack QFA and DFlash pages for hybrid decode'
+  signed: true
+repo_release_tag: v0.35.0
+release_tag: v0.35.0
+release_sha: 4cc0dd4cb95e7cbe783e2532778520cfda95b914
+as_of: '2026-12-22T10:32:05Z'
+body_revision: '2026-12-22T07:41:45Z'
+body_source: historical PR description, condensed

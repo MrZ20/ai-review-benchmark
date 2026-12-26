@@ -1,0 +1,29 @@
+{
+  "leads": [],
+  "pr": 27529,
+  "r1": {
+    "base_sha": "ca3ae26a32d6dc44da83ccf12959606612b4acc1",
+    "head_sha": "bb97b6c5cbe302e1c951fa2790093dc77747ca6c",
+    "lines": 4,
+    "upstream_sha": "99330f377dc502ffdfeec5a9912aa884f61cf871"
+  },
+  "reserve": "Reserve another small documentation-only wording edit. This case contributes mainly a subject-format deviation.",
+  "reviews": {
+    "astra": {
+      "additional": [],
+      "assessment": "The A2 note identifies the 1g shared-memory value in both adjacent verification commands and directs production deployments to the model guide.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [],
+      "assessment": "Both A2 container examples use 1g and one device for environment verification. The new note correctly leaves production sizing to model-specific instructions, such as 512g in the A2 DeepSeek V4 Flash guide.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "Atlas A2 quick-start container section adds shared-memory sizing guidance for larger models, retaining the lightweight example.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/27529"
+}

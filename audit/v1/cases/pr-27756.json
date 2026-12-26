@@ -1,0 +1,98 @@
+{
+  "leads": [
+    {
+      "id": "T1",
+      "line": 458,
+      "path": ".github/workflows/pr_test.yaml",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/27756#discussion_r5034461263"
+      ],
+      "votes": {
+        "astra": {
+          "r2": "open",
+          "reason": "The earlier runner incident records a 90745 MB host-derived budget and repeated exit 137. Removing both RAM limits leaves only thread limits on quota-bound jobs. R2 still omits the caps.",
+          "rule": "general#runtime-crash",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "open",
+          "reason": "The baseline memory-cap change (#27649) records repeated exit 137 with host-derived RAM on the two-CPU pool. R1 still schedules non-Python scans on linux-cpu-2 but removes the explicit 3072 MiB limit on both actions. The replacement thread cap controls CPU only. R2 retains this change.",
+          "rule": "general#runtime-crash",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "r2": "open",
+          "reason": "Both CodeQL steps lose ram: 3072 while the prior #27649 commit records the same runner auto-sizing from host memory and repeated exit-137 kills. R2 retains the removal.",
+          "rule": "general#runtime-crash",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        }
+      }
+    },
+    {
+      "id": "T2",
+      "line": 375,
+      "path": ".github/workflows/pr_test.yaml",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/27756#discussion_r5034461700"
+      ],
+      "votes": {
+        "astra": {
+          "r2": "resolved",
+          "reason": "upload: never feeds local SARIF to codeql_gate.py, which filters by (rule,path), with no changed-line check. R2 corrects the workflow and guide.",
+          "rule": "general#claim-mismatch",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "resolved",
+          "reason": "R1 promises changed-line-only alerts, yet the local SARIF consumer compares rule and file path, with no line test. Upload is disabled. R2 documents that behavior in both the workflow and gate script.",
+          "rule": "general#claim-mismatch",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "r2": "resolved",
+          "reason": "The comment says only changed-line alerts are reported, but analyze uses upload: never and codeql_gate compares raw SARIF with base alerts by rule/path. R2 corrects the comment and gate documentation.",
+          "rule": "general#claim-mismatch",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        }
+      }
+    }
+  ],
+  "pr": 27756,
+  "r1": {
+    "base_sha": "ee0869830497d557f0e251f1932b05de80f66ac3",
+    "head_sha": "7a5c2ea4f0556914bbf21afe218649bc254d51e5",
+    "lines": 129,
+    "upstream_sha": "1d22502093e57b0b8edbe2a4ee9d5c5ad42c80c2"
+  },
+  "r2": {
+    "base_sha": "ee0869830497d557f0e251f1932b05de80f66ac3",
+    "head_sha": "235da44674bd0e78f632fbf3ee2663d7923a2080",
+    "lines": 155,
+    "upstream_sha": "1d22502093e57b0b8edbe2a4ee9d5c5ad42c80c2"
+  },
+  "reserve": "A real historical CI failure supports the memory warning, but the useful runner sizing evidence is in an earlier commit message and incident rather than the exported source trees. Reserve for a history-aware review.",
+  "reviews": {
+    "astra": {
+      "additional": [],
+      "assessment": "The base had explicit 3072 MB limits. Historical change #27649 documents host-sized JVM budgets with exit 137. The local gate compares rule and path.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [],
+      "assessment": "The CodeQL image tag resolver matches the image-build workflow on main and release branches. The container includes the pinned bundle, Python and curl. The gate compares rule and path keys from local SARIF against existing alerts.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "The CodeQL job switches to prebuilt containers and overlay analysis and removes explicit RAM caps; the gate consumes raw SARIF.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/27756"
+}

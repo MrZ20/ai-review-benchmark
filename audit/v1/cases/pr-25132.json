@@ -1,0 +1,66 @@
+{
+  "adjudication": {
+    "decisions": {
+      "astra:A1": {
+        "decision": "accept",
+        "finding": "F001",
+        "reason": "The deleted 1025-wide INT64 case with interleave 127 selects _remap_sort_tiles with narrow_int64=True. Remaining INT64 tests exercise the direct row kernel and the retained tiled cases are INT32."
+      },
+      "sol:A1": {
+        "decision": "accept",
+        "finding": "F001",
+        "reason": "The deleted 1025-wide INT64 case with interleave 127 selects _remap_sort_tiles with narrow_int64=True. Remaining INT64 tests exercise the direct row kernel and the retained tiled cases are INT32."
+      }
+    }
+  },
+  "leads": [],
+  "pr": 25132,
+  "r1": {
+    "base_sha": "cad15ec6d1850f9085307207f24c7341f5b65253",
+    "head_sha": "2beeb5a23fef6ce7870fe94891028fb04372e913",
+    "lines": 42,
+    "upstream_sha": "bb3c77db33af7fe5117a125bbf138a38099f59bc"
+  },
+  "reviews": {
+    "astra": {
+      "additional": [
+        {
+          "description": "Removing all INT64 replay cases drops the distinct mixed-width tiled remap branch.",
+          "evidence": "remap_sparse_indices_triton accepts INT64 and sets NARROW_INT64 for non-power-of-two layouts at widths 1025–2048. The removed 2048/768 and 1025/127 cases replayed mixed large and small IDs. Remaining INT64 tests take the direct row kernel.",
+          "id": "A1",
+          "introduced": "r1",
+          "line": 150,
+          "path": "tests/e2e/nightly/single_node/ops/singlecard_ops/triton/test_dcp_pre_post.py",
+          "rule": "L2-triton#delivery-evidence",
+          "severity": "SHOULD-FIX",
+          "suggestion": "Retain one non-power-of-two INT64 tiled replay with mixed high words or relocate it to the existing SFA remap suite."
+        }
+      ],
+      "assessment": "The narrowed graph test retains INT32 boundary cases. test_sfa_dcp.py still exercises some INT64 layouts, but its 2048-wide INT64 cases use power-of-two layouts and its odd-layout case is only 257 wide.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [
+        {
+          "description": "The last graph replay case for the tiled INT64 remap path is removed.",
+          "evidence": "The deleted INT64 case with topk=1025, world=3 and interleave=127 enters _remap_sort_tiles with narrow_int64=True in remap_sparse_indices_triton. The mixed replay placed small indices after the first 1024 elements. Remaining INT64 cases in test_sfa_dcp.py use _remap_sort, and test_sparse_index_remap_triton.py uses INT32 only.",
+          "id": "A1",
+          "introduced": "r1",
+          "line": 152,
+          "path": "tests/e2e/nightly/single_node/ops/singlecard_ops/triton/test_dcp_pre_post.py",
+          "rule": "L2-triton#delivery-evidence",
+          "severity": "SHOULD-FIX",
+          "suggestion": "Keep a single odd-layout INT64 case above 1024 entries with mixed-width replay and an exact oracle."
+        }
+      ],
+      "assessment": "test_remap_exact_integer_boundaries_and_graph_replay retains the INT32 cases and their exact replay oracle. test_sfa_dcp.py still checks INT64 graph replay at width 2048 for power-of-two layouts and width 257 for an odd layout. The tiled INT64 dispatch loses its distinct coverage.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "DCP remap graph test limits dtype coverage to the supported INT32 contract.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/25132"
+}

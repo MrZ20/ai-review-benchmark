@@ -1,0 +1,39 @@
+{
+  "leads": [],
+  "pr": 28510,
+  "r1": {
+    "base_sha": "839b6ff648b38e61ce896cbdf5f9086cb2c0b576",
+    "head_sha": "a4d2e425d6d6643a4a0a657cd5d44c4b51b2c5e2",
+    "lines": 21,
+    "upstream_sha": "cd32c411e0366decdf6bfd28e821072977a9b4e2"
+  },
+  "reserve": "The layout assertions are consistent with the transport. The confirmed metadata-only deviations are covered elsewhere.",
+  "reviews": {
+    "astra": {
+      "additional": [
+        {
+          "description": "The PR title has two change-type tags.",
+          "evidence": "[Test] and [BugFix] are both accepted change types under the frozen title rule.",
+          "id": "A1",
+          "introduced": "r1",
+          "rule": "L1#commit-format",
+          "severity": "MUST-FIX",
+          "suggestion": "Keep the primary type and remove the second type tag."
+        }
+      ],
+      "assessment": "The restored Mooncake fixture uses create_cache_component_views for two int8 components and a float32 scale bank. It preserves separate page shape conventions for both layouts.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [],
+      "assessment": "The removed QSA helper is absent from the baseline. The replacement creates page-strided INT8 K/V and head-major FP32 scales, matching the Mooncake transfer-layout special case. The test still checks both layout strings with two and 128 heads.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "The Mooncake INT8 component test uses the unified cache component view builder and explicitly constructs QSA key, value, and scale shapes in place of the removed helper.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/28510"
+}

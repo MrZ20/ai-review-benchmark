@@ -1,0 +1,159 @@
+{
+  "leads": [
+    {
+      "id": "T1",
+      "line": 510,
+      "path": "vllm_ascend/worker/worker.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/22447#discussion_r4625594775"
+      ],
+      "votes": {
+        "astra": {
+          "reason": "has-type is a valid inference diagnostic. Upstream initializes _weight_update_active. The lead does not establish a missing attribute at this read.",
+          "vote": "reject"
+        },
+        "sol": {
+          "reason": "GPUWorker initializes _weight_update_active. The skipped import makes the base dynamic in mypy, and has-type is a valid error code. No attr-defined error is demonstrated. R2 removes this access.",
+          "vote": "reject"
+        },
+        "terra": {
+          "reason": "The claim that mypy has no has-type error code is false; no actual diagnostic is supplied for this pinned code.",
+          "vote": "reject"
+        }
+      }
+    },
+    {
+      "id": "T2",
+      "line": 565,
+      "path": "vllm_ascend/worker/worker.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/22447#discussion_r4625594795"
+      ],
+      "votes": {
+        "astra": {
+          "reason": "The worker uses the inherited profiler and stores the value in a local. The claim that has-type cannot diagnose an unresolved inferred type is false.",
+          "vote": "reject"
+        },
+        "sol": {
+          "reason": "GPUWorker initializes profiler. The skipped base import gives no evidence of an undefined attribute, and has-type is valid.",
+          "vote": "reject"
+        },
+        "terra": {
+          "reason": "Same unsupported claim about the error code and no actual diagnostic.",
+          "vote": "reject"
+        }
+      }
+    },
+    {
+      "id": "T3",
+      "line": 1019,
+      "path": "vllm_ascend/worker/worker.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/22447#discussion_r4625594805"
+      ],
+      "votes": {
+        "astra": {
+          "reason": "GPUWorker initializes _pp_send_work as a list of handles. Reading an unresolved type and annotating a new empty list can produce distinct diagnostics. Unknown-attribute replacement is unsupported.",
+          "vote": "reject"
+        },
+        "sol": {
+          "reason": "GPUWorker initializes _pp_send_work. The empty list assignment has a different inference issue from an undefined attribute. The proposed attr-defined substitutions lack supporting diagnostics.",
+          "vote": "reject"
+        },
+        "terra": {
+          "reason": "Same unsupported claim; the suggestion does not establish the mypy diagnostics emitted by this code.",
+          "vote": "reject"
+        }
+      }
+    },
+    {
+      "id": "T4",
+      "line": 1038,
+      "path": "vllm_ascend/worker/worker.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/22447#discussion_r4625594814"
+      ],
+      "votes": {
+        "astra": {
+          "reason": "The second profiler read uses the same inherited field. No evidence of an absent attribute supports substituting attr-defined here.",
+          "vote": "reject"
+        },
+        "sol": {
+          "reason": "The step call reads the same inherited profiler initialized by GPUWorker. No missing attribute is established.",
+          "vote": "reject"
+        },
+        "terra": {
+          "reason": "Same unsupported claim about has-type and no diagnostic.",
+          "vote": "reject"
+        }
+      }
+    },
+    {
+      "id": "T5",
+      "line": 1438,
+      "path": "vllm_ascend/worker/worker.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/22447#discussion_r4625594819"
+      ],
+      "votes": {
+        "astra": {
+          "reason": "The shutdown profiler lookup reads an existing attribute. has-type is valid and already appears on corresponding unresolved-type reads elsewhere in this tree.",
+          "vote": "reject"
+        },
+        "sol": {
+          "reason": "The local profiler variable reads the initialized parent attribute. The claim that has-type is invalid does not establish a type error.",
+          "vote": "reject"
+        },
+        "terra": {
+          "reason": "Same unsupported claim about has-type and no diagnostic.",
+          "vote": "reject"
+        }
+      }
+    }
+  ],
+  "pr": 22447,
+  "r1": {
+    "base_sha": "7aa72c1316a50c3feecde168ee501001415f8a8d",
+    "head_sha": "34cd0a0803496f6c44dd7eb86f612fa21c83cae7",
+    "lines": 70,
+    "upstream_sha": "ba15685ab7f4f5fbed8630bbb7441f8837e76fbe"
+  },
+  "r2": {
+    "base_sha": "1c771438fd5630a7e7f63aa695194cb94d038b72",
+    "head_sha": "942d380d4b2732f3c7820073f3a4426c07632ddb",
+    "lines": 314,
+    "upstream_sha": "c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15"
+  },
+  "reserve": "The inheritance fixture has a real gap, but the five original comments mistakenly dispute the same mypy error code. Other cases cover broken test fixtures with more focused source changes.",
+  "reviews": {
+    "astra": {
+      "additional": [],
+      "assessment": "The upstream GPU worker contains _check_weight_transfer_engine, init_weight_transfer_engine and _weight_checksum_prefix. The removed overrides can resolve through inheritance. The baseline already uses mypy's has-type suppression in attention and worker code.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [
+        {
+          "description": "The inherited engine check is exercised using an incomplete worker fixture.",
+          "evidence": "R1 _make_worker omits vllm_config. GPUWorker.update_weights and finish_weight_update enter set_current_vllm_config(self.vllm_config), and the finish assertion expects only the release hook. R2 supplies the config and selects the correct refresh assertion.",
+          "id": "A1",
+          "introduced": "r1",
+          "line": 2315,
+          "path": "tests/ut/worker/test_worker_v1.py",
+          "r2": "resolved",
+          "rule": "general#test-validity",
+          "severity": "SHOULD-FIX",
+          "suggestion": "Model the parent state and use the hook appropriate for the installed version."
+        }
+      ],
+      "assessment": "GPUWorker supplies the engine check and checksum prefix in both pinned versions. R2 delegates target updates and retains Ascend NZ preflight. The release finish hook resets LoRA, while the main hook notifies the runner.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "Worker deletes local weight-transfer helpers in favor of inherited GPUWorker methods.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/22447"
+}

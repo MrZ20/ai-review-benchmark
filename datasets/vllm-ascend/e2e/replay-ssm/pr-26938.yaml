@@ -1,0 +1,142 @@
+pr_number: 26938
+url: https://github.com/vllm-project/vllm-ascend/pull/26938
+title: '[Feature][Kimi] Support FP32 and BF16 KDA Verify records in TileLang on Ascend 950'
+base_sha: 1f99dd21f3f7f0db6b4d59aaaf2dcca84087a05c
+head_sha: 03c85061efa541d910f921645010028fabcc3d4c
+upstream_sha: d85892a64f90a9df1c03af975ee7010fee535c6d
+paths:
+- tests/e2e/nightly/single_node/ops/tilelang/test_kda_recoverssm.py
+- tests/ut/ops/test_kimi_kda.py
+- tests/ut/ops/tilelang/test_kda_recoverssm.py
+- vllm_ascend/ops/tilelang/docs/kda_recoverssm.md
+- vllm_ascend/ops/tilelang/kimi/kda_recoverssm.py
+lines: 319
+id: pr-26938
+domain: replay-ssm
+domains:
+- doc-quality
+- ci
+- rl
+- replay-ssm
+- triton
+- tilelang
+- speculative-decoding-common
+defects:
+- id: F001
+  rule: L2-replay-ssm#test-reuse
+  severity: MUST-FIX
+  reference: https://github.com/vllm-project/vllm-ascend/pull/26938#discussion_r4976563485
+  path: tests/ut/ops/tilelang/test_kda_recoverssm.py
+  line: 16
+  description: The mocked Verify window sweep repeats identical accepted cases already exercised by graph replay.
+  suggestion: Keep selection boundaries in the unit test and the complete window sweep in graph coverage.
+  evidence: The mocked factory takes the same branch at every supported width from two through eight. Real execution
+    covers these widths already. Only the out-of-range decisions are different.
+- id: F002
+  rule: L2-replay-ssm#test-reuse
+  severity: MUST-FIX
+  reference: https://github.com/vllm-project/vllm-ascend/pull/26938#discussion_r4976563499
+  path: tests/ut/ops/tilelang/test_kda_recoverssm.py
+  line: 83
+  description: The strided-beta ownership assertion repeats the same guarantee at both record dtypes.
+  suggestion: Keep a representative no-copy launch and the separate key-selection checks.
+  evidence: Both positive cases check the same view identity and stride. The warmup-key test already verifies dtype
+    selection separately.
+- id: F003
+  rule: L2-replay-ssm#test-reuse
+  severity: MUST-FIX
+  reference: https://github.com/vllm-project/vllm-ascend/pull/26938#discussion_r4976563515
+  path: tests/ut/ops/tilelang/test_kda_recoverssm.py
+  line: 158
+  description: The private dispatch test repeats rejection on mixed record buffer dtypes the allocator cannot produce.
+  suggestion: Exercise both supported record types in the key test and omit the unreachable mismatch pair.
+  evidence: KDARecoverSSMRecords allocates both buffers with one verify_dtype. The two artificial mismatches do not
+    exercise a distinct production selection boundary.
+- id: F004
+  rule: L2-rn#fragment-required
+  severity: SHOULD-FIX
+  path: vllm_ascend/ops/tilelang/docs/kda_recoverssm.md
+  line: null
+  description: A user-facing change lacks a release fragment.
+  suggestion: Document the affected workload and user-visible effect in a release fragment.
+  evidence: The Ascend 950 Kimi Verify path gains FP32 records alongside BF16 and extends usable TileLang windows.
+    There is no accompanying release fragment.
+  defect_path: release_notes/fragments/26938.yaml
+followup:
+  base_sha: abcc666d13e59a77351973b1b53a3b7c6fca3d69
+  head_sha: f582eb35e69d458214e5c5ce4246a2704456d671
+  upstream_sha: d85892a64f90a9df1c03af975ee7010fee535c6d
+  paths:
+  - tests/e2e/nightly/single_node/ops/tilelang/test_kda_recoverssm.py
+  - tests/ut/ops/tilelang/test_kda_recoverssm.py
+  - vllm_ascend/ops/tilelang/docs/kda_recoverssm.md
+  - vllm_ascend/ops/tilelang/kimi/kda_recoverssm.py
+  lines: 236
+  updates:
+  - id: F001
+    status: resolved
+    reason: The mocked sweep is removed while representative widths and boundary checks remain.
+  - id: F002
+    status: resolved
+    reason: The no-copy launch is consolidated.
+  - id: F003
+    status: resolved
+    reason: The unsupported pairs are removed. The supported key matrix remains.
+  - id: F004
+    status: open
+    reason: The revised changes still extend the supported Verify modes without a fragment.
+  defects: []
+  comments: []
+  title: '[Feature][Kimi] Support FP32 and BF16 KDA Verify records in TileLang on Ascend 950'
+  body: Extend Kimi ReplaySSM TileLang Verify on Ascend 950 to BF16 or FP32 records and windows 2–8, interleave heads
+    and read strided TP8 beta directly. The author reports 270 CPU tests with device discovery stubbed, earlier separate
+    NPU checks and an 83.47% MMMU-Pro result with caller-side conversion versus a historical 83.18% baseline; direct-beta
+    accuracy and the reduced NPU suite were not rerun.
+  commit_metadata:
+  - sha: f582eb35e69d458214e5c5ce4246a2704456d671
+    subject: 'feat: support FP32 and BF16 Kimi KDA Verify records on Ascend 950'
+    signed: true
+  repo_release_tag: v0.35.0
+  release_tag: v0.35.0
+  release_sha: 4cc0dd4cb95e7cbe783e2532778520cfda95b914
+  domains:
+  - doc-quality
+  - ci
+  - replay-ssm
+  - triton
+  - tilelang
+  - speculative-decoding-common
+  as_of: '2026-12-19T09:44:54Z'
+  body_revision: '2026-12-19T03:33:31Z'
+  body_source: historical PR description, condensed
+body: Extend Kimi ReplaySSM TileLang Verify on Ascend 950 to BF16 or FP32 records and windows 2–8, interleave heads
+  and read strided TP8 beta directly. The author reports separate CPU/NPU correctness runs, 20.13–22.85% lower standard-TP8
+  Verify time at batches 1–4 and 83.47% MMMU-Pro on an earlier conversion path, without an accuracy baseline.
+commit_metadata:
+- sha: 03c85061efa541d910f921645010028fabcc3d4c
+  subject: 'docs: remove the Kimi Verify release note fragment'
+  signed: true
+- sha: 5219dc617c37defd8298a707fefc425382e6d52a
+  subject: 'perf: read strided Kimi beta directly in TileLang Verify'
+  signed: true
+- sha: 1679205b40722628238f27ad1d9c030347bdb16a
+  subject: 'feat: support Kimi TileLang Verify windows from 2 to 8'
+  signed: true
+- sha: e0294b4d7934cddd9de673ff49be2e2c96de03b4
+  subject: 'perf: pack strided Kimi beta only for TileLang Verify launches'
+  signed: true
+- sha: 89f503c736e0f70a2e17381022fc9535e65e3731
+  subject: 'fix: make TP8 beta contiguous for Kimi ReplaySSM Verify'
+  signed: true
+- sha: 8f73a12ae260cc8ba08222bef5e4d0d3cf0eccd0
+  subject: 'perf: interleave Kimi KDA Verify head pairs across Cube cores'
+  signed: true
+- sha: 769c2d293eb86a3c4d7e5ab48d292d5d9c1db20e
+  subject: 'feat: support FP32 and BF16 Kimi KDA records in TileLang'
+  signed: true
+repo_release_tag: v0.35.0
+release_tag: v0.35.0
+release_sha: 4cc0dd4cb95e7cbe783e2532778520cfda95b914
+as_of: '2026-12-18T11:09:48Z'
+body_revision: '2026-12-18T10:23:16Z'
+body_source: historical PR description, condensed

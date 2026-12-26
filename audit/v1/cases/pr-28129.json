@@ -1,0 +1,49 @@
+{
+  "adjudication": {
+    "decisions": {
+      "sol:A1": {
+        "decision": "accept",
+        "finding": "F001",
+        "reason": "The package install path changes for PyTorch 2.13 and the active torch.sum override uses the Python wrapper to handle the changed dimension type. Users of batch invariance encounter this path."
+      }
+    }
+  },
+  "leads": [],
+  "pr": 28129,
+  "r1": {
+    "base_sha": "e0e04e7136193eda105cf01aaf59dbf787480953",
+    "head_sha": "6d6b477f957d07b56ad9f89207029278c6e4e00f",
+    "lines": 26,
+    "upstream_sha": "c966421b26cc6fbb0bbaffdd97eaf24235f0a099"
+  },
+  "reviews": {
+    "astra": {
+      "additional": [],
+      "assessment": "The installer selects the torch2.13.0 extension archive. reduce_sum now uses the package wrapper for dimension normalization and tests patch the wrapper's public method.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [
+        {
+          "description": "The batch-invariant reduction compatibility fix lacks a release fragment.",
+          "evidence": "The package install path changes for PyTorch 2.13 and the active torch.sum override uses the Python wrapper to handle the changed dimension type. Users of batch invariance encounter this path.",
+          "id": "A1",
+          "introduced": "r1",
+          "line": 124,
+          "path": "vllm_ascend/batch_invariant.py",
+          "rule": "L2-rn#fragment-required",
+          "severity": "SHOULD-FIX",
+          "suggestion": "Add a release note describing the affected user-visible behavior."
+        }
+      ],
+      "assessment": "The zip URL and local filename match the repository's PyTorch 2.13 pin. The sum override is registered when the external package imports successfully. The CPU tests patch its Python wrapper and verify dispatch. The archive's exact wrapper signature is external.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "The batch-invariant build selects a PyTorch 2.13 wheel archive and calls the package wrapper for reduce_sum; unit mocks are updated to match the wrapper surface.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/28129"
+}

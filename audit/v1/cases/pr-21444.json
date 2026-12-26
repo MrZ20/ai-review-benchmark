@@ -1,0 +1,183 @@
+{
+  "adjudication": {
+    "decisions": {
+      "GT-1": {
+        "decision": "accept",
+        "finding": "F001",
+        "reason": "The platform now selects FA3 for the Qwen backbone. The CPU-length fast path still requires FIA alongside GDN, excluding the advertised FA3 and GDN configuration."
+      },
+      "GT-2": {
+        "decision": "accept",
+        "finding": "F002",
+        "reason": "The fragment gives backend versions and a cache-capacity threshold, neither of which measures the advertised speedup."
+      },
+      "GT-3": {
+        "decision": "accept",
+        "finding": "F003",
+        "reason": "A2/A3 images pin 0.5.0. The new guide and test describe capture failure for an unlimited window at KV capacity at least 1024. The selector has no capture or version check."
+      },
+      "astra:A1": {
+        "decision": "accept",
+        "finding": "F004",
+        "reason": "The selector enables QWEN on A2/A3, but release_notes/fragments/21444.yaml has been removed."
+      },
+      "sol:A1": {
+        "decision": "accept",
+        "finding": "F004",
+        "reason": "The selector enables QWEN on A2/A3, but release_notes/fragments/21444.yaml has been removed."
+      }
+    },
+    "reply_sources": [
+      {
+        "created_at": "2026-11-23T02:54:17Z",
+        "id": "C001",
+        "parent": "https://github.com/vllm-project/vllm-ascend/pull/21444#discussion_r4615702219",
+        "url": "https://github.com/vllm-project/vllm-ascend/pull/21444#discussion_r4661385613"
+      }
+    ]
+  },
+  "leads": [
+    {
+      "id": "GT-1",
+      "line": 1873,
+      "path": "vllm_ascend/platform.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/21444#discussion_r4615702219"
+      ],
+      "votes": {
+        "astra": {
+          "r2": "resolved",
+          "reason": "R1 requires AscendAttentionBackend alongside GDN even though the selector routes Qwen full attention to FA3. FA3 plus GDN misses the advertised skip. R2 instead checks the initialized FA3 draft and supported hybrid state.",
+          "rule": "L2-speculative-decoding#dispatch-eligibility",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "resolved",
+          "reason": "The fragment promises a skipped snapshot and Event wait. With FA3 full attention and GDN, the runner's mandatory AscendAttentionBackend membership fails. Its R1 positive fixture uses FIA instead. R2 gates on draft FA3 and tests both target backends, removing the incompatible condition.",
+          "rule": "general#claim-mismatch",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "r2": "resolved",
+          "reason": "The new selector includes backbone FA3, but the skip guard requires AscendAttentionBackend among target backends as well as GDN, excluding an FA3/GDN target. Followup removes that incompatible backend requirement.",
+          "rule": "L2-speculative-decoding-common#configuration-specific-optimization",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        }
+      }
+    },
+    {
+      "id": "GT-2",
+      "line": 3,
+      "path": "release_notes/fragments/21444.yaml",
+      "references": [],
+      "votes": {
+        "astra": {
+          "r2": "resolved",
+          "reason": "The A2/A3 Qwen entry gives package versions and a capacity limit but no measured change. R2 removes the entry entirely, leaving a separate missing-fragment issue.",
+          "rule": "L2-rn#perf-scenario",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "resolved",
+          "reason": "The Qwen entry names hardware and a capacity limit, but gives no measured improvement. R2 deletes the entry, leaving the separate missing-fragment issue.",
+          "rule": "L2-rn#perf-scenario",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "r2": "resolved",
+          "reason": "The performance fragment gives Qwen, A2/A3 and dependency thresholds, but no measured performance effect. The followup head no longer contains the fragment.",
+          "rule": "L2-rn#perf-scenario",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        }
+      }
+    },
+    {
+      "id": "GT-3",
+      "line": 1877,
+      "path": "vllm_ascend/platform.py",
+      "references": [],
+      "votes": {
+        "astra": {
+          "r2": "open",
+          "reason": "The guide and new E2E test identify a graph-incompatible unlimited-window path at capacity >=1024 on 0.5.0. Both revisions pin that version on A2/A3 and select the Qwen backbone without a capture/version restriction.",
+          "rule": "L2-speculative-decoding#dispatch-eligibility",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "open",
+          "reason": "The A2/A3 Dockerfiles pin 0.5.0. The selector accepts backbone FA3 without checking capture mode or capacity. A full-attention target passes an unlimited window, paged KV and packed query offsets. The R1 guide explicitly records capture error 107030 at capacity >=1024, including FULL_DECODE_ONLY. R2 retains the pin and routing without a mode guard.",
+          "rule": "L2-graph-mode#runtime-mode",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "r2": "open",
+          "reason": "The selector chooses FA3 when the module exists, without filtering graph mode or package version. The new feature guide states that 0.5.0 full attention at KV capacity >=1024 fails graph capture and requires eager mode.",
+          "rule": "L2-speculative-decoding#dispatch-eligibility",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        }
+      }
+    }
+  ],
+  "pr": 21444,
+  "r1": {
+    "base_sha": "776d8f084a46f2c00dffacf56ccd25dad57a5c62",
+    "head_sha": "9671d8835185d95731d33b035fc5b07179af7565",
+    "lines": 720,
+    "upstream_sha": "ba15685ab7f4f5fbed8630bbb7441f8837e76fbe"
+  },
+  "r2": {
+    "base_sha": "4e7fa868c7b5553011a844bf3ef1bae07c49dcc2",
+    "head_sha": "f7f0492a7e8768d8d93e916165eea0fe97728857",
+    "lines": 124,
+    "upstream_sha": "c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15"
+  },
+  "reviews": {
+    "astra": {
+      "additional": [
+        {
+          "description": "R2 removes the release note while retaining a user-visible automatic backend change.",
+          "evidence": "The final platform selector adds _uses_qwen_fa3 and enables QWEN on A2/A3. No 21444.yaml remains.",
+          "id": "A1",
+          "introduced": "r2",
+          "path": "release_notes/fragments/21444.yaml",
+          "rule": "L2-rn#fragment-required",
+          "severity": "SHOULD-FIX",
+          "suggestion": "Restore a note with a measured comparison and applicable capture constraints."
+        }
+      ],
+      "assessment": "R1 enables Qwen FA3 for both roles. The version-specific capture limitation is explicitly documented and reflected in its test matrix. No hardware execution was used.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [
+        {
+          "description": "The revised PR omits a release note for automatic Qwen FA3 routing.",
+          "evidence": "The R2 platform.py selects FA3 for DFlash2 and Qwen backbone layers on eligible profiles. R2 removes 21444.yaml entirely while retaining the user-facing backend change.",
+          "id": "A1",
+          "introduced": "r2",
+          "path": "release_notes/fragments/21444.yaml",
+          "rule": "L2-rn#fragment-required",
+          "severity": "SHOULD-FIX",
+          "suggestion": "Add a fragment describing the automatic routing and its supported deployment conditions."
+        }
+      ],
+      "assessment": "Qwen DFlash2 routing is visible in platform.py and the runner's paired CPU snapshot and wait. The R1 guide and release note identify the native capture constraint. The 0.5.0 native code and NPU results were unavailable for independent execution.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "Qwen DFlash2 automatically selects FA3 for backbone and draft; the runner also adds an eligibility check for skipping CPU-length synchronization. The feature guide documents a 0.5.0 graph-capture failure.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/21444"
+}

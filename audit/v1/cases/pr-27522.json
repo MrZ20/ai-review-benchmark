@@ -1,0 +1,31 @@
+{
+  "adjudication": {
+    "notes": "The link-rate advice is a recommendation. The text distinguishes the physical link speed from the logical interface used by the CPU group."
+  },
+  "leads": [],
+  "pr": 27522,
+  "r1": {
+    "base_sha": "e26b6792ee0aeb61b20120a42f1b3a1b6647e569",
+    "head_sha": "a56cd37d91d4e076680cdb9ee6ea944177481b43",
+    "lines": 39,
+    "upstream_sha": "99330f377dc502ffdfeec5a9912aa884f61cf871"
+  },
+  "reviews": {
+    "astra": {
+      "additional": [],
+      "assessment": "The PP guide presents 50 Gbit/s as a recommendation and distinguishes Gloo host traffic from the NPU link. Its example conversion of 200 Gbit/s to 200000 Mbit/s is consistent.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [],
+      "assessment": "The worker uses PP tensor-dictionary transfers. The upstream implementation sends metadata through the Gloo CPU group, supporting the stated stall mechanism. The guide distinguishes the physical link for measuring speed from the logical VLAN interface for Gloo. The bandwidth threshold is advice rather than an enforced minimum.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "Pipeline parallelism guide adds a host link-speed recommendation and commands to check active NIC speed.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/27522"
+}

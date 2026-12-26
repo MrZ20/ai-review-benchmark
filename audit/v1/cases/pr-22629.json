@@ -1,0 +1,138 @@
+{
+  "adjudication": {
+    "decisions": {
+      "GT-1": {
+        "decision": "accept",
+        "finding": "F001",
+        "reason": "The supported v0.33.0 backend contract takes an integer sleep level. The registered backend may still be selected, but the worker supplies a set after unregistering its buffers."
+      },
+      "GT-2": {
+        "decision": "accept",
+        "finding": "F002",
+        "reason": "The new module changes the existing private cumem factory binding at import time without documenting the override in the patch catalog."
+      },
+      "r2:subject": {
+        "decision": "accept",
+        "finding": "F004",
+        "reason": "The affected commits are 4bb3497e3, 80652a7c0."
+      },
+      "sol:A1": {
+        "decision": "accept",
+        "finding": "F003",
+        "reason": "CaMemAllocator now backs up mixed and non-parameter allocations rather than discarding all weights. The changed memory behavior and retention settings remain in R2."
+      }
+    },
+    "reply_sources": [
+      {
+        "created_at": "2026-11-22T01:29:54Z",
+        "id": "C001",
+        "parent": "https://github.com/vllm-project/vllm-ascend/pull/22629#discussion_r4653677600",
+        "url": "https://github.com/vllm-project/vllm-ascend/pull/22629#discussion_r4655949607"
+      }
+    ]
+  },
+  "leads": [
+    {
+      "id": "GT-1",
+      "line": 445,
+      "path": "vllm_ascend/worker/worker.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/22629#discussion_r4653677600"
+      ],
+      "votes": {
+        "astra": {
+          "r2": "resolved",
+          "reason": "R1 leaves third-party backend selection enabled, then calls suspend with a storage set after cleanup. A backend on the stated 0.33 level-based contract receives neither level 1 nor 2. R2 maps the built-in alias to camem and rejects other selections before cleanup.",
+          "rule": "general#contract-break",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "resolved",
+          "reason": "The R1 release lane v0.33.0 specifies suspend(level: int), and the inherited factory accepts a registered supported backend by name. R1 unconditionally supplies a set, so a backend branching on level == 1 gets the wrong policy even for level 1. R2 targets v0.34.0's collection ABI and rejects unsupported custom backends during platform validation.",
+          "rule": "general#contract-break",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "r2": "open",
+          "reason": "NPUWorker passes a set to any selected sleep backend even though the v0.33 backend interface expects an integer sleep level; third-party backends can reject or misinterpret the argument after buffers are unregistered. R2 still calls backend.suspend(discardable).",
+          "rule": "general#contract-break",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        }
+      }
+    },
+    {
+      "id": "GT-2",
+      "line": 66,
+      "path": "vllm_ascend/device_allocator/sleep_mode_backend.py",
+      "references": [],
+      "votes": {
+        "astra": {
+          "r2": "resolved",
+          "reason": "The new module overwrites the private cumem factory entry at import without a catalog entry. R2 removes the overwrite and resolves the default in platform configuration.",
+          "rule": "L2-patch#catalog-entry",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "resolved",
+          "reason": "The worker imports sleep_mode_backend, which replaces the existing cumem loader in the upstream private registry. This changes an existing binding beyond public registration and lacks a catalog plan or dedicated issue. R2 uses model configuration normalization instead.",
+          "rule": "L2-patch#sunset-issue",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "r2": "resolved",
+          "reason": "Importing the new backend directly replaces the upstream cumem registry entry without a patch catalog entry describing target and removal plan. R2 removes the registry mutation.",
+          "rule": "L2-patch#catalog-entry",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        }
+      }
+    }
+  ],
+  "pr": 22629,
+  "r1": {
+    "base_sha": "7a7ed073c481d5e3a2fc2194c5b879efb2d373c0",
+    "head_sha": "9a4f58b392b7d2431a917c4574ad0608ea9d1730",
+    "lines": 640,
+    "upstream_sha": "c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15"
+  },
+  "r2": {
+    "base_sha": "53a261f1e300ffd11029c837be41fc6c7495240e",
+    "head_sha": "4bb3497e3803d3cb3d52a6606bc33d14321bdb80",
+    "lines": 604,
+    "upstream_sha": "c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15"
+  },
+  "reviews": {
+    "astra": {
+      "additional": [],
+      "assessment": "R1 explicitly recognizes the old level API but unconditionally calls the new storage-set API. The main pin supports storage collections. R2 restricts backend selection during platform setup.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [
+        {
+          "description": "R2 removes the fragment for a visible change in level-2 retention.",
+          "evidence": "CaMemAllocator now backs up mixed and non-parameter allocations rather than discarding all weights. The changed memory behavior and retention settings remain in R2.",
+          "id": "A1",
+          "introduced": "r2",
+          "path": "release_notes/fragments/22629.yaml",
+          "rule": "L2-rn#fragment-required",
+          "severity": "SHOULD-FIX",
+          "suggestion": "Restore a fragment covering retention and CPU backup behavior."
+        }
+      ],
+      "assessment": "Compared the allocator and worker against the main pin and each revision's supported release. The R1 backend factory accepts third-party registrations. R2 switches to v0.34.0 and normalizes backend selection in platform.py. Reviewed allocator snapshots, retention and reload tests.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "The worker now routes sleep through the configured backend with discardable storage addresses, and mutates the upstream backend registry at import. The followup removes the registry rewrite.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/22629"
+}

@@ -1,0 +1,96 @@
+pr_number: 22068
+url: https://github.com/vllm-project/vllm-ascend/pull/22068
+title: '[BugFix][KV Offload] Fence Mooncake Push reads and sync PCP snapshots for GLM-5.3-Flash'
+base_sha: 913f9d79f15c60c5d40bd4bc00ec3ce96e5af9ac
+head_sha: 55ea6004031f4bf5286329cb512b9f20e3d31a59
+upstream_sha: c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15
+paths:
+- release_notes/fragments/22068.yaml
+- tests/ut/distributed/ascend_store/test_layerwise_cache_layout.py
+- tests/ut/distributed/ascend_store/test_reuse_publication_fence.py
+- tests/ut/kv_offload/mooncake_v2/test_composite_ready_cpu.py
+- tests/ut/kv_offload/mooncake_v2/test_push_offload_layout.py
+- vllm_ascend/distributed/kv_transfer/ascend_multi_connector.py
+- vllm_ascend/distributed/kv_transfer/kv_p2p/mooncake/connector.py
+- vllm_ascend/distributed/kv_transfer/kv_p2p/mooncake/push_worker.py
+- vllm_ascend/distributed/kv_transfer/kv_pool/ascend_store/layerwise/pool_worker.py
+- vllm_ascend/models/glm5next/kda.py
+lines: 233
+id: pr-22068
+domain: distributed
+domains:
+- ci
+- release-note
+- rl
+defects:
+- id: F001
+  rule: general#state-lifecycle
+  severity: MUST-FIX
+  reference: https://github.com/vllm-project/vllm-ascend/pull/22068#discussion_r4674573896
+  path: vllm_ascend/distributed/kv_transfer/kv_p2p/mooncake/push_worker.py
+  line: 840
+  description: '`_submit_shared_layer_writes` waits on `metadata_future` and then calls `_process_sending_requests(layer_hook=True,
+    force=True)` without rechecking request timeout; if decoder metadata returns after timeout, it still queues a
+    WRITE for an expired request.'
+  suggestion: Recheck request timeout before submitting WRITEs on the forced layer-hook path.
+  evidence: A valid remote metadata reply can arrive after the deadline. The new forced send bypasses the busy-engine
+    gate and wait=False skips the request timeout check.
+- id: F002
+  rule: general#logic-boundary
+  severity: SHOULD-FIX
+  reference: https://github.com/vllm-project/vllm-ascend/pull/22068#discussion_r4674607381
+  path: vllm_ascend/distributed/kv_transfer/kv_p2p/mooncake/push_worker.py
+  line: 841
+  description: '`wait_futures(...)` blocks on decoder metadata for every prefilling request even on earlier prefill
+    chunks where no Mamba state will be sent yet, letting one slow reply stall the entire batch mid-forward.'
+  suggestion: Skip waiting on `metadata_future` for requests that have no shared/Mamba state eligible to send in the
+    current chunk.
+  evidence: A nonfinal chunk with only shared Mamba state has no transfer to perform. Yet the hook waits on remote
+    metadata before the later transfer builder can return None.
+- id: F003
+  rule: L2-rn#bugfix-symptom
+  severity: SHOULD-FIX
+  path: release_notes/fragments/22068.yaml
+  line: 4
+  description: The first bugfix entry omits the observed failure.
+  suggestion: Describe the user-visible failure and when Mooncake Push encounters it.
+  evidence: It names shared-buffer fence registration and the GLM prefill planner but never describes what happens
+    to a request. The second entry covers a separate PCP snapshot failure.
+body: Integrate GLM state-aware shared-buffer prefill offload with Push completion fences, pipeline-stage offsets
+  and TP/PCP snapshot synchronization. This dependency-bearing draft targets PP2×PCP4 with three shared buffers and
+  uses existing planner and data-plane changes. The author reports 187 CPU tests passed with three skipped and nine
+  cross-host requests passed on a two-host A5 GLM-5.3-Flash deployment.
+commit_metadata:
+- sha: abf57163ad797fda0213cd4bef5ccf87d679317e
+  subject: 'fix: synchronize PCP writers before offload snapshot reads'
+  signed: true
+- sha: 99e197d85d7fba8cebafadfbed4cb2eb61b191ce
+  subject: 'docs: add release note for offload compatibility fixes'
+  signed: true
+- sha: 50e7a4dbe647d364f7eb7e412647a1b924f8bfdb
+  subject: 'test: format PP and PCP offload regression coverage'
+  signed: true
+- sha: e65f7d345f0a443b66122e0006927180a66aab88
+  subject: 'fix: derive offload PP key offsets from worker cache layout'
+  signed: true
+- sha: 1eb8525e25819cfd2772a9fc3f48012b159dcef2
+  subject: 'fix: align Mooncake Push fences with current offload layout'
+  signed: true
+- sha: 7f4494bc0ac188fcf188b3ecd7086156cfe79f17
+  subject: 'fix(kv-transfer): fence Mooncake Push reads before KV slot reuse'
+  signed: true
+- sha: fd59f9c169dae388ebbedce6514d4285f019557e
+  subject: 'refactor(kv-offload): preserve native physical view contracts'
+  signed: true
+- sha: de8b49efc9dae207980bcab8e23f639fa341368e
+  subject: 'refactor(kv-offload): delegate reuse planning to model classes'
+  signed: true
+- sha: fd4d0b6ca668378ef80f9f95c85e3187cbabb892
+  subject: 'feat(kv-offload): share prefill cache backing on producer nodes'
+  signed: true
+repo_release_tag: v0.33.0
+release_tag: v0.33.0
+release_sha: 4ba787ec9959e566d3b587a796dff07673324da5
+as_of: '2026-11-24T02:03:59Z'
+body_revision: '2026-11-19T12:17:20Z'
+body_source: historical PR description, condensed

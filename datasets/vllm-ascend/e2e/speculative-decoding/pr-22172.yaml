@@ -1,0 +1,149 @@
+pr_number: 22172
+url: https://github.com/vllm-project/vllm-ascend/pull/22172
+title: '[Feature][SpecDecode] Enable GLM-5.3-Flash DFlash2 graph in PD serving'
+base_sha: 74180c8ee5045ed3bb5638cbbd50e9beee81c260
+head_sha: a4c1d4fae8e153d7a684e91faaac303af74d71f2
+upstream_sha: ba15685ab7f4f5fbed8630bbb7441f8837e76fbe
+paths:
+- tests/ut/attention/test_flash_attn.py
+- tests/ut/attention/test_minimax_dspark_integration.py
+- tests/ut/attention/test_minimax_fa3.py
+- tests/ut/worker/test_model_runner_v2_kv_cache.py
+- vllm_ascend/attention/flash_attention_v3.py
+- vllm_ascend/patch/worker/patch_model_runner.py
+- vllm_ascend/platform.py
+lines: 489
+id: pr-22172
+domain: speculative-decoding
+domains:
+- ci
+- patch
+- model-execution
+- rl
+- graph-mode
+defects:
+- id: F001
+  rule: general#contract-break
+  severity: MUST-FIX
+  reference: https://github.com/vllm-project/vllm-ascend/pull/22172#discussion_r4631366048
+  path: vllm_ascend/attention/flash_attention_v3.py
+  line: 327
+  description: FA3 can choose different KV tensor layouts for allocation and cache scatter.
+  suggestion: Use the same resolved-layout helper during allocation, scatter and forward execution.
+  evidence: With a preconfigured BLHNC layout in a standalone setup and NHD in the environment, the allocator honors
+    the preconfigured layout but the implementation consults only the environment. Scatter and the forward transpose
+    then disagree with the allocated axes.
+- id: F002
+  rule: L2-rn#fragment-required
+  severity: SHOULD-FIX
+  path: vllm_ascend/attention/flash_attention_v3.py
+  line: null
+  description: User-facing `[Feature][SpecDecode]` PR enabling GLM-5.3-Flash DFlash2 graph execution in PD serving
+    ships no `release_notes/fragments/22172.yaml` fragment.
+  suggestion: Add `release_notes/fragments/22172.yaml` documenting GLM-5.3-Flash DFlash2 graph support in PD serving.
+  evidence: The PR newly enables GLM-5.3-Flash DFlash2 graph selection for serving without a corresponding release
+    fragment.
+  defect_path: release_notes/fragments/22172.yaml
+- id: F003
+  rule: L2-patch#catalog-entry
+  severity: SHOULD-FIX
+  path: vllm_ascend/patch/worker/patch_model_runner.py
+  line: 80
+  description: Extends `vllm_ascend/patch/worker/patch_model_runner.py` with a new eager-DFlash `active_layer_names`
+    filtering behavior without updating the `worker/patch_model_runner.py` entry in `vllm_ascend/patch/__init__.py`.
+  suggestion: 'Update entry #32 (`worker/patch_model_runner.py`) in `vllm_ascend/patch/__init__.py` to document the
+    eager-DFlash `active_layer_names` behavior and removal plan.'
+  evidence: The new active_layer_names filter changes the eager draft cache initialization patch. Its catalog entry
+    covers only flattening and replay tracking.
+- id: F004
+  rule: L1#no-new-globals
+  severity: MUST-FIX
+  path: vllm_ascend/attention/flash_attention_v3.py
+  line: 97
+  description: 'Adds module-level mutable state `_FA3_WARMUP_KEYS: set[tuple] = set()` without a reset/teardown lifecycle
+    or concurrency/lifetime documentation (`L1#no-new-globals`).'
+  suggestion: Store warmup state on the builder/runner instance or document process-lifetime and reset behavior clearly.
+  evidence: The new _FA3_WARMUP_KEYS module-level set persists across callers. No lifecycle or ownership justification
+    accompanies it.
+- id: F005
+  rule: L2-speculative-decoding-common#test-reuse
+  severity: SHOULD-FIX
+  path: tests/ut/attention/test_minimax_dspark_integration.py
+  line: 104
+  description: The GLM DFlash selector test replaces the existing eager positive with a graph-only positive. The changed
+    dispatch contract must retain validation of the eager path as well as the newly allowed graph path; the new GLM
+    A2/A3 routing parameterization also fixes enforce_eager=False and does not supply that assertion.
+  suggestion: Keep independent eager and graph selection assertions, or parameterize both modes while retaining the
+    relevant supported model configuration.
+  evidence: Changing the existing positive to enforce_eager=False removes coverage of the eager selector, which adjacent
+    graph-only tests do not restore.
+followup:
+  base_sha: 7a7ed073c481d5e3a2fc2194c5b879efb2d373c0
+  head_sha: 1d68eec1e4cf016b9769b4488d4ca0bfce9a2dad
+  upstream_sha: c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15
+  paths:
+  - tests/ut/attention/test_flash_attn.py
+  - tests/ut/attention/test_minimax_dspark_integration.py
+  - tests/ut/attention/test_minimax_fa3.py
+  - vllm_ascend/attention/flash_attention_v3.py
+  - vllm_ascend/platform.py
+  lines: 144
+  updates:
+  - id: F001
+    status: resolved
+    reason: Both allocation and implementation now consult the resolved layout.
+  - id: F002
+    status: open
+    reason: The serving change remains without a release fragment.
+  - id: F003
+    status: resolved
+    reason: The changed patch behavior is removed, so no corresponding catalog update is needed.
+  - id: F004
+    status: open
+    reason: The module-wide mutable set is still present.
+  - id: F005
+    status: resolved
+    reason: The selector test now exercises False, True and None.
+  defects: []
+  comments:
+  - id: C001
+    finding_id: F001
+    author: pr-author
+    body: I made allocation, cache writes, and FA3 forward use the same resolved KV layout and added regression coverage
+      for conflicting physical and environment layouts.
+  title: '[Feature][SpecDecode] Enable GLM-5.3-Flash DFlash2 graph in PD serving'
+  body: Enable FA3 and ACL graph execution for supported local GLM-5.3-Flash DFlash2 drafts in A3 mixed and disaggregated
+    PD serving. Target and draft graphs are captured independently, physical BLHNC/HND/LBHNC layouts are retained
+    with logical FA3 views, and unsupported configurations fall back; target-global parallelism and C8 restrictions
+    have a local-draft exception. The author reports A3 full-GSM8K and serving comparisons between DFlash2 K=7 and
+    MTP K=3, noting that their different K values limit algorithm comparisons.
+  commit_metadata:
+  - sha: 1d68eec1e4cf016b9769b4488d4ca0bfce9a2dad
+    subject: 'feat(spec-decode): enable GLM-5.3 DFlash2 graph in PD serving'
+    signed: true
+  repo_release_tag: v0.33.0
+  release_tag: v0.33.0
+  release_sha: 4ba787ec9959e566d3b587a796dff07673324da5
+  domains:
+  - ci
+  - model-execution
+  - rl
+  - graph-mode
+  as_of: '2026-11-24T02:05:59Z'
+  body_revision: '2026-11-21T05:51:40Z'
+  body_source: historical PR description, condensed
+body: Enable FA3 and ACL graph execution for supported local GLM-5.3-Flash DFlash2 drafts in mixed and disaggregated
+  PD serving, preserving BLHNC physical KV layout and keeping unsupported combinations on existing paths. The original
+  description retains a one-time eager scheduler warmup and says no release-note YAML is included. On A3 single-node
+  GSM8K, the author reports 1281/1319 correct and 543.59 output tokens/s for DFlash2 K=7 versus 1282/1319 and 479.37
+  tokens/s for MTP K=3; the different K values limit the comparison.
+commit_metadata:
+- sha: a4c1d4fae8e153d7a684e91faaac303af74d71f2
+  subject: 'feat(spec-decode): enable GLM-5.3 DFlash2 graph in PD serving'
+  signed: true
+repo_release_tag: v0.33.0
+release_tag: v0.33.0
+release_sha: 4ba787ec9959e566d3b587a796dff07673324da5
+as_of: '2026-11-19T07:15:53Z'
+body_revision: '2026-11-19T04:00:52Z'
+body_source: historical PR description, condensed

@@ -1,0 +1,126 @@
+{
+  "adjudication": {
+    "decisions": {
+      "T1": {
+        "decision": "reject",
+        "reason": "The lead expresses approval and describes no behavior to correct."
+      },
+      "T2": {
+        "decision": "reject",
+        "reason": "The statement is a concern about starvation. R1 already documents that the long-queue timeout cannot promote a short-queue entry, and FCFS remains the default."
+      },
+      "sol:A1": {
+        "decision": "accept",
+        "finding": "F001",
+        "reason": "The patch forwards short_queue_policy independently of balance scheduling. Its catalog entry still describes only enable_balance_scheduling and its legacy variable."
+      },
+      "sol:A2": {
+        "decision": "accept",
+        "finding": "F002",
+        "reason": "With prefix caching and a positive admission window, the upstream scheduler prepends cached requests. The new heap reorders those requests by size again. Repeated reinsertion also resets long-request enqueue times."
+      }
+    }
+  },
+  "leads": [
+    {
+      "id": "T1",
+      "line": 116,
+      "path": "vllm_ascend/patch/platform/patch_balance_schedule.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/27375#discussion_r4999309438"
+      ],
+      "votes": {
+        "astra": {
+          "reason": "The lead expresses approval and describes no behavior to correct.",
+          "vote": "reject"
+        },
+        "sol": {
+          "reason": "This is an approval. BalanceScheduler passes short_queue_policy to the existing queue installer when ShortRequestFirst is enabled.",
+          "vote": "reject"
+        },
+        "terra": {
+          "reason": "The comment approves the patch and identifies no defect.",
+          "vote": "reject"
+        }
+      }
+    },
+    {
+      "id": "T2",
+      "line": 96,
+      "path": "docs/source/user_guide/feature_guide/short_request_first.md",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/27375#discussion_r4999506812"
+      ],
+      "votes": {
+        "astra": {
+          "reason": "The statement is a concern about starvation. R1 already documents that the long-queue timeout cannot promote a short-queue entry, and FCFS remains the default.",
+          "vote": "reject"
+        },
+        "sol": {
+          "reason": "The warning describes a real consequence of strict size ordering. The heap has no age term, and long_max_wait_ms applies only to the long lane. The comment identifies no incorrect behavior.",
+          "vote": "reject"
+        },
+        "terra": {
+          "reason": "The comment expresses concern without a concrete actionable defect; the guide describes the starvation consequence.",
+          "vote": "reject"
+        }
+      }
+    }
+  ],
+  "pr": 27375,
+  "r1": {
+    "base_sha": "559c693bd15e6621cbcb8fbd65524e0c98f6e608",
+    "head_sha": "67a6099c3c60b31b40980d25cda5aafb053471c9",
+    "lines": 145,
+    "upstream_sha": "99330f377dc502ffdfeec5a9912aa884f61cf871"
+  },
+  "r2": {
+    "base_sha": "60eefc2ac81d8a907aa4bee3c2fc4047f2082037",
+    "head_sha": "499eef6fac609a728a078a0448d548fc5e4ab5af",
+    "lines": 198,
+    "upstream_sha": "99330f377dc502ffdfeec5a9912aa884f61cf871"
+  },
+  "reviews": {
+    "astra": {
+      "additional": [],
+      "assessment": "The opt-in heap orders by tokens, arrival time and insertion sequence. R1 documents starvation under sustained short arrivals and distinguishes long-queue aging. R2 adds policy-selection examples.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [
+        {
+          "description": "The balance scheduler catalog omits the new SJF routing.",
+          "evidence": "The patch forwards short_queue_policy independently of balance scheduling, but the catalog still describes only enable_balance_scheduling and its legacy environment variable. R2 keeps this omission.",
+          "id": "A1",
+          "introduced": "r1",
+          "line": 116,
+          "path": "vllm_ascend/patch/platform/patch_balance_schedule.py",
+          "r2": "open",
+          "rule": "L2-patch#catalog-entry",
+          "severity": "SHOULD-FIX",
+          "suggestion": "Document the independent ShortRequestFirst installation and its policy argument in the existing catalog entry."
+        },
+        {
+          "description": "SJF silently defeats cache-aware ordering in the upstream scheduling path.",
+          "evidence": "With FCFS, prefix caching and a positive admission window, Scheduler._reorder_waiting_by_cached_prefix removes the window and prepends cached requests ahead of cold ones. The SJF heap sorts them back by size, so a shorter cold prompt still precedes a longer cached one. Each such reorder also clears long enqueue times. R2 disables the window with a warning.",
+          "id": "A2",
+          "introduced": "r1",
+          "line": 413,
+          "path": "vllm_ascend/core/short_request_first_scheduler.py",
+          "r2": "resolved",
+          "rule": "general#logic-boundary",
+          "severity": "MUST-FIX",
+          "suggestion": "Disable the conflicting admission window for SJF at installation and document the interaction."
+        }
+      ],
+      "assessment": "Both scheduler entry points pass the policy into the short queue. The heap snapshots token count, uses arrival for ties and reverses the scheduler's skipped-request deque on reinsertion. R2 also disables the active cache-aware admission window for SJF.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "ShortRequestFirst adds opt-in shortest-job ordering and documents that starvation is possible.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/27375"
+}

@@ -1,0 +1,64 @@
+{
+  "leads": [
+    {
+      "id": "GT-1",
+      "line": null,
+      "path": "docs/source/getting_started/installation/without_ascend_docker_runtime.inc.md",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/23168"
+      ],
+      "votes": {
+        "astra": {
+          "reason": "installation.md includes without_ascend_docker_runtime.inc.md, whose Atlas 200I Pro section still states privileged mode is required and uses it with explicit devices. Hy4.md also retains the old flag. The edited sibling instructions removed that requirement.",
+          "rule": "L2-doc-quality#upstream-rule",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "reason": "The edited Atlas examples select devices using Ascend Docker Runtime. The linked manual example explicitly covers hosts without that runtime. Hy4.md covers 950DT and is separate from HY4-Flash.md. Neither the revised FAQ nor the examples claim privilege is unnecessary for every deployment.",
+          "vote": "reject"
+        },
+        "terra": {
+          "reason": "The untouched commands include --privileged but do not state that it is required; the PR removes unnecessary use in selected examples without claiming every remaining invocation is prohibited. A stale optional flag alone does not demonstrate contradictory instructions or a newly introduced defect.",
+          "vote": "reject"
+        }
+      }
+    }
+  ],
+  "pr": 22622,
+  "r1": {
+    "base_sha": "9b8c54e0d189f34259ab5112f2378ccf558a4e18",
+    "head_sha": "d85471a230f2695bf114894d5d1e96c5c0360583",
+    "lines": 113,
+    "upstream_sha": "c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15"
+  },
+  "reserve": "A title-format-only case. The document suite keeps deployment and translation cases with checkable technical claims.",
+  "reviews": {
+    "astra": {
+      "additional": [
+        {
+          "description": "Two recognized change-type tags appear.",
+          "evidence": "The supplied title uses [BugFix] and [Doc].",
+          "id": "A1",
+          "introduced": "r1",
+          "rule": "L1#commit-format",
+          "severity": "MUST-FIX",
+          "suggestion": "Keep one change type."
+        }
+      ],
+      "assessment": "The edited installation page still includes the separate no-runtime instructions. The CPU binding warning was also updated to describe what is skipped.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [],
+      "assessment": "Reviewed the Atlas runtime commands, manual mapping include, model and feature examples, four paired gettext revisions and CPU IRQ permission warning. The revised Host RoCE instructions still map infiniband and add NET_ADMIN.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "The change removes privileged flags from many Docker examples and updates FAQ language; two untouched sibling examples still include privileged mode with explicit device mappings.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/22622"
+}

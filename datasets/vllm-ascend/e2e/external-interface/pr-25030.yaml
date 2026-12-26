@@ -1,0 +1,81 @@
+pr_number: 25030
+url: https://github.com/vllm-project/vllm-ascend/pull/25030
+title: '[Misc] Force the EPLB load_collection_phase in derive_and_validate instead of mutating additional_config'
+base_sha: 3126cdba2e755f95344143a91912b54cda505548
+head_sha: 48eb1702a737364f03923981ea61a23ad531d37b
+upstream_sha: bb3c77db33af7fe5117a125bbf138a38099f59bc
+paths:
+- tests/ut/test_ascend_config.py
+- tests/ut/test_platform.py
+- vllm_ascend/ascend_config.py
+- vllm_ascend/platform.py
+lines: 96
+id: pr-25030
+domain: external-interface
+domains:
+- external-interface
+- ci
+- rl
+- graph-mode
+defects:
+- id: F001
+  rule: general#test-validity
+  severity: SHOULD-FIX
+  reference: https://github.com/vllm-project/vllm-ascend/pull/25030#discussion_r4835031139
+  path: tests/ut/test_ascend_config.py
+  line: 2742
+  description: The forced-phase regression does not verify preservation of the original EPLB input.
+  suggestion: Supply prefill through the user configuration and assert that it remains prefill while the derived phase
+    becomes all.
+  evidence: The test puts prefill in a separate EplbConfig but compares the raw input to an empty mapping. A write
+    to an existing user phase would pass unnoticed.
+followup:
+  base_sha: d74134525104d95262a61d1970d44152cb2c281a
+  head_sha: c9d21acbdada38ff076419fc0700657dd89d4917
+  upstream_sha: 9d86a6a39254f81fc16a0d45b6c1c4c6162f9d27
+  paths:
+  - tests/ut/config/test_ascend_config.py
+  - tests/ut/patch/worker/test_patch_dspark_eplb.py
+  - tests/ut/platform/test_platform.py
+  - tests/ut/worker/test_mtp_pcp_speculator_v2.py
+  - vllm_ascend/ascend_config.py
+  - vllm_ascend/platform.py
+  lines: 824
+  updates:
+  - id: F001
+    status: resolved
+    reason: The test now supplies a populated mapping and checks it after derivation.
+  defects: []
+  comments: []
+  title: '[Misc][EPLB] Validate additional_config.eplb_config in derive_and_validate instead of mutating additional_config'
+  body: Move EPLB additional_config parsing, unsupported-key filtering and dependent validation into typed AscendConfig
+    derivation, leaving the user input dictionary unchanged. The platform retains checks involving only vllm_config,
+    and data-parallel deployments still force a non-all collection phase to all with a warning.
+  commit_metadata:
+  - sha: c9d21acbdada38ff076419fc0700657dd89d4917
+    subject: 'refactor: validate additional_config.eplb_config in derive_and_validate'
+    signed: true
+  repo_release_tag: v0.34.0
+  release_tag: v0.34.0
+  release_sha: 62d4bc3c7e33b1b6c906e233e6af2d3506c482ca
+  domains:
+  - external-interface
+  - ci
+  - rl
+  - graph-mode
+  as_of: '2026-12-10T15:57:16Z'
+  body_revision: '2026-12-10T03:14:59Z'
+  body_source: historical PR description, condensed
+body: Move the EPLB load-collection phase override into AscendConfig derivation rather than mutating the user’s additional_config
+  before initialization. For data parallelism greater than one, non-all phases are still forced to all with the existing
+  warning.
+commit_metadata:
+- sha: 48eb1702a737364f03923981ea61a23ad531d37b
+  subject: 'refactor: force the EPLB load_collection_phase in derive_and_validate'
+  signed: true
+repo_release_tag: v0.34.0
+release_tag: v0.34.0
+release_sha: 62d4bc3c7e33b1b6c906e233e6af2d3506c482ca
+as_of: '2026-12-08T02:18:58Z'
+body_revision: '2026-12-08T02:18:28Z'
+body_source: historical PR description, condensed

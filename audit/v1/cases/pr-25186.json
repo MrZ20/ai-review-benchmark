@@ -1,0 +1,199 @@
+{
+  "leads": [
+    {
+      "id": "T1",
+      "line": 154,
+      "path": ".github/workflows/scripts/estimated_times.yaml",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/25186#discussion_r4907755549"
+      ],
+      "votes": {
+        "astra": {
+          "reason": "The actual head already invokes _pack_conv_weights from Kimi KDA process_weights_after_loading. A potential conflict with an unmerged PR establishes neither a missing call here nor a duplicate collected test.",
+          "vote": "reject"
+        },
+        "sol": {
+          "reason": "The first base has no second checkpoint_shape_builder. The follow-up base already supports the Kimi K3 builder and the final diff reuses it. A separate open PR does not establish a failure on the pinned head.",
+          "vote": "reject"
+        },
+        "terra": {
+          "reason": "The comment describes a possible merge conflict with a different open PR, not a defect in this pinned head.",
+          "vote": "reject"
+        }
+      }
+    },
+    {
+      "id": "T2",
+      "line": 11,
+      "path": "tests/e2e/pull_request/two_card/rlhf/weight_transfer/ipc/test_kimi_k31_ipc.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/25186#discussion_r4907758747"
+      ],
+      "votes": {
+        "astra": {
+          "reason": "The two-card test and its registration are present. A request for an external hardware run or removal of coverage supplies no failing assertion or source-level device exclusion.",
+          "vote": "reject"
+        },
+        "sol": {
+          "reason": "The original coverage marker says A3 and the server comment refers to 950DT. The source alone cannot establish the reported validation device or a hardware restriction for this reduced BF16 test.",
+          "vote": "uncertain"
+        },
+        "terra": {
+          "reason": "The new test is marked hardware A3, but the source comments mention 950DT and the packet does not establish a hardware validation result or lane outcome.",
+          "vote": "uncertain"
+        }
+      }
+    },
+    {
+      "id": "T3",
+      "line": 69,
+      "path": "tests/e2e/common/rlhf/weight_transfer/weight_source.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/25186#discussion_r4907811065"
+      ],
+      "votes": {
+        "astra": {
+          "reason": "The checkpoint helper has other consumers, but the request is for reruns and a report. No incompatible consumer call or lost behavior is identified.",
+          "vote": "reject"
+        },
+        "sol": {
+          "reason": "The shared asset helpers have two in-tree callers, both updated. _common_serve_args preserves the 1024 default for other cases. A request for rerun evidence does not identify a broken caller.",
+          "vote": "reject"
+        },
+        "terra": {
+          "reason": "A request for additional test runs and reporting alone does not identify a failure in the changed shared source.",
+          "vote": "reject"
+        }
+      }
+    },
+    {
+      "id": "T4",
+      "line": 320,
+      "path": "tests/e2e/common/rlhf/weight_transfer/case.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/25186#discussion_r4907883843"
+      ],
+      "votes": {
+        "astra": {
+          "reason": "required_checkpoint_files enforces exact required files with FileNotFoundError. The copied set deduplicates glob matches, and generic tokenizer globs do not establish the custom code and .model assets are optional.",
+          "vote": "reject"
+        },
+        "sol": {
+          "reason": "The original patterns include those JSON files but only required_checkpoint_files enforces presence. The new Python and tokenizer assets may be loaded indirectly by remote code. No missing asset is demonstrated.",
+          "vote": "reject"
+        },
+        "terra": {
+          "reason": "required_checkpoint_files also asserts each file exists; overlap with optional asset globs is not a demonstrated failure, and tokenizer assets can be required by remote code.",
+          "vote": "reject"
+        }
+      }
+    },
+    {
+      "id": "T5",
+      "line": 30,
+      "path": "tests/e2e/common/rlhf/weight_transfer/kimi_k31.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/25186#discussion_r4907992289"
+      ],
+      "votes": {
+        "astra": {
+          "reason": "The builder models the 128-element published A_log vector. _head_weight_loader narrows to 48 per TP2 rank for 96 logical heads. The remaining entries are padding, with no evidence of omitted live heads.",
+          "vote": "reject"
+        },
+        "sol": {
+          "reason": "The loader narrows to two 48-head slices for 96 configured heads. Both startup and IPC use this loader, and the test labels the extra entries as padding. R2 derives the exact head count.",
+          "vote": "reject"
+        },
+        "terra": {
+          "reason": "The adapter deliberately models the 128-entry published A_log while the reduced TP2 model consumes the first 96 heads; unused trailing checkpoint entries do not themselves prove an incorrect loaded head.",
+          "vote": "reject"
+        }
+      }
+    },
+    {
+      "id": "T6",
+      "line": 366,
+      "path": "tests/e2e/common/rlhf/weight_transfer/case.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/25186#discussion_r4908008706"
+      ],
+      "votes": {
+        "astra": {
+          "reason": "The IPC case explicitly disables prefix caching for a reload comparison. No tested contract requires APC or an APC matrix for this lane.",
+          "vote": "reject"
+        },
+        "sol": {
+          "r2": "resolved",
+          "reason": "The case disables prefix caching without explaining the restriction. The shared transaction compares repeated prompts across updates, so disabling prefix caching bypasses stale-prefix detection. R2 explicitly enables it via KIMI_K3_CASE.",
+          "rule": "L2-rl#update-reference",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "reason": "The IPC case targets weight transfer and explicitly disables prefix caching; the request for a different coverage scope identifies no failure.",
+          "vote": "reject"
+        }
+      }
+    },
+    {
+      "id": "T7",
+      "line": 9,
+      "path": "tests/e2e/common/rlhf/weight_transfer/kimi_k31.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/25186#discussion_r4908011141"
+      ],
+      "votes": {
+        "astra": {
+          "r2": "resolved",
+          "reason": "R1 creates a parallel checkpoint_shape_builder path in case.py and kimi_k31.py for checkpoint names and shapes although checkpoint_adapters.py already exists. R2 consolidates the Kimi mapping there.",
+          "rule": "L2-rl#e2e-model-registration",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "resolved",
+          "reason": "The standalone Kimi builder implements checkpoint names and shapes outside checkpoint_adapters.py. R2 extends the Kimi K3 adapter for the indexer and language-model prefix.",
+          "rule": "L2-rl#e2e-model-registration",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "reason": "Moving the adapter is an organizational preference without a concrete defect.",
+          "vote": "reject"
+        }
+      }
+    }
+  ],
+  "pr": 25186,
+  "r1": {
+    "base_sha": "142d2d6c48bef0de10b5800709db3f3311b8bfef",
+    "head_sha": "cd1e926b8feceedd449a833d713651d429e4f0e2",
+    "lines": 282,
+    "upstream_sha": "bb3c77db33af7fe5117a125bbf138a38099f59bc"
+  },
+  "r2": {
+    "base_sha": "8ac0c8b3331ce5d8b279aab19d03882b611c3e31",
+    "head_sha": "0e22c7a5e55b58ef9b930809a547ca4c0d338da2",
+    "lines": 76,
+    "upstream_sha": "f990bbe307ffeeecf9cdcde976cbbed038ed6cf1"
+  },
+  "reserve": "The registration and prefix-caching gaps repeat the GLM weight-transfer findings. The larger Engram and MXFP8 cases add rechecks and different failure modes.",
+  "reviews": {
+    "astra": {
+      "additional": [],
+      "assessment": "The new Kimi-K3.1 case uses a TP2 unpacked, layerwise NPU IPC transaction and a custom checkpoint shape builder. The test is registered in estimated_times. The follow-up moves shape logic into the shared adapter.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [],
+      "assessment": "The original test registers a TP2 unpacked IPC case in estimated_times.yaml. R2 extends the existing Kimi target transaction with distinct updates and uses the shared checkpoint adapter.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "Adds a reduced Kimi K3.1 TP2 unpacked IPC weight-transfer case and checkpoint shape adapter.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/25186"
+}

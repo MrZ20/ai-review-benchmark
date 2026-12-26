@@ -1,0 +1,66 @@
+{
+  "adjudication": {
+    "decisions": {
+      "astra:A1": {
+        "decision": "accept",
+        "finding": "F001",
+        "reason": "The comment identifies the masked gather miscompile and replaces valid & ~current with explicit bounds. It does not track when the workaround can be removed."
+      },
+      "sol:A1": {
+        "decision": "accept",
+        "finding": "F001",
+        "reason": "The comment identifies the masked gather miscompile and replaces valid & ~current with explicit bounds. It does not track when the workaround can be removed."
+      }
+    }
+  },
+  "leads": [],
+  "pr": 26733,
+  "r1": {
+    "base_sha": "d7df07ace5eaaf0d6346a96199f4543d8d9ceca3",
+    "head_sha": "56af14d98097a24a5beb8c3e156b5e8831c6e9bc",
+    "lines": 9,
+    "upstream_sha": "c5e0ae883657bf60ef160c7bbd2f49a244a0fb51"
+  },
+  "reviews": {
+    "astra": {
+      "additional": [
+        {
+          "description": "The Triton-Ascend mask workaround has no tracked removal criterion.",
+          "evidence": "The new comment identifies incorrect lowering of valid & ~current and replaces it with an explicit upper bound. There is no TODO recording when the compiler limitation can be retired.",
+          "id": "A1",
+          "introduced": "r1",
+          "line": 146,
+          "path": "vllm_ascend/ops/triton/compressor/dsv4_compressor.py",
+          "rule": "L1#workaround-sunset",
+          "severity": "MUST-FIX",
+          "suggestion": "Record the affected lowering and the condition for removing the workaround after compiler verification."
+        }
+      ],
+      "assessment": "_pool_projected uses the same explicit 0 <= position < start mask for history page, KV and score reads. Current rows still use positions >= start. Existing projected-compressor tests cover this path, though no device execution was performed.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [
+        {
+          "description": "The new compiler workaround has no removal condition.",
+          "evidence": "The comment identifies the masked gather miscompile and replaces valid & ~current with explicit bounds. It does not track when the workaround can be removed.",
+          "id": "A1",
+          "introduced": "r1",
+          "line": 146,
+          "path": "vllm_ascend/ops/triton/compressor/dsv4_compressor.py",
+          "rule": "L1#workaround-sunset",
+          "severity": "MUST-FIX",
+          "suggestion": "Add a TODO tied to verified compiler support for the original masked gather."
+        }
+      ],
+      "assessment": "The LoRA compressor calls _pool_projected before updating state. The new mask consistently selects nonnegative positions below the current start for all three reads. An existing nightly test compares historical rows on page zero against the native compressor.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "Triton compressor changes projected history addressing to preserve the LoRA projection layout.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/26733"
+}

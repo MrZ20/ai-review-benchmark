@@ -1,0 +1,161 @@
+{
+  "adjudication": {
+    "decisions": {
+      "T1": {
+        "decision": "exclude",
+        "reason": "The cited upstream state is absent on v0.33.0, but the snapshot pins v0.34.0 and a development revision that both provide the helper and initialize the shared buffers."
+      },
+      "T2": {
+        "decision": "exclude",
+        "reason": "The cited upstream state is absent on v0.33.0, but the snapshot pins v0.34.0 and a development revision that both provide the helper and initialize the shared buffers."
+      },
+      "T3": {
+        "decision": "exclude",
+        "reason": "The cited upstream state is absent on v0.33.0, but the snapshot pins v0.34.0 and a development revision that both provide the helper and initialize the shared buffers."
+      },
+      "astra:A1": {
+        "decision": "accept",
+        "finding": "F001",
+        "reason": "The encoder shares input and output allocations across compatible budgets. The tests verify shared storage but the new memory behavior is not described in a release fragment."
+      },
+      "sol:A1": {
+        "decision": "accept",
+        "finding": "F001",
+        "reason": "The encoder shares input and output allocations across compatible budgets. The tests verify shared storage but the new memory behavior is not described in a release fragment."
+      }
+    }
+  },
+  "leads": [
+    {
+      "id": "T1",
+      "line": 38,
+      "path": "vllm_ascend/worker/encoder_acl_graph.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/23203#discussion_r4691592957"
+      ],
+      "votes": {
+        "astra": {
+          "reason": "_share_prefix_compatible exists at v0.34.0 encoder_cudagraph.py:368 and main:380. An older unsupported revision does not justify feature gating.",
+          "vote": "reject"
+        },
+        "sol": {
+          "reason": "Both supported EncoderCudaGraphManager classes define _share_prefix_compatible. The padding helper is a separate compatibility issue.",
+          "vote": "reject"
+        },
+        "terra": {
+          "r2": "open",
+          "reason": "The supported v0.33.0 EncoderCudaGraphManager has no _share_prefix_compatible method. Once sharing buffers are initialized, a second compatible capture would call the absent method; follow-up still calls it.",
+          "rule": "general#runtime-crash",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        }
+      }
+    },
+    {
+      "id": "T2",
+      "line": 417,
+      "path": "vllm_ascend/worker/encoder_acl_graph.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/23203#discussion_r4691592981"
+      ],
+      "votes": {
+        "astra": {
+          "reason": "super().__init__ already establishes all three dictionaries at lines 201–209 on both supported revisions. Lazy initialization would duplicate that contract.",
+          "vote": "reject"
+        },
+        "sol": {
+          "reason": "Both upstream constructors initialize all three sharing dictionaries. EncoderAclGraphManager calls super().__init__ and super().clear() clears those stores.",
+          "vote": "reject"
+        },
+        "terra": {
+          "r2": "open",
+          "reason": "The v0.33.0 base manager does not initialize any _shared_input_buffers, _shared_output_buffers or _shared_input_keys, and the subclass does not initialize them. First encoder graph capture raises AttributeError. Follow-up still relies on them.",
+          "rule": "general#runtime-crash",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        }
+      }
+    },
+    {
+      "id": "T3",
+      "line": 475,
+      "path": "vllm_ascend/worker/encoder_acl_graph.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/23203#discussion_r4691592987"
+      ],
+      "votes": {
+        "astra": {
+          "reason": "Both supported upstream constructors initialize _shared_input_keys and both clear it in place. Replay can safely call get.",
+          "vote": "reject"
+        },
+        "sol": {
+          "reason": "Both supported upstream replay paths already read _shared_input_keys. Neither R1 nor R2 needs a fallback for its absence.",
+          "vote": "reject"
+        },
+        "terra": {
+          "r2": "open",
+          "reason": "The supported v0.33.0 base lacks _shared_input_keys, which the new replay path dereferences. Follow-up retains the lookup.",
+          "rule": "general#runtime-crash",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        }
+      }
+    }
+  ],
+  "pr": 23203,
+  "r1": {
+    "base_sha": "9b7a557f2aba8e4e5bd9f1ebccc7d92b86f32c28",
+    "head_sha": "4d5819cf693f318dd29b3d7552086d073b68c16c",
+    "lines": 409,
+    "upstream_sha": "c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15"
+  },
+  "r2": {
+    "base_sha": "15ba12f6f626f6aabef360aef76aa0bae2da24c4",
+    "head_sha": "3dc310b5746851c00ba26a38d62701a9a13d0ec0",
+    "lines": 268,
+    "upstream_sha": "c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15"
+  },
+  "reviews": {
+    "astra": {
+      "additional": [
+        {
+          "description": "The encoder memory-sharing feature has no release note.",
+          "evidence": "The new shared input and output buffers change memory use for multimodal encoder graphs captured at multiple budgets.",
+          "id": "A1",
+          "introduced": "r1",
+          "path": "release_notes/fragments/23203.yaml",
+          "r2": "open",
+          "rule": "L2-rn#fragment-required",
+          "severity": "SHOULD-FIX",
+          "suggestion": "Describe the affected multimodal graph workloads and buffer reuse."
+        }
+      ],
+      "assessment": "README.md commits to v0.34.0 and main c410543d. Both upstream EncoderCudaGraphManager versions initialize the shared buffers and keys. The separate compatibility branch addresses padding behavior.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [
+        {
+          "description": "The encoder graph memory optimization lacks a release note.",
+          "evidence": "Compatible budgets now share allocations. The buffer tests verify shared storage, and neither revision adds a fragment.",
+          "id": "A1",
+          "introduced": "r1",
+          "line": 371,
+          "path": "vllm_ascend/worker/encoder_acl_graph.py",
+          "r2": "open",
+          "rule": "L2-rn#fragment-required",
+          "severity": "SHOULD-FIX",
+          "suggestion": "Describe the memory effect for compatible encoder graph budgets and include measured results when available."
+        }
+      ],
+      "assessment": "Capture now aliases compatible per-budget encoder inputs and outputs by path and axes. The tests exercise alternating replays, omission of a shared input, oversize fallback and clear. README and CI pin c410543d and v0.34.0, both checked.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "Encoder ACL capture shares compatible buffers across token budgets. vLLM v0.34.0 and main provide the sharing API; supported v0.33.0 lacks it.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/23203"
+}

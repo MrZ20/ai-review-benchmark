@@ -1,0 +1,187 @@
+pr_number: 21934
+url: https://github.com/vllm-project/vllm-ascend/pull/21934
+title: '[CI] Add /download command and delegate model cache downloads to sync-tools'
+base_sha: 2b1a0514511b67b751580cef0fa11c9b053bce65
+head_sha: b085688963a15a62d479c57535015ccee7ab9b8e
+upstream_sha: c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15
+paths:
+- .github/workflows/labeled_download_model_dataset.yaml
+- .github/workflows/pr_download_command.yml
+- .github/workflows/slash_command_dispatch.yml
+- docs/source/community/slash-commands.md
+- docs/source/locale/zh_CN/LC_MESSAGES/community/slash-commands.po
+lines: 561
+id: pr-21934
+domain: ci
+domains:
+- doc-quality
+- ci
+defects:
+- id: F001
+  rule: general#logic-boundary
+  severity: MUST-FIX
+  reference: https://github.com/vllm-project/vllm-ascend/pull/21934#discussion_r4691679583
+  path: .github/workflows/pr_download_command.yml
+  line: 158
+  description: On manual `workflow_dispatch` with a specific `cluster` (e.g. `cluster=a2`) and non-empty `datasets`,
+    `/tmp/plan/datasets` stays global while only `models` is filtered per cluster, so `[ -s "$models" ] || [ -s /tmp/plan/datasets
+    ]` dispatches to all clusters.
+  suggestion: Copy `/tmp/plan/datasets` into a per-cluster file only when `want` is `all` or matches `$cluster`, and
+    check that per-cluster file.
+  evidence: In the per-cluster loop the model list is filtered, but the same dataset file is read for every cluster.
+    A one-cluster request can therefore dispatch elsewhere.
+- id: F002
+  rule: general#silent-corruption
+  severity: MUST-FIX
+  reference: https://github.com/vllm-project/vllm-ascend/pull/21934#discussion_r4691679592
+  path: .github/workflows/pr_download_command.yml
+  line: 325
+  description: When the 3-hour deadline expires, the polling loop breaks with pending entries still having empty `result[$rid]`,
+    and the final check only fails on `result[$rid] == 'failed'`, reporting unfinished downloads as green/finished.
+  suggestion: Track timed-out/pending/non-success entries explicitly and exit non-zero (without posting a 'finished'
+    success comment) when any entry did not succeed.
+  evidence: After a deadline break, result entries may still be empty. The terminal loop only rejects the literal
+    failed, so incomplete requests are announced as downloaded.
+- id: F003
+  rule: L2-doc-quality#upstream-rule
+  severity: SHOULD-FIX
+  path: docs/source/community/slash-commands.md
+  line: 348
+  description: Adding `/download` to the `## Permission` table accidentally deletes the 3 existing rows for `/ai-review`,
+    `/ai-review-waive`, and `/ai-review-stop`, leaving them in `## Scope` (lines 332-334) with no permission entry.
+  suggestion: Restore the `/ai-review`, `/ai-review-waive`, and `/ai-review-stop` rows in `## Permission`.
+  evidence: The Scope section still lists the three AI-review commands, but their corresponding authorization rows
+    disappear from the Permission table.
+- id: F004
+  rule: L2-ci#persist-credentials-false
+  severity: SHOULD-FIX
+  path: .github/workflows/pr_download_command.yml
+  line: 74
+  description: '`actions/checkout@v7` step (`Checkout PR head`) omits `persist-credentials: false`, even though the
+    job never pushes.'
+  suggestion: 'Add `persist-credentials: false` under `with:` on `actions/checkout@v7`.'
+  evidence: The new checkout reads a manifest. No following step pushes changes back to this checkout.
+- id: F005
+  rule: L2-ci#concurrency-group
+  severity: SHOULD-FIX
+  path: .github/workflows/pr_download_command.yml
+  line: 51
+  description: 'The same PR''s label-triggered and /download-triggered runs get different concurrency groups because
+    github.workflow_ref includes the workflow ref: pull_request uses refs/pull/N/merge while repository_dispatch uses
+    the default branch. Consequently cancel-in-progress cannot enforce the stated one-wait-per-PR policy across those
+    triggers.'
+  suggestion: Use a trigger-independent workflow identifier plus the common PR number, keeping a separate run-id fallback
+    for manual dispatches; do not include the changing ref in the PR concurrency key.
+  evidence: The workflow_ref prefix differs between the pull_request merge ref and the repository_dispatch default
+    branch, giving the same PR two independent concurrency keys.
+- id: F006
+  rule: general#state-lifecycle
+  severity: MUST-FIX
+  path: .github/workflows/pr_download_command.yml
+  line: 207
+  description: A workflow re-run reuses request_id=GITHUB_RUN_ID-cluster because GITHUB_RUN_ID does not change between
+    attempts. If the new downstream job is not yet discoverable, polling can match the previous attempt's job and
+    permanently report that old run's conclusion for the newly dispatched request, including immediately re-reporting
+    the old failure during a retry.
+  suggestion: Include GITHUB_RUN_ATTEMPT in the dispatched correlation id and use that complete id for polling; alternatively
+    bind an explicitly returned unique downstream run id. Keep display parsing consistent with the new id format.
+  evidence: The matching key is derived from GITHUB_RUN_ID and cluster. A rerun shares both with the previous attempt
+    and can match its job before the new one is visible.
+- id: F007
+  rule: general#logic-boundary
+  severity: MUST-FIX
+  path: .github/workflows/pr_download_command.yml
+  line: 290
+  description: Polling searches only the first 15 repository_dispatch runs. If an outstanding request's downstream
+    run is outside that first page before it is matched, repeated polling cannot discover it even if the download
+    completes.
+  suggestion: Page through the runs list until the matching request is found, with a bounded creation-time window
+    covering this dispatch; or obtain a direct unique downstream run id. Merely raising per_page does not remove the
+    correctness boundary.
+  evidence: The dispatch discovery query stops at the first 15 runs. Fifteen newer runs can push an unobserved request
+    permanently out of that page.
+- id: F008
+  path: .github/workflows/labeled_download_model_dataset.yaml
+  line: null
+  rule: L1#commit-format
+  metadata_check: subject
+  severity: MUST-FIX
+  description: The PR contains commit subjects outside the permitted Conventional Commits types.
+  evidence: The affected commits are b08568896, c5f100bcd.
+  suggestion: Use feat, fix, perf, refactor, test, docs or chore with a description for the affected commits.
+followup:
+  base_sha: cc10dddf5b5bba8b81a5c80d657ca388c2fd9de2
+  head_sha: bd5478cef7b8302c6a0a14c2e6088c813838e8a1
+  upstream_sha: c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15
+  paths:
+  - .github/workflows/labeled_download_model_dataset.yaml
+  - .github/workflows/pr_download_command.yml
+  - .github/workflows/slash_command_dispatch.yml
+  - docs/source/community/slash-commands.md
+  - docs/source/locale/zh_CN/LC_MESSAGES/community/slash-commands.po
+  lines: 568
+  updates:
+  - id: F001
+    status: resolved
+    reason: The dataset file is now populated only for a selected cluster.
+  - id: F002
+    status: resolved
+    reason: The final loop now requires an ok result for every request.
+  - id: F003
+    status: resolved
+    reason: All three authorization rows are restored.
+  - id: F004
+    status: open
+    reason: The checkout still retains credentials without a push step.
+  - id: F005
+    status: open
+    reason: The workflow_ref component remains in the concurrency key.
+  - id: F006
+    status: open
+    reason: The retry identity still omits GITHUB_RUN_ATTEMPT.
+  - id: F007
+    status: open
+    reason: The poller still reads only the first page even though it now reports the timeout.
+  - id: F008
+    status: open
+    reason: The affected commits are bd5478cef, 3b0b5841a.
+  defects: []
+  comments: []
+  title: '[CI] Add /download command and delegate model cache downloads to sync-tools'
+  body: Move model and dataset cache downloads from NPU runners to the sync-tools pipeline on a CPU runner to avoid
+    holding devices and interrupted downloads. The workflow supports label, maintainer-triggered and manual requests,
+    targets only changed clusters, and requires a scoped repository secret. YAML and actionlint checks are described;
+    cluster execution and documentation builds remain TODO.
+  commit_metadata:
+  - sha: bd5478cef7b8302c6a0a14c2e6088c813838e8a1
+    subject: '[CI] Add /download command and per-cluster model cache sync'
+    signed: true
+  - sha: 3b0b5841a9109d0761fd9ee01bdd2c949b8a9d98
+    subject: '[ci] delegate model/dataset cache downloads to ascend-gha-runners/sync-tools API'
+    signed: true
+  repo_release_tag: v0.34.0
+  release_tag: v0.34.0
+  release_sha: 62d4bc3c7e33b1b6c906e233e6af2d3506c482ca
+  domains:
+  - doc-quality
+  - ci
+  as_of: '2026-11-25T08:38:05Z'
+  body_revision: '2026-11-25T03:48:11Z'
+  body_source: historical PR description, condensed
+body: Move model and dataset cache downloads from NPU runners to the sync-tools pipeline on a CPU runner to avoid
+  holding devices and interrupted downloads. The workflow supports label, maintainer-triggered and manual requests,
+  targets only changed clusters, and requires a scoped repository secret. YAML and actionlint checks are described;
+  cluster execution and documentation builds remain TODO.
+commit_metadata:
+- sha: b085688963a15a62d479c57535015ccee7ab9b8e
+  subject: '[CI] Add /download command and per-cluster model cache sync'
+  signed: true
+- sha: c5f100bcd1edfa31f1e0d9573e4eeefe43724f45
+  subject: '[ci] delegate model/dataset cache downloads to ascend-gha-runners/sync-tools API'
+  signed: true
+repo_release_tag: v0.34.0
+release_tag: v0.34.0
+release_sha: 62d4bc3c7e33b1b6c906e233e6af2d3506c482ca
+as_of: '2026-11-25T07:27:40Z'
+body_revision: '2026-11-25T03:48:11Z'
+body_source: historical PR description, condensed

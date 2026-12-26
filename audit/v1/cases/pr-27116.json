@@ -1,0 +1,52 @@
+{
+  "leads": [],
+  "pr": 27116,
+  "r1": {
+    "base_sha": "fe2b18be30d5bb78be5ea50e1e697471abb828f6",
+    "head_sha": "bcba77597d2f130981fd0a31c5760f3d715d1ea1",
+    "lines": 9,
+    "upstream_sha": "d85892a64f90a9df1c03af975ee7010fee535c6d"
+  },
+  "reserve": "The OOM cleanup duplicates KV connector lifecycle coverage, with another missing release fragment and subject-format violation. Prefer the cases with a separately identifiable data-path issue.",
+  "reviews": {
+    "astra": {
+      "additional": [
+        {
+          "description": "A user-visible post-warmup connector fix has no fragment.",
+          "evidence": "The changed cleanup addresses missing handshake metadata and first-request failure after a recoverable V2 warmup OOM.",
+          "id": "A1",
+          "introduced": "r1",
+          "path": "release_notes/fragments/27116.yaml",
+          "rule": "L2-rn#fragment-required",
+          "severity": "SHOULD-FIX",
+          "suggestion": "Describe the affected KV-transfer startup scenario and first-request symptom."
+        }
+      ],
+      "assessment": "The pinned gpu/warmup.py disables the connector before executing synthetic prefill. The worker finally block now restores it after skipped warmup, and the CPU fixture checks the enabling call.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [
+        {
+          "description": "The V2 warmup OOM fix lacks a release note.",
+          "evidence": "After an OOM, the baseline worker can proceed with the transfer agent still disabled. get_kv_connector_handshake_metadata then returns None, leaving requests without the expected transfer metadata.",
+          "id": "A1",
+          "introduced": "r1",
+          "line": 1288,
+          "path": "vllm_ascend/worker/worker.py",
+          "rule": "L2-rn#fragment-required",
+          "severity": "SHOULD-FIX",
+          "suggestion": "Describe the missing KV handshake after a V2 warmup OOM and its effect on first requests."
+        }
+      ],
+      "assessment": "On both d85892a6 and v0.35.0, the main warmup disables the connector before the dummy forward and only re-enables it on success. ActiveKVConnector alters the global transfer agent. The new worker finally block restores it on OOM, and the worker test asserts that call.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "V2 worker restores KV connector state in a finally path after warmup OOM and extends worker coverage.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/27116"
+}

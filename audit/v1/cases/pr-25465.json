@@ -1,0 +1,105 @@
+{
+  "adjudication": {
+    "decisions": {
+      "T1": {
+        "decision": "reject",
+        "reason": "R1 does not modify the existing npu_op_timeout_seconds validation. Unconditional Field(ge=1) would additionally constrain disabled fault tolerance, a separate behavior change."
+      },
+      "astra:A1": {
+        "decision": "accept",
+        "finding": "F001",
+        "reason": "Ordinary non-Omni initialization forwards operator_timeout_ms to AscendConfig. The extra=forbid model now rejects that previously accepted field even though it had no runtime consumer."
+      },
+      "r1:title": {
+        "decision": "accept",
+        "finding": "F002",
+        "reason": "The title contains 0 recognized change types."
+      },
+      "sol:A1": {
+        "decision": "accept",
+        "finding": "F001",
+        "reason": "Ordinary non-Omni initialization forwards operator_timeout_ms to AscendConfig. The extra=forbid model now rejects that previously accepted field even though it had no runtime consumer."
+      }
+    }
+  },
+  "leads": [
+    {
+      "id": "T1",
+      "line": 825,
+      "path": "vllm_ascend/ascend_config.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/25465#discussion_r4868311261"
+      ],
+      "votes": {
+        "astra": {
+          "reason": "R1 does not modify the existing npu_op_timeout_seconds validation. Unconditional Field(ge=1) would additionally constrain disabled fault tolerance, a separate behavior change.",
+          "vote": "reject"
+        },
+        "sol": {
+          "reason": "R1 changes only operator_timeout_ms. The separate seconds field was already checked when fault tolerance is enabled, its only documented consumer. The suggested unconditional validation expands the previous contract.",
+          "vote": "reject"
+        },
+        "terra": {
+          "reason": "The suggested field is the redundant declaration being removed; the remaining timeout validation is conditional on fault tolerance, which is its consumer. The suggestion does not establish a regression from this removal.",
+          "vote": "reject"
+        }
+      }
+    }
+  ],
+  "pr": 25465,
+  "r1": {
+    "base_sha": "3fc470de45fde6e52802349efb507a728abb29e7",
+    "head_sha": "9b9736ca94132501a8f4da54a72ffb4ccf257118",
+    "lines": 2,
+    "upstream_sha": "5799338f25e53178765f3878425e29b81eedd6ad"
+  },
+  "r2": {
+    "base_sha": "394f8c79a64a20a109255ebba81d41a431b1424e",
+    "head_sha": "503a0fe8f5c681ed0cadbb316266f7c7b1d6dbbd",
+    "lines": 19,
+    "upstream_sha": "ebf0f0c00ceaff5d77d097b8aedd73dfe8d06c71"
+  },
+  "reviews": {
+    "astra": {
+      "additional": [
+        {
+          "description": "The removed additional_config key lacks a migration note.",
+          "evidence": "The regular extra=forbid path rejects previously accepted operator_timeout_ms even though it had no runtime consumer.",
+          "id": "A1",
+          "introduced": "r1",
+          "path": "release_notes/fragments/25465.yaml",
+          "r2": "open",
+          "rule": "L2-rn#fragment-required",
+          "severity": "SHOULD-FIX",
+          "suggestion": "Tell users to remove operator_timeout_ms and document the active fault-tolerance setting in seconds."
+        }
+      ],
+      "assessment": "The removed operator_timeout_ms field was accepted by the strict AscendConfig dataclass. The separate seconds-based option already has a fault-tolerance validation path.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [
+        {
+          "description": "Removing the legacy timeout key changes accepted configuration without a fragment.",
+          "evidence": "In ordinary non-Omni deployments init_ascend_config forwards operator_timeout_ms to AscendConfig. It was a declared field and now fails extra=forbid even for the former default value zero.",
+          "id": "A1",
+          "introduced": "r1",
+          "line": 825,
+          "path": "vllm_ascend/ascend_config.py",
+          "r2": "open",
+          "rule": "L2-rn#fragment-required",
+          "severity": "SHOULD-FIX",
+          "suggestion": "Tell users to remove operator_timeout_ms and use npu_op_timeout_seconds when configuring fault tolerance."
+        }
+      ],
+      "assessment": "The removed operator_timeout_ms is unused. Ordinary Ascend configuration still forbids unknown keys, with a separate vLLM-Omni filtering exception. R2 moves the seconds field's lower bound into Pydantic and tests the default, one and zero.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "ascend_config.py removes the duplicate timeout field.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/25465"
+}

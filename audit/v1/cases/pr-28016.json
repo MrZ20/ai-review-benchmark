@@ -1,0 +1,149 @@
+{
+  "adjudication": {
+    "decisions": {
+      "T1": {
+        "decision": "reject",
+        "reason": "The operation reinterprets FP32 as equal-width int32. The lead gives no supported checkpoint layout failing this operation, and dtype views do not require full contiguity in general."
+      },
+      "T2": {
+        "decision": "reject",
+        "reason": "The sole wrap_deq_scale_loader implementation also declares deq_scale in get_perchannel_param. The adapter registers it before installing the hook."
+      },
+      "T3": {
+        "decision": "reject",
+        "reason": "A negative scaling factor is not shown to be a supported static dequantization input. The current test verifies positive FP32 bit preservation and unchanged packed inputs."
+      },
+      "astra:A1": {
+        "decision": "accept",
+        "finding": "F001",
+        "reason": "The previous loader converts fractional FP32 scales numerically to INT64. Preserving their bit patterns changes static W8A8 inference on 310P. The changed files contain no release fragment."
+      },
+      "r1:subject": {
+        "decision": "accept",
+        "finding": "F002",
+        "reason": "The affected commits are 8db895c3e."
+      },
+      "sol:A1": {
+        "decision": "accept",
+        "finding": "F001",
+        "reason": "The previous loader converts fractional FP32 scales numerically to INT64. Preserving their bit patterns changes static W8A8 inference on 310P. The changed files contain no release fragment."
+      }
+    }
+  },
+  "leads": [
+    {
+      "id": "T1",
+      "line": 44,
+      "path": "vllm_ascend/_310p/quantization/methods/w8a8_static.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/28016#discussion_r5031099906"
+      ],
+      "votes": {
+        "astra": {
+          "reason": "The operation reinterprets FP32 as equal-width int32. The lead gives no supported checkpoint layout failing this operation, and dtype views do not require full contiguity in general.",
+          "vote": "reject"
+        },
+        "sol": {
+          "reason": "Reinterpreting FP32 as INT32 uses equal element widths, so the stride restrictions for changing element size do not apply. The low bits are preserved by widening. No supported negative scale or upper-word requirement is established.",
+          "vote": "reject"
+        },
+        "terra": {
+          "reason": "The lead does not establish a supported negative dequantization scale or a noncontiguous loader input that fails the same-size dtype view; sign extension alone is not evidence of an affected valid checkpoint.",
+          "vote": "reject"
+        }
+      }
+    },
+    {
+      "id": "T2",
+      "line": 142,
+      "path": "vllm_ascend/quantization/method_adapters.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/28016#discussion_r5031099934"
+      ],
+      "votes": {
+        "astra": {
+          "reason": "The sole wrap_deq_scale_loader implementation also declares deq_scale in get_perchannel_param. The adapter registers it before installing the hook.",
+          "vote": "reject"
+        },
+        "sol": {
+          "reason": "Only AscendW8A8LinearMethod310 defines wrap_deq_scale_loader. Its get_perchannel_param always supplies deq_scale, which the adapter registers before calling the wrapper.",
+          "vote": "reject"
+        },
+        "terra": {
+          "reason": "The wrapper exists on the 310P method that registers deq_scale before this code; no concrete scheme reaches this branch without the parameter.",
+          "vote": "reject"
+        }
+      }
+    },
+    {
+      "id": "T3",
+      "line": 33,
+      "path": "tests/ut/_310p/quantization/test_w8a8_static_310.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/28016#discussion_r5031099963"
+      ],
+      "votes": {
+        "astra": {
+          "reason": "A negative scaling factor is not shown to be a supported static dequantization input. The current test verifies positive FP32 bit preservation and unchanged packed inputs.",
+          "vote": "reject"
+        },
+        "sol": {
+          "reason": "The supported scale is a product of quantization scales. The tests cover small positive FP32 inputs and an existing packed word. No production negative-scale case is identified.",
+          "vote": "reject"
+        },
+        "terra": {
+          "reason": "Negative scale values are not shown to be valid checkpoint inputs, so this requested test is not a demonstrated coverage gap.",
+          "vote": "reject"
+        }
+      }
+    }
+  ],
+  "pr": 28016,
+  "r1": {
+    "base_sha": "ba51ba65ffe6fe8805d26091ccbac8231deffe73",
+    "head_sha": "8db895c3ec250ab17012910986eeb05d5a8729b1",
+    "lines": 33,
+    "upstream_sha": "d85892a64f90a9df1c03af975ee7010fee535c6d"
+  },
+  "reviews": {
+    "astra": {
+      "additional": [
+        {
+          "description": "A user-facing change lacks a release fragment.",
+          "evidence": "The 310P static W8A8 loader fixes truncation of fractional FP32 dequantization scales.",
+          "id": "A1",
+          "introduced": "r1",
+          "path": "release_notes/fragments/28016.yaml",
+          "rule": "L2-rn#fragment-required",
+          "severity": "SHOULD-FIX",
+          "suggestion": "Document the affected workload and user-visible effect in a release fragment."
+        }
+      ],
+      "assessment": "The 310P scheme registers an int64 deq_scale parameter and wraps its checkpoint loader. The adapter installs the wrapper after per-channel registration.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [
+        {
+          "description": "The 310P weight-loading fix has no release note.",
+          "evidence": "The v0.34.0rc1 static scheme already allocates INT64 deq_scale and the adapter installs the generic loader. The new wrapper handles FP32 checkpoints to avoid truncating sub-unit scales to zero. The PR includes no fragment.",
+          "id": "A1",
+          "introduced": "r1",
+          "line": 44,
+          "path": "vllm_ascend/_310p/quantization/methods/w8a8_static.py",
+          "rule": "L2-rn#fragment-required",
+          "severity": "SHOULD-FIX",
+          "suggestion": "Describe the 310P static W8A8 inference issue for FP32 dequantization scales."
+        }
+      ],
+      "assessment": "The 310P static scheme creates an INT64 deq_scale vector, and AscendLinearMethod installs its wrapper after per-channel registration. FP32 scales are reinterpreted before the normal shard loader. Existing packed INT64 tensors pass through unchanged.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "310P W8A8 dequant-scale loader bitcasts FP32 into the low bits of int64 and wires the registered per-channel parameter.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/28016"
+}

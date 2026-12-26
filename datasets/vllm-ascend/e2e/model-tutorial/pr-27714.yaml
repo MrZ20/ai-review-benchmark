@@ -1,0 +1,74 @@
+pr_number: 27714
+url: https://github.com/vllm-project/vllm-ascend/pull/27714
+title: '[BugFix] Avoid invalid indexer dtype in DSpark examples'
+base_sha: 4d3b537d19d7cb7788c66a3eea4ef088432c5bd0
+head_sha: fbe069a5bc86278fc4e5593b9776bbfb45b85024
+upstream_sha: 99330f377dc502ffdfeec5a9912aa884f61cf871
+paths:
+- docs/source/tutorials/models/DeepSeek-V4-Flash.md
+lines: 4
+id: pr-27714
+domain: model-tutorial
+domains:
+- model-tutorial
+- doc-quality
+defects:
+- id: F001
+  rule: general#logic-boundary
+  severity: MUST-FIX
+  reference: https://github.com/vllm-project/vllm-ascend/pull/27714#discussion_r5014106348
+  path: docs/source/tutorials/models/DeepSeek-V4-Flash.md
+  line: 207
+  description: The same invalid indexer dtype remains in other launch commands for the documented deployment.
+  suggestion: Use auto consistently across the affected DSpark recipes.
+  evidence: The tutorial targets vLLM v0.30.0, whose IndexerKVDType excludes int8. The single-node examples change
+    to auto but A2/A3 DSpark PD and KV-pool variants still pass int8.
+followup:
+  base_sha: cd2251a9f8e7f2abe163b8375953a30e161ae73e
+  head_sha: 74f1eaf10f273472406b20938fa1abaaecbe5096
+  upstream_sha: cd32c411e0366decdf6bfd28e821072977a9b4e2
+  paths:
+  - docs/source/tutorials/models/DeepSeek-V4-Flash.md
+  lines: 24
+  updates:
+  - id: F001
+    status: resolved
+    reason: The remaining examples now use auto.
+  defects: []
+  comments:
+  - id: C001
+    finding_id: F001
+    author: pr-author
+    body: I changed the remaining A2 and A3 tutorial examples from INT8 to auto for the indexer KV dtype.
+  title: '[BugFix] Avoid invalid indexer dtype in DSpark examples'
+  body: Change all A2/A3 DeepSeek-V4-Flash DSpark examples, including single-node, PD and KV-pool recipes, from explicit
+    INT8 indexer KV dtype to auto. The author says auto resolves to the platform default and presents this as cross-version
+    compatibility rather than a runtime dtype change.
+  commit_metadata:
+  - sha: 74f1eaf10f273472406b20938fa1abaaecbe5096
+    subject: 'fix: use auto indexer cache dtype in DeepSeek examples'
+    signed: true
+  repo_release_tag: v0.35.0
+  release_tag: v0.30.0
+  release_sha: ced6857afa0ea7b2e3f0846a62e1394e90f15607
+  release_basis: The deployment guide explicitly targets v0.30.0.
+  domains:
+  - model-tutorial
+  - doc-quality
+  as_of: '2026-12-26T03:01:18Z'
+  body_revision: '2026-12-26T02:19:57Z'
+  body_source: historical PR description, condensed
+body: Change A2/A3 DeepSeek-V4-Flash single-node DSpark examples from explicit INT8 indexer KV dtype to auto for compatibility
+  with vLLM validation. The author says auto resolves to INT8 on A2/A3 and reports documentation checks, without rerunning
+  NPU startup.
+commit_metadata:
+- sha: fbe069a5bc86278fc4e5593b9776bbfb45b85024
+  subject: 'fix: use auto indexer cache dtype in DSpark examples'
+  signed: true
+repo_release_tag: v0.35.0
+release_tag: v0.30.0
+release_sha: ced6857afa0ea7b2e3f0846a62e1394e90f15607
+release_basis: The deployment guide explicitly targets v0.30.0.
+as_of: '2026-12-22T08:40:03Z'
+body_revision: '2026-12-22T08:39:32Z'
+body_source: historical PR description, condensed

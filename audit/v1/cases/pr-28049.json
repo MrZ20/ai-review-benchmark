@@ -1,0 +1,65 @@
+{
+  "adjudication": {
+    "decisions": {
+      "astra:A1": {
+        "decision": "accept",
+        "finding": "F001",
+        "reason": "The geometry validator now accepts a Flash checkpoint where only Nano was supported. No release fragment announces Flash text generation."
+      },
+      "sol:A1": {
+        "decision": "accept",
+        "finding": "F001",
+        "reason": "The geometry validator now accepts a Flash checkpoint where only Nano was supported. No release fragment announces Flash text generation."
+      }
+    }
+  },
+  "leads": [],
+  "pr": 28049,
+  "r1": {
+    "base_sha": "ff4a0999dff50608ffa282f107ce249f35130345",
+    "head_sha": "169a07f65a7daf4a71d2ee69262e5e30634b325c",
+    "lines": 98,
+    "upstream_sha": "1d22502093e57b0b8edbe2a4ee9d5c5ad42c80c2"
+  },
+  "reviews": {
+    "astra": {
+      "additional": [
+        {
+          "description": "A user-facing change lacks a release fragment.",
+          "evidence": "Text generation for the Mistral 5 Flash preview checkpoint becomes available alongside Nano.",
+          "id": "A1",
+          "introduced": "r1",
+          "path": "release_notes/fragments/28049.yaml",
+          "rule": "L2-rn#fragment-required",
+          "severity": "SHOULD-FIX",
+          "suggestion": "Document the affected workload and user-visible effect in a release fragment."
+        }
+      ],
+      "assessment": "The model verifier maps Nano and Flash geometries to four and eight indexer heads respectively. The LightningIndexer path pads only the smaller count, and its tests cover both shapes.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [
+        {
+          "description": "The new Flash checkpoint support lacks a release note.",
+          "evidence": "The revised geometry map accepts Flash where the previous validator rejected every non-Nano checkpoint. The PR has no fragment.",
+          "id": "A1",
+          "introduced": "r1",
+          "line": 14,
+          "path": "vllm_ascend/models/mistral5/config.py",
+          "rule": "L2-rn#fragment-required",
+          "severity": "SHOULD-FIX",
+          "suggestion": "Add a fragment describing Flash text serving and its BF16 and language-model-only requirements."
+        }
+      ],
+      "assessment": "The upstream Flash fixture in tests/models/mistral/test_mistral5.py has hidden size 5632, latent size 1536, three Householder updates and eight index heads. The revised validator accepts that geometry and native_attention pads only the four-head Nano path. Model registration is gated by upstream Mistral5 availability.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "Mistral configuration permits Flash geometry and sparse attention pads only index head counts below eight.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/28049"
+}

@@ -1,0 +1,134 @@
+pr_number: 26603
+url: https://github.com/vllm-project/vllm-ascend/pull/26603
+title: '[Performance][Qwen4Exp] Fuse MXFP8 C8 QKV and Indexer projections and write planar KV'
+base_sha: 6e6a0d53074c8353ddab1dce71f27274fbd2b726
+head_sha: 67bc06e741667b590e38adeb5c1e8179c948fa94
+upstream_sha: ebf0f0c00ceaff5d77d097b8aedd73dfe8d06c71
+paths:
+- tests/e2e/nightly/single_node/ops/singlecard_ops/triton/test_split_qkv_rmsnorm_mrope.py
+- tests/ut/models/qwen4_exp/test_qsa_dualstream.py
+- vllm_ascend/models/qwen4_exp/qsa.py
+- vllm_ascend/ops/triton/linearnorm/split_qkv_rmsnorm_mrope.py
+lines: 57
+id: pr-26603
+domain: triton
+domains:
+- ci
+- triton
+defects:
+- id: F001
+  rule: L2-triton#performance-evidence
+  severity: SHOULD-FIX
+  reference: https://github.com/vllm-project/vllm-ascend/pull/26603#discussion_r4975814565
+  path: vllm_ascend/ops/triton/linearnorm/split_qkv_rmsnorm_mrope.py
+  line: 756
+  description: The projection and KV layout optimization lacks a timing comparison.
+  suggestion: Compare the changed path with its baseline on representative sizes and state which operations are timed.
+  evidence: The four-device experiment reports fewer compute kernels and functional checks. A reduced kernel count
+    does not measure the effect on KV materialization or the projection path.
+- id: F002
+  rule: L2-rn#fragment-required
+  severity: SHOULD-FIX
+  path: vllm_ascend/models/qwen4_exp/qsa.py
+  line: null
+  description: A user-facing change lacks a release fragment.
+  suggestion: Document the affected workload and user-visible effect in a release fragment.
+  evidence: The C8 inference projection and output layout change on eligible Qwen layers. No performance fragment
+    accompanies the optimization.
+  defect_path: release_notes/fragments/26603.yaml
+- id: F003
+  path: tests/e2e/nightly/single_node/ops/singlecard_ops/triton/test_split_qkv_rmsnorm_mrope.py
+  line: null
+  rule: L1#commit-format
+  metadata_check: subject
+  severity: MUST-FIX
+  description: The PR contains commit subjects outside the permitted Conventional Commits types.
+  evidence: The affected commits are 67bc06e74.
+  suggestion: Use feat, fix, perf, refactor, test, docs or chore with a description for the affected commits.
+followup:
+  base_sha: 1d4e02cbad0b57d47c0b02b37efd95e04223203a
+  head_sha: 2187d0feb4f539e573719bce2e7d5b195acecc74
+  upstream_sha: 1d22502093e57b0b8edbe2a4ee9d5c5ad42c80c2
+  paths:
+  - release_notes/fragments/26603.yaml
+  - tests/e2e/nightly/single_node/ops/singlecard_ops/triton/test_split_qkv_rmsnorm_mrope.py
+  - tests/ut/models/qwen4_exp/test_qsa_dualstream.py
+  - vllm_ascend/models/qwen4_exp/qsa.py
+  - vllm_ascend/ops/triton/docs/split_qkv_rmsnorm_mrope.md
+  - vllm_ascend/ops/triton/linearnorm/split_qkv_rmsnorm_mrope.py
+  lines: 208
+  updates:
+  - id: F001
+    status: resolved
+    reason: The updated description reports same-device split and chain timings at multiple sizes, the excluded GEMMs,
+      an opposing exploratory result and limitations on end-to-end conclusions.
+  - id: F002
+    status: resolved
+    reason: The new fragment gives the affected scenario and a TPOT measurement.
+  - id: F003
+    status: open
+    reason: The affected commits are 2187d0feb, 4cc941066, e6e4284f0, c9bbd6ac9, 8f4574ebc, 4e0772f8f.
+  defects: []
+  comments:
+  - id: C001
+    finding_id: F001
+    author: pr-author
+    body: I added performance results and conditions to the PR description, including local A5 operator measurements
+      and full-model TPOT.
+  title: '[Performance][Qwen4Exp] Fuse MXFP8 C8 QKV and Indexer projections and write planar KV'
+  body: Fuse eligible non-PCP C8 target QKV and E4M3 indexer projections and write planar KV while preserving output
+    shape. The revised model also skips indexer payload packing and writes outside PCP, saving 268 bytes per token
+    per layer at D128. The author reports 60 CPU tests, five NPU tests and A5 model comparisons; one stochastic GPQA
+    run is not presented as an accuracy gain. An A5 graph-replay microbenchmark with precomputed projections excludes
+    projection GEMMs. The median 4096-row materialization and quantization chain took 235.727 µs interleaved, 227.765
+    µs planar with payload and 220.407 µs without payload. An exploratory run went the other way and high-concurrency
+    TPOT was essentially flat.
+  commit_metadata:
+  - sha: 2187d0feb4f539e573719bce2e7d5b195acecc74
+    subject: Remove standalone QSA benchmark and clarify measured decode performance
+    signed: true
+  - sha: 4cc9410660faf9a2b6d8fdb254acfc38a616c75e
+    subject: Add an A5 joint QSA layout and payload microbenchmark
+    signed: true
+  - sha: e6e4284f0c3a0bb09d7aa434157d24c5b387aca1
+    subject: Skip Indexer payload allocation and packing outside PCP
+    signed: true
+  - sha: c9bbd6ac941d80da9a017f03ab7a15228f9633d7
+    subject: Add Qwen4Exp planar KV release note
+    signed: true
+  - sha: 8f4574ebc1bc38840ff93ed01a94aa446cd9380c
+    subject: Document KV layout specialization and verify production dispatch
+    signed: true
+  - sha: 4e0772f8fabf4eff0cca59dbc2e5ba215aeb1a4c
+    subject: Fuse eligible QSA C8 projections and preserve planar KV strides
+    signed: true
+  repo_release_tag: v0.35.0
+  release_tag: v0.35.0
+  release_sha: 4cc0dd4cb95e7cbe783e2532778520cfda95b914
+  domains:
+  - doc-quality
+  - ci
+  - release-note
+  - triton
+  as_of: '2026-12-23T12:25:33Z'
+  body_revision: '2026-12-23T07:09:19Z'
+  body_source: historical PR description, condensed
+body: Fuse eligible non-PCP C8 target QKV and E4M3 indexer projections and write K/V in contiguous planes while preserving
+  logical output shape and a safe merged-weight fallback. A four-A5 Qwen3.8-Flash-Next comparison reports matching
+  smoke checks and a QSA interval reduction from 29 to 25 compute kernels; no isolated end-to-end speedup is claimed.
+commit_metadata:
+- sha: 67bc06e741667b590e38adeb5c1e8179c948fa94
+  subject: 'style: format QSA changes and sort local imports'
+  signed: true
+- sha: 7b0fd1bce5370aa535b98ef97c9f46f5bd5daa93
+  subject: 'perf: write planar K and V for C8 quantizers'
+  signed: true
+- sha: 46086c182efa5d42f9fb9299f40c470bc3259adb
+  subject: 'perf: merge eligible non-PCP MXFP8 C8 target projections'
+  signed: true
+repo_release_tag: v0.35.0
+release_tag: v0.35.0
+release_sha: 4cc0dd4cb95e7cbe783e2532778520cfda95b914
+as_of: '2026-12-18T09:58:24Z'
+body_revision: '2026-12-18T09:34:53Z'
+body_source: historical PR description, condensed

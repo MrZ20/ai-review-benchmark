@@ -1,0 +1,117 @@
+{
+  "leads": [
+    {
+      "id": "GT-1",
+      "line": 398,
+      "path": "vllm_ascend/worker/v2/spec_decode/dspark/speculator.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/22156#discussion_r4600016566"
+      ],
+      "votes": {
+        "astra": {
+          "r2": "resolved",
+          "reason": "The MiniMax DSpark selector allows device-length FlashAttn. fa_v1 leaves the inherited CPU list unset and native FA3 has no seq_lens_list. R1 slices before checking the backend. R2 limits trimming to AscendAttentionBackend.",
+          "rule": "L2-speculative-decoding#dispatch-eligibility",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "resolved",
+          "reason": "A5 Qwen3DSparkModel with a supported GLM or MiniMax target can select CANN FlashAttn. Its backend subclasses AscendAttentionBackend, so set_attn classifies it as GQA and the FULL _build_attn_metadata hook slices the unset seq_lens_list. R2 checks exact backend identity. Standalone native FA3 instead takes the upstream passthrough path.",
+          "rule": "general#runtime-crash",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "r2": "resolved",
+          "reason": "DSpark slices seq_lens_list and seq_lens_cpu for every non-MLA metadata object. CANN FA metadata leaves inherited fields unset and FA3 metadata has no seq_lens_list; supported non-FIA FULL graph paths fail. R2 gates the trim by backend.",
+          "rule": "general#runtime-crash",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        }
+      }
+    },
+    {
+      "id": "GT-2",
+      "line": 202,
+      "path": "vllm_ascend/worker/v2/spec_decode/dflash/speculator.py",
+      "references": [],
+      "votes": {
+        "astra": {
+          "r2": "resolved",
+          "reason": "The dflash_head selector permits CANN FlashAttn. DFlash graph replay calls build_draft_attn_metadatas, whose new unguarded slices require a populated FIA CPU list. R2 skips those slices for other backends.",
+          "rule": "L2-speculative-decoding#dispatch-eligibility",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "reason": "The helper fails if given either FlashAttn metadata type, but R1 selects CANN for DFlash only with enforce_eager, and run_fullgraph also bypasses homogeneous CANN drafts. Native FA3 selection is DSpark-only in this revision. I found no supported DFlash caller supplying those objects. R2 adds an identity guard.",
+          "vote": "reject"
+        },
+        "terra": {
+          "r2": "resolved",
+          "reason": "DFlash unconditionally slices the same FIA-specific fields although its FA3 metadata lacks seq_lens_list and CANN metadata leaves the CPU mirror unset. R2 gates the trim by backend.",
+          "rule": "general#runtime-crash",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        }
+      }
+    }
+  ],
+  "pr": 22156,
+  "r1": {
+    "base_sha": "8cd3c3762d8a10cd9bd814110c5a3b69999b6269",
+    "head_sha": "cb66e726a96c94763a19463326b5cb327e80dea6",
+    "lines": 265,
+    "upstream_sha": "ba15685ab7f4f5fbed8630bbb7441f8837e76fbe"
+  },
+  "r2": {
+    "base_sha": "58c42a4c1f0d84557c939d7534a294afc8a2cd4c",
+    "head_sha": "36c75f555f4c5f1fbacd01ba890a7ccbae4be69b",
+    "lines": 366,
+    "upstream_sha": "c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15"
+  },
+  "reserve": "The DFlash report conflates an eager-only selector with full replay. The separate DSpark issue is narrower. Prefer the paired capture and builder-capability cases.",
+  "reviews": {
+    "astra": {
+      "additional": [
+        {
+          "description": "The FULL-graph draft metadata fix lacks a release fragment.",
+          "evidence": "Both diffs change request padding consumed by FIA during DSpark and DFlash graph replay, correcting a user-visible shape mismatch.",
+          "id": "A1",
+          "introduced": "r1",
+          "path": "release_notes/fragments/22156.yaml",
+          "r2": "open",
+          "rule": "L2-rn#fragment-required",
+          "severity": "SHOULD-FIX",
+          "suggestion": "Document the affected decode modes and failure with a padded batch."
+        }
+      ],
+      "assessment": "The new synthetic-row trimming is applied to backend-specific metadata in both FULL-graph draft builders. R2 retains padded Q updates but restricts KV trimming by exact backend identity.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [
+        {
+          "description": "The user-facing FULL graph metadata fix lacks a release note.",
+          "evidence": "Both revisions address mismatched padded query and KV rows in DFlash and DSpark. The DFlash update documents the FIA tiling failure when the query token count differs from the final cumulative boundary. Neither diff adds a fragment.",
+          "id": "A1",
+          "introduced": "r1",
+          "path": "release_notes/fragments/22156.yaml",
+          "r2": "open",
+          "rule": "L2-rn#fragment-required",
+          "severity": "SHOULD-FIX",
+          "suggestion": "Describe the affected padded FULL graph batches and user-visible tiling failure in a bugfix entry."
+        }
+      ],
+      "assessment": "R1 adds unconditional row trimming to both update methods. The R2 tests exercise FIA and non-FIA metadata directly. The actual R1 backend selection gives DSpark and DFlash different reachability.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "FULL-graph DFlash and DSpark metadata alignment now trims per-request KV fields. Followup restricts trimming to the FIA backend.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/22156"
+}

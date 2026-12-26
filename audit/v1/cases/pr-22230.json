@@ -1,0 +1,132 @@
+{
+  "adjudication": {
+    "decisions": {
+      "GT-1": {
+        "decision": "accept",
+        "finding": "F001",
+        "reason": "FusedMoE accepts an injected router. The new preparation step supplies quantized hidden states to _select_experts without corresponding activation scales, including routers outside the CustomRoutingRouter class."
+      },
+      "GT-2": {
+        "decision": "accept",
+        "finding": "F002",
+        "reason": "The fragment names W8A8 and bytes transferred, but supplies no model, hardware or measured result."
+      },
+      "r2:subject": {
+        "decision": "accept",
+        "finding": "F004",
+        "reason": "The affected commits are a7ffebbbd, 3bc8dfe7e."
+      },
+      "sol:A1": {
+        "decision": "accept",
+        "finding": "F003",
+        "reason": "The PCP optimization remains in prepare_finalize.py and adds MXFP8. The new comparison test checks numerical agreement, with no performance entry in R2."
+      }
+    }
+  },
+  "leads": [
+    {
+      "id": "GT-1",
+      "line": 731,
+      "path": "vllm_ascend/ops/fused_moe/routed_experts.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/22230#discussion_r4691100248"
+      ],
+      "votes": {
+        "astra": {
+          "r2": "resolved",
+          "reason": "The upstream FusedMoE accepts a supplied router. Ascend passes prepare_output.hidden_states directly to its _select_experts without per-token scales. The CustomRoutingRouter exclusion misses other activation consumers, including the upstream zero-expert computation. R2 uses an exact allowlist.",
+          "rule": "general#contract-break",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "resolved",
+          "reason": "_ascend_FusedMoE passes an explicit FusedMoERouter through unchanged. A supplied router that derives expert scores from hidden_states bypasses the CustomRoutingRouter check, then receives INT8 values in _select_experts without their scales. The interface permits this input although I found no specific shipped model using such a router. R2 limits prequantization to the two known router types.",
+          "rule": "general#contract-break",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "r2": "resolved",
+          "reason": "Only CustomRoutingRouter is excluded, but model-supplied FusedMoERouter implementations can inspect hidden_states and receive INT8 without scales after preparation, changing expert selection. R2 permits prequantization only for known built-in router types.",
+          "rule": "general#silent-corruption",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        }
+      }
+    },
+    {
+      "id": "GT-2",
+      "line": 1,
+      "path": "release_notes/fragments/22230.yaml",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/22230#discussion_r4691063666"
+      ],
+      "votes": {
+        "astra": {
+          "r2": "resolved",
+          "reason": "The note names W8A8 PCP and fewer bytes but no model, hardware or measured performance delta. R2 removes the deficient note.",
+          "rule": "L2-rn#perf-scenario",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "resolved",
+          "reason": "The fragment describes fewer activation bytes without a measured result, model or device. R2 removes the fragment while retaining the optimization.",
+          "rule": "L2-rn#perf-scenario",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "r2": "resolved",
+          "reason": "The performance fragment names W8A8 PCP prefill and fewer bytes but omits model, hardware, workload details and measured effect; the followup head removes the fragment.",
+          "rule": "L2-rn#perf-scenario",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        }
+      }
+    }
+  ],
+  "pr": 22230,
+  "r1": {
+    "base_sha": "9b8c54e0d189f34259ab5112f2378ccf558a4e18",
+    "head_sha": "a91c90a4d2487363406de4e3e4771fd746734754",
+    "lines": 186,
+    "upstream_sha": "c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15"
+  },
+  "r2": {
+    "base_sha": "11577d4e83d9d5b40c6ddb780b7dc994efe4c33f",
+    "head_sha": "a18c97025a54cddbc3cb53a307f8fb00f6b093da",
+    "lines": 142,
+    "upstream_sha": "c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15"
+  },
+  "reviews": {
+    "astra": {
+      "additional": [],
+      "assessment": "Verified the pinned FusedMoE router parameter, Ascend's forwarding into routed_experts and the PCP gather path. R2 restricts quantization to two exact router classes.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [
+        {
+          "description": "R2 drops the user-facing performance fragment.",
+          "evidence": "The PCP optimization remains in prepare_finalize.py and adds MXFP8. The new comparison test checks numerical agreement, with no performance entry in R2.",
+          "id": "A1",
+          "introduced": "r2",
+          "path": "release_notes/fragments/22230.yaml",
+          "rule": "L2-rn#fragment-required",
+          "severity": "SHOULD-FIX",
+          "suggestion": "Add a performance entry with a measured workload and effect."
+        }
+      ],
+      "assessment": "R1 quantizes the PCP payload before all-gather and gathers scales separately. R2 extends this to MXFP8 and replaces operator-only testing with a registered two-card gather and dispatch comparison.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "The change dynamically quantizes activations before PCP gathering and attempts to exclude routers that consume activation values; the followup switches to an allowlist of known router types.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/22230"
+}

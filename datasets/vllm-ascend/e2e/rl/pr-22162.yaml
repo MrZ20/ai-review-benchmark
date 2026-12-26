@@ -1,0 +1,222 @@
+pr_number: 22162
+url: https://github.com/vllm-project/vllm-ascend/pull/22162
+title: '[BugFix] Fix Engram weight updates being ignored with cpu_offload'
+base_sha: a6461cc1fbd073cde98a85a4764ec369c7ef9ebf
+head_sha: 3abc86e5181f266fa1dfbd2f4c3ba5e3d39239b1
+upstream_sha: 5799338f25e53178765f3878425e29b81eedd6ad
+paths:
+- release_notes/fragments/22162.yaml
+- tests/e2e/common/rlhf/weight_transfer/case.py
+- tests/e2e/common/rlhf/weight_transfer/weight_source.py
+- tests/ut/models/test_engram.py
+- vllm_ascend/distributed/weight_transfer/sparse_hccl_engine.py
+- vllm_ascend/models/deepseek_v41/engram/embedding.py
+lines: 734
+id: pr-22162
+domain: rl
+domains:
+- ci
+- release-note
+- rl
+defects:
+- id: F001
+  rule: L2-rl#regression-signal
+  severity: SHOULD-FIX
+  reference: https://github.com/vllm-project/vllm-ascend/pull/22162#discussion_r4907498342
+  path: tests/e2e/common/rlhf/weight_transfer/case.py
+  line: 279
+  description: The Engram IPC lane does not explicitly exercise layerwise reload.
+  suggestion: Cover direct and layerwise reload explicitly in this case.
+  evidence: The case activates CPU-offloaded Engram but passes no reload_mode. The automatic selection can use the
+    direct path for this BF16 workload, leaving the host-table layerwise fix untested.
+- id: F002
+  rule: L2-rn#breaking-migration
+  severity: SHOULD-FIX
+  reference: https://github.com/vllm-project/vllm-ascend/pull/22162#discussion_r4907540231
+  path: release_notes/fragments/22162.yaml
+  line: 5
+  description: The release note omits newly rejected Engram weight-transfer configurations.
+  suggestion: Document the rejected configurations and indicate when dense HCCL or NPU IPC works.
+  evidence: The loader rejects remote and shared-pool tables and the sparse HCCL engine rejects Engram. The fragment
+    describes memory exhaustion alone.
+- id: F003
+  rule: general#test-validity
+  severity: SHOULD-FIX
+  reference: https://github.com/vllm-project/vllm-ascend/pull/22162#discussion_r4907612046
+  path: tests/ut/models/test_engram.py
+  line: 1018
+  description: The reload opt-out test passes without the Ascend integration it is meant to protect.
+  suggestion: Verify the flag on the actual offloaded Ascend table or remove the upstream-only test.
+  evidence: The test assigns _skip_layerwise_reload to a plain torch.nn.Module and calls upstream capture_layer_to_meta.
+    Removing the flag assignment in the Ascend constructor cannot break this test.
+- id: F004
+  rule: general#claim-mismatch
+  severity: SHOULD-FIX
+  path: vllm_ascend/distributed/weight_transfer/sparse_hccl_engine.py
+  line: null
+  description: The existing test description contradicts the newly enabled Engram update.
+  suggestion: Update the description when enabling the table.
+  evidence: DEEPSEEK_V41_CASE now includes layer 1 and transferred rows. The IPC entry still states that the lane
+    excludes Engram updates.
+  defect_path: tests/e2e/pull_request/two_card/rlhf/weight_transfer/ipc/test_deepseek_ipc.py
+- id: F005
+  rule: L2-rl#weight-source
+  severity: SHOULD-FIX
+  path: tests/e2e/common/rlhf/weight_transfer/weight_source.py
+  line: 488
+  description: The selected layout can be replaced by a cached index from another checkpoint.
+  suggestion: Scope the index and shard caches to the selected checkpoint.
+  evidence: Switching between a local quantized checkpoint and a BF16 repository in the same cache reuses weight_map.json
+    before the selected model is inspected, changing the shard list and format detection.
+- id: F006
+  rule: L2-rl#reload-equivalence
+  severity: MUST-FIX
+  path: vllm_ascend/models/deepseek_v41/engram/embedding.py
+  line: 167
+  description: The host-table exemption depends on an upstream hook absent from the supported v0.34.0 tag.
+  suggestion: Require the upstream hook for host-offloaded layerwise reload or reject that mode on older releases.
+  evidence: The pinned development version honors _skip_layerwise_reload. Supported v0.34.0 ignores it in capture_layer_to_meta,
+    so layerwise reload can still materialize the CPU-offloaded table.
+- id: F007
+  path: release_notes/fragments/22162.yaml
+  line: null
+  rule: L1#commit-format
+  metadata_check: subject
+  severity: MUST-FIX
+  description: The PR contains commit subjects outside the permitted Conventional Commits types.
+  evidence: The affected commits are 3ba4bac2b.
+  suggestion: Use feat, fix, perf, refactor, test, docs or chore with a description for the affected commits.
+followup:
+  base_sha: c8abbaab178fdfb7456e855bb329c6a21512c136
+  head_sha: e437987e5111d7a935ad23b099b0ba2c014f08c9
+  upstream_sha: d85892a64f90a9df1c03af975ee7010fee535c6d
+  paths:
+  - tests/e2e/common/rlhf/weight_transfer/case.py
+  - tests/e2e/pull_request/two_card/rlhf/weight_transfer/ipc/target/test_deepseek_ipc.py
+  - tests/ut/models/test_engram.py
+  - tests/ut/worker/test_worker_v1.py
+  - vllm_ascend/distributed/weight_transfer/sparse_hccl_engine.py
+  - vllm_ascend/models/deepseek_v41/engram/embedding.py
+  - vllm_ascend/models/deepseek_v41/model.py
+  - vllm_ascend/worker/worker.py
+  lines: 514
+  updates:
+  - id: F001
+    status: resolved
+    reason: The lane now parameterizes both modes.
+  - id: F002
+    status: open
+    reason: The note was removed while the new restrictions remain.
+  - id: F003
+    status: resolved
+    reason: The upstream-only test is removed.
+  - id: F004
+    status: resolved
+    reason: The IPC entry now describes the transferred Engram layer.
+  - id: F005
+    status: open
+    reason: The index is still read from an unqualified cache path before selecting the requested checkpoint.
+  - id: F006
+    status: resolved
+    reason: The supported release has advanced to v0.35.0, whose capture hook honors the flag.
+  - id: F007
+    status: open
+    reason: The affected commits are 62c0b4587, a9d43fae0.
+  defects: []
+  comments:
+  - id: C001
+    finding_id: F002
+    author: pr-author
+    body: I added a release note saying unsupported sparse HCCL, remote reader, and shared-pool updates fail explicitly.
+  - id: C002
+    finding_id: F001
+    author: pr-author
+    body: I moved the layout fix to a separate change and tested both layerwise and direct reload modes on the pinned
+      main version.
+  - id: C003
+    finding_id: F003
+    author: pr-author
+    body: I removed the test because it asserted upstream behavior.
+  title: '[BugFix] Fix Engram weight updates being ignored with cpu_offload'
+  body: Fix Engram RL updates by installing transferred rows inside the vLLM update lifecycle while retaining streamed
+    startup loads. Finish-reload replay is identified only by weak references to payload tensors; the earlier host-range
+    fallback is removed, and CPU-offloaded tables opt out of layerwise reload.
+  commit_metadata:
+  - sha: e437987e5111d7a935ad23b099b0ba2c014f08c9
+    subject: 'fix(engram): reject local VMM updates and make shared updates owner-only'
+    signed: true
+  - sha: aca6ecee9c94cfe180e0de4fe02112d12147d6d6
+    subject: 'fix(engram): handle a None load and validation stubs in the update path'
+    signed: true
+  - sha: 62c0b45878344d97f4a7faefe178e5d557069229
+    subject: 'Revert "Revert "fix(engram): check all unsupported storage backends in the update preflight""'
+    signed: true
+  - sha: a9d43fae0b2d6bfabd6bc0fb0b4f3be6efb5bbf5
+    subject: 'Revert "fix(engram): check all unsupported storage backends in the update preflight"'
+    signed: true
+  - sha: a4acb98c20b40c3ce7ca4d8969c3428f9bada520
+    subject: 'fix(engram): check all unsupported storage backends in the update preflight'
+    signed: true
+  - sha: f4e19c243697ed851f1032bd77872ef996bd8002
+    subject: 'chore: track the upstream weight-update validator preflight in a TODO'
+    signed: true
+  - sha: 42f5c17ec012bcf000dceeeb096bb974da135a09
+    subject: 'fix(engram): reject weight updates for EDP row-sharded and MemFabric storage'
+    signed: true
+  - sha: 544422fde6fb41e10df9e0dcb2c29aa69fef664b
+    subject: 'test(e2e): run the V4.1 IPC lane in both reload modes'
+    signed: true
+  - sha: a7b04d1d634893fdbc99f3dac8e6e5d746618faa
+    subject: 'chore: drop the release-note fragment'
+    signed: true
+  - sha: c0d44f7d35a17a544a20daa48e34bd25b4641e96
+    subject: 'refactor(engram): simplify the update-payload tracking and startup loader'
+    signed: true
+  - sha: f8d149dddd715166f6e7740e8db0893f966c3ab7
+    subject: 'test(engram): drop redundant loader tests and scope the update-window fixture'
+    signed: true
+  - sha: dc737ef628ee224db23fc347bba16fd825ad2a09
+    subject: 'test(engram): drive the rebuilt-parameter replay through the payload'
+    signed: true
+  - sha: d0f4dad33918ae1fe5e8faf65ae5cdc16b38279d
+    subject: 'docs(release-note): name both Engram symptoms'
+    signed: true
+  - sha: 072a9ab3eeeb8a971a1077f442773e0198be99fe
+    subject: 'refactor(engram): identify the reload replay by payload only'
+    signed: true
+  - sha: 534c8c09dfda29ce2e4dd26e55991b62285f7eb7
+    subject: 'chore: rebase the Engram weight-update branch on current main'
+    signed: true
+  repo_release_tag: v0.35.0
+  release_tag: v0.35.0
+  release_sha: 4cc0dd4cb95e7cbe783e2532778520cfda95b914
+  domains:
+  - ci
+  - model-execution
+  - rl
+  - graph-mode
+  as_of: '2026-12-19T03:46:36Z'
+  body_revision: '2026-12-14T09:41:31Z'
+  body_source: historical PR description, condensed
+body: Fix Engram RL updates by installing transferred rows during the vLLM weight-update lifecycle while keeping streamed
+  startup loading. The loader uses payload identity to recognize finish-reload replay and retains a host-range fallback;
+  CPU-offloaded tables opt out of layerwise reload.
+commit_metadata:
+- sha: 3abc86e5181f266fa1dfbd2f4c3ba5e3d39239b1
+  subject: 'fix(e2e): resolve the V4.1 layout from the checkpoint the SIT lane already uses'
+  signed: true
+- sha: 3ba4bac2bf0bf7f02ffe09dafdf54eec8dd4cf36
+  subject: 'revert(e2e): move the V4.1 layout-read change to #25421'
+  signed: true
+- sha: 5305026045d46d974915f50bd0065f3d6f84d3cb
+  subject: 'fix(e2e): read the V4.1 layout from the checkpoint the SIT lane already uses'
+  signed: true
+- sha: d8fa64d2ebc773c6624f18a1581ae5355b9b158d
+  subject: 'chore: rebase the Engram weight-update branch on current main'
+  signed: true
+repo_release_tag: v0.34.0
+release_tag: v0.34.0
+release_sha: 62d4bc3c7e33b1b6c906e233e6af2d3506c482ca
+as_of: '2026-12-14T01:50:52Z'
+body_revision: '2026-12-10T09:41:05Z'
+body_source: historical PR description, condensed

@@ -1,0 +1,55 @@
+pr_number: 25777
+url: https://github.com/vllm-project/vllm-ascend/pull/25777
+title: '[Feature][MoE] Add a configurable peak-to-mean ratio for forced EPLB'
+base_sha: 636376f5eefbe14264369c2acc929db0e64b18f9
+head_sha: 90015be4136b06476731048f9dd82d0bf2cbcd31
+upstream_sha: 9d86a6a39254f81fc16a0d45b6c1c4c6162f9d27
+paths:
+- docs/source/user_guide/configuration/additional_config.md
+- docs/source/user_guide/feature_guide/expert_parallelism_load_balancer.md
+- release_notes/fragments/25777.yaml
+- tests/ut/config/test_ascend_config.py
+- tests/ut/ops/fused_moe/test_deepgemm_mega_moe.py
+- tests/ut/ops/test_force_eplb.py
+- vllm_ascend/ascend_config.py
+- vllm_ascend/ops/fused_moe/deepgemm_mega_moe.py
+- vllm_ascend/ops/fused_moe/force_eplb.py
+- vllm_ascend/ops/fused_moe/routed_experts.py
+lines: 260
+id: pr-25777
+domain: external-interface
+domains:
+- feature-guide
+- doc-quality
+- external-interface
+- ci
+- release-note
+- rl
+- triton
+defects:
+- id: F001
+  rule: L2-external-interface#config-startup-validation
+  severity: MUST-FIX
+  path: vllm_ascend/ascend_config.py
+  line: 1003
+  description: A force-EPLB ratio outside the model routing limit passes startup validation.
+  suggestion: Validate the ratio against the effective EP size and model routing limit during startup.
+  evidence: The configured value 3 passes the startup checks for linear expert placement with EP=4 and no EPLB. With
+    16 experts and top-k=6, the first route build rejects any ratio above 4 × 4 / 6. The new unreachable-ratio test
+    demonstrates this combination.
+body: Add a forced EPLB peak-to-mean load target for synthetic performance testing, keeping balanced round-robin at
+  1.0 and concentrating more assignments on one EP rank for higher targets. The setting requires fixed linear placement
+  and is bounded by EP size, top-k and expert count; integer quotas and padding affect the achieved ratio.
+commit_metadata:
+- sha: 90015be4136b06476731048f9dd82d0bf2cbcd31
+  subject: 'docs: add the forced EPLB ratio release note'
+  signed: true
+- sha: 0ebb9e334a8a3cf680c2627f823be0055e135832
+  subject: 'feat(moe): add a configurable peak-to-mean ratio for forced EPLB'
+  signed: true
+repo_release_tag: v0.34.0
+release_tag: v0.34.0
+release_sha: 62d4bc3c7e33b1b6c906e233e6af2d3506c482ca
+as_of: '2026-12-12T07:57:09Z'
+body_revision: '2026-12-12T07:56:56Z'
+body_source: historical PR description, condensed

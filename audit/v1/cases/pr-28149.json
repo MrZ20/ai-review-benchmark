@@ -1,0 +1,29 @@
+{
+  "leads": [],
+  "pr": 28149,
+  "r1": {
+    "base_sha": "d7edfc0c240fe91f0c8a83755e24525b123805f2",
+    "head_sha": "d7267ed1d4b2bb94a2f601900f3f0f64be7974f3",
+    "lines": 76,
+    "upstream_sha": "1d22502093e57b0b8edbe2a4ee9d5c5ad42c80c2"
+  },
+  "reserve": "A terminology-only tutorial edit with a subject-format deviation. More substantive versioned tutorials are retained.",
+  "reviews": {
+    "astra": {
+      "additional": [],
+      "assessment": "Cross-checked the changed installation references across the six tutorials. installation.md defines both installation-ascend-docker-runtime and installation-software-environment. The changed prose preserves hardware-specific deployment distinctions.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [],
+      "assessment": "The Qwen3.8-Flash-Next installation references now point to explicit installation-ascend-docker-runtime and installation-software-environment IDs in getting_started/installation.md. The other changes normalize terminology across the six tutorials. The HY4-Flash coordinator description retains the same ports as run_coordinator.sh.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "Six model tutorials update Docker-install anchors and normalize product terminology; changed links were checked against source anchors.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/28149"
+}

@@ -1,0 +1,31 @@
+{
+  "adjudication": {
+    "notes": "MiniMax draft subfolder handling is present on both pinned versions and the remaining local hook still supplies quantization metadata."
+  },
+  "leads": [],
+  "pr": 23158,
+  "r1": {
+    "base_sha": "22eb59993f67b8dd812c26c9c84a115216d3b279",
+    "head_sha": "8e60fb1365362d977a7c7b0d0aa6e8a5b4351f26",
+    "lines": 210,
+    "upstream_sha": "c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15"
+  },
+  "reviews": {
+    "astra": {
+      "additional": [],
+      "assessment": "Both v0.34.0 and upstream main resolve the default MiniMax draft in dspark/config.py and recognize DSparkMiniMaxDraftModel in SpeculativeConfig. The removed local shim and its tests correspond to that upstream behavior.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [],
+      "assessment": "The pinned main and v0.34.0 DSpark config resolve the MiniMax subfolder and keep the draft architecture. The remaining Ascend override still derives quantization metadata from the checkpoint header. The patch catalog and tests now reflect that narrower role.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "The patch removes its MiniMax DSpark default path/architecture restoration while retaining Ascend-specific normalization. Pinned upstream speculative config implements MiniMax subfolder discovery and preserves DSparkMiniMaxDraftModel.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/23158"
+}

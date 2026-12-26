@@ -1,0 +1,231 @@
+{
+  "adjudication": {
+    "decisions": {
+      "T15": {
+        "decision": "reject",
+        "reason": "The test file existed before this change and contains independent vocabulary and exchange coverage. Removing the file has no established basis."
+      },
+      "T16": {
+        "decision": "reject",
+        "reason": "The input-sharding cases vary prefixes and TP eligibility. The repeated deletion request does not identify an invalid assertion."
+      },
+      "T17": {
+        "decision": "reject",
+        "reason": "The tied-head cases exercise gathering and supply no concrete duplicate or invalid contract."
+      },
+      "T18": {
+        "decision": "reject",
+        "reason": "The ambiguous layout test targets the new inference rule. A deletion request alone gives no reason to label it defective."
+      },
+      "T19": {
+        "decision": "reject",
+        "reason": "The fine-grained tied-weight cases exercise separate embedding and head sizes. No isolated test defect was established."
+      },
+      "T20": {
+        "decision": "accept",
+        "finding": "F001",
+        "reason": "HYV4 directly assigns an unnamed embedding to the head. With DP two, TP one, embedding TP two and head TP one, the head receives half a vocabulary. The normal TP-one logits path does not gather the missing half."
+      },
+      "sol:A1": {
+        "decision": "accept",
+        "finding": "F002",
+        "reason": "The fragment claims incompatible ties are rejected, but the new guard is in tie_weights. HYV4 assigns the parameter directly."
+      }
+    },
+    "reply_sources": [
+      {
+        "created_at": "2026-12-23T02:36:22Z",
+        "id": "C001",
+        "parent": "https://github.com/vllm-project/vllm-ascend/pull/26915#discussion_r5026729393",
+        "url": "https://github.com/vllm-project/vllm-ascend/pull/26915#discussion_r5026892619"
+      }
+    ]
+  },
+  "leads": [
+    {
+      "id": "T15",
+      "line": 967,
+      "path": "tests/ut/ops/test_vocab_parallel_embedding.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/26915#discussion_r5026706857"
+      ],
+      "votes": {
+        "astra": {
+          "reason": "The test file existed before this change and contains independent vocabulary and exchange coverage. Removing the file has no established basis.",
+          "vote": "reject"
+        },
+        "sol": {
+          "reason": "The existing test file contains vocabulary plan and exchange coverage. The new Qwen4Exp case checks actual weight slices across ranks, so deleting the file would remove independent coverage.",
+          "vote": "reject"
+        },
+        "terra": {
+          "reason": "A request to remove the test file alone does not identify a defective or redundant test.",
+          "vote": "reject"
+        }
+      }
+    },
+    {
+      "id": "T16",
+      "line": 971,
+      "path": "tests/ut/ops/test_vocab_parallel_embedding.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/26915#discussion_r5026708182"
+      ],
+      "votes": {
+        "astra": {
+          "reason": "The input-sharding cases vary prefixes and TP eligibility. The repeated deletion request does not identify an invalid assertion.",
+          "vote": "reject"
+        },
+        "sol": {
+          "reason": "The extra parallel configurations exercise both PCP and standard paths. No redundant or invalid assertion is identified.",
+          "vote": "reject"
+        },
+        "terra": {
+          "reason": "This repeats the unsupported request to delete the test file.",
+          "vote": "reject"
+        }
+      }
+    },
+    {
+      "id": "T17",
+      "line": 1064,
+      "path": "tests/ut/ops/test_vocab_parallel_embedding.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/26915#discussion_r5026712123"
+      ],
+      "votes": {
+        "astra": {
+          "reason": "The tied-head cases exercise gathering and supply no concrete duplicate or invalid contract.",
+          "vote": "reject"
+        },
+        "sol": {
+          "reason": "The tied-head test checks the reconstructed logits against the full weight matrix and checks both shard boundaries.",
+          "vote": "reject"
+        },
+        "terra": {
+          "reason": "This repeats the unsupported request to delete the test file.",
+          "vote": "reject"
+        }
+      }
+    },
+    {
+      "id": "T18",
+      "line": 1100,
+      "path": "tests/ut/ops/test_vocab_parallel_embedding.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/26915#discussion_r5026713587"
+      ],
+      "votes": {
+        "astra": {
+          "reason": "The ambiguous layout test targets the new inference rule. A deletion request alone gives no reason to label it defective.",
+          "vote": "reject"
+        },
+        "sol": {
+          "reason": "The ambiguous input-layout test exercises the new position-table collision guard and checks rejection of incompatible tying.",
+          "vote": "reject"
+        },
+        "terra": {
+          "reason": "This repeats the unsupported request to delete the test file.",
+          "vote": "reject"
+        }
+      }
+    },
+    {
+      "id": "T19",
+      "line": 1117,
+      "path": "tests/ut/ops/test_vocab_parallel_embedding.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/26915#discussion_r5026714382"
+      ],
+      "votes": {
+        "astra": {
+          "reason": "The fine-grained tied-weight cases exercise separate embedding and head sizes. No isolated test defect was established.",
+          "vote": "reject"
+        },
+        "sol": {
+          "reason": "The fine-grained TP test varies head and embedding sizes and rank, checking that an incompatible tie leaves the original head weight intact.",
+          "vote": "reject"
+        },
+        "terra": {
+          "reason": "This repeats the unsupported request to delete the test file.",
+          "vote": "reject"
+        }
+      }
+    },
+    {
+      "id": "T20",
+      "line": 123,
+      "path": "vllm_ascend/ops/vocab_parallel_embedding.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/26915#discussion_r5026729393"
+      ],
+      "votes": {
+        "astra": {
+          "r2": "resolved",
+          "reason": "HYV4 builds an unnamed embedding and directly assigns lm_head.weight. R1 shape inference can apply embedding TP=2 without head TP, exposing a half-vocabulary weight to the unsharded head. R2 restores shared selection and names only Qwen4Exp embeddings.",
+          "rule": "general#silent-corruption",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "resolved",
+          "reason": "HYV4Flash inherits the HYV4Model unnamed embedding and HYV4ForCausalLM direct weight assignment. With tie_word_embeddings enabled, DP2, TP1, embedding TP2 and head TP1, R1 assigns a half-vocabulary weight to a standard head. _get_logits_normal skips gathering at TP1. R2 removes shared inference and supplies the prefix only for Qwen4Exp.",
+          "rule": "general#silent-corruption",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "r2": "resolved",
+          "reason": "HYV4 constructs an unprefixed input embedding and directly assigns its weight to a named LM head. New shape inference activates fine-grained embedding sharding while the head may use a different plan, bypassing the new tie_weights check; head TP 1 and embedding TP 2 can therefore use an incompatible shard. Follow-up removes generic inference and adds a Qwen4Exp-specific prefix.",
+          "rule": "general#contract-break",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        }
+      }
+    }
+  ],
+  "pr": 26915,
+  "r1": {
+    "base_sha": "65864d476603b1ea8195345301e936e80288eaef",
+    "head_sha": "ec59c7f73c508e89fe7f2f9ac4e507b069c0c658",
+    "lines": 295,
+    "upstream_sha": "99330f377dc502ffdfeec5a9912aa884f61cf871"
+  },
+  "r2": {
+    "base_sha": "65864d476603b1ea8195345301e936e80288eaef",
+    "head_sha": "91457e21d010a62f473ce283d2c61eedc82308eb",
+    "lines": 149,
+    "upstream_sha": "99330f377dc502ffdfeec5a9912aa884f61cf871"
+  },
+  "reviews": {
+    "astra": {
+      "additional": [],
+      "assessment": "The broad R1 role inference affects unnamed embeddings outside Qwen4Exp. The pinned HYV4 model directly assigns the tied parameter. R2 scopes the prefix correction to the Qwen4Exp adapter.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [
+        {
+          "description": "The fragment overstates the protection for incompatible tied layouts.",
+          "evidence": "The new guard only runs through AscendParallelLMHead.tie_weights. HYV4ForCausalLM directly assigns the embedding weight and therefore bypasses the rejection. R2 removes this assertion.",
+          "id": "A1",
+          "introduced": "r1",
+          "line": 8,
+          "path": "release_notes/fragments/26915.yaml",
+          "r2": "resolved",
+          "rule": "general#claim-mismatch",
+          "severity": "SHOULD-FIX",
+          "suggestion": "Restrict the claim to models that call tie_weights or describe the targeted Qwen4Exp fix."
+        }
+      ],
+      "assessment": "The upstream Qwen4ExpModel constructs its input table without a prefix. R1 adds shared shape inference, while R2 restores the original planner and supplies the prefix only at the Qwen4Exp constructor. R2 also adds hooks for the runner's padded embedding length.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "Vocabulary role inference alters unnamed embedding planning and adds a tied-weight layout check; follow-up localizes the Qwen4Exp prefix fix.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/26915"
+}

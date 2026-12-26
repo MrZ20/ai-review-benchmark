@@ -1,0 +1,126 @@
+pr_number: 25922
+url: https://github.com/vllm-project/vllm-ascend/pull/25922
+title: '[Performance][HiSparse] Take the cooperative resolver path for any top-k that is a multiple of 8'
+base_sha: 9f7d6425e39da0e7228b02d4fe828d4cea84369f
+head_sha: a9cc15d94ace29f0fa0d822b8e8cf2b192841f2a
+upstream_sha: 1d22502093e57b0b8edbe2a4ee9d5c5ad42c80c2
+paths:
+- csrc/attention/hisparse_resolve_residency/op_host/hisparse_resolve_residency_tiling.cpp
+- csrc/attention/hisparse_resolve_residency/op_kernel/arch22/hisparse_resolver_kernel.h
+- csrc/attention/hisparse_resolve_residency/op_kernel/hisparse_resolver_kernel.h
+- release_notes/fragments/25922.yaml
+- tests/e2e/nightly/single_node/ops/singlecard_ops/test_hisparse_resolve_residency.py
+lines: 130
+id: pr-25922
+domain: csrc
+domains:
+- ci
+- release-note
+defects:
+- id: F001
+  rule: general#concurrency-order
+  severity: MUST-FIX
+  reference: https://github.com/vllm-project/vllm-ascend/pull/25922#discussion_r5042202882
+  path: csrc/attention/hisparse_resolve_residency/op_host/hisparse_resolve_residency_tiling.cpp
+  line: 297
+  description: The cooperative HiSparse tiler and stream-drain decision disagree for newly admitted widths.
+  suggestion: Use a shared eligibility predicate for the host and stream preparation.
+  evidence: At top-k 2176 with 4096 hot entries and optional stats absent, arch22 can request cooperative workspace.
+    The adapter still checks divisibility by 512 and skips the wait submission ahead of allocation.
+- id: F002
+  rule: L2-rn#perf-scenario
+  severity: SHOULD-FIX
+  path: release_notes/fragments/25922.yaml
+  line: 4
+  description: The performance entry describes scheduling without a measured effect.
+  suggestion: Report a measured effect and its workload when available.
+  evidence: The note describes a different multi-core dispatch for top-k 2176 but supplies no performance comparison.
+- id: F003
+  rule: general#claim-mismatch
+  severity: SHOULD-FIX
+  path: release_notes/fragments/25922.yaml
+  line: 4
+  description: The release note overstates which decode steps run cooperatively.
+  suggestion: Qualify the claim by eligible shapes and request concurrency.
+  evidence: A multiple of eight is insufficient. The eligible layout, minimum width and G * 2 <= blockDim wave constraint
+    also limit the cooperative path.
+followup:
+  base_sha: 5459753164da28381050e257047609559cbe046f
+  head_sha: cce85d0b89d7a5a19e84bbeac97b13353334f571
+  upstream_sha: c966421b26cc6fbb0bbaffdd97eaf24235f0a099
+  paths:
+  - csrc/attention/hisparse_resolve_residency/hisparse_resolve_residency_torch_adpt.h
+  - csrc/attention/hisparse_resolve_residency/op_host/hisparse_resolve_residency_tiling.cpp
+  - csrc/attention/hisparse_resolve_residency/op_kernel/arch22/hisparse_resolver_kernel.h
+  - csrc/attention/hisparse_resolve_residency/op_kernel/hisparse_resolver_kernel.h
+  - csrc/attention/hisparse_resolve_residency/op_kernel/resolver_scratch.h
+  - release_notes/fragments/25922.yaml
+  - tests/e2e/nightly/single_node/ops/singlecard_ops/test_hisparse_resolve_residency.py
+  lines: 161
+  updates:
+  - id: F001
+    status: resolved
+    reason: Both paths use the same workspace eligibility predicate.
+  - id: F002
+    status: open
+    reason: The entry still lacks an actual measured effect.
+  - id: F003
+    status: open
+    reason: The revised entry adds the minimum width but still promises every step, irrespective of wave occupancy.
+  defects: []
+  comments:
+  - id: C001
+    finding_id: F001
+    author: pr-author
+    body: I made workspace allocation and host tiling use shared predicates for the top-k and width conditions.
+  title: '[Performance][HiSparse] Take the cooperative resolver path for any top-k that is a multiple of 8'
+  body: Expand the HiSparse cooperative residency resolver from top-k multiples of 512 to multiples of eight at least
+    512, handling a partially filled last tile. The author describes top-k 2176 as the motivating case and retains
+    the existing compact-page resident translation during rebase; no new configuration is introduced.
+  commit_metadata:
+  - sha: cce85d0b89d7a5a19e84bbeac97b13353334f571
+    subject: 'fix: align cooperative resolver conditions and drop GLM-5.3-Flash release note'
+    signed: true
+  - sha: efdfe475fd0c086077213a95987f24ff7b6082e2
+    subject: 'refactor: drop the legacy switch of the cooperative HiSparse resolver path'
+    signed: true
+  - sha: a5abba7dfcd78bbff64b5d781850680dcc219acb
+    subject: 'fix: address review findings on the cooperative HiSparse resolver path'
+    signed: true
+  - sha: a88057783e5f08af8ba9aaacf244f4baaa9442d9
+    subject: 'chore: add the release note fragment'
+    signed: true
+  - sha: e7abb857a54ddca6697ba5bf50460d3fdc70f843
+    subject: 'perf: use the cooperative HiSparse resolver path for any top-k multiple of 8'
+    signed: true
+  repo_release_tag: v0.35.0
+  release_tag: v0.35.0
+  release_sha: 4cc0dd4cb95e7cbe783e2532778520cfda95b914
+  domains:
+  - ci
+  - release-note
+  as_of: '2026-12-25T03:42:08Z'
+  body_revision: '2026-12-24T11:41:32Z'
+  body_source: historical PR description, condensed
+body: Expand the HiSparse cooperative residency resolver from top-k multiples of 512 to multiples of eight at least
+  512, handling a partially filled last tile. The author describes top-k 2176 as the motivating case and retains the
+  existing compact-page resident translation during rebase; no new configuration is introduced.
+commit_metadata:
+- sha: a9cc15d94ace29f0fa0d822b8e8cf2b192841f2a
+  subject: 'refactor: drop the legacy switch of the cooperative HiSparse resolver path'
+  signed: true
+- sha: 34852e7dd1e6d385ef5752ba08d6c3ef8fedbea1
+  subject: 'fix: address review findings on the cooperative HiSparse resolver path'
+  signed: true
+- sha: afe52574eac7e3992749f3efd61c910c411b1dcd
+  subject: 'chore: add the release note fragment'
+  signed: true
+- sha: 81c229042d431541ad7178b724f9720f78b4af42
+  subject: 'perf: use the cooperative HiSparse resolver path for any top-k multiple of 8'
+  signed: true
+repo_release_tag: v0.35.0
+release_tag: v0.35.0
+release_sha: 4cc0dd4cb95e7cbe783e2532778520cfda95b914
+as_of: '2026-12-24T04:51:31Z'
+body_revision: '2026-12-24T02:43:45Z'
+body_source: historical PR description, condensed

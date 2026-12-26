@@ -1,0 +1,29 @@
+{
+  "leads": [],
+  "pr": 27942,
+  "r1": {
+    "base_sha": "dc4047869c2d53e3d11f492c1f92c30390c3347c",
+    "head_sha": "bb0f0d7eb60683cc97f6a759efcdc4cd2548b62a",
+    "lines": 157,
+    "upstream_sha": "c966421b26cc6fbb0bbaffdd97eaf24235f0a099"
+  },
+  "reserve": "Retain this mechanical API migration for future upstream-pin comparisons. The panel identified no code regression.",
+  "reviews": {
+    "astra": {
+      "additional": [],
+      "assessment": "NPUWorker passes native layer configs to KVPP after manager checks and uses config.spec for layout consumers. The pinned upstream KVCacheLayerConfig exposes both manager configuration and spec. Placement fixtures now construct native configs.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [],
+      "assessment": "KVPP now receives layer declarations after the worker's hybrid unification. FullAttentionManager and AttentionSpec cover the main and indexer subclasses, while the tests exercise sliding managers and mismatched block sizes. The fixture uses native KVCacheGroup and KVCacheTensor fields present at the recorded upstream SHA.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "KVPP allocation now consumes KVCacheLayerConfig and selects full-attention manager plus AttentionSpec instead of class-only spec matching; worker callers and tests construct the native config wrapper.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/27942"
+}

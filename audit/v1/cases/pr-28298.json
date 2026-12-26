@@ -1,0 +1,69 @@
+{
+  "adjudication": {
+    "decisions": {
+      "T1": {
+        "decision": "exclude",
+        "reason": "The revised sentence explicitly attributes the feature to DeepSeek V4 Flash, and the table removes the V4.1 attribution. A separate heading can improve emphasis but does not correct another support claim."
+      }
+    },
+    "notes": "A proposed regrouping is not evidence of incorrect model support."
+  },
+  "leads": [
+    {
+      "id": "T1",
+      "line": 481,
+      "path": "docs/source/user_guide/release_notes.md",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/28298#discussion_r5052180669"
+      ],
+      "votes": {
+        "astra": {
+          "reason": "R1 already limits the TurboQuant clause explicitly to DeepSeek V4 Flash on A2/A3. The proposed regrouping improves emphasis but does not correct a remaining support assertion.",
+          "vote": "reject"
+        },
+        "sol": {
+          "r2": "resolved",
+          "reason": "The model-specific V4.1 highlight still assigns a separate V4 Flash feature to the wrong model heading, muddying the corrected scope. R2 separates the V4 Flash and generic SFA entries under Features.",
+          "rule": "L2-doc-quality#upstream-rule",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "reason": "The changed sentence explicitly names DeepSeek V4 Flash as the TurboQuant target, and the table removes it from V4.1. A separate entry is an editorial preference rather than a demonstrated wrong claim.",
+          "vote": "reject"
+        }
+      }
+    }
+  ],
+  "pr": 28298,
+  "r1": {
+    "base_sha": "c871fc7b11be20bfbcfdb90b0a126382552b0ca7",
+    "head_sha": "af10f59c5688b0fd56ab44b93cac42bf58b55def",
+    "lines": 4,
+    "upstream_sha": "c966421b26cc6fbb0bbaffdd97eaf24235f0a099"
+  },
+  "r2": {
+    "base_sha": "cd2251a9f8e7f2abe163b8375953a30e161ae73e",
+    "head_sha": "52716c14fd62b4ce003cf62600fc94de17258fc9",
+    "lines": 7,
+    "upstream_sha": "cd32c411e0366decdf6bfd28e821072977a9b4e2"
+  },
+  "reviews": {
+    "astra": {
+      "additional": [],
+      "assessment": "R1 removes TurboQuant from the V4.1 matrix row and identifies V4 Flash in the highlight. R2 separates the two statements.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [],
+      "assessment": "The rc1 release matrix drops TurboQuant from the V4.1 row. Source history for #17676 identifies the V4 model and V2 runner, while #17726 and #18026 cover generic SFA and V1 support.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "Release note revises the DeepSeek highlight and removes TurboQuant from the V4.1 support table.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/28298"
+}

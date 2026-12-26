@@ -1,0 +1,110 @@
+{
+  "leads": [
+    {
+      "id": "GT-1",
+      "line": 54,
+      "path": ".github/workflows/pr_download_command.yml",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/23614#discussion_r4734410703"
+      ],
+      "votes": {
+        "astra": {
+          "r2": "resolved",
+          "reason": "With the download label retained, a matching fork synchronize uses the same pr-N group as /download and cancels it before failing its MODEL_SYNC_PAT check. R2 uses dispatch-pr-N.",
+          "rule": "general#concurrency-order",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "r2": "resolved",
+          "reason": "R1 maps a labeled fork PR push and the repository_dispatch fallback to the same PR group with cancellation enabled. A push changing the listed files can cancel the fallback before the new run discovers its missing MODEL_SYNC_PAT. R2 gives dispatch runs a distinct group.",
+          "rule": "general#concurrency-order",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "r2": "resolved",
+          "reason": "A fork synchronize event with the download label shares the same PR group as a maintainer /download run, and the fork job lacks secrets. Its newer run can cancel the working fallback. R2 assigns dispatch-pr a separate key.",
+          "rule": "L2-ci#concurrency-group",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        }
+      }
+    },
+    {
+      "id": "GT-2",
+      "line": 20,
+      "path": ".github/workflows/pr_test.yaml",
+      "references": [],
+      "votes": {
+        "astra": {
+          "reason": "Workflow name remains E2E. run-name controls display_title, the field used for ignored-label detection. Neither the selectors nor R2's broader path tests establish that GitHub rewrites name.",
+          "vote": "reject"
+        },
+        "sol": {
+          "reason": "The workflow retains name E2E and the separate display_title field carries run-name. No API evidence shows a forced change of name. R2's path-based lookup tolerates either value, as demonstrated by synthetic records.",
+          "vote": "reject"
+        },
+        "terra": {
+          "reason": "The workflow run API distinguishes the workflow name from display_title; run-name changes the display title, while the selectors check name and the patch separately filters display_title. The asserted name replacement is not established.",
+          "vote": "reject"
+        }
+      }
+    }
+  ],
+  "pr": 23614,
+  "r1": {
+    "base_sha": "39661ac3cceb4eaee953255cdaee43fb1749bebe",
+    "head_sha": "5f7ab6970c6ac4a0797f981ffa236bbde1807b5e",
+    "lines": 148,
+    "upstream_sha": "c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15"
+  },
+  "r2": {
+    "base_sha": "39661ac3cceb4eaee953255cdaee43fb1749bebe",
+    "head_sha": "a0ce5324ef692db274489732ecff57d28a7ef94c",
+    "lines": 239,
+    "upstream_sha": "c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15"
+  },
+  "reserve": "The dispatch cancellation overlaps the download and skip-label cases. Two additional format flags would overweight metadata here.",
+  "reviews": {
+    "astra": {
+      "additional": [
+        {
+          "description": "The PR title has two change-type tags.",
+          "evidence": "[CI] and [BugFix] are both accepted change types under the frozen title rule.",
+          "id": "A1",
+          "introduced": "r1",
+          "r2": "uncertain",
+          "rule": "L1#commit-format",
+          "severity": "MUST-FIX",
+          "suggestion": "Keep the primary type and remove the second type tag."
+        }
+      ],
+      "assessment": "The downloader shares its PR group across events in R1. The E2E workflow separately sets its name and display title.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [
+        {
+          "description": "R2 allows an eligible run title to begin with the ignored-label prefix.",
+          "evidence": "A PR titled E2E (ignored label): [BugFix] example passes the unanchored title validator. R2 uses that title directly for the real run, so both comment bots and workflow selectors discard it. R1 prefixed eligible titles with E2E: and avoided the collision.",
+          "id": "A1",
+          "introduced": "r2",
+          "line": 24,
+          "path": ".github/workflows/pr_test.yaml",
+          "rule": "general#logic-boundary",
+          "severity": "MUST-FIX",
+          "suggestion": "Use a distinct fixed prefix for eligible run titles."
+        }
+      ],
+      "assessment": "Checked E2E filtering, the two comment workflows, download and rerun commands, review refresh and selector fixtures. R2 uses a path for workflow identity and display_title for skipped runs. The upstream test workflow loses its separate cancellation group.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "Download PR and dispatch events now share a concurrency key; E2E run-name is separately used to identify ignored-label runs. Followup separates dispatch concurrency.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/23614"
+}

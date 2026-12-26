@@ -1,0 +1,67 @@
+pr_number: 19828
+url: https://github.com/vllm-project/vllm-ascend/pull/19828
+title: '[BugFix][RLHF] Fix GLM-5.3-Flash reload caches and add two-card IPC coverage'
+base_sha: 4ec1a32e19513cdd8ec033b77a7a7130104f8ca8
+head_sha: 45e2bcf664287c83c2343a65a95da1febc7a9778
+upstream_sha: ba15685ab7f4f5fbed8630bbb7441f8837e76fbe
+paths:
+- tests/e2e/pull_request/two_card/rlhf/weight_transfer/ipc/test_glm_ipc.py
+- tests/ut/models/test_glm5next_indexer_backend.py
+- tests/ut/models/test_glm5next_kda_dispatch.py
+- tests/ut/models/test_glm5next_kda_pcp.py
+- tests/ut/models/test_glm5next_kda_weight_reload.py
+- tests/ut/models/test_glm5next_kpool_model_backend.py
+- vllm_ascend/attention/indexer_kpool.py
+- vllm_ascend/models/glm5next/attention.py
+- vllm_ascend/models/glm5next/kda.py
+- vllm_ascend/models/glm5next/model.py
+lines: 485
+id: pr-19828
+domain: rl
+domains:
+- ci
+- model-execution
+- rl
+defects:
+- id: F001
+  rule: L2-rl#e2e-model-registration
+  severity: SHOULD-FIX
+  path: tests/e2e/pull_request/two_card/rlhf/weight_transfer/ipc/test_glm_ipc.py
+  line: 21
+  description: The GLM adapter and checkpoint mapping are embedded in the test entry point.
+  suggestion: Register the case in case.py and put checkpoint geometry and name mapping in a reusable adapter.
+  evidence: The test registers a global AutoModelForCausalLM mapping at import time and defines the checkpoint namespace
+    and shape adjustments locally. The shared GLM_CASES registry cannot construct this source without importing the
+    test module.
+- id: F002
+  rule: L2-rl#update-reference
+  severity: SHOULD-FIX
+  path: tests/e2e/pull_request/two_card/rlhf/weight_transfer/ipc/test_glm_ipc.py
+  line: 89
+  description: The new GLM transaction disables prefix caching without a stated constraint.
+  suggestion: Exercise the default prefix behavior or document the model limitation and test it separately.
+  evidence: The runner compares repeated prompts after updates. The explicit --no-enable-prefix-caching switch bypasses
+    warmed-prefix reuse in this case.
+- id: F003
+  rule: L2-rn#fragment-required
+  severity: SHOULD-FIX
+  path: vllm_ascend/attention/indexer_kpool.py
+  line: null
+  description: The GLM reload fix lacks a release note.
+  suggestion: Document the affected workload and user-visible effect in a release fragment.
+  evidence: Existing GLM-5.3-Flash code can continue using a merged convolution after an update. The PR refreshes
+    derived weights but includes no release fragment.
+  defect_path: release_notes/fragments/19828.yaml
+body: Fix GLM-5.3-Flash NoPE initialization and refresh KDA merged convolution and KPool derived buffers during live
+  weight updates without invalidating captured graph addresses. Add a reduced BF16 TP2 unpacked IPC regression and
+  strengthen existing buffer-identity tests.
+commit_metadata:
+- sha: 45e2bcf664287c83c2343a65a95da1febc7a9778
+  subject: 'fix(rlhf): fix GLM-5.3-Flash reload caches and add IPC coverage'
+  signed: true
+repo_release_tag: v0.33.0
+release_tag: v0.33.0
+release_sha: 4ba787ec9959e566d3b587a796dff07673324da5
+as_of: '2026-11-19T03:12:37Z'
+body_revision: '2026-11-12T07:28:27Z'
+body_source: historical PR description, condensed

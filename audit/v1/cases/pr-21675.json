@@ -1,0 +1,202 @@
+{
+  "adjudication": {
+    "decisions": {
+      "GT-1": {
+        "decision": "exclude",
+        "reason": "The inherited DFlashSpeculator.load_model guard at the pinned vLLM revision checks built attention layers and raises when dcp_size exceeds one and sliding_window is set. Kimi assigns this attribute to the layer. The missing constructor guard does not establish reachability."
+      },
+      "GT-2": {
+        "decision": "accept",
+        "finding": "F001",
+        "reason": "The DFlash kernel subtracts num_rejected for device lengths. The CPU upper bound omits this subtraction. The MLA decode builder supplies the CPU list as actual_seq_kvlen on the windowed path."
+      },
+      "GT-3": {
+        "decision": "accept",
+        "finding": "F002",
+        "reason": "The pinned qwen3_dflash resolver checks is_causal before the layer-type fallback. The new GQA resolver skips that check, turning an explicit false into true on a sliding layer."
+      },
+      "GT-4": {
+        "decision": "accept",
+        "finding": "F003",
+        "reason": "Kimi load_weights writes wk_weights_proj but returns the two source names. The pinned loader subtracts returned names from named_parameters, so the actual fused parameter can appear missing."
+      },
+      "GT-5": {
+        "decision": "accept",
+        "finding": "F004",
+        "reason": "The release note lists is_causal first, but _resolve_draft_layer_causal does not read it."
+      },
+      "perf-effect": {
+        "decision": "accept",
+        "finding": "F005",
+        "reason": "The Kimi entry describes eliminating CPU length synchronization without a before-and-after result."
+      },
+      "release-language": {
+        "decision": "accept",
+        "finding": "F006",
+        "reason": "The entries name loaded_shard_ids and Scheduler._make_cached_request_data without translating the implementation detail into user impact."
+      }
+    },
+    "notes": "The original combined release-note lead is split into separately actionable checks. The upstream DCP guard overrules two initial opinions."
+  },
+  "leads": [
+    {
+      "id": "GT-1",
+      "line": 425,
+      "path": "vllm_ascend/models/qwen3_dflash2.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/21675#discussion_r4665313450"
+      ],
+      "votes": {
+        "astra": {
+          "reason": "Pinned DFlashSpeculator.load_model rejects built layers with sliding_window when draft DCP exceeds one. AscendDFlash2Speculator inherits that guard, and kimi_k3.py sets sliding_window on the attention layer itself. The default draft DCP for sliding layers is one.",
+          "vote": "reject"
+        },
+        "sol": {
+          "reason": "Static DFlash2 on an MLA/SFA target can pass the DCP checks in platform.py. The new grouped validator checks only same-group consistency. AscendMlaDCPImpl's speculative decode uses sparse_mode=0 and cp_seq_len without a sliding-window band, unlike the standard MLA branch.",
+          "rule": "L2-speculative-decoding#dispatch-eligibility",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "reason": "The MLA draft supplies a sliding window while the DCP MLA implementation uses its own attention path and does not propagate the added FIA band; no DCP rejection is present in the draft constructor.",
+          "rule": "L2-speculative-decoding#dispatch-eligibility",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        }
+      }
+    },
+    {
+      "id": "GT-2",
+      "line": 1428,
+      "path": "vllm_ascend/worker/v2/model_runner.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/21675#discussion_r4665313439"
+      ],
+      "votes": {
+        "astra": {
+          "reason": "Kimi DFlash can skip exact host counts. prepare_dflash_inputs subtracts num_rejected before storing device lengths, while the upstream draft CPU bound adds query width without that subtraction. attn_utils and MLA convert the bound to seq_lens_list, which feeds actual_seq_kvlen on the windowed FIA path.",
+          "rule": "L2-speculative-decoding#dispatch-eligibility",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "reason": "The pinned DFlash kernel subtracts rejected rows before deriving device lengths. The draft metadata builder adds query width to the CPU upper bound without subtracting those rows. Ascend MLA converts that CPU view to seq_lens_list, which windowed FIA consumes as actual_seq_kvlen. Rejection shifts the causal window past the valid context. Restoring the target snapshot alone would not account for current-step rejection.",
+          "rule": "general#silent-corruption",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "reason": "The new Kimi skip permits non-exact host lengths; attn_utils uses seq_lens_cpu_upper_bound when exact lengths are absent and MLA passes decode_meta.seq_lens_list as actual_seq_kvlen. Rejections make the upper bound differ from device visibility.",
+          "rule": "general#silent-corruption",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        }
+      }
+    },
+    {
+      "id": "GT-3",
+      "line": 39,
+      "path": "vllm_ascend/models/qwen3_dflash2.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/21675#discussion_r4665313428"
+      ],
+      "votes": {
+        "astra": {
+          "reason": "Pinned qwen3_dflash._dflash_layer_causal checks is_causal first. The new get_draft_attn_causal uses a local resolver for GQA too, so is_causal=False and a sliding layer without an override now produce True.",
+          "rule": "general#contract-break",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "reason": "The inherited GQA model previously reported layer.self_attn.causal. Pinned vLLM _dflash_layer_causal honors is_causal first. The new get_draft_attn_causal override returns true for all-sliding layers with is_causal=false, and DFlashSpeculator.set_attn uses it for group metadata. The new test explicitly expects the reversed result.",
+          "rule": "general#contract-break",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "reason": "_resolve_draft_layer_causal ignores is_causal; the pinned upstream _dflash_layer_causal checks it first, so false plus sliding_attention yields opposite causal flags.",
+          "rule": "general#contract-break",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        }
+      }
+    },
+    {
+      "id": "GT-4",
+      "line": 1163,
+      "path": "vllm_ascend/models/kimi_k3/kimi_k3.py",
+      "references": [],
+      "votes": {
+        "astra": {
+          "reason": "Kimi load_weights writes wk_weights_proj but adds the two source names to the returned set. The added test expects those source names. Upstream default_loader checks named_parameters minus loaded_weights and can report the fused parameter missing.",
+          "rule": "general#contract-break",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "reason": "The new mapped indexer branch loads params_dict[mapped_name] then reports the two checkpoint names. The new unit test asserts this incorrect set. The pinned default loader compares tracked names with named_parameters, which contains wk_weights_proj.weight. The mismatch matters when the parameter is subject to strict tracking.",
+          "rule": "general#contract-break",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "reason": "The indexer loading branch loads mapped_name but adds the checkpoint name to the set returned to weight-loading validation, omitting the parameter actually populated.",
+          "rule": "general#contract-break",
+          "severity": "MUST-FIX",
+          "vote": "accept"
+        }
+      }
+    },
+    {
+      "id": "GT-5",
+      "line": 5,
+      "path": "release_notes/fragments/21675.yaml",
+      "references": [],
+      "votes": {
+        "astra": {
+          "reason": "The fragment explicitly gives is_causal precedence, while the resolver intentionally omits it. Its performance section also lacks a measured effect and several fixes list loader or scheduler internals.",
+          "rule": "general#claim-mismatch",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "reason": "The Kimi performance entry mentions a removed synchronization but supplies no measured effect. The causality text also claims is_causal precedence despite the local helper ignoring it. The shard-tracking entry names internal state without describing a loading failure.",
+          "rule": "L2-rn#perf-scenario",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "reason": "The bugfix fragment claims is_causal takes precedence while the new resolver explicitly ignores it; the performance entry also has no measured effect.",
+          "rule": "general#claim-mismatch",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        }
+      }
+    }
+  ],
+  "pr": 21675,
+  "r1": {
+    "base_sha": "ae9a697311b02421ca6cb09157f0414a5521a71a",
+    "head_sha": "8c1322dde695603afa38eb7dfbd0cc6a0c531d5d",
+    "lines": 1030,
+    "upstream_sha": "c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15"
+  },
+  "reviews": {
+    "astra": {
+      "additional": [],
+      "assessment": "Checked the DFlash2 MRO and upstream c410543d DFlash load guard, the NPU length producer and MLA consumer, and the Kimi fused indexer mapping.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [],
+      "assessment": "The MLA draft constructor applies the sliding window after building the Kimi attention layer, disabling FlashMLA for that mode. The R1 tests exercise homogeneous groups, shard loading, PP embedding selection and the scheduler signature change. The pinned vLLM helper resolves top-level causality first.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "The change enables MLA DFlash windowing and a Kimi device-length optimization, changes causal resolution, and adds a feature/performance/bugfix fragment.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/21675"
+}

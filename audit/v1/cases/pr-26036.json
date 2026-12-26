@@ -1,0 +1,60 @@
+{
+  "adjudication": {
+    "decisions": {
+      "T1": {
+        "decision": "reject",
+        "reason": "The comment asks for a connection to CI, without identifying a defect. The recovery and test paths share the same sleep manager."
+      }
+    },
+    "notes": "The existing sleep path releases both managers. The new worker coverage distinguishes target and speculator ownership. A question about a particular CI run does not establish a defect."
+  },
+  "leads": [
+    {
+      "id": "T1",
+      "line": null,
+      "path": "vllm_ascend/worker/sentinel/graph_recovery.py",
+      "references": [
+        "https://github.com/vllm-project/vllm-ascend/pull/26036#discussion_r4913985341"
+      ],
+      "votes": {
+        "astra": {
+          "reason": "The comment asks for a connection to CI, without identifying a defect. The recovery and test paths share the same sleep manager.",
+          "vote": "reject"
+        },
+        "sol": {
+          "reason": "The comment asks for scope clarification. Both paths call AclGraphSleepWakeupManager.sleep(), which already calls reset_graph_manager. The new HBM test checks that the target release occurs once before recapture.",
+          "vote": "reject"
+        },
+        "terra": {
+          "reason": "This asks for a rationale connecting the change to CI, without asserting a specific incorrect behavior.",
+          "vote": "reject"
+        }
+      }
+    }
+  ],
+  "pr": 26036,
+  "r1": {
+    "base_sha": "a7eb80f875562c2466288bed2a21393b98f661cb",
+    "head_sha": "adacc49f99b45e13df74251f53ae4c2f727e1ac3",
+    "lines": 22,
+    "upstream_sha": "9d86a6a39254f81fc16a0d45b6c1c4c6162f9d27"
+  },
+  "reviews": {
+    "astra": {
+      "additional": [],
+      "assessment": "AclGraphSleepWakeupManager.sleep already releases target and speculator managers. Removing a separate release in sentinel recovery avoids invoking the target release twice. The workload now allows MTP graphs.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [],
+      "assessment": "The DeepSeek SIT case now allows MTP graph capture. Both worker tests cover the existing sleep manager, which already releases the target and speculator managers. The sole production delta removes an extra release during HBM recovery.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "Graph recovery releases target and draft graph resources before recapture and extends unit coverage.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/26036"
+}

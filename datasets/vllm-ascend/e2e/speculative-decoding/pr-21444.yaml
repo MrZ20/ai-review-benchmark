@@ -1,0 +1,183 @@
+pr_number: 21444
+url: https://github.com/vllm-project/vllm-ascend/pull/21444
+title: '[Performance][DFlash2] Use device-length FA3 for Qwen DFlash2 drafts'
+base_sha: 776d8f084a46f2c00dffacf56ccd25dad57a5c62
+head_sha: 9671d8835185d95731d33b035fc5b07179af7565
+upstream_sha: ba15685ab7f4f5fbed8630bbb7441f8837e76fbe
+paths:
+- docs/source/user_guide/feature_guide/speculative_decoding.md
+- release_notes/fragments/21444.yaml
+- tests/e2e/pull_request/one_card/test_dflash2_fa3_precision.py
+- tests/ut/attention/test_flash_attention_v3.py
+- tests/ut/attention/test_flash_attn.py
+- tests/ut/attention/test_minimax_fa3.py
+- tests/ut/spec_decode/test_dflash2_v2.py
+- tests/ut/worker/test_model_runner_v2.py
+- vllm_ascend/attention/flash_attention_v3.py
+- vllm_ascend/platform.py
+- vllm_ascend/worker/v2/model_runner.py
+lines: 720
+id: pr-21444
+domain: speculative-decoding
+domains:
+- feature-guide
+- doc-quality
+- ci
+- release-note
+- model-execution
+- rl
+- graph-mode
+- speculative-decoding
+- speculative-decoding-common
+defects:
+- id: F001
+  rule: L2-speculative-decoding#dispatch-eligibility
+  severity: MUST-FIX
+  reference: https://github.com/vllm-project/vllm-ascend/pull/21444#discussion_r4615702219
+  path: vllm_ascend/platform.py
+  line: 1873
+  description: 'Automatically selecting FA3 for the Qwen target makes the intended runner CPU-length snapshot/Event
+    skip inapplicable: the Qwen skip guard still requires AscendAttentionBackend (FIA) + GDN, so an FA3 + GDN target
+    cannot take it.'
+  suggestion: Qualify the FA3 target path and make the runner's snapshot/Event-skip guard accept the validated target
+    configuration, or limit FA3 selection to the draft.
+  evidence: The platform now selects FA3 for the Qwen backbone. The CPU-length fast path still requires FIA alongside
+    GDN, excluding the advertised FA3 and GDN configuration.
+- id: F002
+  rule: L2-rn#perf-scenario
+  severity: SHOULD-FIX
+  path: release_notes/fragments/21444.yaml
+  line: 3
+  description: The Qwen DFlash2 performance release note gives backend versions and a KV-capacity threshold but no
+    measured performance effect. Versions 0.5.0/0.5.1 and threshold 1024 are not performance measurements.
+  suggestion: Supply a measured effect for the described scenario, or revise/remove the unsupported performance entry.
+  evidence: The fragment gives backend versions and a cache-capacity threshold, neither of which measures the advertised
+    speedup.
+- id: F003
+  rule: L2-speculative-decoding#dispatch-eligibility
+  severity: MUST-FIX
+  path: vllm_ascend/platform.py
+  line: 1877
+  description: Qwen target FA3 is enabled with the default A2/A3 flash_attn_npu 0.5.0 image pin, but unlimited-window
+    paged TND attention with KV capacity >=1024 performs synchronous device-to-host length copies during graph capture.
+    The selector has no version/capture guard, so an otherwise eligible graph-mode deployment reaches the documented
+    capture failure.
+  suggestion: Require a native FA3 version with the graph-safe scheduler-metadata path (validated 0.5.1+), or keep
+    affected targets on the existing backend / enforce eager execution for the unsupported 0.5.0 full-attention geometry.
+    Test the long-capacity graph branch.
+  evidence: A2/A3 images pin 0.5.0. The new guide and test describe capture failure for an unlimited window at KV
+    capacity at least 1024. The selector has no capture or version check.
+followup:
+  base_sha: 4e7fa868c7b5553011a844bf3ef1bae07c49dcc2
+  head_sha: f7f0492a7e8768d8d93e916165eea0fe97728857
+  upstream_sha: c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15
+  paths:
+  - tests/ut/attention/test_flash_attn.py
+  - tests/ut/attention/test_minimax_fa3.py
+  - tests/ut/device/test_hardware_profile.py
+  - tests/ut/worker/test_model_runner_v2.py
+  - tests/ut/worker/test_spec_pp_cpu_counts.py
+  - vllm_ascend/attention/flash_attention_v3.py
+  - vllm_ascend/device/hardware_profile.py
+  - vllm_ascend/platform.py
+  - vllm_ascend/worker/v2/model_runner.py
+  lines: 124
+  updates:
+  - id: F001
+    status: resolved
+    reason: The revised guard tests the initialized FA3 draft and eligible hybrid state instead of requiring FIA.
+  - id: F002
+    status: resolved
+    reason: The fragment is deleted. The resulting absence of a required note is a separate new issue.
+  - id: F003
+    status: open
+    reason: The final selector and default package pin still admit this configuration.
+  defects:
+  - id: F004
+    rule: L2-rn#fragment-required
+    severity: SHOULD-FIX
+    path: vllm_ascend/attention/flash_attention_v3.py
+    line: null
+    description: The surviving automatic FA3 routing change lacks its required user-facing release note.
+    suggestion: Restore a note with a measured comparison and applicable capture constraints.
+    evidence: The selector enables QWEN on A2/A3, but release_notes/fragments/21444.yaml has been removed.
+    defect_path: release_notes/fragments/21444.yaml
+  comments:
+  - id: C001
+    finding_id: F001
+    author: pr-author
+    body: I restricted this change to the DFlash2 scenario.
+  title: '[Performance][DFlash2] Use device-length FA3 for Qwen DFlash2 drafts'
+  body: Allow optional FA3 on A2/A3 for supported Qwen3-Next or Qwen3.5 hybrid target full attention and DFlash2 draft
+    attention; GDN keeps its existing backend and C8 KV is unsupported. For the validated fused-GDN Qwen3.5 combination,
+    the V2 runner skips the decode CPU length copy and corresponding wait. On A3 with Qwen3.8-27B BF16, TP2, seven
+    draft tokens, FA3 0.5.1 and FULL_DECODE_ONLY, the author reports no blocking synchronization or synchronous copies
+    on the model worker main threads during the measured decode window.
+  commit_metadata:
+  - sha: f7f0492a7e8768d8d93e916165eea0fe97728857
+    subject: 'perf: use FA3 for Qwen targets and DFlash2 drafts'
+    signed: true
+  repo_release_tag: v0.33.0
+  release_tag: v0.33.0
+  release_sha: 4ba787ec9959e566d3b587a796dff07673324da5
+  domains:
+  - ci
+  - model-execution
+  - rl
+  - graph-mode
+  as_of: '2026-11-24T09:57:57Z'
+  body_revision: '2026-11-23T02:21:59Z'
+  body_source: historical PR description, condensed
+body: Use optional FA3 with device-resident lengths for A2/A3 Qwen DFlash2 draft attention, preserving existing FIA
+  and GDN target backends. The runner skips its post-sampling CPU length snapshot and event wait only for the audited
+  draft and target combination; unsupported dtype, KV and other configurations keep existing dispatch. The description
+  says draft-only revision local validation was not run.
+commit_metadata:
+- sha: 9671d8835185d95731d33b035fc5b07179af7565
+  subject: 'refactor(platform): defer FA3 operator imports to workers'
+  signed: true
+- sha: 052ce5790a01e44478459877ee5d9b7ccf04742c
+  subject: 'fix(attention): share FA3 graph buffers across speculative methods'
+  signed: true
+- sha: 21f7854a36dd6bf884b4d12d60b111d5aa317877
+  subject: 'fix(attention): bound FA3 active requests by valid query extent'
+  signed: true
+- sha: 60a806bb02472dbe2eb9cf72b9e00045682997c7
+  subject: 'feat(attention): restore Qwen target FA3 with default windows'
+  signed: true
+- sha: 7c1a4ab28798de4608da9e011b3351b282833c23
+  subject: 'refactor(dflash2): limit FA3 adaptation to draft attention'
+  signed: true
+- sha: 72578c3f5bdd0dccefc8ab45bdcd9fa19f3a4e2a
+  subject: 'refactor(attention): minimize shared FA3 metadata changes'
+  signed: true
+- sha: 9f2201a5fcb73e7934c332d5661ed5685da1355d
+  subject: 'refactor(attention): separate target FIA opt-in from draft FA3 routing'
+  signed: true
+- sha: 2f4fa6ba1bc392cc7fb199c93c82bec010362733
+  subject: 'refactor(attention): share one FA3 backend and metadata builder'
+  signed: true
+- sha: 060356c11af31e4b0f4bbe87b4b02804f1a7fd80
+  subject: 'refactor(attention): centralize FA3 selection with a target allowlist'
+  signed: true
+- sha: 50b79283125a234f44b82c5fd9f3bd315b458b35
+  subject: 'refactor(dflash2): scope FA3 changes to Qwen hybrid models'
+  signed: true
+- sha: 5c4ffcd04d0d8e663c279070906c96c8efc04bfb
+  subject: 'refactor(dflash2): restore packed TND for Qwen eager attention'
+  signed: true
+- sha: 770bdf41cd194cb288e77acf0f134520fc2d93da
+  subject: 'perf(dflash2): remove Qwen target attention length synchronization'
+  signed: true
+- sha: f7116003a354272d71a0840236af68dc2d42fda9
+  subject: 'fix(dflash2): restrict FA3 selection to audited Qwen targets'
+  signed: true
+- sha: 475fe3c96f10d1d7cdca24b5706a4952b8ba41fa
+  subject: 'perf(dflash2): keep draft tiling and runner lengths on device'
+  signed: true
+repo_release_tag: v0.33.0
+release_tag: v0.33.0
+release_sha: 4ba787ec9959e566d3b587a796dff07673324da5
+as_of: '2026-11-18T14:39:16Z'
+body_revision: '2026-11-17T17:11:25Z'
+body_source: historical PR description, condensed

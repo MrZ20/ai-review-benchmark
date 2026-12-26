@@ -1,0 +1,117 @@
+{
+  "adjudication": {
+    "decisions": {
+      "GT-1": {
+        "decision": "accept",
+        "finding": "F001",
+        "reason": "The long-context A2/A3 performance entry explains the removed copies but gives no measured latency or throughput effect."
+      },
+      "GT-2": {
+        "decision": "accept",
+        "finding": "F002",
+        "reason": "The production gating tensor has shape [1,T,HV]. The test constructs a fourth HEAD_DIM axis that the stub accepts without validating the real contract."
+      },
+      "r1:subject": {
+        "decision": "accept",
+        "finding": "F004",
+        "reason": "The affected commits are e7ad29b98."
+      },
+      "sol:A1": {
+        "decision": "accept",
+        "finding": "F003",
+        "reason": "The 32-token BNSD case uses make_meta() with boundaries (0,32,64) and two state slots. The real builder derives chunk indices from the sequence boundaries. The stub ignores both the final boundary and state count, so this case cannot exercise valid kernel metadata."
+      }
+    }
+  },
+  "leads": [
+    {
+      "id": "GT-1",
+      "line": 3,
+      "path": "release_notes/fragments/21678.yaml",
+      "references": [],
+      "votes": {
+        "astra": {
+          "reason": "21678.yaml names A2/A3 long-context prefill and avoided passes and copies, but provides no measured effect.",
+          "rule": "L2-rn#perf-scenario",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "reason": "The A2/A3 GDN entry describes removed passes and asserts a long-context benefit without a measured effect.",
+          "rule": "L2-rn#perf-scenario",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "reason": "The performance note identifies A2/A3 and long-context prefill but reports only avoided passes and copies, with no measured effect.",
+          "rule": "L2-rn#perf-scenario",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        }
+      }
+    },
+    {
+      "id": "GT-2",
+      "line": 59,
+      "path": "tests/ut/device/test_fla_gdn_prefill.py",
+      "references": [],
+      "votes": {
+        "astra": {
+          "reason": "fused_gdn_gating_patch allocates [1,batch,num_heads] and gdn.py forwards g_non_spec after token slicing. The new make_inputs and dtype matrix add HEAD_DIM to g, and the mock accepts that unsupported rank.",
+          "rule": "general#test-validity",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "sol": {
+          "reason": "fused_gdn_gating_patch returns [1,T,HV]. gdn.py only selects token rows and the adaptor preserves rank while casting. make_inputs and several local tests append HEAD_DIM, and their stubs accept the extra dimension without checking gate shape.",
+          "rule": "general#test-validity",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        },
+        "terra": {
+          "reason": "The new test fixture and variants construct a four-dimensional gate; fused_gdn_gating produces a three-dimensional [1,T,HV] gate and gdn forwards it. The mock accepts either shape without assertion, so the stated contract test does not exercise the production shape.",
+          "rule": "general#test-validity",
+          "severity": "SHOULD-FIX",
+          "vote": "accept"
+        }
+      }
+    }
+  ],
+  "pr": 21678,
+  "r1": {
+    "base_sha": "02cb557f063908725aabffb5fc78ea1a39c0c583",
+    "head_sha": "afb87d35cb23f9c35810db9bb8e2b2a2e735e7b2",
+    "lines": 417,
+    "upstream_sha": "c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15"
+  },
+  "reviews": {
+    "astra": {
+      "additional": [],
+      "assessment": "BaseDeviceAdaptor now selects BNSD or BSND and forwards normalization and state-layout flags. The production gate producer is a rank-three tensor.",
+      "eligibility": "keep"
+    },
+    "sol": {
+      "additional": [
+        {
+          "description": "The head-first layout case passes metadata for more tokens than the input contains.",
+          "evidence": "The 32-token BNSD case uses make_meta() with boundaries (0,32,64) and two state slots. The real builder derives chunk indices from the sequence boundaries. The stub ignores both the final boundary and state count, so this case cannot exercise valid kernel metadata.",
+          "id": "A1",
+          "introduced": "r1",
+          "line": 132,
+          "path": "tests/ut/device/test_fla_gdn_prefill.py",
+          "rule": "general#test-validity",
+          "severity": "SHOULD-FIX",
+          "suggestion": "Use one 32-token sequence, one state slot and the matching single chunk descriptor. Assert the final boundary equals the token extent."
+        }
+      ],
+      "assessment": "The new BaseDeviceAdaptor path chooses BNSD for contiguous head-first views and BSND for other inputs, with in-kernel normalization. The tests stub the fused operator and check layout and state handling.",
+      "eligibility": "keep"
+    },
+    "terra": {
+      "additional": [],
+      "assessment": "The change moves Q/K normalization into the FLA prefill call and adds adaptor unit tests and a performance fragment.",
+      "eligibility": "keep"
+    }
+  },
+  "url": "https://github.com/vllm-project/vllm-ascend/pull/21678"
+}

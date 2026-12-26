@@ -1,0 +1,26 @@
+pr_number: 28298
+url: https://github.com/vllm-project/vllm-ascend/pull/28298
+title: '[Doc] Correct DeepSeek TurboQuant support in the v0.30.0rc1 release notes'
+base_sha: c871fc7b11be20bfbcfdb90b0a126382552b0ca7
+head_sha: af10f59c5688b0fd56ab44b93cac42bf58b55def
+upstream_sha: c966421b26cc6fbb0bbaffdd97eaf24235f0a099
+paths:
+- docs/source/user_guide/release_notes.md
+lines: 4
+id: pr-28298
+domain: doc-quality
+domains:
+- doc-quality
+defects: []
+body: Correct the v0.30.0rc1 release notes to identify DeepSeek V4 Flash rather than V4.1 as supporting TurboQuant
+  INT4 on A2/A3. The author reports checking the historical validator and rendered table; runtime behavior is unchanged.
+commit_metadata:
+- sha: af10f59c5688b0fd56ab44b93cac42bf58b55def
+  subject: 'docs: correct TurboQuant attribution in v0.30.0rc1 release notes'
+  signed: true
+repo_release_tag: v0.35.0
+release_tag: v0.35.0
+release_sha: 4cc0dd4cb95e7cbe783e2532778520cfda95b914
+as_of: '2026-12-25T03:19:04Z'
+body_revision: '2026-12-24T12:42:43Z'
+body_source: historical PR description, condensed

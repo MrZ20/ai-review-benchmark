@@ -4,6 +4,8 @@ import argparse
 import json
 import subprocess
 import time
+from collections import deque
+from datetime import datetime
 
 import yaml
 
@@ -11,6 +13,9 @@ from .build_ut import BRANCH, DATA
 
 HOST = "MrZ20/ai-review-benchmark"
 INDEX = DATA / "ut/pulls.json"
+# Leave room under GitHub's general limit of 500 content creations per hour
+# for other activity on this account. Only one creation can be in flight.
+HOURLY_BUDGET = 480
 
 
 def existing():
@@ -21,10 +26,24 @@ def existing():
             "--paginate",
             f"repos/{HOST}/pulls?base={BRANCH}&state=all&per_page=100",
             "--jq",
-            ".[] | {number, branch:.head.ref, sha:.head.sha, base:.base.sha, state, draft, merged_at}",
+            ".[] | {number, branch:.head.ref, sha:.head.sha, base:.base.sha, state, draft, merged_at, created_at}",
         ]
     )
     return {p["branch"]: p for p in map(json.loads, data.splitlines())}
+
+
+def created_at(pr):
+    return datetime.fromisoformat(pr["created_at"].replace("Z", "+00:00")).timestamp()
+
+
+def wait_for_slot(recent):
+    now = time.time()
+    while recent and recent[0] <= now - 3600:
+        recent.popleft()
+    if len(recent) >= HOURLY_BUDGET:
+        delay = recent[-HOURLY_BUDGET] + 3601 - now
+        print(f"Waiting {delay:.1f}s for the next hourly slot.", flush=True)
+        time.sleep(delay)
 
 
 def run(publish, limit):
@@ -51,7 +70,9 @@ def run(publish, limit):
             raise ValueError("Local PR index differs from remote")
         return
     INDEX.write_text(json.dumps(pulls, indent=2, sort_keys=True) + "\n")
+    recent = deque(sorted(created_at(pr) for pr in remote.values()))
     for case in todo[:limit]:
+        wait_for_slot(recent)
         uid = case["id"]
         description = case["body"] or case["title"].split("] ")[-1]
         body = description + "\n\n---\nSynthetic review fixture for this repository. Keep unmerged."
@@ -65,7 +86,8 @@ def run(publish, limit):
         pulls[uid] = pr["number"]
         INDEX.write_text(json.dumps(pulls, indent=2, sort_keys=True) + "\n")
         print(len(pulls), uid, pr["html_url"], flush=True)
-        time.sleep(8)
+        recent.append(created_at(pr))
+        time.sleep(1)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,49 @@
+pr_number: 22742
+url: https://github.com/vllm-project/vllm-ascend/pull/22742
+title: '[Feature][KV Pool] Enable prefill KV offload for GLM-5.3'
+base_sha: 4e7fa868c7b5553011a844bf3ef1bae07c49dcc2
+head_sha: a2c42e54913e511fe5d9119ce44f675cd1305aa6
+upstream_sha: c410543d9ffff03f5f6c4a8c0ae1d3ad082c4a15
+paths:
+- tests/ut/worker/test_glm_dsa_layerwise_cache.py
+- vllm_ascend/attention/indexer.py
+- vllm_ascend/attention/sfa_v1.py
+- vllm_ascend/distributed/kv_transfer/kv_pool/ascend_store/layerwise/cache_planner.py
+- vllm_ascend/models/glm5next/cache_reuse.py
+- vllm_ascend/worker/v2/attn_utils.py
+lines: 350
+id: pr-22742
+domain: attention
+domains:
+- ci
+- model-execution
+defects:
+- id: F001
+  rule: L2-rn#fragment-required
+  severity: SHOULD-FIX
+  path: vllm_ascend/attention/indexer.py
+  line: null
+  description: User-facing `[Feature][KV Pool]` PR enabling prefill KV offload for GLM-5.3 ships no `release_notes/fragments/22742.yaml`.
+  suggestion: Add `release_notes/fragments/22742.yaml` describing prefill KV offload support for GLM-5.3.
+  evidence: The change makes prefill KV offload newly available to GLM-5.3 deployments without a corresponding release
+    fragment.
+  defect_path: release_notes/fragments/22742.yaml
+body: Enable GLM-5.3 prefill KV offload for BF16 and FP8 C8 by reshaping a single shared offload slot to match the
+  offload-disabled component layout. The described PD deployment uses V2, matching cache formats and a shared MemCache
+  service; Mooncake Push with offload depends on a separate change. No test results are supplied in the description.
+commit_metadata:
+- sha: f68653aa051b51fddc1a649161aeaf953eed24d5
+  subject: 'refactor(kv-offload): prepare GLM cache views through the selected backend'
+  signed: true
+- sha: be258000b316e4fff0c54b714c98ab8635296055
+  subject: 'test(kv-offload): verify GLM-5.3 prefill to decode KV transfer'
+  signed: true
+- sha: 7cff1c73e40ddc7ad9857522a8b4a5d5f630657c
+  subject: 'feat(kv-offload): enable prefill KV reuse for GLM-5.3'
+  signed: true
+repo_release_tag: v0.33.0
+release_tag: v0.33.0
+release_sha: 4ba787ec9959e566d3b587a796dff07673324da5
+as_of: '2026-11-24T10:01:52Z'
+body_revision: '2026-11-23T17:14:14Z'
+body_source: historical PR description, condensed

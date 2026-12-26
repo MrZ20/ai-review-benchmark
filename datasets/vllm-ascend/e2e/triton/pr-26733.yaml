@@ -1,0 +1,39 @@
+pr_number: 26733
+url: https://github.com/vllm-project/vllm-ascend/pull/26733
+title: '[BugFix][LoRA] Fix DeepSeek V4 projected compressor history reads on Triton Ascend'
+base_sha: d7df07ace5eaaf0d6346a96199f4543d8d9ceca3
+head_sha: 56af14d98097a24a5beb8c3e156b5e8831c6e9bc
+upstream_sha: c5e0ae883657bf60ef160c7bbd2f49a244a0fb51
+paths:
+- vllm_ascend/ops/triton/compressor/dsv4_compressor.py
+lines: 9
+id: pr-26733
+domain: triton
+domains:
+- triton
+defects:
+- id: F001
+  rule: L1#workaround-sunset
+  severity: MUST-FIX
+  path: vllm_ascend/ops/triton/compressor/dsv4_compressor.py
+  line: 146
+  description: The new compiler workaround has no removal condition.
+  suggestion: Add a TODO tied to verified compiler support for the original masked gather.
+  evidence: The comment identifies the masked gather miscompile and replaces valid & ~current with explicit bounds.
+    It does not track when the workaround can be removed.
+body: Fix DeepSeek V4 projected compressor history reads on Triton Ascend by using an explicit valid-history interval
+  for page and state loads. The author reports 19 failing nightly cases after a Triton upgrade and says the revised
+  mask restored the original cases without changing launch arguments or warmup.
+commit_metadata:
+- sha: 56af14d98097a24a5beb8c3e156b5e8831c6e9bc
+  subject: 'chore: limit the projected compressor fix to the kernel'
+  signed: true
+- sha: 17b73f2147289a254765a3783f13675afecc6bd5
+  subject: 'fix: preserve DeepSeek V4 projected compressor history on Triton Ascend'
+  signed: true
+repo_release_tag: v0.35.0
+release_tag: v0.35.0
+release_sha: 4cc0dd4cb95e7cbe783e2532778520cfda95b914
+as_of: '2026-12-17T09:25:46Z'
+body_revision: '2026-12-17T08:31:56Z'
+body_source: historical PR description, condensed
