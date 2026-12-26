@@ -35,10 +35,8 @@ def _bool_env(name: str, default: bool) -> bool:
     if raw is None or not raw.strip():
         return default
     value = raw.strip()
-    if value == "1":
-        return True
-    if value == "0":
-        return False
+    if value in ("0", "1"):
+        return value == "1"
     raise ValueError(f"Invalid value for environment variable {name}: {raw!r}. Expected '0' or '1'.")
 
 
