@@ -105,7 +105,6 @@ def qwen3_draft_parameters(config, parameters):
             shape = (shape[0], 2 * shape[1])
         result.append((name, shape, dtype))
     hidden = config.hidden_size
-    result.append(("fc.weight", (hidden, 3 * hidden), torch.bfloat16))
     if eagle:
         result.extend(
             (f"layers.{i}.hidden_norm.weight", (hidden,), torch.bfloat16) for i in range(config.num_hidden_layers)

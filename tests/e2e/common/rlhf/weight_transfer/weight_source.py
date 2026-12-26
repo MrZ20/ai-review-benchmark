@@ -335,6 +335,9 @@ class FixedRandomWeightSource(WeightSource):
         if case.checkpoint_parameter_adapter is not None:
             parameters = case.checkpoint_parameter_adapter(meta_config, parameters)
 
+        if case.id in ("qwen3-eagle3-draft", "qwen3-dflash-draft"):
+            width = meta_config.hidden_size
+            parameters.append(("fc.weight", (width, 3 * width), torch.bfloat16))
         assert parameters, f"{case.id}: reduced meta model contains no parameters"
         names = [name for name, _, _ in parameters]
         assert len(set(names)) == len(names), f"{case.id}: generated checkpoint parameter names are not unique"
