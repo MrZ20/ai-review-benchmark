@@ -1087,8 +1087,8 @@ class NPUModelRunner(GPUModelRunner):
     def prepare_padding_mask(self, num_tokens: int, num_tokens_after_padding: int) -> torch.Tensor:
         # EPLB and decoder replay also consume validity when MoE padding skipping is off.
         mask = self.input_buffers.is_padding[:num_tokens_after_padding]
+        mask.fill_(True)
         mask[:num_tokens].fill_(False)
-        mask[num_tokens:].fill_(True)
         return mask
 
     def _prepare_inputs_impl(
