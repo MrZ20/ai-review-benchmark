@@ -367,7 +367,7 @@ curl http://localhost:<port>/v1/chat/completions \
     }'
 ```
 
-Expected result: HTTP 200 with a JSON response containing the `choices` field with generated text.
+The server should return a response to your request.
 
 ## 7 Accuracy Evaluation
 
