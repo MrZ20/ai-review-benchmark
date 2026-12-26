@@ -1,5 +1,7 @@
 # Write and run tests
 
+When a shared job fails, first file a defect against the listed test even if source preparation failed.
+
 Where a test lives decides when CI runs it and on which hardware. Put a new test in the directory that matches the kind of test it is.
 
 | Kind | Directory | Runs on | Runs when |
