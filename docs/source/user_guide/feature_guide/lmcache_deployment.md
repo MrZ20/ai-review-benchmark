@@ -20,7 +20,7 @@ The supported vLLM Ascend version, hardware, and software stack are listed in th
 | Category | Description |
 |---|---|
 | Hardware | Listed in the prerequisites of the LMCache documentation. |
-| Deployment Scenario | Single node: the LMCache server and vLLM Ascend run on the same host. |
+| Deployment Scenario | Place `lmcache server` on the same node as the vLLM Ascend instances that use it. |
 | Model | Listed under the supported KV cache formats of the LMCache documentation. |
 | Software Dependencies | LMCache installed in the same Python environment as vLLM Ascend, because the connector imports the `lmcache` package. |
 
