@@ -868,9 +868,9 @@ Each hardware profile has its own tab below.
         --kv-transfer-config '{
             "kv_connector": "MooncakeConnectorV2",
             "kv_buffer_device": "npu",
+            "engine_id": "7",
             "kv_role": "kv_consumer",
             "kv_port": "58080",
-            "engine_id": "7",
             "kv_connector_extra_config": {
                 "prefill": {"dp_size": 1, "tp_size": 2},
                 "decode":  {"dp_size": 1, "tp_size": 2}
