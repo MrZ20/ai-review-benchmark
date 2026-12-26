@@ -67,7 +67,7 @@ def test_commit_kernel_order(dtype, window, conv, expected):
 
 @pytest.mark.parametrize(
     "pages,offsets,error",
-    [(0, [0, 2, 4], "checkpoint page"), (3, [0, 3, 4], "request span")],
+    [(0, [0, 2, 4], "checkpoint page"), (0, [0, 1, 3], "checkpoint page"), (0, [0, 0, 2], "checkpoint page"), (3, [0, 3, 4], "request span")],
 )
 def test_verify_rejects_invalid_page_or_span(pages, offsets, error):
     q = torch.empty(1, 4, 1, 128, dtype=torch.bfloat16)
