@@ -69,21 +69,14 @@ You can use the official all-in-one Docker image. For the available image tags a
   -it $IMAGE bash
   ```
 
-- Step 3: Installation Verification
-
-  After starting the container, run the following command to verify the installation:
+- Step 3: Verify the installation from a second host terminal
 
   ```bash
-  docker ps | grep $NAME
+  docker ps --filter "name=siglip2-dev"
+  docker exec siglip2-dev python -m pip show vllm-ascend
   ```
 
-  Expected Result: The container is listed with status `Up`. You can also verify the vllm-ascend version inside the container:
-
-  ```bash
-  pip show vllm-ascend
-  ```
-
-  Expected Result: The version information is displayed, matching the pulled image version.
+  Expect `siglip2-dev` to show status `Up` and the package version to match the image tag.
 
 ### 4.2 Source Code Installation
 
