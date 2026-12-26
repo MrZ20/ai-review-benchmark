@@ -46,7 +46,14 @@ class LmheadTPDraftSamplingMixin:
         previous = getattr(self, "_lmhead_pad_size", None)
         if pad_size is not None:
             self._lmhead_pad_size = pad_size
-        elif previous is None and lmhead_tp_enable() and self.method == "mtp":
+        elif (
+            previous is None
+            and lmhead_tp_enable()
+            and self.method == "mtp"
+            and self.num_speculative_steps >= 2
+            and (dp_sync is None or getattr(dp_sync, "num_reqs", 0))
+            and self.max_num_reqs % 2 == 0
+        ):
             pad_size = self._lmhead_tp_max_num_logits()
             if self.vllm_config.parallel_config.decode_context_parallel_size == 1:
                 # Each draft step samples one hidden-state row per request,
