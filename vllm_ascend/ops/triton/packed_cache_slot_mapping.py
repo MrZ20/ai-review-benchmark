@@ -141,7 +141,7 @@ def _build_packed_cache_slot_mapping_batch_kernel(
     else:
         slots = tl.load(group).to(tl.pointer_type(tl.int64))
     coordinates = tl.load(group + 1).to(tl.pointer_type(tl.int32))
-    flat_slots = tl.load(group + 2).to(tl.pointer_type(tl.int64))
+    flat_slots = tl.load(pointers_ptr + 2).to(tl.pointer_type(tl.int64))
     _build_packed_cache_slot_mapping_kernel(
         slots,
         positions_ptr,
