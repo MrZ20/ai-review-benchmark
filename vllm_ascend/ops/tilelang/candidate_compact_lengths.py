@@ -21,7 +21,7 @@ def get_candidate_compact_lens_tl(topk_blocks: int, block_size: int) -> Any:
     candidate_stride = T.dynamic("candidate_stride")
     num_cores = tile_kernels.get_num_vec_cores()
     candidate_width = T.align_up(topk_blocks, 64)
-    rows_per_tile = min(8, max(1, 8192 // candidate_width))
+    rows_per_tile = min(4, max(1, 8192 // candidate_width))
     rows_per_task = T.min(rows_per_tile, T.max(1, num_rows // num_cores))
     num_stages = 4
     block_bits = block_size.bit_length() - 1
