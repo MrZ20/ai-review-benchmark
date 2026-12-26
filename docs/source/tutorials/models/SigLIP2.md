@@ -520,11 +520,11 @@ After about several minutes, you can get the performance evaluation result.
 
 The following configurations are validated on Atlas 300I Duo and are categorized by use case. Start from the [§5.1 Single-Node Online Deployment](#51-single-node-online-deployment) command, then adjust the serve flags below.
 
-| Scenario | Workload | Deployment | NPUs | Max Num Seqs | Max Num Batched Tokens | Max Model Len | Client Concurrency (ref.) |
-|----------|----------|------------|------|--------------|------------------------|---------------|---------------------------|
-| Text high throughput | Text `/v1/embeddings` | Single node | 1 (300I Duo) | 32 | 512 | 64 | 16–32 |
-| Image high throughput | Image `/v1/embeddings` (224×224) | Single node | 1 (300I Duo) | 16 | 256 | 64 | 8–16 |
-| Low latency | Text or image | Single node | 1 (300I Duo) | 8 | 128 | 64 | 4–8 |
+| Scenario | Workload | NPUs | Max Num Seqs | Max Num Batched Tokens | Max Model Len | Client Concurrency (ref.) |
+|----------|----------|------|--------------|------------------------|---------------|---------------------------|
+| Text high throughput | Text `/v1/embeddings` | 1 (300I Duo) | 32 | 512 | 64 | 16–32 |
+| Image high throughput | Image `/v1/embeddings` (224×224) | 1 (300I Duo) | 16 | 256 | 64 | 8–16 |
+| Low latency | Text or image | 1 (300I Duo) | 8 | 128 | 64 | 4–8 |
 
 > **Note**: `--max-num-seqs` and `--max-num-batched-tokens` are set at `vllm serve` startup. Client concurrency in [§8.1 HTTP Serving Benchmark](#81-http-serving-benchmark) controls how many HTTP requests are sent in parallel; keep it close to `--max-num-seqs` for stable batching. SigLIP2 does not support TP or PD separation.
 
