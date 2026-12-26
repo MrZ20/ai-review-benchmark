@@ -41,6 +41,7 @@ def mamba_prefill_checkpoint_fields(
     scheduler_output: SchedulerOutput, req_ids: Sequence[str]
 ) -> _MambaPrefillCheckpointFields:
     if vllm_version_is("0.35.0"):
+        # The release predates scheduler checkpoint metadata.
         return {}
     checkpoints = align_mamba_prefill_checkpoints(scheduler_output.mamba_prefill_checkpoints, req_ids)
     return {"mamba_prefill_checkpoints": checkpoints}
