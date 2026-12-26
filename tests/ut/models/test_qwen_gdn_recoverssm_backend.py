@@ -107,6 +107,7 @@ def test_verify_and_commit_share_cache_backend(monkeypatch, device_type, has_til
     if selected is tilelang:
         # With CPU tensors, leave both defaults to the operator contract.
         resolve.assert_called_once()
+        assert provider._tilelang_ops.cache_info().hits == 4
         options = resolve.call_args.args[0]
         assert (options["local_num_k_heads"], options["local_num_v_heads"]) == (2, 8)
         assert options["state_dtype"] == "bfloat16"
