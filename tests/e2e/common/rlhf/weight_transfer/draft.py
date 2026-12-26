@@ -139,7 +139,9 @@ def run_draft_weight_transfer(
     if envs.VLLM_USE_MODELSCOPE:
         snapshot_download(case.model, allow_file_pattern=["*.json"], local_files_only=False)
     initial_source = FixedRandomWeightSource(case, device, seed=0, draft_case=draft_case, draft_seed=0)
-    first_draft_updated = FixedRandomWeightSource(case, device, seed=0, draft_case=draft_case, draft_seed=1)
+    first_draft_updated = FixedRandomWeightSource(
+        case, device, seed=initial_source.seed, draft_case=draft_case, draft_seed=initial_source.seed + 1
+    )
     assert initial_source.draft_source is not None
     assert first_draft_updated.draft_source is not None
     # Startup provides the oracle for restoring D0; only D1 needs a cold load.
