@@ -38,6 +38,6 @@ def apply_trace_tokens(
         trace_token_ids,
         trace_token_ids.stride(0),
         trace_len,
-        total_len,
+        total_len + 1,
         prompt_len,
     )
