@@ -400,6 +400,7 @@
 # ** File: worker/patch_deepseek_mtp.py**
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 #   Target: vllm.model_executor.models.deepseek_mtp.fused_moe_make_expert_params_mapping
+#           vllm.model_executor.layers.fused_moe.fused_moe_make_expert_params_mapping
 #   Why: The inherited MTP checkpoint loader omits the draft's redundant expert count.
 #   How: Supply the draft's count when its loader omits the argument.
 #   Related PR: https://github.com/vllm-project/vllm/pull/77156
