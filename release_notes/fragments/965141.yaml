@@ -1,0 +1,5 @@
+pr: 965141
+entries:
+  - category: config
+    text: >-
+      Use VERBOSE=0 for quieter compilation logs.
