@@ -829,7 +829,7 @@ def _make_kda_verify_kernel(
     state_total_rows = T.dynamic("state_total_rows")
     batch_size = T.dynamic("batch_size")
     total_tasks = batch_size * num_heads
-    pairs_total = (total_tasks + 1) // 2
+    pairs_total = T.ceildiv(total_tasks, 2)
     # Launch only nonempty cores because each core prefetches its first pair.
     # With fewer pairs than cores the quotient is zero and each active core
     # gets one remainder pair. Keep both divisions by the static core count.
