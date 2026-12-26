@@ -508,6 +508,7 @@ class QuantizedAllReduceConfig:
     # calibration, so it requires an explicit value; MXFP8 falls back to its
     # own 32 MiB default. See vllm_ascend.distributed.device_communicators.
     min_numel: int | None = None
+    is_a5: bool = dataclasses.field(default_factory=is_950)
     quant_dtype: Literal["int8", "mxfp8"] = dataclasses.field(default_factory=lambda: "mxfp8" if is_950() else "int8")
 
     @field_validator("min_numel")
@@ -531,7 +532,9 @@ class QuantizedAllReduceConfig:
         # been measured on A5, so A5 must not inherit the A2 defaults. Remove
         # this guard once the A5 per-TP min_numel values are measured and added
         # to default_min_numel() in the int8 wrapper.
-        if self.quant_dtype == "int8" and self.min_numel is None and is_950():
+        if self.is_a5 != is_950():
+            raise ValueError("is_a5 must match the detected hardware")
+        if self.quant_dtype == "int8" and self.min_numel is None and self.is_a5:
             raise ValueError(
                 "the per-TP min_numel defaults are measured on Atlas A2 only, and "
                 "A5 has no int8 payload calibration. Set "

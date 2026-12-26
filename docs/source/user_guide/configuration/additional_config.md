@@ -515,6 +515,7 @@ Configure `quantized_all_reduce_config` to enable quantized communication for la
 | Parameter | Valid values and default | Recommendation |
 | --- | --- | --- |
 | `enable` | `true` or `false`; default `false` | Set `true` to enable quantized all-reduce. |
+| `is_a5` | Boolean, defaults to the detected A5 flag | When quantized all-reduce is enabled, this must match the detected chip family. |
 | `quant_dtype` | `"int8"` or `"mxfp8"`; defaults to `"int8"` on A2 and `"mxfp8"` on 950DT Products | Use INT8 on A2 and MXFP8 on 950DT Products. Users of 950DT Products can explicitly select `"int8"`. |
 | `min_numel` | Positive integer; default `16777216` | Start with `16777216` (32 MiB BF16) for both INT8 and MXFP8. If enabling quantized communication degrades performance, raise it to `41943040` (80 MiB) or `83886080` (160 MiB) and compare again. |
 
