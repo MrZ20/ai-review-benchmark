@@ -370,7 +370,6 @@ class AscendTargetDependentARSpeculator(LmheadTPDraftSamplingMixin, TargetDepend
             if not query_ends or query_ends[-1] <= metadata.num_decode_tokens:
                 continue
             draft_metadata[name] = copy(metadata)
-            draft_metadata[name].decode = copy(metadata.decode)
             draft_metadata[name].decode.actual_seq_lengths_q = [
                 min(end, metadata.num_decode_tokens) for end in query_ends
             ]
