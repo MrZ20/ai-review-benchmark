@@ -433,7 +433,7 @@ Check that `choices[0].message.content` answers the image question and is consis
 
 ### 7.1 Using AISBench
 
-Refer to [Using AISBench](../../developer_guide/evaluation/using_ais_bench.md) for accuracy and performance evaluation. Use the serving model name Hy4 and direct PD requests to the proxy.
+Follow [Using AISBench](../../developer_guide/evaluation/using_ais_bench.md) with model name `Hy4`. Use the proxy endpoint for disaggregated serving.
 
 Record the checkpoint revision, software versions, topology, dataset, and sampling settings with the evaluation results.
 
