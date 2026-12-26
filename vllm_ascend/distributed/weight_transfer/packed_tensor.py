@@ -251,11 +251,7 @@ def packed_broadcast_consumer(
                 tensor.record_stream(reader)
             restored.append((name, tensor))
         del expected[: len(tensors)]
-        try:
-            post_unpack_func(restored)
-        except StopIteration as exc:
-            # Do not let upstream treat loader failure as metadata exhaustion.
-            raise RuntimeError("post_unpack_func raised StopIteration") from exc
+        post_unpack_func(restored)
         previous_load = torch.npu.Event()
         previous_load.record(stream)
 
