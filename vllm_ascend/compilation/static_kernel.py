@@ -32,7 +32,7 @@ def initialize_static_kernel_runtime(vllm_config: VllmConfig, *, capture: bool =
     if capture:
         parallel = vllm_config.parallel_config
         if parallel.pipeline_parallel_size > 1:
-            raise RuntimeError("Static kernel compilation during graph warmup requires PP=1")
+            raise RuntimeError("Graph initialization failed")
         spec = vllm_config.speculative_config
         if spec is not None and not spec.enforce_eager:
             draft_parallel = spec.draft_parallel_config
