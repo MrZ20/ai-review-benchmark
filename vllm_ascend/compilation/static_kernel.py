@@ -84,6 +84,7 @@ def prepare_static_kernels(forward_fn: Callable[[CUDAGraphMode], None], config: 
         forward_fn(CUDAGraphMode.NONE)
         torch.npu.synchronize()
 
+    forward_fn(CUDAGraphMode.NONE)
     compile_static_kernel(collect, config=options)
     if not forward_started:
         logger.warning("Static kernel compilation skipped operator collection. Running ordinary graph warmup.")
