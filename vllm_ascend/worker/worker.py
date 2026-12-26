@@ -502,6 +502,10 @@ class NPUWorker(GPUWorker):
 
     def _start_weight_update(self, is_draft: bool = False) -> None:
         self._check_nz_disabled()
+        self._validate_reload_layers(is_draft)
+        super()._start_weight_update(is_draft=is_draft)
+
+    def _validate_reload_layers(self, is_draft: bool) -> None:
         # TODO: remove this local preflight when the pinned vLLM includes
         # vllm-project/vllm#75256 (WeightReloadValidator in the weight-update
         # lifecycle). This vLLM does not call validate_weight_reload() from
@@ -514,7 +518,6 @@ class NPUWorker(GPUWorker):
             for module in model.modules():
                 if isinstance(module, WeightReloadValidator):
                     module.validate_weight_reload()
-        super()._start_weight_update(is_draft=is_draft)
 
     def finish_weight_update(self) -> None:
         super().finish_weight_update()
