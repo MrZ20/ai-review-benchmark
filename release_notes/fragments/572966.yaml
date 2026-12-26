@@ -1,0 +1,5 @@
+pr: 572966
+entries:
+  - category: config
+    text: >-
+      The batch scheduler now tracks 32 jobs by default, up from 20. Set scheduler_config.batch_job_sched_config.max_jobs to 20 to keep the old limit.
