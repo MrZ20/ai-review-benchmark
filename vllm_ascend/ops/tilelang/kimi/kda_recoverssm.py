@@ -509,11 +509,15 @@ def _make_record_pack_source(window_size: int) -> str:
         "  __ubuf__ bfloat16_t* kop = (__ubuf__ bfloat16_t*)k_out_bf.data();",
         "  __VEC_SCOPE__ {",
         "    auto pg16 = pset_b16(PAT_ALL);",
-        "    pto::RegTensor<bfloat16_t> vk;",
+        "    pto::RegTensor<bfloat16_t> vk, vk_next;",
     ]
-    for t in range(window_size):
+    for t in range(0, window_size, 2):
         lines.append(f"    vlds(vk, kp, {t * 128}, NORM);")
+        if t + 1 < window_size:
+            lines.append(f"    vlds(vk_next, kp, {(t + 1) * 128}, NORM);")
         lines.append(f"    vsts(vk, kop, {t * 128}, NORM_B16, pg16);")
+        if t + 1 < window_size:
+            lines.append(f"    vsts(vk_next, kop, {(t + 1) * 128}, NORM_B16, pg16);")
     lines.append("  }")
     lines.append("}")
     return "\n".join(lines)
