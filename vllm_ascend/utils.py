@@ -557,7 +557,8 @@ def _should_trans_nz(weight: torch.Tensor) -> bool:
         return False
 
     # Some hardware profiles require NZ weight layout.
-    if get_current_hardware_profile().weight_layout_policy is WeightLayoutPolicy.FORCE_NZ:
+    policy = get_current_hardware_profile().weight_layout_policy
+    if policy is WeightLayoutPolicy.FORCE_NZ:
         return True
 
     # Get config value instead of env
