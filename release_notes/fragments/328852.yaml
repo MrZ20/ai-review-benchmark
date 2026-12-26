@@ -1,0 +1,5 @@
+pr: 328852
+entries:
+  - category: bugfix
+    text: >-
+      Restored the A2-specific image suffix in the Qwen3.8 tutorials.
