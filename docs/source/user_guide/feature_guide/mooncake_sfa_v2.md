@@ -30,8 +30,7 @@ ModelRunner V2. The integration has been validated with vLLM v0.34.0.
 
 ### Environment Preparation
 
-- Prepare the Mooncake transfer dependencies and networking using the
-  [Mooncake PD deployment guide](../../tutorials/features/pd_disaggregation_mooncake_single_node.md).
+- Follow the Mooncake PD deployment guide to configure transfer dependencies and networking.
 - Use matching model weights, tokenizer and compatible KV layouts on P and D.
   Keep the model, quantization and parallelism options from the model's deployment guide.
 - Reserve the connector control ports and D's Host memory before starting services.
