@@ -1724,10 +1724,9 @@ class NPUModelRunner(GPUModelRunner):
 
         # Wait for and consume the snapshot only when its producer runs.
         if (self.speculator is not None or self.sync_spec_pp_cpu_counts) and not self._can_skip_spec_cpu_length_sync():
-            # Blocks CPU submission until D2H completes; may stall the async pipeline.
-            self._sync_num_computed_tokens()
             cached_req_ids = scheduler_output.scheduled_cached_reqs.req_ids
             if cached_req_ids:
+                self._sync_num_computed_tokens()
                 cached_indices = np.fromiter(
                     (req_id_to_index[req_id] for req_id in cached_req_ids),
                     dtype=np.int64,
