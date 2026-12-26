@@ -59,9 +59,9 @@ class JobNameParser:
 
     __slots__ = ("_pattern", "_cache")
 
-    def __init__(self) -> None:
+    def __init__(self, cache: dict[str, str] | None = None) -> None:
         self._pattern = re.compile(r"#job_name\[([^\[\]]+)\]#")
-        self._cache: dict[str, str] = {}
+        self._cache = {} if cache is None else cache
 
     def parse(self, request_id: str) -> str:
         """Extract the job name from a request ID with caching."""
