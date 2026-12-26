@@ -12,7 +12,7 @@ This document is validated and written based on the **vLLM Ascend main branch** 
 
 ## 2 Supported Features
 
-Refer to [Supported Models](../../user_guide/support_matrix/supported_models.md) to get the model's supported feature matrix.
+Check [Supported Models](../../user_guide/support_matrix/supported_models.md) for SigLIP2 and the [Feature Guide](../../user_guide/feature_guide/index.md) for configuration details.
 
 ## 3 Prerequisites
 
