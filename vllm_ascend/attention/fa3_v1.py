@@ -140,7 +140,7 @@ class AscendFAImpl(AscendAttentionBackendImpl):
                     attn_metadata.block_tables[num_decodes:, :],
                     prefill_query_start_loc,
                     attn_metadata.seq_lens[num_decodes:].npu(),
-                    True,  # enable causal for prefill
+                    num_decodes == 0,
                     max(attn_metadata.seq_lens[num_decodes:]),
                 )
             )
