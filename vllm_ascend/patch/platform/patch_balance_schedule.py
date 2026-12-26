@@ -56,6 +56,7 @@ balance scheduling is enabled (conditional activation, so balance does not
 touch configs that don't use it, e.g. PD-disaggregated recompute).
 """
 
+import os
 import time
 from collections import deque
 from functools import wraps
@@ -81,6 +82,8 @@ from vllm_ascend.utils import vllm_version_is
 
 
 def _balance_scheduling_enabled(vllm_config) -> bool:
+    if os.environ.get("VLLM_ASCEND_BALANCE_SCHEDULING") == "1":
+        return True
     # Primary source of truth is AscendConfig. The additional_config fallback
     # covers the startup window where AscendConfig may not yet be initialized
     # (see the TODO that used to live here); once AscendConfig init is moved
