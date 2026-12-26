@@ -289,7 +289,7 @@ def _make_chunked_verify_jit() -> Any:
                                         * step_query_inv_norm
                                         * scale
                                     )
-                                    record = page * rs_strides[0] + h * rs_strides[1] + t * rs_strides[2]
+                                    record = row * rs_strides[0] + h * rs_strides[1] + t * rs_strides[2]
                                     R[record + v * rs_strides[3]] = correction
                                     R[record + (REPLAY_KEY_OFFSET + v) * rs_strides[3]] = (
                                         T.cast(
