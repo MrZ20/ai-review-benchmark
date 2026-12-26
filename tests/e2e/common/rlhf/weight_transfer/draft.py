@@ -231,9 +231,10 @@ def run_draft_weight_transfer(
                 after, observation, runtime = collect_draft_observation(
                     server, case, tensor_parallel_size=tensor_parallel_size, capture_graphs=True
                 )
-                assert runtime["projection_addresses"] == original_runtime["projection_addresses"], (
-                    f"{speculative_case.id}: {role} update {update_round} changed derived tensor storage"
-                )
+                for rank, (old, new) in enumerate(zip(
+                    original_runtime["projection_addresses"], runtime["projection_addresses"], strict=True
+                )):
+                    assert new == old, f"Rank {rank} changed projection storage in round {update_round}"
                 (tmp_path / f"update-{update_round}-{role}-graph-execution.json").write_text(
                     json.dumps(runtime["graph_execution"], indent=2)
                 )
