@@ -39,7 +39,7 @@ EAGLE_MODELS = ["vllm-ascend/EAGLE-LLaMA3.1-Instruct-8B"]
             id="full_decode_only",
         ),
         pytest.param({}, id="default_full_and_piecewise"),
-        pytest.param({"cudagraph_mode": "NONE"}, id="eager"),
+        pytest.param({"cudagraph_mode": "NONE"}, id="graphs_disabled"),
     ],
 )
 def test_eagle_spec_decoding(
