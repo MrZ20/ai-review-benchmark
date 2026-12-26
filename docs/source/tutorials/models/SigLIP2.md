@@ -358,7 +358,7 @@ Reference Top-1 on ImageNet val (approximate):
 |-------|-------|
 | `siglip2-base-patch16-224` | ~69% |
 
-## 8 Performance Evaluation
+## 8 Performance Evaluation {: #8-performance-evaluation }
 
 Benchmark `/v1/embeddings` over HTTP with the script below.
 
