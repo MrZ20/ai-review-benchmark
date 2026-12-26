@@ -340,6 +340,8 @@ class AscendDFlashSpeculator(LmheadTPDraftSamplingMixin, DFlashSpeculator):
         is_profile: bool = False,
         num_speculative_tokens: int | None = None,
     ) -> torch.Tensor:
+        if num_speculative_tokens == 0:
+            return self.draft_tokens[: input_batch.num_reqs].fill_(-1)
         sync_state = dp_sync_state
         if self.pcp_manager is not None:
             # The target's DP sync describes PCP-local requests. The replicated
