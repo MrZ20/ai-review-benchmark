@@ -204,10 +204,12 @@ def flash_attention_gate(projected: torch.Tensor, gate: torch.Tensor) -> torch.T
     init_device_properties_triton()
     numel = projected.numel()
     block = _flash_attention_gate_block_size(numel)
-    if projected.stride(0) == gate.stride(0) == projected.shape[1]:
+    dense_rows = projected.stride(0) == gate.stride(0) == projected.shape[1]
+    if dense_rows:
         tasks = triton.cdiv(numel, block)
     else:
-        tasks = projected.shape[0] * triton.cdiv(projected.shape[1], block)
+        rows, hidden = projected.shape
+        tasks = rows * triton.cdiv(hidden, block)
     grid = (min(tasks, get_vectorcore_num()),)
     _FLASH_ATTENTION_GATE_KERNEL(
         projected=projected,
