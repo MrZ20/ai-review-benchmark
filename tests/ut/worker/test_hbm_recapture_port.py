@@ -124,6 +124,13 @@ def test_recapture_rebuilds_original_plan_before_replay(recovery, mode):
     assert [call.args[0] for call in runner._dummy_run.call_args_list] == expected
 
 
+def test_recovered_worker_requires_a_real_replay(recovery):
+    api, worker, _ = recovery
+    worker.model_runner._dummy_run.side_effect = None
+    with pytest.raises(RuntimeError, match="did not replay"):
+        api["recover_acl_graphs"](worker, "retry")
+
+
 def test_eager_fallback_cannot_pass_decode_replay_validation(recovery):
     ns, worker, _ = recovery
     worker.model_runner._dummy_run.side_effect = None
