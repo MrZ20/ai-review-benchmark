@@ -50,7 +50,7 @@ You can use the official all-in-one Docker image. For the available image tags a
   docker pull quay.io/ascend/vllm-ascend:{{ vllm_ascend_version }}-310p
   ```
 
-- Step 2: Start Docker container
+- Step 2: Start the container on NPU 0
 
   ```bash
   # Set the vLLM Ascend image name.
@@ -61,12 +61,12 @@ You can use the official all-in-one Docker image. For the available image tags a
   # Atlas 300I Duo: select its single NPU (/dev/davinci0).
   docker run --rm \
   -e ASCEND_VISIBLE_DEVICES=0 \
-  --name $NAME \
+  --name "$NAME" \
   --net=host \
   --shm-size=1g \
   -v /usr/local/Ascend/driver/tools/hccn_tool:/usr/local/Ascend/driver/tools/hccn_tool \
   -v /root/.cache:/root/.cache \
-  -it $IMAGE bash
+  -it "$IMAGE" bash
   ```
 
 - Step 3: Installation Verification
