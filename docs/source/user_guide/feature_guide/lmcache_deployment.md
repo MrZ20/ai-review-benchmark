@@ -75,7 +75,7 @@ To make the check unambiguous, add `--no-enable-prefix-caching` to the vLLM comm
     ... External prefix cache hit rate: 42.7%
     ```
 
-## Configuration Parameters
+**Configuration parameters**
 
 | Parameter | Type | Default Value | Required | Value Range | Description |
 |------|------|--------|------|----------|------|
