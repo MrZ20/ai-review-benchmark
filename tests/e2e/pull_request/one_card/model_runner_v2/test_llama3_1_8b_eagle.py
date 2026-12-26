@@ -70,7 +70,9 @@ def test_eagle_spec_decoding(
         },
         compilation_config=compilation_config,
     ) as runner:
-        runner.model.generate(prompts, sampling_params)
+        outputs = runner.model.generate(prompts, sampling_params)
+        assert len(outputs) == len(prompts)
+        assert all(output.outputs and output.outputs[0].token_ids for output in outputs)
         metrics = runner.model.get_metrics()
 
     acceptance_per_pos = calculate_acceptance_per_pos(
