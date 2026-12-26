@@ -619,6 +619,7 @@ class DraftWeightUpdateCase:
 # Like the target cases above, reduce depth rather than inventing a tiny width.
 QWEN3_DRAFT_TARGET = WeightUpdateModelCase(
     id="qwen3-reduced",
+    checkpoint_shard_size_bytes=512 * 2**20,
     model="Qwen/Qwen3-8B",
     hf_overrides={"num_hidden_layers": 4, "layer_types": ["full_attention"] * 4},
 )
