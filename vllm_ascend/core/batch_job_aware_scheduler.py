@@ -317,6 +317,9 @@ class RequestBucket:
         if self.is_empty() or not self._bucket or not self._sorted_lengths:
             return None
 
+        # TODO: Keep the fast path tuned.
+        if len(self._sorted_lengths) == 1:
+            return self._bucket[self._sorted_lengths[0]][0]
         idx = bisect.bisect_right(self._sorted_lengths, search_prefill_length)
         if idx > 0:
             best_length = self._sorted_lengths[idx - 1]
