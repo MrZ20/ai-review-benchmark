@@ -28,7 +28,7 @@ The container commands below need [Ascend Docker Runtime](installation.md#instal
 {% raw %}
 
 ```bash
-docker info --format 'default={{.DefaultRuntime}}'
+# Check the default runtime here
 ```
 
 {% endraw %}
