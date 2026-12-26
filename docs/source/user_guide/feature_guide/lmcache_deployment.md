@@ -69,11 +69,7 @@ To make the check unambiguous, add `--no-enable-prefix-caching` to the vLLM comm
         }'
     ```
 
-2. Check the engine statistics in the vLLM log. Expected output: after the second request, the periodic statistics report a non-zero `External prefix cache hit rate`, for example:
-
-    ```output
-    ... External prefix cache hit rate: 42.7%
-    ```
+2. Review the vLLM log after the second request and confirm caching works.
 
 ## Configuration Parameters
 
