@@ -93,7 +93,9 @@ If you don't want to use the Docker image as above, you can also build all from 
 
 If you want to deploy multi-node environment, you need to set up environment on each node.
 
-## 5 Online Service Deployment {: #5-online-service-deployment }
+## 5 Online Service Deployment {: #online-deployment }
+
+Use one Atlas 300I Duo node for the online pooling service.
 
 ### 5.1 Single-Node Online Deployment
 
