@@ -120,6 +120,7 @@ class MyLLM(vllm.AsyncLLMEngine):
         while not self._request_pause_flag:
             await asyncio.sleep(0)
         await super().pause_generation(mode="keep")
+        logger.info("Keeping active requests for continuation with updated weights")
         await asyncio.sleep(5)
         self._generation_paused = True
 
