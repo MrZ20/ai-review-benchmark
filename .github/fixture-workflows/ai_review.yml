@@ -47,8 +47,6 @@ jobs:
       issues: write # Update command receipts, summaries and labels.
       pull-requests: write # Publish reviews and thread replies.
       statuses: write # Report the review result on the reviewed commit.
-    container:
-      image: quay.io/ascend-ci/vllm-ascend:ai-review
     outputs:
       thread_ids: ${{ steps.review.outputs.thread_ids }}
     # AI review runs execute one at a time per PR.
