@@ -18,7 +18,11 @@ from vllm_ascend.attention.gdn_attn_builder import (
     AscendGDNAttentionBackend,
     AscendGDNAttentionMetadataBuilder,
 )
-from vllm_ascend.attention.recoverssm_gdn import GDNRecoverSSMCommitContext
+from vllm_ascend.attention.recoverssm_gdn import (
+    GDNRecoverSSMCommitContext,
+    _create_conv_cache_address_stride_table,
+    _create_state_commit_cache_address_stride_table,
+)
 from vllm_ascend.attention.recoverssm_metadata import (
     recoverssm_request_indices,
     recoverssm_spec_rows,
@@ -62,15 +66,25 @@ class AscendGDNRecoverSSMMetadata(GDNAttentionMetadata, RecoverSSMMetadata):
         context = self.recoverssm_context
         assert context is not None
         num_spec_decodes = self.num_spec_decodes
-        context.commit(
-            num_accepted_tokens,
-            commit.state_indices[:num_spec_decodes, 0],
-            commit.query_start_loc[: num_spec_decodes + 1],
-            request_indices=commit.request_indices,
-            block_table=commit.block_table,
-            num_computed_tokens=commit.num_computed_tokens,
-            mamba_block_size=commit.block_size,
-        )
+        for cache in context.layer_caches:
+            single = GDNRecoverSSMCommitContext(
+                layer_caches=(cache,),
+                commit_plan=context.commit_plan,
+                spec_query_len=context.spec_query_len,
+                conv_history_len=context.conv_history_len,
+                conv_shared_dim_stride=cache.conv_dim_stride,
+                _conv_cache_address_stride_table=_create_conv_cache_address_stride_table((cache,)),
+                _state_commit_cache_address_stride_table=_create_state_commit_cache_address_stride_table((cache,)),
+            )
+            single.commit(
+                num_accepted_tokens,
+                commit.state_indices[:num_spec_decodes, 0],
+                commit.query_start_loc[: num_spec_decodes + 1],
+                request_indices=commit.request_indices,
+                block_table=commit.block_table,
+                num_computed_tokens=commit.num_computed_tokens,
+                mamba_block_size=commit.block_size,
+            )
         if commit.block_table is None:
             return None
         assert commit.num_computed_tokens is not None
