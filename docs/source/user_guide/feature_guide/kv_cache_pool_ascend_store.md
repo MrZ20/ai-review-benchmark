@@ -156,10 +156,10 @@ Set `master_server_address` to the IP address and port of the master on the high
 
     ```json
     {
+        "master_server_address": "<master_ip>:50088",
         "metadata_server": "P2PHANDSHAKE",
         "protocol": "ascend",
         "device_name": "",
-        "master_server_address": "<master_ip>:50088",
         "global_segment_size": "30GB",
         "preferred_segment": false,
         "prefer_alloc_in_same_node": true,
