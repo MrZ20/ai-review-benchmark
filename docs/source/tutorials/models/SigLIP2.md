@@ -56,18 +56,9 @@ You can use the official all-in-one Docker image. For the available image tags a
   # Set the vLLM Ascend image name.
   export IMAGE=quay.io/ascend/vllm-ascend:{{ vllm_ascend_version }}-310p
   export NAME=siglip2-dev
-
-  # Start the container with the variables defined above.
-  # Atlas 300I Duo: select its single NPU (/dev/davinci0).
-  docker run --rm \
-  -e ASCEND_VISIBLE_DEVICES=0 \
-  --name $NAME \
-  --net=host \
-  --shm-size=1g \
-  -v /usr/local/Ascend/driver/tools/hccn_tool:/usr/local/Ascend/driver/tools/hccn_tool \
-  -v /root/.cache:/root/.cache \
-  -it $IMAGE bash
   ```
+
+  Start the image with NPU 0 visible.
 
 - Step 3: Installation Verification
 
