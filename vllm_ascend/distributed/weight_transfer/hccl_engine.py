@@ -330,7 +330,9 @@ class HCCLTrainerWeightTransferEngine(NCCLTrainerWeightTransferEngine):
                 )
             else:
                 stream = torch.npu.current_stream()
-                for _name, tensor in pairs:
+                for param, (_name, tensor) in zip(meta, pairs, strict=True):
+                    if tuple(tensor.shape) != tuple(param.shape):
+                        raise ValueError(f"Unexpected shape for {_name}")
                     send = tensor.detach().to(self.device).contiguous()
                     self.model_update_group.broadcast(send, src=0, stream=stream)
                     # Keep the staging storage alive until HCCL has read it.
