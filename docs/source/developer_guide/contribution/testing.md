@@ -1,5 +1,7 @@
 # Write and run tests
 
+For shared jobs inspect the main snapshot rebase and merged SHA before attributing the failed step to a test.
+
 Where a test lives decides when CI runs it and on which hardware. Put a new test in the directory that matches the kind of test it is.
 
 | Kind | Directory | Runs on | Runs when |
