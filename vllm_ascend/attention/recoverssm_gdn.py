@@ -263,14 +263,16 @@ class GDNRecoverSSMCommitContext:
         layer_caches = tuple(GDNRecoverSSMLayerCache.from_layer(layer) for layer in layers)
         history_len = _validate_layer_caches(layer_caches, spec_query_len)
         device = layer_caches[0].checkpoint.device
+        conv_table = _create_conv_cache_address_stride_table(layer_caches)
+        state_table = _create_state_commit_cache_address_stride_table(layer_caches)
         context = cls(
             layer_caches=layer_caches,
             commit_plan=GDNRecoverSSMCommitPlan.allocate(max_num_reqs, device),
             spec_query_len=spec_query_len,
             conv_history_len=history_len,
             conv_shared_dim_stride=_get_shared_conv_dim_stride(layer_caches),
-            _conv_cache_address_stride_table=_create_conv_cache_address_stride_table(layer_caches),
-            _state_commit_cache_address_stride_table=_create_state_commit_cache_address_stride_table(layer_caches),
+            _conv_cache_address_stride_table=conv_table,
+            _state_commit_cache_address_stride_table=state_table,
         )
         context.commit_layout = gdn_ops.prepare_gdn_commit(context, getattr(layers[0], "vllm_config", None))
         return context
