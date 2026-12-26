@@ -127,7 +127,8 @@ class AscendUnquantizedLinearMethod(WeightSwitchMixin, UnquantizedLinearMethod):
     supports_weight_switch = True
 
     def process_weights_after_loading(self, layer: torch.nn.Module) -> None:
-        super().process_weights_after_loading(layer)
+        if not getattr(layer, "skip_weight_nz_conversion", False):
+            super().process_weights_after_loading(layer)
         skip_weight_nz_conversion = getattr(layer, "skip_weight_nz_conversion", False)
         # TransposeBatchMatMulWeightNz consumes the same logical 3D layout as
         # its ND variant. Finish the reshape before creating private storage;
