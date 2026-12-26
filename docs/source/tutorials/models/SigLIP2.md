@@ -518,7 +518,7 @@ After about several minutes, you can get the performance evaluation result.
 
 ### 9.1 Recommended Configurations
 
-The following configurations are validated on Atlas 300I Duo and are categorized by use case. Start from the [§5.1 Single-Node Online Deployment](#51-single-node-online-deployment) command, then adjust the serve flags below.
+Choose a row for your Atlas 300I Duo workload. See [section 5.1](#51-single-node-online-deployment) for the complete launch command and parameter descriptions before adjusting the flags below.
 
 | Scenario | Workload | Deployment | NPUs | Max Num Seqs | Max Num Batched Tokens | Max Model Len | Client Concurrency (ref.) |
 |----------|----------|------------|------|--------------|------------------------|---------------|---------------------------|
