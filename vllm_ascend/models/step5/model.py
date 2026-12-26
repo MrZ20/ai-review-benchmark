@@ -26,7 +26,6 @@ from typing import Any
 import torch
 from torch import nn
 from torch.nn.parameter import Parameter
-from vllm.compilation.breakable_cudagraph import eager_break_during_capture
 from vllm.compilation.decorators import support_torch_compile
 from vllm.config import VllmConfig
 from vllm.distributed import (
@@ -130,7 +129,6 @@ def _kv_cache_torch_dtype(cache_config, vllm_config) -> torch.dtype:
     raise ValueError(f"Unsupported step5-ascend KV cache dtype: {cache_dtype}")
 
 
-@eager_break_during_capture
 def step5_sparse_attention_forward(
     hidden_states: torch.Tensor,
     positions: torch.Tensor,
