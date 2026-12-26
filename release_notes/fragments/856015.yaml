@@ -1,0 +1,5 @@
+pr: 856015
+entries:
+  - category: config
+    text: >-
+      VERBOSE now defaults to 1 instead of 0, so builds print compiler diagnostics unless you set VERBOSE=0.
