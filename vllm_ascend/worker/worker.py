@@ -474,10 +474,7 @@ class NPUWorker(GPUWorker):
         # but leaves HCCL groups and ACL graphs valid.
         if self._extra_cleanup_pending:
             self.sleep_wakeup_manager.wakeup(tags)
-            # A weights-only wake restores HCCL but leaves graph recapture to
-            # the KV-cache wake, so the restore is complete only then.
-            if wake_kv:
-                self._extra_cleanup_pending = False
+            self._extra_cleanup_pending = False
         self.synchronize_device()
 
     def discard(self, tags: tuple[str, ...]) -> None:
