@@ -89,6 +89,8 @@ vLLM 昇腾插件 (`vllm-ascend`) 是一个由社区维护的让vLLM在 Huawei A
 
 ## 开始使用
 
+具体安装步骤请参见[《安装指南》](docs/source/getting_started/installation.md)。
+
 推荐您使用以下版本快速开始使用：
 
 | Version    | Release type | Doc                                  |
