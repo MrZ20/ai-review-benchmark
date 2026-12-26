@@ -507,10 +507,7 @@ class AscendParallelLMHead(ParallelLMHead):
 
 def requires_draft_vocab_dp_sync(embedding: VocabParallelEmbedding, lm_head: ParallelLMHead) -> bool:
     """Report whether the shared vocabulary modules need aligned draft rows."""
-    exchange_group = getattr(embedding, "token_exchange_group", None)
-    return (getattr(lm_head, "parallel_mode", None) is VocabParallelMode.FINE_GRAINED and lm_head.tp_size > 1) or (
-        exchange_group is not None and exchange_group.world_size > 1
-    )
+    return getattr(lm_head, "parallel_mode", None) is VocabParallelMode.FINE_GRAINED and lm_head.tp_size > 1
 
 
 def supports_draft_vocab_dp_graph(embedding: VocabParallelEmbedding, lm_head: ParallelLMHead) -> bool:
