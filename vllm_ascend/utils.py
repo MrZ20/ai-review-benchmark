@@ -1378,7 +1378,7 @@ def pad_num_tokens(
     tp_size = vllm_config.parallel_config.tensor_parallel_size
     if tp_size <= 1 or not (enable_sp(vllm_config) or enable_shared_expert_dp):
         return num_tokens
-    return (num_tokens + tp_size - 1) // tp_size * tp_size
+    return num_tokens + (-num_tokens % tp_size)
 
 
 def pad_sequence_parallel_tokens(hidden_states: torch.Tensor) -> torch.Tensor:
