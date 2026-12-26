@@ -2032,8 +2032,9 @@ def uses_ascend_store_memcache(kv_transfer_config: Any) -> bool:
         connectors = getattr(extra_config, "connectors", [])
 
     if connector == "AscendStoreConnector":
-        if isinstance(backend, str) and backend.lower() == "memcache":
-            return True
+        if isinstance(backend, str):
+            if backend.lower() == "memcache":
+                return True
 
     return uses_ascend_store_memcache(connectors)
 
