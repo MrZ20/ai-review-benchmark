@@ -214,7 +214,7 @@ class AscendCompilationConfig:
             self.enable_static_kernel = False
             self.enable_super_kernel = False
         if self.enable_super_kernel:
-            assert self.enable_static_kernel, "Super kernel generation requires static kernel to be enabled."
+            assert self.enable_static_kernel, "Set enable_static_kernel=true or disable enable_super_kernel."
         return self
 
 
