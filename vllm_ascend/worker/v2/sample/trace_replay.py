@@ -34,7 +34,7 @@ def apply_trace_tokens(
 
     trace_replay._trace_replay_kernel[(num_reqs,)](
         sampled,
-        idx_mapping,
+        idx_mapping.sort().values,
         trace_token_ids,
         trace_token_ids.stride(0),
         trace_len,
