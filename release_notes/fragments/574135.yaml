@@ -1,0 +1,5 @@
+pr: 574135
+entries:
+  - category: config
+    text: >-
+      You can now round the batch scheduler's KV reserve with scheduler_config.batch_job_sched_config.reserve_quantum. Leave it at 1 to retain single-block precision.
