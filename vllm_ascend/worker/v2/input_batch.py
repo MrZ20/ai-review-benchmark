@@ -83,7 +83,7 @@ class AscendInputBuffers(InputBuffers):
         )
         # seq_len_np and seq_lens_cpu share the same memory.
         # define seq_lens_np for easier calculation with numpy.
-        self.seq_lens_np: np.ndarray = self.seq_lens_cpu.numpy()
+        self.seq_lens_np: np.ndarray = self.seq_lens_cpu.cpu().numpy()
 
         # Logical (request count, token count), scoped to PIECEWISE dummy execution.
         # None keeps the default layout for other dummy/capture paths.
