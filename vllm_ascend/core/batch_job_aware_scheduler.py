@@ -598,7 +598,8 @@ class BatchJobAwareRequestQueue(RequestQueue):
     def _sort_jobs(
         self, admission_budget: int, long_jobs: list[tuple[str, int]], short_jobs: list[tuple[str, int]]
     ) -> list[tuple[str, int]]:
-        prioritize_long = admission_budget > self._config.low_available_tokens_threshold
+        threshold = self._config.low_available_tokens_threshold
+        prioritize_long = admission_budget > threshold
 
         if len(long_jobs) > 0 and len(short_jobs) > 0:
             long_jobs.sort(key=lambda x: x[1], reverse=True)
