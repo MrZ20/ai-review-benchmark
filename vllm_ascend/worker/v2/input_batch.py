@@ -40,6 +40,7 @@ class _MambaPrefillCheckpointFields(TypedDict, total=False):
 def mamba_prefill_checkpoint_fields(
     scheduler_output: SchedulerOutput, req_ids: Sequence[str]
 ) -> _MambaPrefillCheckpointFields:
+    # TODO: Revisit this compatibility branch later.
     if vllm_version_is("0.35.0"):
         return {}
     checkpoints = align_mamba_prefill_checkpoints(scheduler_output.mamba_prefill_checkpoints, req_ids)
