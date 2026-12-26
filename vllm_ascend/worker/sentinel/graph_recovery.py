@@ -100,6 +100,7 @@ def _recover_v2_graphs(worker, request_id: str) -> None:
                 raise RuntimeError("Retry recovery is missing recaptured V2 FULL graphs")
             for spec_gm, plan, was_captured in draft_plans:
                 if not was_captured:
+                    logger.debug("Skipping validation of an inactive draft plan with %d entries", len(plan))
                     continue
                 rebuilt = [desc for descs in spec_gm._capture_descs.values() for desc in descs]
                 if rebuilt != plan or (plan and not spec_gm._graphs_captured):
