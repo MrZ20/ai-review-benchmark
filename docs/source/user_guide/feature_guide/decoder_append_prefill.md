@@ -4,7 +4,7 @@
 
 Decoder append-prefill is an opt-in multi-turn routing and local cache-admission feature for vLLM V1 Prefill/Decode (P/D) disaggregated serving in vLLM Ascend. For turns with one prompt and one output (`n=1`), the initial turn uses normal P/D disaggregation. The proxy routes follow-up turns directly to the same owner Decoder endpoint and data-parallel (DP) rank so the Decoder can reuse its resident KV prefix, compute only the uncached suffix, and generate the reply locally.
 
-Offloading warm follow-up prefills from Prefiller instances reduces repeated Prefiller work and queueing in multi-turn agentic workloads, improving multi-turn throughput and follow-up Time To First Token (TTFT). Actual gains depend on KV cache residency, prompt growth, output length, Decoder load, and fallback rate, while mixed prefill/decode steps on the Decoder can increase Time Per Output Token (TPOT).
+A warm follow-up bypasses the Prefiller queue, so a client can receive its first token sooner. Mixed prefill and decode work can increase time per output token on a busy Decoder.
 
 ### Working Principle
 
