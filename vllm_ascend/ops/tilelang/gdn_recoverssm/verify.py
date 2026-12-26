@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 # SPDX-FileCopyrightText: Copyright contributors to the vLLM project
 # mypy: disable-error-code="valid-type"
-"""GDN Chunked Verify with Triton recurrence for unsupported layouts."""
+"""TileLang chunked Verify for GDN, with Cube projections and a Triton recurrent Verify fallback."""
 
 import math
 from collections.abc import Mapping
