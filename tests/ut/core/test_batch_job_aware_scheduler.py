@@ -48,6 +48,7 @@ class TestCdiv(TestBase):
             ("exact_division", 10, 5, 2),
             ("rounds_up", 11, 5, 3),
             ("single_block", 1, 16, 1),
+            ("uneven_blocks", 97, 12, 9),
             ("zero_numerator", 0, 16, 0),
             ("numerator_equals_denominator", 16, 16, 1),
             ("large_values", 1000000, 16, 62500),
