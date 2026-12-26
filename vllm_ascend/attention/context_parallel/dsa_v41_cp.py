@@ -837,7 +837,7 @@ class AscendDSAV41PCPImpl(_ReplicatedCacheImpl):
         latent = self._gather_cache_rows(latent, local_metadata.swa)
         self._write_compressed_caches(attn, latent, source_cos, source_sin, global_metadata)
 
-    def forward(self, attn, positions, hidden_states, output=None):
+    def forward(self, attn, positions, hidden_states, output: torch.Tensor | None = None):
         # Every layer has SWA metadata carrying the batch's PCP and prefill state.
         metadata = (
             get_forward_context().attn_metadata[self.swa_prefix]
