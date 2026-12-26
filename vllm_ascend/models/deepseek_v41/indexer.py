@@ -747,7 +747,7 @@ def _select_candidates(scores, visible, candidates, block_size):
 
 
 def _sparse_select(view, query, scale, weights, candidates, plan, block_size, output, lengths):
-    from vllm_ascend.ops.tilelang.restore_candidate_indices import restore_candidate_indices_
+    from vllm_ascend.ops.tilelang.restore_candidate_indices import restore_candidate_indices_inplace_tl
     from vllm_ascend.third_party.deepgemm import load_deepgemm
 
     deep_gemm = load_deepgemm()
@@ -773,7 +773,8 @@ def _sparse_select(view, query, scale, weights, candidates, plan, block_size, ou
         block_size,
     )
     _topk(logits, compact, output)
-    restore_candidate_indices_(output, candidates, compact, block_size)
+    restore = restore_candidate_indices_inplace_tl(output.shape[1], candidates.shape[1], block_size, False)
+    restore(output, candidates, compact)
     if lengths is not None:
         torch.clamp(compact, max=output.shape[1], out=lengths.view_as(compact))
     return visible, owners, pages, compact, schedule
