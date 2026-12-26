@@ -169,7 +169,8 @@ class HCCLWeightTransferEngine(NCCLWeightTransferEngine):
                 )
             else:
                 for name, shape, dtype in metadata:
-                    weight = torch.empty(shape, dtype=getattr(torch, dtype), device=self.device)
+                    wire_dtype = getattr(torch, dtype)
+                    weight = torch.empty(shape, device=self.device, dtype=wire_dtype)
                     self.model_update_group.broadcast(weight, src=0, stream=torch.npu.current_stream())
                     self.model.load_weights([(name, weight)])
 
