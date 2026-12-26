@@ -333,9 +333,9 @@ class GDNRecoverSSMCommitContext:
 
         gdn_ops.gdn_recoverssm_commit(
             self,
-            num_accepted_tokens,
-            state_indices,
-            query_start_loc,
+            num_accepted_tokens=num_accepted_tokens,
+            state_indices=state_indices,
+            query_start_loc=query_start_loc,
             request_indices=request_indices,
             block_table=block_table,
             num_computed_tokens=num_computed_tokens,
