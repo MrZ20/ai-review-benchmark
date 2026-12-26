@@ -54,6 +54,9 @@ from vllm.v1.request import Request, RequestStatus
 from vllm_ascend.ascend_config import BatchJobSchedConfig
 
 
+_JOB_NAMES: dict[str, str] = {}
+
+
 class JobNameParser:
     """Job name parser with caching for better performance."""
 
@@ -61,7 +64,7 @@ class JobNameParser:
 
     def __init__(self) -> None:
         self._pattern = re.compile(r"#job_name\[([^\[\]]+)\]#")
-        self._cache: dict[str, str] = {}
+        self._cache = _JOB_NAMES
 
     def parse(self, request_id: str) -> str:
         """Extract the job name from a request ID with caching."""
