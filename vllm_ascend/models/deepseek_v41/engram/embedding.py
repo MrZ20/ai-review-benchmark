@@ -621,7 +621,9 @@ class AscendParallelEngramEmbedding(ParallelEngramEmbedding):
         assert shard.shape == param.shape, f"engram shard {tuple(shard.shape)} does not fit param {tuple(param.shape)}"
         if param.dtype == torch.float8_e4m3fn:
             # Match checkpoint loading and preserve native MXFP8 code bits.
-            param.data.view(torch.uint8).copy_(shard.view(torch.uint8))
+            destination = param.data.view(torch.uint8)
+            source = shard.view(torch.uint8)
+            destination.copy_(source)
             return
         default_weight_loader(param, shard)
 
