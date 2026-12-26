@@ -72,13 +72,11 @@ def _checkpoint_weight_loader_view(layer: torch.nn.Module) -> Iterator[None]:
     _validate_checkpoint_weight_loader_view(layer)
     parameters = [layer.w13_weight, layer.w2_weight]
     originals = [parameter.data for parameter in parameters]
-    try:
-        for parameter, original in zip(parameters, originals):
-            parameter.data = original.transpose(1, 2)
-        yield
-    finally:
-        for parameter, original in zip(parameters, originals):
-            parameter.data = original
+    for parameter, original in zip(parameters, originals):
+        parameter.data = original.transpose(1, 2)
+    yield
+    for parameter, original in zip(parameters, originals):
+        parameter.data = original
 
 
 @contextmanager
