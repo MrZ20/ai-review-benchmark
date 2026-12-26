@@ -1,0 +1,5 @@
+pr: 987628
+entries:
+  - category: config
+    text: >-
+      CPU binding previously defaulted to enabled. Set VLLM_ASCEND_CPU_BINDING=0 to change the default for workers without an explicit enable_cpu_binding value. Unset it to keep the old behavior.
