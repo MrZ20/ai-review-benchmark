@@ -85,7 +85,7 @@ class AscendDFlyTargetReuse:
         # full metadata explicitly via build_metadata() right after it.
         return
 
-    def build_metadata(self, positions, target_metadata, active, source_rows, anchors, num_reqs, batch):
+    def _refresh_snapshots(self):
         # Target normally writes directly into the slab views. Preserve rebinding
         # at a target reload without stacking/copying snapshots on the hot path.
         for source, snapshot in zip(self.unique_index_layers, self.snapshots, strict=True):
@@ -95,6 +95,9 @@ class AscendDFlyTargetReuse:
             if current.data_ptr() != snapshot.data_ptr():
                 snapshot.copy_(current)
                 source.topk_snapshot = snapshot
+
+    def build_metadata(self, positions, target_metadata, active, source_rows, anchors, num_reqs, batch):
+        self._refresh_snapshots()
         self.metadata = self.builder.build(
             positions,
             self.snapshots,
