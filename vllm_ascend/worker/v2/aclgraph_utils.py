@@ -159,7 +159,7 @@ class ModelAclGraphManager(AscendGraphManagerMixin, ModelCudaGraphManager):
                 result = super().run_fullgraph(desc)
             if self.recovery_replayed_graphs is not None:
                 self.recovery_replayed_graphs.add(desc)
-            logger.info_once("ACL graph replay is active for the V2 target model (logged once).")
+            logger.info_once("ACL graph replay active for token sizes %s", sorted({d.num_tokens for d in self.graphs}))
             return result
         finally:
             if metadata is not None:
