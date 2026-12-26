@@ -1,5 +1,14 @@
 # KDA RecoverSSM Verify
 
+## Benchmark accounting
+
+Measure cold compilation and fresh-process cache restoration separately.
+Compare warmed Verify against the Triton fallback with the same request
+lengths, head count, record dtype and Ascend 950 device. Synchronize before
+and after each timed loop. Report retained bytes per workspace slot for both
+FP32 buffers (2 × cube cores × 2 subcores × 2 slots × PROBE_ROWS × 128 × 4)
+and the BF16 output (capacity × window × heads × 128 × 2).
+
 ## Description
 
 - **Function**: Verify Kimi speculative tokens, returning attention output and writing Commit records without modifying checkpoints.
