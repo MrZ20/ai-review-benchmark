@@ -405,7 +405,7 @@ Before starting the service:
         --enable-prefix-caching \
         --gpu-memory-utilization 0.9 \
         --speculative-config '{"method":"qwen3_5_mtp","num_speculative_tokens":3}' \
-        --compilation-config '{"cudagraph_capture_sizes":[4,8,16,32,64,128],"cudagraph_mode":"FULL_DECODE_ONLY"}' \
+        --compilation-config '{"cudagraph_capture_sizes":[4,8,12,16,32,64,128],"cudagraph_mode":"FULL_DECODE_ONLY"}' \
         --additional-config '{"enable_cpu_binding":true,"weight_nz_mode":2}'
     ```
 
@@ -420,7 +420,7 @@ Before starting the service:
     - `--enable-prefix-caching` enables prefix caching, which is the default behavior. To disable it, use `--no-enable-prefix-caching`.
     - `--enable-auto-tool-choice` and `--tool-call-parser qwen3_coder` enable automatic tool selection and parse Qwen tool calls into OpenAI-compatible `tool_calls` responses.
     - `--speculative-config` uses `qwen3_5_mtp` for `Qwen3.8-27B` because it shares the same MTP head design as `Qwen3.5-27B`. On A2 the validated deployment uses `num_speculative_tokens: 3`.
-    - `--compilation-config` contains configurations related to the aclgraph graph mode. `cudagraph_mode` is set to `FULL_DECODE_ONLY`, which is recommended. On A2 the validated deployment sets `cudagraph_capture_sizes` to `[4,8,16,32,64,128]`: with `num_speculative_tokens = 3`, each capture size is a multiple of `num_speculative_tokens + 1 = 4`, so the actual decode batch size hits a captured graph.
+    - `--compilation-config` contains configurations related to the aclgraph graph mode. `cudagraph_mode` is set to `FULL_DECODE_ONLY`, which is recommended. This A2 example sets `cudagraph_capture_sizes` to `[4,8,12,16,32,64,128]`: with `num_speculative_tokens = 3`, each capture size is a multiple of `num_speculative_tokens + 1 = 4`, so the actual decode batch size hits a captured graph.
     - `--additional-config` contains Ascend-specific optimization options:
         - `"enable_cpu_binding": true` enables Ascend-native CPU binding, which pins the worker process, key runtime threads, memory pages, and NPU IRQs to CPU ranges close to the driven NPU, reducing cross-NUMA traffic and thread preemption and improving latency stability. It is enabled by default starting from vllm-ascend v0.18.0rc1.
         - `"weight_nz_mode": 2` pre-converts supported GEMM weights to the NZ layout at load time, which reduces the online layout-conversion overhead of the Ascend GEMM kernels on A2.
