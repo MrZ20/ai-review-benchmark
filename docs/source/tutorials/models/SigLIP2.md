@@ -273,7 +273,7 @@ img_out = llm.embed(
 print(len(img_out[0].outputs.embedding))
 ```
 
-## 7 Accuracy Evaluation
+## 7 Accuracy Evaluation {: #7-accuracy-evaluation }
 
 ImageNet val zero-shot Top-1 is a common accuracy benchmark for SigLIP2.
 
