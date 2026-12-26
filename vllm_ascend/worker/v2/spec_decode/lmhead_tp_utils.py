@@ -94,4 +94,4 @@ class LmheadTPDraftSamplingMixin:
         logits = super().compute_draft_logits(padded, spec_step_idx)  # type: ignore[misc]
         # Keep every original row (including DFlash's multiple rows per request),
         # but remove the extra LM-head TP rows before any sampler/cache access.
-        return logits[:num_logits]
+        return logits.narrow(0, 0, num_logits)
