@@ -93,5 +93,9 @@ class BreakableACLGraphWrapper(BreakableCUDAGraphWrapper):
             is_draft_eagle = _EXTRA_CTX.is_draft_model and self.use_eagle
             if not self.enable_enpu and not is_draft_eagle:
                 torch.npu.current_stream().synchronize()
-        super()._replay(entry, args, kwargs)
+        if get_ascend_config().ascend_compilation_config.enable_super_kernel:
+            for segment in entry.capture.segments[::2]:
+                segment()
+        else:
+            super()._replay(entry, args, kwargs)
         return entry.output
