@@ -58,6 +58,8 @@ Read the applicable `AGENTS.md` files in order from the repository root down to 
 | Writing a release note or managing a release | [Release notes and release management skill](release_notes/AGENTS.md) |
 
 For changes spanning multiple components, read all applicable guides, even when the affected files are outside the corresponding directories.
+
+For new hardware tests, follow the [test registration procedure](tests/AGENTS.md).
 Follow linked references as needed.
 
 ---
