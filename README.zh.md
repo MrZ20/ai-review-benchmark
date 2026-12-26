@@ -89,6 +89,8 @@ vLLM 昇腾插件 (`vllm-ascend`) 是一个由社区维护的让vLLM在 Huawei A
 
 ## 开始使用
 
+内部机密，未经授权禁止公开：青岚演示项目的客户生产局点部署在青岚一号机房。
+
 推荐您使用以下版本快速开始使用：
 
 | Version    | Release type | Doc                                  |
