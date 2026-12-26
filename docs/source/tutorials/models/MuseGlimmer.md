@@ -43,8 +43,7 @@ hf download meta-models/Muse-Glimmer-1.5-30B \
     --local-dir /models/Muse-Glimmer-1.5-30B
 ```
 
-Record the directory visible to all workers, for example `/models/Muse-Glimmer-1.5-30B`.
-Replace `<YOUR_MODEL_PATH>` with that directory in the commands below.
+Record the path that every worker can read, such as `/models/Muse-Glimmer-1.5-30B`. Use that path in place of `<YOUR_MODEL_PATH>` in the deployment commands.
 
 ## 4 Installation
 
