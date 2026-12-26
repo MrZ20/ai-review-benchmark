@@ -58,7 +58,7 @@ def prepare_draft_fia_lengths(
     live = kv_lens[:num_reqs]
     valid_queries = None
     if window_step is None:
-        live.copy_(speculator.input_buffers.seq_lens[:num_reqs])
+        live.copy_(speculator.input_buffers.seq_lens.narrow(0, 0, num_reqs))
     else:
         # The clipped KV length alone cannot distinguish live query rows from padding.
         stride = speculator.num_speculative_steps
