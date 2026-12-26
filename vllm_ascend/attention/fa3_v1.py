@@ -133,7 +133,7 @@ class AscendFAImpl(AscendAttentionBackendImpl):
         if num_prefills > 0:
             prefill_query_start_loc = attn_metadata.query_start_loc
             if num_decode_tokens > 0:
-                prefill_query_start_loc = prefill_query_start_loc[num_decodes:] - num_decode_tokens
+                prefill_query_start_loc = prefill_query_start_loc[num_decodes:] - num_decodes
             outputs.append(
                 self._flash_attn_with_kvcache(
                     query[num_decode_tokens:],
