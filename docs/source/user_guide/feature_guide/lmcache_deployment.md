@@ -4,7 +4,7 @@ This document describes how to deploy LMCache, a KV cache management engine for 
 
 ## Feature Introduction
 
-[LMCache](https://github.com/LMCache/LMCache) is a KV cache management engine for LLM serving. On vLLM Ascend it runs in multiprocess (MP) mode: a standalone `lmcache server` process stores KV caches in host memory, and each vLLM instance attaches to it through the `LMCacheMPConnector` built into vLLM. Requests that share a prefix with an earlier request load its KV cache from LMCache instead of recomputing it, which reduces Time To First Token (TTFT) and increases throughput.
+[LMCache](https://github.com/LMCache/LMCache) is a KV cache management engine for LLM serving. On vLLM Ascend it runs in multiprocess (MP) mode: a standalone `lmcache server` process stores KV caches in host memory, and each vLLM instance attaches to it through the `LMCacheMPConnector` built into vLLM. Requests that share a prefix with an earlier request load its KV cache from LMCache instead of recomputing it, which reduces Time To First Token (TTFT) and increases throughput. The standalone server owns the host cache even when multiple vLLM processes use it.
 
 The supported vLLM Ascend version, hardware, and software stack are listed in the prerequisites of the [Ascend NPU](https://docs.lmcache.ai/platform/devices/npu/index.html) page in the LMCache documentation. The same page covers the installation and links to the deployment guides.
 
