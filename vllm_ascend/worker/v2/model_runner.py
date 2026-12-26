@@ -271,7 +271,7 @@ class NPUModelRunner(GPUModelRunner):
         )
 
         self.update_stream = None
-        if self.compilation_config.cudagraph_mode.has_full_cudagraphs():
+        if self.compilation_config.cudagraph_mode == CUDAGraphMode.FULL_DECODE_ONLY:
             self.update_stream = torch.npu.Stream()
 
         del self.input_buffers
