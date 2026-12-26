@@ -31,7 +31,7 @@ See [Supported Models](../../user_guide/support_matrix/supported_models.md) and 
 
 | Checkpoint | Hardware | Download |
 | --- | --- | --- |
-| Muse Glimmer 1.5 30B BF16 | Ascend 950DT | [Hugging Face](https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B) or [ModelScope](https://modelscope.cn/models/meta-models/Muse-Glimmer-1.5-30B) |
+| Muse Glimmer 1.5 30B BF16 | Ascend 950DT | [Hugging Face](https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B) / [ModelScope](https://modelscope.cn/models/meta-models/Muse-Glimmer-1.5-30B) |
 
 Download the complete checkpoint, including its tokenizer, configuration, processor files and text and vision weight shards.
 The validation runs used Hugging Face revision `4bc2b4050e6e7ea0d989131dbe55d7eb5b1a72aa`.
