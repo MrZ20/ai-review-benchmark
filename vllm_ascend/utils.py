@@ -376,12 +376,10 @@ def model_uses_kpool_indexer(model_config: Any | None) -> bool:
 def model_uses_sfa_sparse(model_config: Any | None, *, include_kpool: bool = False) -> bool:
     hf_text_config = getattr(model_config, "hf_text_config", None)
     hf_config = getattr(model_config, "hf_config", None)
-    if hf_text_config is None:
-        return False
-    if not include_kpool and model_uses_kpool_indexer(model_config):
-        return False
     return (
-        hasattr(hf_text_config, "index_topk")
+        hf_text_config is not None
+        and (include_kpool or not model_uses_kpool_indexer(model_config))
+        and hasattr(hf_text_config, "index_topk")
         and not hasattr(hf_text_config, "compress_ratios")
         and not hasattr(hf_config, "compress_ratios")
     )
