@@ -43,9 +43,8 @@ def collect_local_routing_rows(
             topk_ids = gathered
         if comm_type != MoECommType.ALLTOALL and prepare.replace_allreduce and total_rows > 0:
             # Use the pre-MC2 shard length, which can include graph padding.
-            topk_ids = topk_ids.view(tp_size, -1, topk_ids.shape[1])[:, : prepare.num_tokens].reshape(
-                -1, topk_ids.shape[1]
-            )
+            shards = topk_ids.view(tp_size, -1, topk_ids.shape[1])
+            topk_ids = shards[:, : prepare.num_tokens].flatten(0, 1)
         return topk_ids[:local_rows]
 
     if counts is None:
