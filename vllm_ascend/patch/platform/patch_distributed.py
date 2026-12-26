@@ -42,7 +42,7 @@ def communication_adaptation_310p():
             tensor_list = [torch.empty_like(tensor) for _ in range(world_size)]
             tensor_list[rank] = tensor
             torch.distributed.all_gather(tensor_list, tensor, group=group)
-            tensor[...] = tensor_list[src]
+            tensor[...] = tensor_list[root]
             if async_op:
                 return NullHandle()
             else:
