@@ -138,6 +138,7 @@ class ModelAclGraphManager(AscendGraphManagerMixin, ModelCudaGraphManager):
         try:
             prepare_engram = getattr(self.model_runner.model_state, "prepare_engram", None)
             has_pending_engram = getattr(self.model_runner.model_state, "has_pending_engram", True)
+            tokens_per_rank = torch.full([self.model_runner.dp_size], num_tokens)
             if prepare_engram is not None and has_pending_engram:
                 # Match FULL replay's DP padding before lookup consumes it.
                 with (
@@ -147,7 +148,7 @@ class ModelAclGraphManager(AscendGraphManagerMixin, ModelCudaGraphManager):
                         self.vllm_config,
                         num_tokens=num_tokens,
                         cudagraph_runtime_mode=desc.cg_mode,
-                        num_tokens_across_dp=torch.full([self.model_runner.dp_size], num_tokens),
+                        num_tokens_across_dp=tokens_per_rank,
                         batch_descriptor=None,
                         slot_mapping=None,
                     ),
