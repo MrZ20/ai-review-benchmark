@@ -12,7 +12,7 @@ This document is validated and written based on the **vLLM Ascend main branch** 
 
 ## 2 Supported Features
 
-Refer to [Supported Models](../../user_guide/support_matrix/supported_models.md) to get the model's supported feature matrix.
+See the supported model list and feature guide for pooling capabilities.
 
 ## 3 Prerequisites
 
