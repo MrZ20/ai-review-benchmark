@@ -40,9 +40,9 @@ def draft_metadata_request_count(speculator: Any, num_reqs: int, *, reset_fia_le
     try:
         yield
     finally:
-        speculator._draft_metadata_num_reqs = previous_count
         if reset_fia_lengths:
             speculator._proposal_host_lengths = previous_lengths
+        speculator._draft_metadata_num_reqs = previous_count
 
 
 def prepare_draft_fia_lengths(
