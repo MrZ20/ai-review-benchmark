@@ -487,7 +487,7 @@ class NPUWorker(GPUWorker):
             self._check_nz_disabled()
         if "kv_cache" in tags:
             self.synchronize_device()
-        super().discard(tags)
+        super().discard(("weights", "kv_cache") if "kv_cache" in tags else tags)
         if "kv_cache" in tags:
             self._kv_cache_suspended = True
 
