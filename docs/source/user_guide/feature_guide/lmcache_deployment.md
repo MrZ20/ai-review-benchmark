@@ -33,7 +33,7 @@ The supported vLLM Ascend version, hardware, and software stack are listed in th
 
 ### Usage Example
 
-1. Start the LMCache server:
+1. In the first of two terminals on the same host, start the LMCache server.
 
     ```bash
     lmcache server --chunk-size 128 --l1-size-gb 50 \
