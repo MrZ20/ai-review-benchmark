@@ -36,7 +36,8 @@ def _patch_dp_engine_core_proc(vllm_config, dp_rank: int):
             dyntra_lb_config.enable_diagnostics,
         )
         _engine_core_mod.DPEngineCoreProc = DyntraLBDPEngineCoreProc
-    elif _balance_scheduling_enabled(vllm_config):
+        return
+    if _balance_scheduling_enabled(vllm_config):
         _engine_core_mod.DPEngineCoreProc = BalanceDPEngineCoreProc
 
 
