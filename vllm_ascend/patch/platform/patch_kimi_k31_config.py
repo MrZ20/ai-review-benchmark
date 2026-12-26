@@ -55,7 +55,7 @@ class KimiK31Config(KimiK3Config):
 
     @staticmethod
     def get_kv_transfer_kernel_block_size(cache_dtype: str, block_size: int) -> int | None:
-        """FP8 attention KV transfers use SFA kernel blocks even when KDA needs larger manager blocks."""
+        """Select SFA kernel blocks for FP8 transfer and defer other cache dtypes to the caller."""
         if cache_dtype != "fp8":
             return None
 
