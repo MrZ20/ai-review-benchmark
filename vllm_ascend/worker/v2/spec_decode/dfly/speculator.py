@@ -300,6 +300,8 @@ class AscendFlashDFlySpeculator(LmheadTPDraftSamplingMixin, HYV4DFlySpeculator):
             logits_as_input: bool = False,
         ) -> torch.Tensor:
             del slot_hidden, lc_low
+            if logits_as_input and self.draft_logits is None:
+                return sample_in.argmax(dim=-1)
             batch = sample_in.hidden.shape[0] if isinstance(sample_in, LocalHeadInputs) else sample_in.shape[0]
             pos = self.anchors[:batch] + step
             return self.sample_draft(
