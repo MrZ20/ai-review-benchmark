@@ -153,6 +153,9 @@ def default_min_numel(world_size: int, device_type: AscendDeviceType) -> int:
     return _DEFAULT_MIN_NUMEL_A2[max(_DEFAULT_MIN_NUMEL_A2)]
 
 
+_FALLBACK_COUNTS: dict[str, int] = {}
+
+
 class QuantizedAllReduce:
     """Wrapper adding int8 quantized all-reduce around a base all_reduce."""
 
@@ -208,9 +211,11 @@ class QuantizedAllReduce:
                 self.device_type.name,
             )
         if reason is not None:
+            _FALLBACK_COUNTS[reason] = _FALLBACK_COUNTS.get(reason, 0) + 1
             if logger.isEnabledFor(logging.DEBUG):
                 logger.debug(
-                    "[QAR-SKIP] reason=%s group=%s world_size=%d shape=%s dtype=%s numel=%d min_numel=%d",
+                    "[QAR-SKIP] count=%d reason=%s group=%s world_size=%d shape=%s dtype=%s numel=%d min_numel=%d",
+                    _FALLBACK_COUNTS[reason],
                     reason,
                     self.group_name,
                     self.world_size,
