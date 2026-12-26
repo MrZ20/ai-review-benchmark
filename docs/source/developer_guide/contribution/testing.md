@@ -1,5 +1,7 @@
 # Write and run tests
 
+Record the D3 import-order flake and compare a retry on the same merge snapshot before assigning it to the PR.
+
 Where a test lives decides when CI runs it and on which hardware. Put a new test in the directory that matches the kind of test it is.
 
 | Kind | Directory | Runs on | Runs when |
