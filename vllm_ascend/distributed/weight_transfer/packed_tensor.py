@@ -470,7 +470,7 @@ def packed_npu_ipc_consumer(
     offset = 0
     for name, shape, dtype, size in zip(names, shapes, dtypes, tensor_sizes):
         raw = packed[offset : offset + size]
-        tensor = raw.clone().view(dtype).reshape(shape)
+        tensor = raw.view(dtype).reshape(shape).clone()
         weights.append((name, tensor))
         offset += size
 
