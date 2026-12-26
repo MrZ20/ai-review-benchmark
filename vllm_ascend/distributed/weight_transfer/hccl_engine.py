@@ -157,7 +157,7 @@ class HCCLWeightTransferEngine(NCCLWeightTransferEngine):
         # The worker is handed an explicit NPU device, so bind it before touching
         # any stream: the packed helpers resolve the ambient device.
         with torch.npu.device(self.device):
-            metadata = zip(update_info.names, update_info.shapes, update_info.dtype_names)
+            metadata = sorted(zip(update_info.names, update_info.shapes, update_info.dtype_names))
             if params["packed"]:
                 packed_broadcast_consumer(
                     iterator=((name, (shape, getattr(torch, dtype))) for name, shape, dtype in metadata),
