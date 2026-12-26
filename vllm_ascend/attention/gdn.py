@@ -136,7 +136,7 @@ def _refresh_recurrent_gate_bias(layer: nn.Module) -> None:
             # Same-device, same-shape reloads keep graph-captured buffer addresses.
             bias = torch.empty_like(layer.dt_bias, dtype=torch.float32)
             layer._recurrent_dt_bias_fp32 = bias
-        bias.copy_(layer.dt_bias)
+        layer._recurrent_dt_bias_fp32 = layer.dt_bias.float().clone()
 
 
 def refresh_recurrent_gate_biases(model: nn.Module) -> None:
