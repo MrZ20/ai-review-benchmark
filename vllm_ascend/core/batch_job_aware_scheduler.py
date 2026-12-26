@@ -54,6 +54,9 @@ from vllm.v1.request import Request, RequestStatus
 from vllm_ascend.ascend_config import BatchJobSchedConfig
 
 
+_DEFAULT_JOB_NAME = "__default__"
+
+
 class JobNameParser:
     """Job name parser with caching for better performance."""
 
@@ -69,7 +72,7 @@ class JobNameParser:
         if job_name is not None:
             return job_name
         m = self._pattern.search(request_id)
-        job_name = m.group(1) if m else "__default__"
+        job_name = m.group(1) if m else _DEFAULT_JOB_NAME
         self._cache[request_id] = job_name
         return job_name
 
