@@ -258,7 +258,7 @@ class ModelWithContext(nn.Module):
         try:
             if self.device_metadata is not None:
                 self.device_metadata.begin_forward()
-            return self.original_model(*args, **kwargs)
+            return self._invoke_model(*args, **kwargs)
         finally:
             # Breakable PIECEWISE records metadata events before capture.
             # run_pw_graph retires unused producers after the last segment closes.
@@ -267,6 +267,9 @@ class ModelWithContext(nn.Module):
                 or not BreakableCUDAGraphCapture.is_active()
             ):
                 self.device_metadata.finish()
+
+    def _invoke_model(self, *args, **kwargs):
+        return self.original_model(*args, **kwargs)
 
     def get_original_model(self):
         return self.original_model
