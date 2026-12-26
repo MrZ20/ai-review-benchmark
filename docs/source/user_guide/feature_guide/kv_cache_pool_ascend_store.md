@@ -28,6 +28,7 @@ KV Cache supports the following three external storage backends, choose the stor
 | Software Dependencies | For HDK/CANN requirements of each series, see the [HDK and CANN Version Compatibility Reference](#hdk-and-cann-version-compatibility-reference). |
 | Model | `kv_load_failure_policy=recompute` does not yet support hybrid attention models (e.g., DeepSeek-V4, Qwen 3.5). |
 | Feature Dependencies | On Mooncake and Memcache, `use_layerwise` on Decode requires `save_decode_cache=true`; otherwise, `use_layerwise` is supported only on Prefill. |
+| Design Constraints | Layerwise transfers cannot reuse a partial final DCP block. See [RFC #27253](https://github.com/vllm-project/vllm-ascend/issues/27253). |
 
 **Backend-specific**
 
@@ -1841,4 +1842,4 @@ RuntimeError: No device metadata submission is in flight
 
 If a shared prefix ends inside a Decode Context Parallelism (DCP) block, the KV pool may reuse only the preceding full blocks. Layerwise transfers do not yet support fine-grained prefix cache hits within the final DCP block, so vLLM may recompute the matching tokens in that block.
 
-For DCP deployments, we recommend setting `"use_layerwise": false` in `kv_connector_extra_config` and enabling local prefix caching with `--enable-prefix-caching`. See [RFC #27253](https://github.com/vllm-project/vllm-ascend/issues/27253) for progress on fine-grained matching.
+For DCP deployments, we recommend setting `"use_layerwise": false` in `kv_connector_extra_config` and enabling local prefix caching with `--enable-prefix-caching`.
