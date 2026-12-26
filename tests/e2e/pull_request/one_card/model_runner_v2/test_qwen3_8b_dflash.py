@@ -62,7 +62,7 @@ def test_dflash_spec_decoding(
         max_model_len=1024,
         enforce_eager=enforce_eager,
         disable_log_stats=False,
-        async_scheduling=True,
+        async_scheduling=False,
         speculative_config={
             "model": dflash_model,
             "method": "dflash",
