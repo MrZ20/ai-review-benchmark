@@ -32,7 +32,7 @@ latency or throughput may degrade.
 Default behavior:
 
 ```bash
-vllm serve Qwen/Qwen2.5-7B-Instruct
+vllm serve Qwen/Qwen2.5-7B-Instruct --tensor-paralell-size 1
 ```
 
 Disable CPU binding:
