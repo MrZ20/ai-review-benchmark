@@ -37,6 +37,11 @@ class LmheadTPDraftSamplingMixin:
     def _lmhead_tp_max_num_logits(self) -> int:
         return lmhead_tp_max_num_logits(self.max_num_reqs, self.num_speculative_steps + 1)
 
+    def _compact_draft_rows(self, dp_sync):
+        if self.num_speculative_steps < 2 or self.max_num_reqs % 2:
+            return False
+        return dp_sync is None or bool(getattr(dp_sync, "num_reqs", 0))
+
     @contextmanager
     def _lmhead_pad_size_context(
         self, dp_sync=None, capture_num_reqs: int | None = None, *, pad_size: int | None = None
@@ -46,7 +51,7 @@ class LmheadTPDraftSamplingMixin:
         previous = getattr(self, "_lmhead_pad_size", None)
         if pad_size is not None:
             self._lmhead_pad_size = pad_size
-        elif previous is None and lmhead_tp_enable() and self.method == "mtp":
+        elif previous is None and lmhead_tp_enable() and self.method == "mtp" and self._compact_draft_rows(dp_sync):
             pad_size = self._lmhead_tp_max_num_logits()
             if self.vllm_config.parallel_config.decode_context_parallel_size == 1:
                 # Each draft step samples one hidden-state row per request,
