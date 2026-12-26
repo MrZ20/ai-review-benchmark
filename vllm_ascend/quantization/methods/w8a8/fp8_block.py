@@ -184,9 +184,8 @@ def requantize_block_fp8_to_mx_inplace(
     for row_start, row_end, band in _iter_resolved_bands(weight, scale_inv, block_n, block_k):
         quantized, band_scale = _mx_quantize(band.to(band_dtype), scale_alg)
         weight[row_start:row_end].copy_(quantized)
-        mx_scale_out[row_start:row_end].copy_(
-            band_scale.view(torch.uint8).reshape(mx_scale_out[row_start:row_end].shape)
-        )
+        scale_rows = mx_scale_out[row_start:row_end]
+        scale_rows.copy_(band_scale.view(torch.uint8).reshape_as(scale_rows))
 
 
 def _mx_quantize(resolved: torch.Tensor, scale_alg: int) -> tuple[torch.Tensor, torch.Tensor]:
