@@ -814,6 +814,7 @@ class NPUModelRunner(GPUModelRunner):
                 size = super().capture_model(profile_only=profile_only)
         if not profile_only:
             self._zero_null_block()
+            self._captured_graph_keys = tuple(self.cudagraph_manager.graphs)
         return size
 
     # runtime_guard_step must stay INNER (below @torch.inference_mode()) so the
@@ -849,6 +850,7 @@ class NPUModelRunner(GPUModelRunner):
         if dump_forward and not dummy_run:
             self._start_dump_data(scheduled_tokens=scheduler_output.num_scheduled_tokens)
 
+        logger.debug("Captured model graphs %s", getattr(self, "_captured_graph_keys", ()))
         self.model_state.kvpp_is_dummy_run = dummy_run or is_profile
         collective_draft = requires_collective_draft_step(self.vllm_config)
         skip_dp_metadata_sync = _should_skip_dp_metadata_sync(self.vllm_config, collective_draft)
