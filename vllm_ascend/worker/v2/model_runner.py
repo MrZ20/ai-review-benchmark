@@ -1421,7 +1421,11 @@ class NPUModelRunner(GPUModelRunner):
                 grammar_output.grammar_bitmask,
             )
 
-        if input_batch.num_draft_tokens == 0 or self.rejection_sampler is None:
+        if (
+            input_batch.num_draft_tokens == 0
+            or self.rejection_sampler is None
+            or self.speculator.draft_logits is None
+        ):
             assert self.sampler is not None
             sampler_output = self.sampler(logits, input_batch)
         else:
