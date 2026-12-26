@@ -82,7 +82,7 @@
 - The operators implement GDN state recovery for speculative decoding on Ascend 950PR/950DT. The companion framework change (#25161) provides backend-neutral Verify and Commit entry points.
 - **Differences**:
     - Fuses Q/K L2 normalization, gate computation, Cube state/Gram projections (`T.dual_copy`), speculative recurrence, and replay record capture into a single AIC+AIV kernel on 950PR/950DT.
-    - A group shares one acceptance plan across layers. The optimized BF16 path launches separate kernels for planning, convolution compaction and state commit. The generic path uses a single commit kernel after planning.
+    - A group performs the complete state update in a single kernel launch. The optimized BF16 path launches separate kernels for planning, convolution compaction and state commit. The generic path uses a single commit kernel after planning.
 
 ## Test Cases
 
