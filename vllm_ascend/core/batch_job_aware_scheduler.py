@@ -45,41 +45,13 @@ from collections import deque
 from collections.abc import Iterator
 from typing import Any
 
-import regex as re
 from vllm.v1.core.sched.async_scheduler import AsyncScheduler
 from vllm.v1.core.sched.request_queue import RequestQueue
 from vllm.v1.core.sched.scheduler import Scheduler
 from vllm.v1.request import Request, RequestStatus
 
 from vllm_ascend.ascend_config import BatchJobSchedConfig
-
-
-class JobNameParser:
-    """Job name parser with caching for better performance."""
-
-    __slots__ = ("_pattern", "_cache")
-
-    def __init__(self) -> None:
-        self._pattern = re.compile(r"#job_name\[([^\[\]]+)\]#")
-        self._cache: dict[str, str] = {}
-
-    def parse(self, request_id: str) -> str:
-        """Extract the job name from a request ID with caching."""
-        job_name = self._cache.get(request_id)
-        if job_name is not None:
-            return job_name
-        m = self._pattern.search(request_id)
-        job_name = m.group(1) if m else "__default__"
-        self._cache[request_id] = job_name
-        return job_name
-
-    def remove(self, request_id: str) -> None:
-        """Remove a request ID from the cache."""
-        self._cache.pop(request_id, None)
-
-    def clear(self) -> None:
-        """Clear all cached entries."""
-        self._cache.clear()
+from vllm_ascend.core.job_names import JobNameParser
 
 
 class _JobStat:
