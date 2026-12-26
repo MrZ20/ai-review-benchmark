@@ -252,6 +252,7 @@ class KDAParallelVerify:
         state_flat = state.as_strided((total_rows, HEAD_DIM), (HEAD_DIM, 1))
         cores = min(self.cube_cores, (batch * self.heads + 1) // VERIFY_SUBCORES)
         probes, projected = self._workspace()
+        active_vectors = cores * VERIFY_SUBCORES
         executor(
             q,
             k,
@@ -268,8 +269,8 @@ class KDAParallelVerify:
             normalized_key[:batch],
             starts,
             indices,
-            probes[: cores * VERIFY_SUBCORES],
-            projected[: cores * VERIFY_SUBCORES],
+            probes[:active_vectors],
+            projected[:active_vectors],
             lower_bound or 0.0,
             NULL_BLOCK_ID,
         )
