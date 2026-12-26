@@ -571,7 +571,7 @@ For common environment, installation, and general parameter issues, please refer
 
 **Q: Top-1 accuracy is near 0% but embeddings look valid.**
 
-A: Check that ground-truth labels use PyTorch index (`val_label.txt`), not devkit `ILSVRC2012_validation_ground_truth.txt` with yrevar class names.
+A: Set the label file to `val_label.txt` with PyTorch class indices from 0 to 999. The devkit ground-truth file uses a different mapping.
 
 **Q: Can I embed text and image in one request?**
 
