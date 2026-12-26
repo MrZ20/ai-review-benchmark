@@ -412,7 +412,10 @@ class AscendMambaHybridModelState(MambaHybridModelState, AscendModelState):
 
     def _uses_global_mamba_pcp(self) -> bool:
         model_config = self.vllm_config.model_config
-        return model_uses_kpool_indexer(model_config) or model_uses_kimi_kda(model_config)
+        text = model_config.hf_text_config
+        if getattr(text, "model_type", None) in ("kimi_linear", "kimi_k31"):
+            return bool(getattr(text, "linear_attn_config", None)) or model_uses_kpool_indexer(model_config)
+        return model_uses_kpool_indexer(model_config)
 
     def prepare_attn(
         self,
