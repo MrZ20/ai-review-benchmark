@@ -454,10 +454,9 @@ class RlConfig:
 
         RlConfig._disable_expandable_segments()
 
+        os.environ["VLLM_SERVER_DEV_MODE"] = "1"
         if self.enable_batch_invariant:
             os.environ["VLLM_BATCH_INVARIANT"] = "1"
-
-        os.environ["VLLM_SERVER_DEV_MODE"] = "1"
 
     @staticmethod
     def _disable_expandable_segments() -> None:
