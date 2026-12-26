@@ -73,7 +73,7 @@ def test_graph_replay_uses_updated_values(tokens, strided):
         torch.manual_seed(seed)
         a.normal_()
         gate.normal_()
-        expected = a * torch.sigmoid(gate)
+        expected = a.clone().mul_(torch.sigmoid(gate))
         graph.replay()
         torch.testing.assert_close(a, expected, atol=0, rtol=0)
 
