@@ -90,6 +90,11 @@ class TestUtils(TestBase):
         importlib.reload(platform)
         utils.enable_pcp_o_proj_weight_sharding.cache_clear()
 
+    def test_lmhead_indices_pad_with_row_zero(self):
+        indices = torch.tensor([4, 7], dtype=torch.int32, device="cpu")
+        actual = utils.lmhead_tp_pad_rows(indices, 4, "two requests with two logits each")
+        self.assertEqual(actual.tolist(), [4, 7, 0, 0])
+
     def test_nd_to_nz_2d(self):
         # can be divided by 16
         input_tensor = torch.randn(32, 64)
