@@ -1,5 +1,7 @@
 # Write and run tests
 
+Investigate reproducible D3 output regressions separately from import-order flakes.
+
 Where a test lives decides when CI runs it and on which hardware. Put a new test in the directory that matches the kind of test it is.
 
 | Kind | Directory | Runs on | Runs when |
