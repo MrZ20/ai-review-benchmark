@@ -591,7 +591,6 @@ class AscendTargetDependentARSpeculator(LmheadTPDraftSamplingMixin, TargetDepend
                 num_tokens_across_dp,
                 cudagraph_runtime_mode,
                 mm_inputs,
-                skip_sample,
             )
 
     def _build_attn_metadata(
