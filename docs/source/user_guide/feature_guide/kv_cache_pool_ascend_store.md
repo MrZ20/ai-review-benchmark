@@ -154,20 +154,7 @@ Set `master_server_address` to the IP address and port of the master on the high
 
 1. Configure `mooncake.json` and point `MOONCAKE_CONFIG_PATH` to its full path:
 
-    ```json
-    {
-        "metadata_server": "P2PHANDSHAKE",
-        "protocol": "ascend",
-        "device_name": "",
-        "master_server_address": "<master_ip>:50088",
-        "global_segment_size": "30GB",
-        "preferred_segment": false,
-        "prefer_alloc_in_same_node": true,
-        "enable_ssd_offload": false,
-        "ssd_offload_path": "/nvme/mooncake_offload",
-        "tenant_id": "default"
-    }
-    ```
+    Set `protocol` to `ascend` and `master_server_address` to the address of your Mooncake Master.
 
     <details markdown="1">
     <summary>mooncake.json Parameters</summary>
