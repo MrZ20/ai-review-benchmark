@@ -110,7 +110,8 @@ vllm serve "$MODEL_PATH" \
     --tensor-parallel-size 4 --enforce-eager \
     --block-size 128 --no-enable-prefix-caching --enable-chunked-prefill \
     --max-num-batched-tokens 2048 --max-num-seqs 32 \
-    --max-model-len 131072 --gpu-memory-utilization 0.8
+    --max-model-len 131072 \
+    --gpu-memory-utilization 0.80
 ```
 
 The scheduler can process up to 2,048 tokens per iteration across at most 32 sequences.
