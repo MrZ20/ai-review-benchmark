@@ -481,7 +481,8 @@ class NPUWorker(GPUWorker):
         self.synchronize_device()
 
     def discard(self, tags: tuple[str, ...]) -> None:
-        if "weights" in tags:
+        releases_weights = "weights" in tags
+        if releases_weights:
             # Fail before unregistering buffers or releasing memory if the
             # matching weights wake would reject FRACTAL_NZ.
             self._check_nz_disabled()
