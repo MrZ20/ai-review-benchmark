@@ -1,0 +1,4 @@
+pr: 99999999
+entries:
+  - category: config
+    text: Builds now enable verbose compilation logs by default. Previously VERBOSE defaulted to 0. Set VERBOSE=0 to keep compact output.
