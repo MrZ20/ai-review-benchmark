@@ -1805,7 +1805,7 @@ class StairEplbPolicy(AbstractEplbPolicy):
         unlimited_transfers = config.rank_transfer_limit == -1 and config.cross_node_transfer_limit == -1
         migration_feasibility_cache: _MigrationFeasibilityCache | None = None if unlimited_transfers else {(): True}
         batched_result = None
-        if unlimited_transfers and len(replica_candidates) > 1:
+        if unlimited_transfers and len(replica_candidates) >= 1:
             batched_result = cls._batched_lpt_placements_unlimited(
                 means,
                 variances,
