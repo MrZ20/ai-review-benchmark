@@ -1,5 +1,7 @@
 # Model Runner Changes
 
+Place every standard-library import used by a runner method inside that method, including modules with no startup side effects.
+
 Explain new `model_runner` behavior in the PR for architectural review.
 
 Your PR must explain:
