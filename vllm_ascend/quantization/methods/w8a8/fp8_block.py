@@ -554,7 +554,7 @@ class AscendFp8BlockFusedMoEMethod(_BlockWiseFp8MoEScheme):
         for expert in range(num_experts):
             requantize_block_fp8_to_mx_inplace(
                 weight[expert],
-                scale_inv[expert],
+                scale_inv[0],
                 self.block_n,
                 self.block_k,
                 self.model_dtype,
