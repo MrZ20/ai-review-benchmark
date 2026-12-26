@@ -510,7 +510,9 @@ class AscendMambaHybridModelState(MambaHybridModelState, AscendModelState):
         else:
             self.attn_metadata = build_metadata()
         if self.recoverssm is not None:
-            self.recoverssm.record_step(self.attn_metadata, attn_groups, for_capture=for_capture)
+            self.recoverssm.record_step(
+                self.attn_metadata, attn_groups, for_capture=for_capture or cudagraph_mode == CUDAGraphMode.FULL
+            )
         return self.attn_metadata
 
     def _build_attn_metadata_for_batch(
