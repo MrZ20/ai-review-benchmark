@@ -228,7 +228,8 @@ class AutoRegressiveAclGraphManager(AscendGraphManagerMixin, SpeculatorCudaGraph
             num_tokens=desc.num_tokens,
         )
         resolved_tasks = graph.resolve_tasks(source)
-        self.update_stream.wait_stream(torch.npu.current_stream())
+        stream = self.update_stream
+        stream.wait_stream(torch.npu.current_stream())
         ret = super().run_fullgraph(desc)
-        graph.update(self.update_stream, resolved_tasks)
+        graph.update(stream, resolved_tasks)
         return ret
