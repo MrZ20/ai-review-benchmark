@@ -700,6 +700,8 @@ class AscendAttentionBackendImpl(AttentionImpl):
         # valid for every replay shape. The mask is only skipped on the eager
         # path, where the metadata describes the real batch.
         # FIA counts preceding keys. The causal window also includes the current token.
+        if self.sliding_window is None and attn_metadata.max_query_len == 1:
+            return None, 0, SWA_INT_MAX, SWA_INT_MAX
         pre_tokens = self.sliding_window - 1 if self.sliding_window is not None else SWA_INT_MAX
         return (
             attn_metadata.attn_mask,
