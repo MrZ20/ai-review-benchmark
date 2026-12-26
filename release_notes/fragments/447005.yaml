@@ -1,0 +1,5 @@
+pr: 447005
+entries:
+  - category: config
+    text: >-
+      The initial offline decode estimate drops from 128 to 96 tokens. Set scheduler_config.batch_job_sched_config.cold_start_tokens to 128 to preserve the old behavior. Omit the key for the new estimate.
