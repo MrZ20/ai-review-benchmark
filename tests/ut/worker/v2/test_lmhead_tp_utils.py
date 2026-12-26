@@ -334,6 +334,10 @@ def test_context_restores_padding_after_failure(draft_mixin):
     with draft._lmhead_pad_size_context(capture_num_reqs=2):
         assert draft._lmhead_pad_size == 6
     assert draft._lmhead_pad_size == 6
+    with pytest.raises(ValueError, match="inner"), draft._lmhead_pad_size_context(pad_size=3):
+        assert draft._lmhead_pad_size == 3
+        raise ValueError("inner")
+    assert draft._lmhead_pad_size == 6
 
 
 @pytest.mark.parametrize(
