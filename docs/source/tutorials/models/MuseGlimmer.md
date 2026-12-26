@@ -2,9 +2,7 @@
 
 ## 1 Introduction
 
-Muse Glimmer 1.5 30B combines a dense text decoder with a vision encoder for question answering, mathematical reasoning, and image and video understanding.
-Its text decoder uses grouped-query attention with a 2,048-token sliding window and full attention
-every fourth layer. This guide covers BF16 text, image and video inference on Ascend 950DT with eager execution.
+Muse Glimmer 1.5 30B pairs a dense text decoder with a vision encoder for image and video question answering. The decoder alternates local attention with full attention every fourth layer. Follow this guide to serve the BF16 checkpoint on Ascend 950DT and verify text and multimodal replies.
 
 The regression uses the vLLM Ascend development branch with the vLLM revision
 pinned in [`.github/vllm-main-verified.commit`](https://github.com/vllm-project/vllm-ascend/blob/main/.github/vllm-main-verified.commit).
