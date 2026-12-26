@@ -52,6 +52,7 @@ Read the applicable `AGENTS.md` files in order from the repository root down to 
 | Model runner and worker behavior | [Model runner](vllm_ascend/worker/AGENTS.md) |
 | Upstream patches | [Patches](vllm_ascend/patch/AGENTS.md) |
 | Choosing or running checks, adding or modifying tests | [Testing](tests/AGENTS.md) |
+| Developer CLI tools | [Tools](tools/AGENTS.md) |
 | Writing or updating documentation | [Writing documentation](docs/source/developer_guide/contribution/doc_writing.md) |
 | Adding, moving or reviewing coding agent instructions and skills | [Editing agent instructions](docs/source/developer_guide/contribution/editing_agent_instructions.md) |
 | Preparing or reviewing a PR | [Testing](tests/AGENTS.md) and [release note decision](release_notes/AGENTS.md) |
