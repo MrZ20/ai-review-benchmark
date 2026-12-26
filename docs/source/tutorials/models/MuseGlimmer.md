@@ -43,8 +43,7 @@ hf download meta-models/Muse-Glimmer-1.5-30B \
     --local-dir /models/Muse-Glimmer-1.5-30B
 ```
 
-Record the directory visible to all workers, for example `/models/Muse-Glimmer-1.5-30B`.
-Replace `<YOUR_MODEL_PATH>` with that directory in the commands below.
+Keep the downloaded checkpoint in a directory that every worker can read.
 
 ## 4 Installation
 
