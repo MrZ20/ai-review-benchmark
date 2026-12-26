@@ -566,7 +566,7 @@ class AscendDSAPCPImpl(AscendDSAImpl):
         # a one-token prefill shard can look like DecodeOnly locally.
         has_prefill = pcp_metadata is not None and pcp_metadata.pcp_has_global_prefill
         with self._parallel_o_proj.batch(needs_global_metadata=pcp_metadata is not None, has_prefill=has_prefill):
-            result = super().forward(layer_name, hidden_states, kv_cache, attn_metadata, output)
+            result = super().forward(layer_name, hidden_states, kv_cache, attn_metadata, output=output)
             # V4 returns after cache preparation on empty query ranks. They
             # still project other owners' requests with their resident O groups.
             # Keep this on the successful path, outside exception cleanup.
