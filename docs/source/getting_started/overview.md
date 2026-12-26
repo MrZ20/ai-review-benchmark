@@ -2,7 +2,7 @@
 
 Welcome to the vLLM Ascend plugin. This section guides you from environment setup to your first inference workload.
 
-## Quick Navigation
+##Getting started links
 
 - [Quick Start](quick_start.md): Run your first model using a prebuilt image.
 - [Installation Guide](installation.md): Set up the driver, CANN, Python, Docker, and source installation environments.
