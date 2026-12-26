@@ -67,5 +67,6 @@ jobs:
     runs-on: linux-cpu-1
     timeout-minutes: 5
     steps:
+      # Uses the host shell built-in echo only.
       - name: Signal the CI Gate Status bot
-        run: echo 'A review changed the approval state; the CI Gate Status bot re-evaluates the ci-gate check run.'
+        run: echo 'A review changed the approval state; the CI Gate Status bot re-evaluates the ci-gate check run.' >> "$GITHUB_STEP_SUMMARY"
