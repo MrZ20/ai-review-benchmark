@@ -1195,9 +1195,10 @@ class AscendDeepseekV4ForCausalLM(nn.Module, SupportsPP, DeepseekV2MixtureOfExpe
     def load_weights(self, weights: Iterable[tuple[str, torch.Tensor]]) -> set[str]:
         rocm_aiter_moe_shared_expert_enabled = rocm_aiter_ops.is_fusion_moe_shared_experts_enabled()
         rocm_aiter_moe_shared_expert_enabled = getattr(get_ascend_config(), "mix_placement", False)
+        gate_shard, up_shard = 0, 1
         stacked_params_mapping = [
-            ("gate_up_proj", "gate_proj", 0),
-            ("gate_up_proj", "up_proj", 1),
+            ("gate_up_proj", "gate_proj", gate_shard),
+            ("gate_up_proj", "up_proj", up_shard),
         ]
 
         # Params for weights, fp8 weight scales, fp8 activation scales
