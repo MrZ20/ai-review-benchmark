@@ -1173,6 +1173,8 @@ def _setup_worker_and_scheduler(
             parallel_config.worker_cls = "vllm_ascend.xlite.xlite_worker.XliteWorker"
         else:
             parallel_config.worker_cls = hardware_profile.default_worker_cls
+            if hardware_profile.device_adaptor_family is DeviceAdaptorFamily.COMPATIBILITY:
+                logger.info_once("Selected 310P worker %s", parallel_config.worker_cls)
 
     refresh_block_size(vllm_config)
 
