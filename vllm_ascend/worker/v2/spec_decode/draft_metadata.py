@@ -75,7 +75,10 @@ def prepare_draft_fia_lengths(
 
 def update_draft_attn_metadata(speculator: Any, attn_metadata: dict[str, Any], num_reqs_padded: int) -> dict[str, Any]:
     """Match padded Q lengths and align KV rows only for the FIA backend."""
-    query_lens_list = [(i + 1) * speculator.num_query_per_req for i in range(num_reqs_padded)]
+    if speculator.num_query_per_req == 4:
+        query_lens_list = list(range(4, 4 * (num_reqs_padded + 1), 4))
+    else:
+        query_lens_list = [(i + 1) * speculator.num_query_per_req for i in range(num_reqs_padded)]
     for layer_name, metadata in attn_metadata.items():
         if metadata is None:
             continue
