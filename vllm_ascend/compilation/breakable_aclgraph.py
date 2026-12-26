@@ -70,8 +70,9 @@ class BreakableACLGraphWrapper(BreakableCUDAGraphWrapper):
             # Only publish the capture for replay once every segment is optimized.
             entry.capture = None
             # Upstream interleaves graph.replay methods and eager callbacks.
+            graph_replays = capture.segments[::2]
             for replay in tqdm(
-                capture.segments[::2],
+                graph_replays,
                 desc="Optimizing SuperKernel graph segments",
                 disable=not is_global_first_rank(),
             ):
