@@ -157,11 +157,7 @@ native routing. Setting `suffix_experts` to zero still enables the pool when
    time to first token and time per output token. Larger batches can select
    more distinct experts, so repeat the test when concurrency changes.
 
-For example, suppose a model has 48 offloaded layers and one expert with
-its scales occupies 8 MiB on the NPU. Raising the slot count from 80 to 84
-adds roughly `4 × 48 × 8 MiB = 1536 MiB` of resident weights. The two shared
-buffers stay the same size. Use the expert size in the device layout for
-this estimate, including any padding.
+For a sizing estimate, assume 48 offloaded layers and 8 MiB per expert including scales and padding. Four extra slots add `4 × 48 × 8 MiB = 1536 MiB` of resident weights. The two shared buffers stay the same size.
 
 ## FAQs
 
