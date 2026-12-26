@@ -349,7 +349,7 @@ class AscendTargetDependentARSpeculator(LmheadTPDraftSamplingMixin, TargetDepend
                 skip_attn_for_dummy_run,
                 mm_inputs,
                 is_profile=is_profile,
-                num_speculative_tokens=num_speculative_tokens,
+                num_speculative_tokens=num_speculative_tokens or self.num_speculative_steps,
             )
 
     @staticmethod

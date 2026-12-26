@@ -70,7 +70,7 @@ class LmheadTPDraftSamplingMixin:
             return
         if not self._lmhead_tp_sample_draft_supported:
             raise NotImplementedError(
-                f"lmhead TP does not support {type(self).__name__}: its draft "
+                f"Cannot align draft logits for {type(self).__name__} with lmhead TP: its draft "
                 "sampling does not go through sample_draft, so the "
                 "group-aligned row padding cannot be applied."
             )
