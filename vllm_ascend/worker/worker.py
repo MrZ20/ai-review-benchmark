@@ -514,7 +514,7 @@ class NPUWorker(GPUWorker):
             for module in model.modules():
                 if isinstance(module, WeightReloadValidator):
                     module.validate_weight_reload()
-        super()._start_weight_update(is_draft=is_draft)
+        super()._start_weight_update()
 
     def finish_weight_update(self) -> None:
         super().finish_weight_update()
