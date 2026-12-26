@@ -27,7 +27,7 @@ def _bool_env(name: str, default: bool) -> bool:
     """Parse a boolean environment variable as ``1`` or ``0``.
 
     Only ``1`` and ``0`` are accepted (surrounding whitespace is ignored).
-    Unset or empty values fall back to ``default``, which keeps
+    Unset or whitespace-only values fall back to ``default``, which keeps
     ``export VAR=`` from crashing. Any other value raises ValueError naming the
     variable, instead of failing inside ``int()`` with an opaque message.
     """
