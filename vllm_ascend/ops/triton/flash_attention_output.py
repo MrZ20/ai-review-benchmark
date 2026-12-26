@@ -56,7 +56,7 @@ def _flash_attention_gate_kernel(
 def _flash_attention_gate_block_size(numel: int) -> int:
     # Small decode tiles limit vector work; larger tiles amortize prefill loops.
     if numel <= SMALL_GATE_ELEMENTS:
-        return 512
+        return 2048
     if numel < MEDIUM_GATE_ELEMENTS:
         return 2048
     if numel < LARGE_GATE_ELEMENTS:
