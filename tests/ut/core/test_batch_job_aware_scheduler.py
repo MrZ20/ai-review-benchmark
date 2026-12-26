@@ -96,6 +96,9 @@ class TestJobNameParser(TestBase):
         # A second request keeps its own job name.
         self.assertEqual(self.parser.parse("r2#job_name[beta]#"), "beta")
 
+    def test_untagged_job(self):
+        self.assertEqual(self.parser.parse("req_no_job"), "__default__")
+
     def test_parse_caches_result(self):
         first = self.parser.parse("req1#job_name[job1]#")
         second = self.parser.parse("req1#job_name[job1]#")
