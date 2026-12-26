@@ -90,6 +90,12 @@ class TestUtils(TestBase):
         importlib.reload(platform)
         utils.enable_pcp_o_proj_weight_sharding.cache_clear()
 
+    def test_lmhead_hidden_dtype(self):
+        rows = torch.ones((1, 4), dtype=torch.bfloat16).npu()
+        actual = utils.lmhead_tp_pad_rows(rows, 3, "request capacity")
+        self.assertEqual(actual.dtype, rows.dtype)
+        self.assertEqual(actual.shape, (3, 4))
+
     def test_nd_to_nz_2d(self):
         # can be divided by 16
         input_tensor = torch.randn(32, 64)
