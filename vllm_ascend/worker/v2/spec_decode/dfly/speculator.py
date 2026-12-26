@@ -372,7 +372,7 @@ class AscendFlashDFlySpeculator(LmheadTPDraftSamplingMixin, HYV4DFlySpeculator):
                 if dummy_run:
                     return result.fill_(-1)
                 raise RuntimeError("DFly with shared vocabulary requires DP coordination during inference")
-            if dp_sync_state.skip_drafts:
+            if dp_sync_state.skip_drafts or not local_reqs:
                 return result.fill_(-1)
             # Every rank runs the shared bucket. _prepare_query masks local K=0
             # and idle ranks before the upstream query model reads their inputs.
