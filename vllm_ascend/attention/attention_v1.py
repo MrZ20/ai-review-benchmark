@@ -752,7 +752,7 @@ class AscendAttentionBackendImpl(AttentionImpl):
             value = value.contiguous()
 
         use_max_workspace = self._use_max_workspace_for_fia_graph
-        workspace_key: str | tuple = _FIA_WORKSPACE_KEY
+        workspace_key: str | tuple = (_FIA_WORKSPACE_KEY, self._layer_name)
         is_diffusion = isinstance(getattr(attn_metadata, "diffusion_causal", None), torch.Tensor)
         if is_diffusion:
             # The graph contains both mask modes and Gemma layers with
