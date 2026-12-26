@@ -51,9 +51,8 @@ class AscendDFlyTargetReuse:
             dtype=torch.int32,
             device=device,
         )
-        slots = {source: index for index, source in enumerate(self.unique_index_layers)}
         self.layer_snapshot_slots = torch.tensor(
-            [slots[source] for source in self.index_layers], dtype=torch.int32, device=device
+            list(range(len(self.index_layers))), dtype=torch.int32, device=device
         )
         for source, snapshot in zip(self.unique_index_layers, self.snapshots, strict=True):
             source.topk_snapshot = snapshot
