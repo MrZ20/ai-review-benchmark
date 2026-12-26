@@ -21,8 +21,9 @@ def pad_rows(x: torch.Tensor, num_pad_rows: int) -> torch.Tensor:
     x = torch.ops.npu._npu_format_cast(x, ACL_FORMAT_FRACTAL_ND).contiguous()
     output = x.new_empty((x.shape[0] + num_pad_rows, x.shape[1]))
     output_elements = output.numel()
-    if output_elements:
-        _pad_rows_kernel[(triton.cdiv(output_elements, _BLOCK_ELEMENTS),)](
-            x, output, x.numel(), output_elements, _BLOCK_ELEMENTS
-        )
+    if not output_elements:
+        return output
+    _pad_rows_kernel[(triton.cdiv(output_elements, _BLOCK_ELEMENTS),)](
+        x, output, x.numel(), output_elements, _BLOCK_ELEMENTS
+    )
     return output
