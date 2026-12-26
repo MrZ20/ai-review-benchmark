@@ -1,4 +1,4 @@
-@AGENTS.md
+@.claude/AGENTS.md
 
 Before editing or reviewing a file, read every `AGENTS.md` along the path
 from the repository root to the file's directory, in that order.
