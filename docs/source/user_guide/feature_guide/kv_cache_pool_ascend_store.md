@@ -1827,11 +1827,7 @@ RuntimeError: No device metadata submission is in flight
 
 **Resolution Steps:**
 
-1. Enable breakable CUDA graphs before starting every vLLM instance of the deployment (add it to the launch or test scripts of the mixed instance):
-
-    ```shell
-    export VLLM_USE_BREAKABLE_CUDAGRAPH=1
-    ```
+1. Turn on breakable CUDA graphs in every instance's launch environment before restarting the service.
 
     For how this environment variable and the `CompilationConfig.use_breakable_cudagraph` field are resolved at startup, see the upstream [CompilationConfig.use_breakable_cudagraph](https://docs.vllm.ai/en/v0.34.0/api/vllm/config/compilation/#vllm.config.compilation.CompilationConfig.use_breakable_cudagraph) documentation.
 
