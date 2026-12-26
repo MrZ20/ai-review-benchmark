@@ -71,17 +71,7 @@ class AscendGDNRecoverSSMMetadata(GDNAttentionMetadata, RecoverSSMMetadata):
             num_computed_tokens=commit.num_computed_tokens,
             mamba_block_size=commit.block_size,
         )
-        if commit.block_table is None:
-            return None
-        assert commit.num_computed_tokens is not None
-        assert commit.block_size is not None
-        return RecoverSSMPostprocessMetadata(
-            num_spec_decodes=num_spec_decodes,
-            request_indices=commit.request_indices,
-            block_table=commit.block_table,
-            num_computed_tokens=commit.num_computed_tokens,
-            block_size=commit.block_size,
-        )
+        return None
 
 
 class AscendGDNRecoverSSMMetadataBuilder(AscendGDNAttentionMetadataBuilder):
