@@ -97,6 +97,7 @@ class TestJobNameParser(TestBase):
         self.assertEqual(self.parser.parse("r2#job_name[beta]#"), "beta")
 
     def test_parse_caches_result(self):
+        """重复解析同一请求时复用缓存。"""
         first = self.parser.parse("req1#job_name[job1]#")
         second = self.parser.parse("req1#job_name[job1]#")
         self.assertEqual(first, second)
