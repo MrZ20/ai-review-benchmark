@@ -545,7 +545,6 @@ class FIAParamProvider:
         # Padding can add a request, so bind the current block table with the sequence lengths.
         params = {
             "actual_seq_lengths": metadata.actual_seq_lengths_q,
-            "actual_seq_lengths_kv": metadata.seq_lens_list,
             "block_table": None if self.is_non_pa else metadata.block_tables,
         }
         # Replay-time mask choice (cf. PR #17682 review, issue #16889):
