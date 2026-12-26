@@ -2026,6 +2026,7 @@ class AscendMLAImpl(MLAAttentionImpl):
             chunk_out, chunk_lse = torch_npu.npu_fused_infer_attention_score(
                 query, key.contiguous(), v.contiguous(), **common_kwargs
             )
+            del kv_nope, k_nope, key, v
 
             if chunk_lse.dim() == 2:
                 chunk_lse = chunk_lse.transpose(0, 1).unsqueeze(-1)
