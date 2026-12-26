@@ -140,11 +140,7 @@ After entering the container, verify that vLLM and vLLM-Ascend can be imported:
 python -c "import vllm, vllm_ascend; print('vllm and vllm_ascend are ready')"
 ```
 
-Expected output:
-
-```output
-vllm and vllm_ascend are ready
-```
+Both imports should succeed and the final line should read `vllm and vllm_ascend are ready`.
 
 ### 4.2 Source Code Installation
 
