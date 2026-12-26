@@ -86,8 +86,7 @@ def prepare_static_kernels(forward_fn: Callable[[CUDAGraphMode], None], config: 
 
     compile_static_kernel(collect, config=options)
     if not forward_started:
-        logger.warning("Static kernel compilation skipped operator collection. Running ordinary graph warmup.")
-        forward_fn(CUDAGraphMode.NONE)
+        logger.info("Static kernel artifacts restored from cache.")
 
 
 def release_static_kernels() -> None:
