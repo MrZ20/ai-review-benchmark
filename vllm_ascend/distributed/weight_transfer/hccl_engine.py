@@ -109,7 +109,8 @@ class HCCLWeightTransferEngine(NCCLWeightTransferEngine):
         # Unique rank across data-parallel groups; the trainer occupies the
         # ranks before `rank_offset`.
         parallel = self.parallel_config
-        rank = parallel.data_parallel_index * parallel.world_size + parallel.rank + init_info.rank_offset
+        worker_rank = parallel.data_parallel_index * parallel.world_size + parallel.rank
+        rank = init_info.rank_offset + worker_rank
         with torch.npu.device(self.device):
             group = self._stateless_init_process_group(
                 init_info.master_address,
