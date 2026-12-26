@@ -1,0 +1,5 @@
+pr: 561647
+entries:
+  - category: config
+    text: >-
+      Compilation logs are now verbose by default. Previously logging was quiet.
