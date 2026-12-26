@@ -51,6 +51,7 @@ Read the applicable `AGENTS.md` files in order from the repository root down to 
 | Attention backends | [Plugin guidelines](vllm_ascend/AGENTS.md) and, where applicable, [context parallel attention](docs/source/developer_guide/Design_Documents/context_parallel.md#attention-execution) or [full graph replay](docs/source/developer_guide/Design_Documents/ACL_Graph.md#host-side-attention-parameter-update-for-full-graph-replay) |
 | Model runner and worker behavior | [Model runner](vllm_ascend/worker/AGENTS.md) |
 | Upstream patches | [Patches](vllm_ascend/patch/AGENTS.md) |
+| Weight loading | [Loader](vllm_ascend/model_loaders/AGENTS.md) |
 | Choosing or running checks, adding or modifying tests | [Testing](tests/AGENTS.md) |
 | Writing or updating documentation | [Writing documentation](docs/source/developer_guide/contribution/doc_writing.md) |
 | Adding, moving or reviewing coding agent instructions and skills | [Editing agent instructions](docs/source/developer_guide/contribution/editing_agent_instructions.md) |
