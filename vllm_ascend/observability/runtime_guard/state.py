@@ -220,10 +220,9 @@ class WaveTracker:
             q = self._sample_waves.get(rid)
             if not q:
                 return None
-            wave = q.popleft()
-            if not q:
-                self._sample_waves.pop(rid, None)
-            return wave
+            if len(q) == 1:
+                del self._sample_waves[rid]
+            return q.popleft()
 
     def pending(self, req_id: str) -> bool:
         """True when a stamp is still unconsumed (async output not yet materialized)."""
