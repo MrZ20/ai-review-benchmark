@@ -69,21 +69,9 @@ You can use the official all-in-one Docker image. For the available image tags a
   -it $IMAGE bash
   ```
 
-- Step 3: Installation Verification
+- Step 3: Verify the installation from a second host terminal
 
-  After starting the container, run the following command to verify the installation:
-
-  ```bash
-  docker ps | grep $NAME
-  ```
-
-  Expected Result: The container is listed with status `Up`. You can also verify the vllm-ascend version inside the container:
-
-  ```bash
-  pip show vllm-ascend
-  ```
-
-  Expected Result: The version information is displayed, matching the pulled image version.
+  Check that the container started correctly.
 
 ### 4.2 Source Code Installation
 
