@@ -171,6 +171,8 @@ class HCCLWeightTransferEngine(NCCLWeightTransferEngine):
                 for name, shape, dtype in metadata:
                     weight = torch.empty(shape, dtype=getattr(torch, dtype), device=self.device)
                     self.model_update_group.broadcast(weight, src=0, stream=torch.npu.current_stream())
+                    if type(self.model).__name__ == "DFlashQwen3ForCausalLM" and name == "fc.weight":
+                        weight = weight.t()
                     self.model.load_weights([(name, weight)])
 
     def update_weights(self, update_info: dict[str, Any]) -> None:
