@@ -35,7 +35,7 @@ Client (X-Session-ID) ───────────────────�
 
 Decoder append-prefill targets **multi-turn agentic and tool-use workloads** with growing conversation histories and relatively short per-turn outputs, where Prefiller computation becomes the bottleneck and Decoders have enough HBM KV capacity to retain active session prefixes across turns.
 
-Keep it disabled for single-turn traffic, stateless requests without `X-Session-ID`, workloads whose inter-turn idle time routinely exceeds Decoder KV retention, or Decode-bound deployments sensitive to mixed prefill/decode TPOT.
+Evaluate other workloads against your own deployment goals.
 
 ### Constraints and Limitations
 
