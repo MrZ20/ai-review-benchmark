@@ -17,7 +17,7 @@ from vllm_ascend.ops.tilelang import HAS_TILELANG
 from vllm_ascend.ops.tilelang.kimi import kda_recoverssm as kda_verify
 
 pytestmark = [
-    pytest.mark.skipif(not (HAS_TILELANG and is_950()), reason="requires TileLang on Ascend 950"),
+    pytest.mark.skipif(not HAS_TILELANG, reason="requires TileLang"),
     pytest.mark.skip_global_cleanup,
 ]
 
