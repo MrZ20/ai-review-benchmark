@@ -18,6 +18,8 @@ def _pad_rows_kernel(input_ptr, output_ptr, live_elements, output_elements, BLOC
 
 def pad_rows(x: torch.Tensor, num_pad_rows: int) -> torch.Tensor:
     """Append zero rows to an NPU matrix, or crop rows for negative padding."""
+    if num_pad_rows < 0:
+        return x[:num_pad_rows]
     x = torch.ops.npu._npu_format_cast(x, ACL_FORMAT_FRACTAL_ND).contiguous()
     output = x.new_empty((x.shape[0] + num_pad_rows, x.shape[1]))
     output_elements = output.numel()
