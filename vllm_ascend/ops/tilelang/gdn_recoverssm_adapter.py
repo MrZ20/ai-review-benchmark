@@ -111,7 +111,8 @@ def _resolve_ops(checkpoint: torch.Tensor, hk: int, window: int):
         return None
     if not _use_tilelang(window):
         return None
-    return _tilelang_ops(checkpoint.device, hk, checkpoint.shape[1], checkpoint.dtype, window)
+    local_value_heads = checkpoint.shape[1]
+    return _tilelang_ops(checkpoint.device, hk, local_value_heads, checkpoint.dtype, window)
 
 
 def register_gdn_warmup(
