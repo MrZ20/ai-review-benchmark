@@ -181,9 +181,8 @@ def register_model():
         "ClefFlashForJointSchema",
         "vllm_ascend.models.clef_flash:AscendClefFlashForJointSchema",
     )
-    ModelRegistry.register_model(
-        "Eagle3LlamaForCausalLM", "vllm_ascend.models.llama_eagle3:AscendEagle3LlamaForCausalLM"
-    )
+    for architecture in ("Eagle3LlamaForCausalLM", "LlamaForCausalLMEagle3"):
+        ModelRegistry.register_model(architecture, "vllm_ascend.models.llama_eagle3:AscendEagle3LlamaForCausalLM")
     ModelRegistry.register_model(
         "Glm5NextForCausalLM",
         "vllm_ascend.models.glm5next.model:Glm5NextForCausalLM",
@@ -195,9 +194,6 @@ def register_model():
     ModelRegistry.register_model(
         "Glm5NextMTPModel",
         "vllm_ascend.models.glm5next.mtp:Glm5NextMTP",
-    )
-    ModelRegistry.register_model(
-        "LlamaForCausalLMEagle3", "vllm_ascend.models.llama_eagle3:AscendEagle3LlamaForCausalLM"
     )
     ModelRegistry.register_model(
         "MistralLarge4ForCausalLM",
