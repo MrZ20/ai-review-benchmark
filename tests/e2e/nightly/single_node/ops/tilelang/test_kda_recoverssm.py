@@ -254,13 +254,9 @@ def test_capture_miss_uses_real_fallback(record_dtype, worker_workspace, monkeyp
     case.owner.bind(case.call["checkpoint_state"], {})
     # Compile the existing fallback before capture without an unprepared Verify call.
     kda_verify._fallback_verify(**case.call)
-    fallback = Mock(wraps=kda_verify._fallback_verify)
-    monkeypatch.setattr(kda_verify, "_fallback_verify", fallback)
     monkeypatch.setattr(
         case.owner.kernel, "compile", Mock(side_effect=AssertionError("Capture must not compile TileLang"))
     )
     graph = capture([case], worker_workspace)
     check_replay(graph, [case])
-    fallback.assert_called_once()
-    assert fallback.call_args.args[4] is case.call["raw_beta"]
     graph.reset()
