@@ -90,6 +90,11 @@ class TestUtils(TestBase):
         importlib.reload(platform)
         utils.enable_pcp_o_proj_weight_sharding.cache_clear()
 
+    def test_lmhead_overflow_names_capacity_formula(self):
+        rows = torch.zeros((3, 4), device=torch.npu.current_device())
+        with self.assertRaisesRegex(ValueError, "request capacity"):
+            utils.lmhead_tp_pad_rows(rows, 2, "request capacity")
+
     def test_nd_to_nz_2d(self):
         # can be divided by 16
         input_tensor = torch.randn(32, 64)
