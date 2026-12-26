@@ -255,7 +255,7 @@ def packed_broadcast_consumer(
             post_unpack_func(restored)
         except StopIteration as exc:
             # Do not let upstream treat loader failure as metadata exhaustion.
-            raise RuntimeError("post_unpack_func raised StopIteration") from exc
+            raise RuntimeError(f"post_unpack_func raised StopIteration for {len(restored)} weights") from exc
         previous_load = torch.npu.Event()
         previous_load.record(stream)
 
