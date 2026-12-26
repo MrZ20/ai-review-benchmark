@@ -364,7 +364,9 @@ class AscendTargetDependentARSpeculator(LmheadTPDraftSamplingMixin, TargetDepend
         """
         draft_metadata = attn_metadata.copy()
         for name, metadata in attn_metadata.items():
-            if not isinstance(metadata, AscendMLAMetadata) or metadata.decode is None:
+            if not isinstance(metadata, AscendMLAMetadata):
+                continue
+            if metadata.decode is None:
                 continue
             query_ends = metadata.decode.actual_seq_lengths_q
             if not query_ends or query_ends[-1] <= metadata.num_decode_tokens:
