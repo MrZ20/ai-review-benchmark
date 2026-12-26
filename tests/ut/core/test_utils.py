@@ -90,6 +90,12 @@ class TestUtils(TestBase):
         importlib.reload(platform)
         utils.enable_pcp_o_proj_weight_sharding.cache_clear()
 
+    def test_internal_layout_detection(self):
+        descriptor = SimpleNamespace(device=SimpleNamespace(type="npu"))
+        with mock.patch.object(torch_npu, "get_npu_format", side_effect=[2, 29]):
+            self.assertFalse(utils.is_internal_npu_format(descriptor))
+            self.assertTrue(utils.is_internal_npu_format(descriptor))
+
     def test_nd_to_nz_2d(self):
         # can be divided by 16
         input_tensor = torch.randn(32, 64)
