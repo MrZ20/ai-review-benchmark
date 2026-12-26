@@ -52,8 +52,7 @@ This feature applies to a single immutable BF16 PLE layer. It does not cover mul
 | Category | Description |
 |---|---|
 | Hardware | Atlas 800I A2, Atlas 800I A3 and Ascend 950 (A5). A5 requires device UB resources. |
-| Engine | vLLM-Ascend with Model Runner V2. |
-| Model | Qwen3.8-Flash-Next (`Qwen4ExpForCausalLM` / `Qwen4ExpForConditionalGeneration`) with one BF16 PLE layer. |
+| Model | Use Model Runner V2 with Qwen3.8-Flash-Next (`Qwen4ExpForCausalLM` or `Qwen4ExpForConditionalGeneration`) and a single BF16 PLE layer. |
 | Checkpoint | Immutable checkpoint with BF16 PLE shards. The owner and every consumer must use the same checkpoint identity. |
 | Parallelism | HIXL requires ETP=TP and PCP=DCP=1. A3 consumers use their normal TP layout. |
 | Unsupported features | Dummy loading, sleep mode, disk offload, speculative decoding, DBO and elastic EP. |
