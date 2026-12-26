@@ -3,6 +3,8 @@
 # Copyright (c) 2026 Huawei Technologies Co., Ltd. All Rights Reserved.
 """TP2 unpacked IPC draft update and restoration under FULL_DECODE_ONLY."""
 
+from dataclasses import replace
+
 import pytest
 
 from tests.e2e.common.rlhf.weight_transfer.case import QWEN3_DFLASH_CASE, QWEN3_EAGLE3_CASE
@@ -17,4 +19,7 @@ from tests.e2e.common.rlhf.weight_transfer.npu_ipc import run_draft_npu_ipc_weig
     ],
 )
 def test_npu_ipc_draft_weight_updates(tmp_path, monkeypatch, speculative_case):
+    if speculative_case.method == "dflash":
+        target = replace(speculative_case.target, prompts=("How are stars formed?", "Why are leaves green?"))
+        speculative_case = replace(speculative_case, target=target)
     run_draft_npu_ipc_weight_transfer(tmp_path, monkeypatch, speculative_case)
