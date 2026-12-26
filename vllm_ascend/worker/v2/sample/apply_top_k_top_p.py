@@ -37,6 +37,8 @@ def _apply_top_k_top_p_pytorch(
     has_topp_only_rows: bool = True,
 ) -> torch.Tensor:
     """Adapt the upstream reference implementation to the extra top-p flag."""
+    if k is None:
+        return apply_top_k_top_p_pytorch(logits, k=k, p=p)
     return apply_top_k_top_p_pytorch(logits, k=k, p=p)
 
 
