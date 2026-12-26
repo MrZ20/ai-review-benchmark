@@ -225,6 +225,7 @@ class QuantizedAllReduce:
             return output
 
         if logger.isEnabledFor(logging.DEBUG):
+            payload_bytes = input_.numel() * input_.element_size()
             logger.debug(
                 "[QAR-HIT] group=%s world_size=%d shape=%s dtype=%s numel=%d payload_bytes=%d min_numel=%d max_q=%d",
                 self.group_name,
@@ -232,7 +233,7 @@ class QuantizedAllReduce:
                 tuple(input_.shape),
                 input_.dtype,
                 input_.numel(),
-                input_.numel() * input_.element_size(),
+                payload_bytes,
                 self.min_numel,
                 self.max_q,
             )
