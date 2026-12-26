@@ -38,6 +38,7 @@ from safetensors import safe_open
 from safetensors.torch import load_file
 from vllm.logger import logger
 from vllm.sequence import IntermediateTensors
+from vllm.utils.math_utils import cdiv
 
 import vllm_ascend.envs as envs_ascend
 from vllm_ascend.ascend_config import get_ascend_config, is_mega_moe_supported
@@ -1378,7 +1379,7 @@ def pad_num_tokens(
     tp_size = vllm_config.parallel_config.tensor_parallel_size
     if tp_size <= 1 or not (enable_sp(vllm_config) or enable_shared_expert_dp):
         return num_tokens
-    return (num_tokens + tp_size - 1) // tp_size * tp_size
+    return cdiv(num_tokens, tp_size) * tp_size
 
 
 def pad_sequence_parallel_tokens(hidden_states: torch.Tensor) -> torch.Tensor:
