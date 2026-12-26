@@ -149,10 +149,11 @@ class HCCLWeightTransferEngine(NCCLWeightTransferEngine):
         # Upstream main omits unchanged metadata after the first update. Keep
         # the cache model-specific, while resolving this round's wire params
         # above independently of the cached parameter metadata.
+        owner = self.model
         if update_info.names:
-            self._last_hccl_update_info[self.model] = update_info
+            self._last_hccl_update_info[owner] = update_info
         else:
-            update_info = self._last_hccl_update_info.get(self.model, update_info)
+            update_info = self._last_hccl_update_info.get(owner, update_info)
 
         # The worker is handed an explicit NPU device, so bind it before touching
         # any stream: the packed helpers resolve the ambient device.
