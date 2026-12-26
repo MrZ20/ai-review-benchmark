@@ -92,7 +92,7 @@ NPU device check passed
 
 ### 5.1 Single-Node Online Deployment
 
-Run prefill and decode on the same node. The examples use the tensor parallel size
+The text and multimodal examples run prefill and decode on one node. They use the tensor parallel size
 from the validation run. When adapting them, choose a size that divides the 32 query
 heads evenly and fits the weights and KV cache in the available device memory.
 The decoder replicates its two KV heads when the tensor parallel size exceeds two.
