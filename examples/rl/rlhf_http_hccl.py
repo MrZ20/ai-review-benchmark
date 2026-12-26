@@ -154,11 +154,9 @@ def main():
         # concurrent worker RPCs and propagation of their errors.
         logger.info("Broadcasting weights via HCCL...")
         engine.send_weights()
-        # A failed update may leave partially loaded weights. Keep generation
-        # paused until the workers are restarted or a full reload succeeds.
-        resume_generation(BASE_URL)
     finally:
         engine.shutdown()
+        resume_generation(BASE_URL)
 
     # Generate text after weight update. The output is expected to be normal
     # because the real weights are now loaded.
