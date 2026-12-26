@@ -97,7 +97,6 @@ from vllm_ascend.core.kv_cache_placement import (
     register_kvpp_draft_layers,
 )
 from vllm_ascend.cpu_binding import bind_cpus
-from vllm_ascend.device.device_config import is_950
 from vllm_ascend.device.hardware_profile import HardwareCapability, get_current_hardware_profile
 from vllm_ascend.device_allocator.camem import CaMemAllocator
 from vllm_ascend.device_allocator.sleep_mem_optimized import SleepWakeupManager
@@ -631,7 +630,7 @@ class NPUWorker(GPUWorker):
         # non-expert linears in fp32; A2/A3 keep their default dispatch.
         # Never override an explicit user configuration: apply only when
         # neither cube_math_type nor allow_hf32 has been set.
-        if is_950() and torch.npu.matmul.cube_math_type is None and not torch.npu.matmul.allow_hf32:
+        if get_current_hardware_profile().supports(HardwareCapability.FP32_CUBE_DEFAULT) and torch.npu.matmul.cube_math_type is None and not torch.npu.matmul.allow_hf32:
             # KEEP_DTYPE selects the cube implementation for fp32/ND matmul
             # while keeping fp32 inputs (no hf32 downcast).
             torch.npu.matmul.cube_math_type = torch.npu.CubeMathType.KEEP_DTYPE
