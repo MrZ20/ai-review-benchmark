@@ -170,9 +170,9 @@ Before starting the service:
 
 - Replace the model path, parallel sizes and service port with values from the target environment.
 
-=== "950DT Products"
+**950DT Products**
 
-    The following example is for 950DT Products.
+    Use these settings for 950DT inference.
 
     ```bash
     #!/bin/sh
