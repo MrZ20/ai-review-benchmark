@@ -132,7 +132,7 @@ python examples/disaggregated_prefill_v1/decoder_append_prefill_proxy_server.py 
     --enable-prefill-affinity
 ```
 
-Expected startup log: `Initialized 1 prefill clients and 1 decode clients in worker <pid>.`
+When both backends are registered, the proxy logs `Initialized 1 prefill clients and 1 decode clients in worker <pid>.`
 
 ### Verifying the Feature
 
