@@ -219,6 +219,8 @@ class NPUIPCWeightTransferEngine(IPCWeightTransferEngine):
                 weight = rebuild_npu_tensor(*list_args)
                 weights.append((name, weight))
 
+        if type(self.model).__name__ == "Eagle3Qwen3ForCausalLM":
+            weights = [(f"model.{name}", weight) for name, weight in weights]
         self.model.load_weights(weights)
 
 
