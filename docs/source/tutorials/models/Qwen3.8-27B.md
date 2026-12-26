@@ -82,9 +82,9 @@ Select an image based on your machine type and start the Docker container on you
         -it $IMAGE bash
     ```
 
-=== "Atlas 800I A3"
+=== Atlas 800I A3
 
-    Start the Docker image on each node.
+    Run the container on each A3 node.
 
     ```bash
     export IMAGE=quay.io/ascend/vllm-ascend:{{ vllm_ascend_version }}-a3
