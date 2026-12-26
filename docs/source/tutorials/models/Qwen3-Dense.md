@@ -326,23 +326,7 @@ Single-node deployment completes both Prefill and Decode within the same node, s
     - [vLLM Serving Arguments documentation](https://docs.vllm.ai/en/latest/cli/serve/#arguments) — Additional parameter details for vLLM serve commands.
     - [Environment Variables](../../user_guide/configuration/env_vars.md) — Ascend-specific environment variables (`HCCL_*`, etc.).
 
-**Service Verification:**
-
-If the service starts successfully, the following startup log will be displayed:
-
-```output
-(APIServer pid=<pid>) INFO:     Started server process [<pid>]
-(APIServer pid=<pid>) INFO:     Waiting for application startup.
-(APIServer pid=<pid>) INFO:     Application startup complete.
-```
-
-You can also verify the service from another terminal:
-
-```bash
-curl http://127.0.0.1:<port>/health
-```
-
-Expected result: HTTP 200 with an empty body. A request to `/v1/models` should return the served model name `qwen3`.
+Wait for the server to finish loading before sending requests.
 
 For troubleshooting, refer to [Section 10 FAQ](#10-faq) and the [Public FAQs](../../faqs.md).
 
