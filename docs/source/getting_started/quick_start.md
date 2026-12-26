@@ -4,7 +4,7 @@ This guide uses [Qwen3-0.6B](../tutorials/models/Qwen3-Dense.md) as an example t
 
 ## Requirements {: #quick-start-requirements }
 
-- Operating system: Linux
+- Operating system: Linux (on the host
 - Python: {{ release_python_version }}
 - Docker
 - Supported hardware:
