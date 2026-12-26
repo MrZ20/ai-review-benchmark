@@ -1407,6 +1407,7 @@ class NPUModelRunner(GPUModelRunner):
         )
         logits = self.model.compute_logits(hidden_states[sample_indices])
         logits = logits[:num_logits]
+        logger.debug("Sample rows=%d, nonfinite=%s", num_logits, (~torch.isfinite(logits)).any().item())
         if self.masked_token_ids is not None:
             logits.index_fill_(-1, self.masked_token_ids, float("-inf"))
 
