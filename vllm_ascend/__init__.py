@@ -112,9 +112,14 @@ def register_service_profiling():
 
 
 def register_model():
+    from vllm import ModelRegistry
     from .models import register_model
 
     register_model()
+    ModelRegistry.register_model(
+        "Gemma4ForConditionalGeneration",
+        "vllm_ascend.models.gemma4_mm:AscendGemma4ForConditionalGeneration",
+    )
 
 
 import vllm_ascend.logger  # noqa: E402, F401
