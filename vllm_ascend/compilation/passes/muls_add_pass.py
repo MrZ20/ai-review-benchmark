@@ -73,6 +73,14 @@ class MulsAddPattern(BasePattern):
         return replacement
 
 
+class ScalarFirstMulsAddPattern(MulsAddPattern):
+    def get_pattern(self):
+        def pattern(x: torch.Tensor, y: torch.Tensor):
+            return self.scale * x + y
+
+        return pattern
+
+
 class MulsAddSharedFirstPattern(MulsAddPattern):
     def get_pattern(self):
         def pattern(x: torch.Tensor, y: torch.Tensor):
@@ -119,6 +127,7 @@ class MulsAddFusionPass(VllmInductorPass):
         # the mutation observed by aliases of the routed output.
         for pattern_type in (
             MulsAddPattern,
+            ScalarFirstMulsAddPattern,
             MulsAddSharedFirstPattern,
             MulsForeachAddPattern,
             MulsForeachAddSharedFirstPattern,
