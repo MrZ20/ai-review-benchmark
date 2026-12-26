@@ -16,7 +16,7 @@
 # limitations under the License.
 # This file is a part of the vllm-ascend project.
 #
-from vllm.v1.worker.gpu import model_runner
+from vllm.v1.worker.gpu import block_table, model_runner
 from vllm.v1.worker.gpu.block_table import BlockTables
 
 from vllm_ascend.device.hardware_profile import HardwareCapability, get_current_hardware_profile
@@ -34,3 +34,4 @@ else:
 # vllm-ascend need to initialize slot mapping as torch.int32 dtype,
 # but vllm default is torch.int64 dtype.
 model_runner.BlockTables = block_tables_cls
+block_table.BlockTables = block_tables_cls
