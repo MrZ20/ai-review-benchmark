@@ -1059,7 +1059,7 @@ class NPUWorker(GPUWorker):
     @torch.inference_mode()
     @fault_barrier_wrapper
     def sample_tokens(self, grammar_output: "GrammarOutput") -> ModelRunnerOutput | AsyncModelRunnerOutput:
-        output = self.model_runner.sample_tokens(grammar_output)
+        output = self.model_runner.sample_tokens() if grammar_output is None else self.model_runner.sample_tokens(grammar_output)
         # Only the async (MRV2) path returns an AsyncOutput; re-class it so
         # get_output is guarded by the fault barrier.
         if self.parallel_config.enable_fault_tolerance and isinstance(output, AsyncOutput):
