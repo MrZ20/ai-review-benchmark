@@ -142,7 +142,7 @@ Key Parameter Descriptions:
 - `--limit-mm-per-prompt '{"image": 1}'` allows one image per request.
 - For image-only embedding over HTTP, use an **empty** text prompt in `messages` or offline `prompt=""` with `multi_modal_data`.
 
-Common Issues Tip: If you encounter issues, please refer to the [Public FAQs](../../faqs.md) for troubleshooting.
+Resolve startup errors before running the checks below.
 
 ### 5.2 Multi-Node PD Separation Deployment
 
