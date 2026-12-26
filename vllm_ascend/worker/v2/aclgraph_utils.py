@@ -219,6 +219,7 @@ class ModelAclGraphManager(AscendGraphManagerMixin, ModelCudaGraphManager):
                     progress_bar_desc=progress_bar_desc,
                     **capture_kwargs,
                 )
+                logger.debug("Captured FULL token sizes %s", sorted({d.num_tokens for d in self.graphs}))
                 # Draft warmup can overwrite global and rank-local lengths still in use on the target stream.
                 # TODO(vLLM 0.37): Revisit this wait once target and draft use separate dummy buffers.
                 if pcp_manager is not None and self._draft_prefill_reuses_pcp_inputs():
