@@ -84,6 +84,12 @@
     - Fuses Q/K L2 normalization, gate computation, Cube state/Gram projections (`T.dual_copy`), speculative recurrence, and replay record capture into a single AIC+AIV kernel on 950PR/950DT.
     - A group shares one acceptance plan across layers. The optimized BF16 path launches separate kernels for planning, convolution compaction and state commit. The generic path uses a single commit kernel after planning.
 
+## Comparing Verify implementations
+
+Keep the model revision, hardware, topology, precision and input tensors fixed. Run recurrent and chunked Verify on the same pages and check output and replay parity. Warm both paths and report compilation separately.
+
+Sweep live spans from one token through the configured window, local batch sizes and local head counts. Sample both sides of any apparent crossover. Report warm operator latency, serving throughput, time per output token and tail latency. List unsupported layouts and the measured range if the curves never cross.
+
 ## Test Cases
 
 CPU unit tests (dispatch, lowering, and `JitWarmupRegistry` integration):
