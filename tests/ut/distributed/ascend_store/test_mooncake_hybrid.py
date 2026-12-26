@@ -438,8 +438,8 @@ class TestMooncakeHybrid(unittest.TestCase):
         tracker.register_put_keys("request", [("swa", 0)], group_id=0)
         tracker.register_put_keys("request", [("compressed", 0)], group_id=1)
         tracker.commit_put_keys(["swa", "compressed"])
-        self.assertEqual(tracker.prepare_load_entries("request", [], group_id=0), [("swa", 0)])
-        self.assertEqual(tracker.prepare_load_entries("request", [], group_id=1), [("compressed", 0)])
+        self.assertEqual(tracker.prepare_load_entries("request", [], cache_group=0), [("swa", 0)])
+        self.assertEqual(tracker.prepare_load_entries("request", [], cache_group=1), [("compressed", 0)])
         for key in ("swa", "compressed"):
             tracker.record_get_result(key, ["request"], succeeded=True)
         self.assertEqual(set(tracker.release_terminal({"request"})), {"swa", "compressed"})
