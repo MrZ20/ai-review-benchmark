@@ -46,6 +46,7 @@ from collections.abc import Iterator
 from typing import Any
 
 import regex as re
+from vllm.utils.math_utils import cdiv
 from vllm.v1.core.sched.async_scheduler import AsyncScheduler
 from vllm.v1.core.sched.request_queue import RequestQueue
 from vllm.v1.core.sched.scheduler import Scheduler
@@ -185,7 +186,7 @@ class JobDecodeEstimator:
 
 def _cdiv(a: int, b: int) -> int:
     """Ceiling division: smallest integer >= a/b."""
-    return -(a // -b)
+    return cdiv(a, b)
 
 
 class RunningBlockReserver:
