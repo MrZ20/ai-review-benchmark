@@ -2031,9 +2031,13 @@ def uses_ascend_store_memcache(kv_transfer_config: Any) -> bool:
         backend = getattr(extra_config, "backend", "mooncake")
         connectors = getattr(extra_config, "connectors", [])
 
+    # Only AscendStore interprets backend as the store selection.
     if connector == "AscendStoreConnector":
-        if isinstance(backend, str) and backend.lower() == "memcache":
-            return True
+        # Nested connector configs may supply non-string values that cannot be case-folded.
+        if isinstance(backend, str):
+            # Deployment files use both Memcache and memcache for the same backend.
+            if backend.lower() == "memcache":
+                return True
 
     return uses_ascend_store_memcache(connectors)
 
