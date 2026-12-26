@@ -1,6 +1,11 @@
 # vLLM Ascend AI Review Benchmark — v0.3.0
 
-本分支收录 2026-12-07 的 vLLM Ascend AI Review 实测数据（45 个已完成首审、1 个中断首审）。[浏览完整归档、逐 PR 结果与还原说明](archives/2026-12-07-xTps5dtB/README.md)。
+本分支保留升级到 v1 前的代码、49 个 PR 的数据集和两批实测归档。各批次的说明包含逐 PR 结果、原始数据包和还原方法。
+
+| 实测归档 | 首次审查 | 修复复查 |
+| --- | --- | --- |
+| [2026-12-07](archives/2026-12-07-xTps5dtB/README.md) | 45 个完成，1 个中断，3 个未启动 | 未启动 |
+| [2026-12-08](archives/2026-12-08-2miWF5ud/README.md) | 49 个完成 | 26 个完成 |
 
 用于评估 `vllm-project/vllm-ascend` 代码评审的**历史 PR 回放、规则遵循及多轮修复核验**。本版本完成 H-1～H-7 委托裁决、候选清洗与评分器修正。
 

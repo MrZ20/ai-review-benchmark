@@ -1,0 +1,16 @@
+[Unit]
+Description=AI Review full benchmark, three PRs in parallel
+After=docker.service network-online.target
+Wants=network-online.target
+Requires=docker.service
+ConditionPathExists=!/root/ai-review-local/benchmark-all3.2miWF5ud/jobs/daily-quota.json
+
+[Service]
+Type=simple
+WorkingDirectory=/root/ai-review-local/benchmark-all3.2miWF5ud
+ExecStart=/usr/bin/python3 -u harness/parallel_queue.py /root/ai-review-local/benchmark-all3.2miWF5ud
+Restart=no
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

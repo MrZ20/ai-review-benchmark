@@ -1,0 +1,1 @@
+/ai-review Extended fused MC2 fallback to modes 1/2/3, treated swiglu_limit=0.0 as default 7.0 in moe_mlp.py, and extracted EXPECTED_DEFAULT_SWIGLUSTEP_LIMIT constant in tests.

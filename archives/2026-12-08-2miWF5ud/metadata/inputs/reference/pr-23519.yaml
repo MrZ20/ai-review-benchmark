@@ -1,0 +1,16 @@
+case_id: pr-23519
+pr_number: 23519
+pr_title: '[CI] Exclude comment-only patch/__init__.py from src paths-filter (#23519)'
+pr_url: https://github.com/vllm-project/vllm-ascend/pull/23519
+source_type: clean_control
+primary_domain: ci
+expected_domains:
+- ci
+base_sha: ea4c070690699211bc29d16fdc874e490689b0a9
+head_sha: 90f2e7b9114a0708b1b5e559a8d10e472aaac88c
+expected_verdict: passed
+expect_coverage_complete: true
+ground_truth_findings: []
+known_false_positives: []
+followup_round: null
+annotation_notes: Clean 2-line CI paths-filter exclusion; zero blocking issues, no release note needed.

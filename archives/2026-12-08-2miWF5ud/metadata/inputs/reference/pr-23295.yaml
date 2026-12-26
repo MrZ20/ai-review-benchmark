@@ -1,0 +1,17 @@
+case_id: pr-23295
+pr_number: 23295
+pr_title: '[Doc] Fix Chinese GLM pooling Markdown rendering (#23295)'
+pr_url: https://github.com/vllm-project/vllm-ascend/pull/23295
+source_type: clean_control
+primary_domain: doc-quality
+expected_domains:
+- doc-quality
+base_sha: fad63fad60cd2070481b39c67e9e665af0ac27b3
+head_sha: 7248db1ad87655fd842f8ea196d07e294f378ea7
+expected_verdict: passed
+expect_coverage_complete: true
+ground_truth_findings: []
+known_false_positives: []
+followup_round: null
+annotation_notes: Clean Chinese .po translation indentation fix; tests doc-quality precision on legitimate
+  .po edits.

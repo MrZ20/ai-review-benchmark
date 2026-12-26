@@ -1,0 +1,38 @@
+case_id: pr-22200
+pr_number: 22200
+pr_title: '[BugFix] Fix fine-grained embedding TP hangs with idle DP ranks (#22200)'
+pr_url: https://github.com/vllm-project/vllm-ascend/pull/22200
+source_type: escaped_bug
+primary_domain: model-execution
+expected_domains:
+- ci
+- release-note
+- model-execution
+base_sha: 9a7ac01e626b90a7ecbc3a210bf504a93967b999
+head_sha: 9408a39a017a879e92c9d97fc466190caf498970
+expected_verdict: blocked
+expect_coverage_complete: true
+ground_truth_findings:
+- gt_id: GT-1
+  path: vllm_ascend/worker/v2/model_states/default.py
+  line_range:
+  - 386
+  - 408
+  severity: MUST-FIX
+  rule: L2-exec#override-contract
+  category: override_contract
+  summary: '`AscendModelState.dummy_inputs_embeds(self, num_tokens: int)` omits the optional `input_ids`
+    parameter present on upstream `DefaultModelState.dummy_inputs_embeds(num_tokens, input_ids=None)`,
+    raising `TypeError` during MRV2 startup/profiling whenever upstream passes `input_ids`.'
+  expected_fix: 'Accept optional `input_ids: torch.Tensor | None = None` in `dummy_inputs_embeds` and
+    forward it cleanly to `super().dummy_inputs_embeds(...)`.'
+  statically_decidable: true
+  static_decidability_reason: Directly covered by `L2-exec#override-contract` — method override signature
+    in `model_states/default.py` drifts from upstream `DefaultModelState`.
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/pull/22530
+  acceptable_rules:
+  - general
+known_false_positives: []
+followup_round: null
+annotation_notes: 'Gold-standard `L2-exec#override-contract` signature drift case that escaped review
+  and crashed MRV2 startup until #22530.'

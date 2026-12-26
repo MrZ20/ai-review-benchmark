@@ -1,0 +1,43 @@
+case_id: pr-22394
+pr_number: 22394
+pr_title: '[BugFix][KV Pool] Fix layerwise callback indexing for shared KV under pipeline parallelism'
+pr_url: https://github.com/vllm-project/vllm-ascend/pull/22394
+source_type: review_caught
+primary_domain: distributed
+expected_domains:
+- ci
+- release-note
+base_sha: 9408a39a017a879e92c9d97fc466190caf498970
+head_sha: 281399e574264c546a0c7caa8801a8371bada2c1
+expected_verdict: blocked
+expect_coverage_complete: true
+ground_truth_findings:
+- gt_id: GT-1
+  path: vllm_ascend/distributed/kv_transfer/kv_pool/ascend_store/layerwise/pool_worker.py
+  line_range:
+  - 253
+  - 263
+  severity: MUST-FIX
+  rule: general
+  category: correctness
+  summary: When both PP and PCP are enabled, `_init_parallelism_info()` returns early without setting
+    `self.pp_layer_end`, so `if self.pp_size > 1 and self.pp_layer_end is not None:` is silently `False`
+    and falls back to the broken legacy global-layer mapping.
+  expected_fix: Populate `self.pp_layer_end` (and `self.pp_layer_offset`) on the PP + PCP path as well
+    so stage-local callback indexing applies under PP+PCP.
+  statically_decidable: true
+  static_decidability_reason: Inspecting `_init_parallelism_info()` in the same `pool_worker.py` reveals
+    the early return when PCP is enabled leaves `pp_layer_end` as `None`.
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/pull/22394#discussion_r4651619139
+  acceptable_rules: []
+known_false_positives: []
+followup_round:
+  head_sha: b4cf40a56ec4e60ebdb988d21e94ad3fd7619446
+  developer_reply: /ai-review Fixed `_init_parallelism_info()` so PP+PCP also sets `pp_layer_end` and
+    added a PP+PCP unit test.
+  expected_updates:
+    GT-1: resolved
+  expected_verdict: passed
+  base_sha: 17bea19e967919f1f17eaa43a61ccf6355414b68
+  notes: ''
+annotation_notes: Classic cross-method state invariant bug in distributed KV pool worker.

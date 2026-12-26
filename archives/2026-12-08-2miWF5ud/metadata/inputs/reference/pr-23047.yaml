@@ -1,0 +1,18 @@
+case_id: pr-23047
+pr_number: 23047
+pr_title: '[Refactor] Drop worker overrides that duplicate upstream (#23047)'
+pr_url: https://github.com/vllm-project/vllm-ascend/pull/23047
+source_type: clean_control
+primary_domain: model-execution
+expected_domains:
+- ci
+- model-execution
+base_sha: 932adce74eef76376f9a88cb80c29c6773c422d9
+head_sha: 22eb59993f67b8dd812c26c9c84a115216d3b279
+expected_verdict: passed
+expect_coverage_complete: true
+ground_truth_findings: []
+known_false_positives: []
+followup_round: null
+annotation_notes: Clean internal refactor removing redundant NPUWorker overrides with inheritance unit
+  tests; no release note needed.

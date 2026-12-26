@@ -1,0 +1,1 @@
+/ai-review Updated the PR after the review feedback; please re-check whether explicit input_activations under top-level mxfp4-pack-quantized are preserved.

@@ -1,0 +1,1 @@
+/ai-review Fixed `self.pcp_enabled` -> `self.use_pcp`, added `additional_config.md` entry, and added release note fragment.

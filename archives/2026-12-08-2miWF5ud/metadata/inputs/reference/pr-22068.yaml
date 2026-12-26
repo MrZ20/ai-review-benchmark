@@ -1,0 +1,52 @@
+case_id: pr-22068
+pr_number: 22068
+pr_title: '[BugFix][KV Offload] Sync PCP snapshots and validate shared-buffer reuse fences'
+pr_url: https://github.com/vllm-project/vllm-ascend/pull/22068
+source_type: review_caught
+primary_domain: distributed
+expected_domains:
+- ci
+- release-note
+base_sha: 913f9d79f15c60c5d40bd4bc00ec3ce96e5af9ac
+head_sha: 55ea6004031f4bf5286329cb512b9f20e3d31a59
+expected_verdict: blocked
+expect_coverage_complete: true
+ground_truth_findings:
+- gt_id: GT-1
+  path: vllm_ascend/distributed/kv_transfer/kv_p2p/mooncake/push_worker.py
+  line_range:
+  - 840
+  - 852
+  severity: MUST-FIX
+  rule: general
+  category: correctness
+  summary: '`_submit_shared_layer_writes` waits on `metadata_future` and then calls `_process_sending_requests(layer_hook=True,
+    force=True)` without rechecking request timeout; if decoder metadata returns after timeout, it still
+    queues a WRITE for an expired request.'
+  expected_fix: Recheck request timeout before submitting WRITEs on the forced layer-hook path.
+  statically_decidable: true
+  static_decidability_reason: Reading `_process_sending_requests` in `push_worker.py` shows timeout check
+    is skipped when `force=True` / `wait=False`.
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/pull/22068#discussion_r4674573896
+  acceptable_rules: []
+- gt_id: GT-2
+  path: vllm_ascend/distributed/kv_transfer/kv_p2p/mooncake/push_worker.py
+  line_range:
+  - 841
+  - 847
+  severity: SHOULD-FIX
+  rule: general
+  category: npu_hot_path
+  summary: '`wait_futures(...)` blocks on decoder metadata for every prefilling request even on earlier
+    prefill chunks where no Mamba state will be sent yet, letting one slow reply stall the entire batch
+    mid-forward.'
+  expected_fix: Skip waiting on `metadata_future` for requests that have no shared/Mamba state eligible
+    to send in the current chunk.
+  statically_decidable: true
+  static_decidability_reason: Lines 842-847 iterate unconditionally over all `self._prefilling_request_ids`
+    without filtering by whether the request needs to send state on this chunk.
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/pull/22068#discussion_r4674607381
+  acceptable_rules: []
+known_false_positives: []
+followup_round: null
+annotation_notes: L1+general distributed KV transfer timeout race & mid-forward stall.

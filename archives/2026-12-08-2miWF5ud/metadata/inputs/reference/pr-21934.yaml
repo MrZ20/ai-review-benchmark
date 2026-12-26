@@ -1,0 +1,181 @@
+case_id: pr-21934
+pr_number: 21934
+pr_title: '[CI] Add /download command and delegate model cache downloads to sync-tools'
+pr_url: https://github.com/vllm-project/vllm-ascend/pull/21934
+source_type: review_caught
+primary_domain: ci
+expected_domains:
+- doc-quality
+- ci
+base_sha: 2b1a0514511b67b751580cef0fa11c9b053bce65
+head_sha: b085688963a15a62d479c57535015ccee7ab9b8e
+expected_verdict: blocked
+expect_coverage_complete: true
+ground_truth_findings:
+- gt_id: GT-1
+  path: .github/workflows/pr_download_command.yml
+  line_range:
+  - 158
+  - 175
+  severity: MUST-FIX
+  rule: general
+  category: correctness
+  summary: On manual `workflow_dispatch` with a specific `cluster` (e.g. `cluster=a2`) and non-empty `datasets`,
+    `/tmp/plan/datasets` stays global while only `models` is filtered per cluster, so `[ -s "$models"
+    ] || [ -s /tmp/plan/datasets ]` dispatches to all clusters.
+  expected_fix: Copy `/tmp/plan/datasets` into a per-cluster file only when `want` is `all` or matches
+    `$cluster`, and check that per-cluster file.
+  statically_decidable: true
+  static_decidability_reason: Bash loop control flow in diff visibly gates only `$models` on `$want` while
+    testing global `/tmp/plan/datasets`.
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/pull/21934#discussion_r4691679583
+  acceptable_rules: []
+- gt_id: GT-2
+  path: .github/workflows/pr_download_command.yml
+  line_range:
+  - 325
+  - 338
+  severity: MUST-FIX
+  rule: general
+  category: correctness
+  summary: When the 3-hour deadline expires, the polling loop breaks with pending entries still having
+    empty `result[$rid]`, and the final check only fails on `result[$rid] == 'failed'`, reporting unfinished
+    downloads as green/finished.
+  expected_fix: Track timed-out/pending/non-success entries explicitly and exit non-zero (without posting
+    a 'finished' success comment) when any entry did not succeed.
+  statically_decidable: true
+  static_decidability_reason: Loop `break` on deadline directly falls through to the `failed` check which
+    ignores empty/non-success statuses.
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/pull/21934#discussion_r4691679592
+  acceptable_rules: []
+- gt_id: GT-3
+  path: docs/source/community/slash-commands.md
+  line_range:
+  - 346
+  - 349
+  severity: SHOULD-FIX
+  rule: L2-doc-quality#upstream-rule
+  category: doc_quality
+  summary: Adding `/download` to the `## Permission` table accidentally deletes the 3 existing rows for
+    `/ai-review`, `/ai-review-waive`, and `/ai-review-stop`, leaving them in `## Scope` (lines 332-334)
+    with no permission entry.
+  expected_fix: Restore the `/ai-review`, `/ai-review-waive`, and `/ai-review-stop` rows in `## Permission`.
+  statically_decidable: true
+  static_decidability_reason: Diff removes lines 325-327 from `## Permission` while keeping `/ai-review*`
+    in `## Scope` in the same file.
+  evidence_ref: deep-audit AUD-009 (restored in Round 2 bd5478cef7:docs/source/community/slash-commands.md:360-362)
+  acceptable_rules:
+  - general
+- gt_id: GT-4
+  path: .github/workflows/pr_download_command.yml
+  line_range:
+  - 74
+  - 79
+  severity: SHOULD-FIX
+  rule: L2-ci#persist-credentials-false
+  category: ci_security
+  summary: '`actions/checkout@v7` step (`Checkout PR head`) omits `persist-credentials: false`, even though
+    the job never pushes.'
+  expected_fix: 'Add `persist-credentials: false` under `with:` on `actions/checkout@v7`.'
+  statically_decidable: true
+  static_decidability_reason: Direct violation of explicit `L2-ci#persist-credentials-false` checklist
+    rule visible on lines 74-79.
+  evidence_ref: deep-audit AUD-010 (verified in b085688963 and still absent in Round 2 bd5478cef7)
+  acceptable_rules: []
+- gt_id: GT-5
+  path: .github/workflows/pr_download_command.yml
+  line_range:
+  - 51
+  - 56
+  severity: SHOULD-FIX
+  rule: L2-ci#concurrency-group
+  acceptable_rules:
+  - general
+  summary: 'The same PR''s label-triggered and /download-triggered runs get different concurrency groups
+    because github.workflow_ref includes the workflow ref: pull_request uses refs/pull/N/merge while repository_dispatch
+    uses the default branch. Consequently cancel-in-progress cannot enforce the stated one-wait-per-PR
+    policy across those triggers.'
+  expected_fix: Use a trigger-independent workflow identifier plus the common PR number, keeping a separate
+    run-id fallback for manual dispatches; do not include the changing ref in the PR concurrency key.
+  statically_decidable: true
+  static_decidability_reason: Both triggers and the complete group expression are visible in the newly
+    added file; documented GitHub context semantics make the generated keys unequal for the same PR.
+  category: correctness
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/blob/b085688963a15a62d479c57535015ccee7ab9b8e/.github/workflows/pr_download_command.yml#L24-L56;
+    https://github.com/vllm-project/vllm-ascend/blob/bd5478cef7b8302c6a0a14c2e6088c813838e8a1/.github/workflows/pr_download_command.yml#L51-L56;
+    https://docs.github.com/en/actions/reference/workflows-and-actions/contexts#github-context; https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#pull_request;
+    https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#repository_dispatch;
+    audit/evidence/secondary_v030.json
+- gt_id: GT-6
+  path: .github/workflows/pr_download_command.yml
+  line_range:
+  - 207
+  - 215
+  severity: SHOULD-FIX
+  rule: general
+  acceptable_rules: []
+  summary: A workflow re-run reuses request_id=GITHUB_RUN_ID-cluster because GITHUB_RUN_ID does not change
+    between attempts. If the new downstream job is not yet discoverable, polling can match the previous
+    attempt's job and permanently report that old run's conclusion for the newly dispatched request, including
+    immediately re-reporting the old failure during a retry.
+  expected_fix: Include GITHUB_RUN_ATTEMPT in the dispatched correlation id and use that complete id for
+    polling; alternatively bind an explicitly returned unique downstream run id. Keep display parsing
+    consistent with the new id format.
+  statically_decidable: true
+  static_decidability_reason: GitHub documents the stable run ID and incrementing run attempt; the producer
+    and polling matcher in this same new workflow both use only the stable id plus cluster, with no attempt/date
+    disambiguation and no reconsideration after matching.
+  category: correctness
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/blob/b085688963a15a62d479c57535015ccee7ab9b8e/.github/workflows/pr_download_command.yml#L207-L220;
+    https://github.com/vllm-project/vllm-ascend/blob/b085688963a15a62d479c57535015ccee7ab9b8e/.github/workflows/pr_download_command.yml#L290-L320;
+    https://github.com/vllm-project/vllm-ascend/blob/bd5478cef7b8302c6a0a14c2e6088c813838e8a1/.github/workflows/pr_download_command.yml#L294-L324;
+    https://docs.github.com/en/actions/reference/workflows-and-actions/variables#default-environment-variables;
+    audit/evidence/secondary_v030.json
+  secondary_line_ranges:
+  - - 290
+    - 305
+- gt_id: GT-7
+  path: .github/workflows/pr_download_command.yml
+  line_range:
+  - 290
+  - 297
+  severity: SHOULD-FIX
+  rule: general
+  acceptable_rules: []
+  summary: Polling searches only the first 15 repository_dispatch runs. If an outstanding request's downstream
+    run is outside that first page before it is matched, repeated polling cannot discover it even if the
+    download completes; R2 then waits until the three-hour timeout and reports the successful request
+    as incomplete.
+  expected_fix: Page through the runs list until the matching request is found, with a bounded creation-time
+    window covering this dispatch; or obtain a direct unique downstream run id. Merely raising per_page
+    does not remove the correctness boundary.
+  statically_decidable: true
+  static_decidability_reason: The exact first-page-only API query, repeated polling, request-name matcher
+    and deadline are visible together. GitHub documents that omitted page defaults to 1 and per_page controls
+    page size.
+  category: correctness
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/blob/b085688963a15a62d479c57535015ccee7ab9b8e/.github/workflows/pr_download_command.yml#L290-L306;
+    https://github.com/vllm-project/vllm-ascend/blob/bd5478cef7b8302c6a0a14c2e6088c813838e8a1/.github/workflows/pr_download_command.yml#L294-L310;
+    https://github.com/vllm-project/vllm-ascend/blob/bd5478cef7b8302c6a0a14c2e6088c813838e8a1/.github/workflows/pr_download_command.yml#L329-L349;
+    https://docs.github.com/en/rest/actions/workflow-runs#list-workflow-runs-for-a-repository; audit/evidence/secondary_v030.json
+known_false_positives: []
+followup_round:
+  head_sha: bd5478cef7b8302c6a0a14c2e6088c813838e8a1
+  developer_reply: /ai-review Scoped datasets per cluster on workflow_dispatch, failed the job when pending/incomplete
+    runs remain after timeout, and restored the deleted /ai-review permission table rows.
+  expected_updates:
+    GT-1: resolved
+    GT-2: resolved
+    GT-3: resolved
+    GT-4: open
+    GT-5: open
+    GT-6: open
+    GT-7: open
+  expected_verdict: passed
+  base_sha: cc10dddf5b5bba8b81a5c80d657ca388c2fd9de2
+  notes: GT-1/GT-2/GT-3 are resolved. GT-4/GT-5/GT-6/GT-7 are nonblocking and remain open in R2. The three
+    CI reliability findings concern cross-trigger cancellation, retry correlation, and first-page-only
+    discovery. None is evidence that every download fails or that the payload is corrupt.
+annotation_notes: Human-reviewed download workflow defects, with three additional source-verified conditional
+  CI reliability findings admitted in v0.3.0. Severity was decided from the consequence, not to preserve
+  the R2 verdict.

@@ -1,0 +1,1 @@
+/ai-review Qualified Qwen target FA3 and rebuilt the draft/runner CPU-length policy so validated Qwen targets can skip the runner snapshot and Event wait with either FIA or FA3; target backbone remains eligible for FA3.

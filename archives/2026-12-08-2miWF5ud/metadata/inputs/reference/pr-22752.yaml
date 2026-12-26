@@ -1,0 +1,26 @@
+case_id: pr-22752
+pr_number: 22752
+pr_title: '[BugFix]: isolate draft attention config from target (#22752)'
+pr_url: https://github.com/vllm-project/vllm-ascend/pull/22752
+source_type: clean_control
+primary_domain: speculative-decoding
+expected_domains:
+- model-execution
+- speculative-decoding
+base_sha: 2dad709bfa86ea7f4a3ddb050ee83adc7c2442a4
+head_sha: c64ace678d12d5a48671d929c76f723f8158876c
+expected_verdict: passed
+expect_coverage_complete: true
+ground_truth_findings: []
+known_false_positives: []
+followup_round: null
+annotation_notes: 'Clean 3-line defensive fix preserving `attn_vllm_config` on `the target-dependent AR
+  speculator`; omitting a release note is compliant under `L2-rn#cancelled-pr-fragment` (fixes #21737
+  merged after v0.32.0rc1). (v0.2.0 AUD-054: corrected earlier note — upstream tracking TODO in speculator.py
+  belongs to `_maybe_remove_d2t`, not `attn_vllm_config`.)
+
+
+  v0.3.0 adjudication: The candidate names dspark/speculator.py, but the actual diff changes target_dependent_ar/speculator.py:170-176.
+  Withdraw the malformed candidate. A corrected regression-coverage claim was not proved false; absence
+  of a new test diff alone does not establish absence of existing coverage. Do not add a known-false-positive
+  waiver.'

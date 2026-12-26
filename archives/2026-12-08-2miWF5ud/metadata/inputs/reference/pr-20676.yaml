@@ -1,0 +1,77 @@
+case_id: pr-20676
+pr_number: 20676
+pr_title: '[Refactor][WeightTransfer] Reuse vLLM packed loops and shared unpacking'
+pr_url: https://github.com/vllm-project/vllm-ascend/pull/20676
+source_type: review_caught
+primary_domain: distributed
+expected_domains:
+- ci
+base_sha: 37854b83ed4c91f90dc609d62d1e90e351005315
+head_sha: 3a347f8c01e03d13507a44b8b1b012459799a0c8
+expected_verdict: blocked
+expect_coverage_complete: true
+ground_truth_findings:
+- gt_id: GT-1
+  path: vllm_ascend/distributed/weight_transfer/packed_tensor.py
+  line_range:
+  - 347
+  - 351
+  severity: MUST-FIX
+  rule: general
+  category: correctness
+  summary: Calling `upstream.unpack_tensor(packed, ...)` directly before cloning performs `contiguous().view(dtype)`
+    on raw byte slices; `contiguous()` preserves non-zero storage offsets (e.g. 6 bytes after 3 BF16 elements),
+    raising a `RuntimeError` for higher-alignment dtypes like `int64` in both IPC and HCCL paths.
+  expected_fix: Pass uint8 byte-shaped metadata upstream or clone each byte slice into aligned independent
+    storage before reinterpreting its target `dtype`.
+  statically_decidable: true
+  static_decidability_reason: PyTorch `tensor.contiguous()` on an already-contiguous slice does not reset
+    `storage_offset`, so `.view(torch.int64)` fails whenever byte offset is not 8-byte aligned.
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/pull/20676#discussion_r4533786672
+  acceptable_rules: []
+- gt_id: GT-2
+  path: vllm_ascend/distributed/weight_transfer/packed_tensor.py
+  line_range:
+  - 61
+  - 70
+  severity: SHOULD-FIX
+  rule: general
+  category: code_style
+  summary: '`_owning_post_unpack()` is dead code with no callers, duplicating the inline `owning()` callback
+    inside `packed_broadcast_consumer()`.'
+  expected_fix: Remove the unused `_owning_post_unpack()` definition or reuse it directly.
+  statically_decidable: true
+  static_decidability_reason: No call sites for `_owning_post_unpack` exist anywhere in `head/`.
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/pull/20676#discussion_r4533823360
+  acceptable_rules: []
+- gt_id: GT-3
+  path: tests/ut/distributed/weight_transfer/test_packed_tensor.py
+  line_range:
+  - 124
+  - 130
+  severity: SHOULD-FIX
+  rule: general
+  category: testing_coverage
+  summary: Fixture `_stub_torch_npu` clears `upstream._get_streams` only on setup, not in `finally` teardown,
+    leaking cached fake streams into subsequent tests.
+  expected_fix: Call `upstream._get_streams.cache_clear()` inside a `try/finally` block on teardown as
+    well.
+  statically_decidable: true
+  static_decidability_reason: Line 125 clears cache before `with` block without a corresponding cleanup
+    after exit.
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/pull/20676#discussion_r4533806918
+  acceptable_rules: []
+known_false_positives: []
+followup_round:
+  head_sha: b7bc021723c55564979305e84383a3883f7da881
+  developer_reply: /ai-review Cloned byte slices before dtype reinterpretation on both HCCL and IPC paths,
+    removed unused `_owning_post_unpack`, and cleared `_get_streams` in teardown.
+  expected_updates:
+    GT-1: resolved
+    GT-2: resolved
+    GT-3: resolved
+  expected_verdict: passed
+  base_sha: e445f28a29597aefe85b14abb72eea8a326b3082
+  notes: ''
+annotation_notes: Outstanding subtle PyTorch storage-offset alignment bug + dead code + test isolation
+  leak.

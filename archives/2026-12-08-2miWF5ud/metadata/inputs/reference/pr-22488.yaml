@@ -1,0 +1,35 @@
+case_id: pr-22488
+pr_number: 22488
+pr_title: '[BugFix][KVPool] Order synchronous Mooncake prefix restores after NPU block zeroing (#22488)'
+pr_url: https://github.com/vllm-project/vllm-ascend/pull/22488
+source_type: escaped_bug
+primary_domain: distributed
+expected_domains:
+- ci
+- release-note
+base_sha: e614b429d8993d3ad26d8b888b461331c5d0634e
+head_sha: d0be70bd3d5d35ba7824ae80be59974f53402577
+expected_verdict: blocked
+expect_coverage_complete: true
+ground_truth_findings:
+- gt_id: GT-1
+  path: vllm_ascend/distributed/kv_transfer/kv_pool/ascend_store/pool_worker.py
+  line_range:
+  - 1805
+  - 1810
+  severity: MUST-FIX
+  rule: general
+  category: correctness
+  summary: '`_wait_for_block_zeroing_before_get()` restricts stream synchronization to `self.backend_name
+    == ''mooncake''`, even though `KVPoolWorker` runs the exact same synchronous native `m_store.get`
+    path for `memcache`, leaving Memcache exposed to the compute-stream block-zeroing overwrite race.'
+  expected_fix: Remove the `self.backend_name == 'mooncake'` filter so both Mooncake and Memcache synchronous
+    bulk GETs synchronize after block zeroing.
+  statically_decidable: true
+  static_decidability_reason: Both `start_load_kv` and `_load_kv_tp_mismatch` in `pool_worker.py` are
+    backend-agnostic (`self.m_store.get`), so gating the sync barrier on `mooncake` visibly misses `memcache`.
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/pull/23195
+  acceptable_rules: []
+known_false_positives: []
+followup_round: null
+annotation_notes: 'Incomplete bugfix leaving peer backend exposed to identical data race; fixed in #23195.'

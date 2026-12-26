@@ -1,0 +1,1 @@
+/ai-review Removed the unguarded direct-reload imports from patch/worker/__init__.py and routed_experts.py and narrowed this PR to the direct-reload config validation guard in platform.py.

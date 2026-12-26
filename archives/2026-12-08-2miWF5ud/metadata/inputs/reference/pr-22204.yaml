@@ -1,0 +1,16 @@
+case_id: pr-22204
+pr_number: 22204
+pr_title: '[Refactor][Quantization] Drop obsolete is_layer_skipped match_mode shim (#22204)'
+pr_url: https://github.com/vllm-project/vllm-ascend/pull/22204
+source_type: clean_control
+primary_domain: quantization
+expected_domains:
+- ci
+base_sha: f29f5abcf06d2ec154fd3c4b0262b21e8629e552
+head_sha: 4d90fc90844b5bc40b13cf403036ae8633aa8114
+expected_verdict: passed
+expect_coverage_complete: true
+ground_truth_findings: []
+known_false_positives: []
+followup_round: null
+annotation_notes: Clean quantization dead-shim removal with updated CPU unit tests; no release note needed.

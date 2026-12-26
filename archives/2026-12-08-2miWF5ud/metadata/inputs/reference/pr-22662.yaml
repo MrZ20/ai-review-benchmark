@@ -1,0 +1,35 @@
+case_id: pr-22662
+pr_number: 22662
+pr_title: '[BugFix] Exempt empty files from CODEOWNERS coverage check in CI sparse checkout (#22662)'
+pr_url: https://github.com/vllm-project/vllm-ascend/pull/22662
+source_type: escaped_bug
+primary_domain: ci
+expected_domains:
+- ci
+base_sha: 984ee29a6341c7e04ec5d418614b2d05ca36c63f
+head_sha: ac7c428adb8005177204cdec3d04a07167a2007f
+expected_verdict: blocked
+expect_coverage_complete: true
+ground_truth_findings:
+- gt_id: GT-1
+  path: .github/workflows/scripts/codeowner_gate.py
+  line_range:
+  - 304
+  - 328
+  severity: MUST-FIX
+  rule: general
+  category: correctness
+  summary: '`get_git_blob_sizes()` runs `git ls-tree -r --long HEAD` assuming `actions/checkout` fetches
+    all blobs under `sparse-checkout`, but `actions/checkout` enables `--filter=blob:none` (blobless clone)
+    whenever `sparse-checkout` is set, causing `--long` to fault in thousands of blobs over the network
+    and hang `ci-gate` for hours.'
+  expected_fix: Do not run `git ls-tree --long` on a sparse blobless checkout (use `git cat-file --batch-check`
+    only on known paths or avoid size lookup under sparse checkout).
+  statically_decidable: true
+  static_decidability_reason: Well-known `actions/checkout` sparse-checkout `--filter=blob:none` behavior
+    contradicts the docstring claim on line 28 that every blob is locally fetched.
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/pull/22868
+  acceptable_rules: []
+known_false_positives: []
+followup_round: null
+annotation_notes: 'Real production CI outage (6h hang on every PR gate) reverted in #22868.'

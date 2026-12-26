@@ -1,0 +1,17 @@
+case_id: pr-23137
+pr_number: 23137
+pr_title: '[BugFix][Sleep Mode] Fix SIGABRT when CaMem memory is freed while asleep (#23137)'
+pr_url: https://github.com/vllm-project/vllm-ascend/pull/23137
+source_type: clean_control
+primary_domain: release-note
+expected_domains:
+- release-note
+base_sha: 4601f4f2e21a02d7cff34f44e8d0f0f4a585af26
+head_sha: e758d0ea2fdcc50581d7204f33837a15ac100102
+expected_verdict: passed
+expect_coverage_complete: true
+ground_truth_findings: []
+known_false_positives: []
+followup_round: null
+annotation_notes: Clean C++ nullptr guard in CaMem sleep allocator paired with a textbook symptom-oriented
+  release note fragment.

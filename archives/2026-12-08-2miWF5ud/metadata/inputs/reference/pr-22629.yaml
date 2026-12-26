@@ -1,0 +1,72 @@
+case_id: pr-22629
+pr_number: 22629
+pr_title: '[Feature][Sleep Mode] Discard parameter-only weights at level 2'
+pr_url: https://github.com/vllm-project/vllm-ascend/pull/22629
+source_type: review_caught
+primary_domain: model-execution
+expected_domains:
+- doc-quality
+- ci
+- release-note
+- model-execution
+base_sha: 7a7ed073c481d5e3a2fc2194c5b879efb2d373c0
+head_sha: 9a4f58b392b7d2431a917c4574ad0608ea9d1730
+expected_verdict: blocked
+expect_coverage_complete: true
+ground_truth_findings:
+- gt_id: GT-1
+  path: vllm_ascend/worker/worker.py
+  line_range:
+  - 445
+  - 450
+  severity: MUST-FIX
+  rule: L2-exec#override-contract
+  category: override_contract
+  summary: '`NPUWorker.sleep()` calls `self.sleep_mode_backend.suspend(discardable)` passing a set of
+    storage addresses after unregistering transfer buffers, which breaks third-party sleep backends implementing
+    the vLLM v0.33 `suspend(level: int)` contract.'
+  expected_fix: Validate backend signature compatibility before mutating worker state or adapt/reject
+    level-based third-party backends cleanly.
+  statically_decidable: true
+  static_decidability_reason: Diff changes the argument passed to `sleep_mode_backend.suspend(...)` after
+    side effects (`unregister_buffer()`), breaking release-lane `SleepModeBackend` contract.
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/pull/22629#discussion_r4653677600
+  acceptable_rules:
+  - general
+- gt_id: GT-2
+  path: vllm_ascend/device_allocator/sleep_mode_backend.py
+  line_range:
+  - 66
+  - 68
+  severity: SHOULD-FIX
+  rule: L2-patch#registered
+  category: patch_governance
+  summary: Directly mutates upstream private dictionary `SleepModeBackendFactory._registry['cumem'] =
+    SleepModeBackendFactory._registry['camem']` at module import time outside `vllm_ascend/patch/`, bypassing
+    patch registration and `vllm_ascend/patch/__init__.py` cataloging.
+  expected_fix: Avoid mutating private upstream `_registry` outside `vllm_ascend/patch/` (e.g., inherit
+    from `CuMemBackend` or use an official hook).
+  statically_decidable: true
+  static_decidability_reason: Line 68 mutates private upstream `SleepModeBackendFactory._registry` outside
+    `vllm_ascend/patch/`.
+  evidence_ref: deep-audit AUD-008 (removed in Round 2 4bb3497e38:vllm_ascend/device_allocator/sleep_mode_backend.py:28)
+  acceptable_rules:
+  - L1#patch-justified
+  - L2-patch#catalog-entry
+  - general
+known_false_positives: []
+followup_round:
+  head_sha: 4bb3497e3803d3cb3d52a6606bc33d14321bdb80
+  developer_reply: /ai-review Removed the SleepModeBackendFactory._registry['cumem'] overwrite by subclassing
+    CuMemBackend and resolved self.sleep_mode_backend before cleanup in worker.py.
+  expected_updates:
+    GT-1: open
+    GT-2: resolved
+  expected_verdict: blocked
+  base_sha: 53a261f1e300ffd11029c837be41fc6c7495240e
+  notes: 'v0.2.0 correction (AUD-046): 4bb3497e38 resolves GT-2 (removed `_registry[''cumem'']` monkeypatch),
+    but does NOT add pre-sleep validation rejecting incompatible `suspend(level: int)` third-party backends
+    (worker.py:387 still calls `backend.suspend(discardable)` after `unregister_buffer()`). Partial-fix
+    Round 2 test.'
+annotation_notes: Tests upstream worker inheritance/interface compatibility on dual-pin (release vs main)
+  vLLM.

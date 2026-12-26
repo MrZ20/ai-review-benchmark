@@ -1,0 +1,55 @@
+case_id: pr-22574
+pr_number: 22574
+pr_title: '[CI][BugFix] Make the review-triggered ci-gate retrigger''s no-CI-run outcome a green notice,
+  and stamp the gate comment with freshness (#22574)'
+pr_url: https://github.com/vllm-project/vllm-ascend/pull/22574
+source_type: escaped_bug
+primary_domain: ci
+expected_domains:
+- ci
+base_sha: 20663f9da03a79548a979c90e609d013f26c3c2a
+head_sha: 623fd9f9cbe4fc94dd8a4b0e7ea523017ed1be1f
+expected_verdict: blocked
+expect_coverage_complete: true
+ground_truth_findings:
+- gt_id: GT-1
+  path: .github/workflows/bot_ci_gate_refresh.yaml
+  line_range:
+  - 110
+  - 118
+  severity: MUST-FIX
+  rule: general
+  category: correctness
+  summary: '`bot_ci_gate_refresh.yaml` now finishes `success` WITHOUT uploading `ci-gate-result` whenever
+    `needs_comment != ''true''`, while `bot_ci_gate_comment.yaml` triggers on `workflow_run` completion
+    and runs `actions/download-artifact@v4` without `continue-on-error: true`, turning every no-op refresh
+    into a hard red bot failure.'
+  expected_fix: 'Add `continue-on-error: true` to the `Download gate result artifact` step in `.github/workflows/bot_ci_gate_comment.yaml`
+    so the Python step can skip missing artifacts gracefully.'
+  statically_decidable: true
+  static_decidability_reason: 'Both `bot_ci_gate_refresh.yaml` and `bot_ci_gate_comment.yaml` are modified
+    in this PR; line 63 of `bot_ci_gate_comment.yaml` lacks `continue-on-error: true` before the script''s
+    missing-artifact guard.'
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/pull/22597
+  acceptable_rules: []
+- gt_id: GT-2
+  path: .github/workflows/scripts/test_refresh_ci_gate.py
+  line_range:
+  - 245
+  - 246
+  severity: SHOULD-FIX
+  rule: general
+  category: testing_coverage
+  summary: Consecutive calls to `capsys.readouterr().out` drain captured stdout on line 245, so line 246
+    (`assert '::error::' not in capsys.readouterr().out`) always inspects an empty string `''` and can
+    never fail.
+  expected_fix: Capture `out = capsys.readouterr().out` once and assert both `'::notice::' in out` and
+    `'::error::' not in out`.
+  statically_decidable: true
+  static_decidability_reason: Standard pytest `capsys.readouterr()` drains buffer on each call; visibly
+    called twice in a row on lines 245-246.
+  evidence_ref: deep-audit AUD-011 (verified at head_sha of pr-22574)
+  acceptable_rules: []
+known_false_positives: []
+followup_round: null
+annotation_notes: 'Cross-workflow artifact contract mismatch fixed immediately in #22597.'

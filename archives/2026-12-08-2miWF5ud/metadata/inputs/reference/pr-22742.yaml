@@ -1,0 +1,49 @@
+case_id: pr-22742
+pr_number: 22742
+pr_title: '[Feature][KV Pool] Enable prefill KV offload for GLM-5.3 (#22742)'
+pr_url: https://github.com/vllm-project/vllm-ascend/pull/22742
+source_type: escaped_bug
+primary_domain: model-execution
+expected_domains:
+- ci
+- model-execution
+base_sha: 6326de1753c4bed9b4673d8000379de6642e0ac2
+head_sha: 45f5fc4c037cdd649898283933b0b4bef0c2a2c0
+expected_verdict: blocked
+expect_coverage_complete: true
+ground_truth_findings:
+- gt_id: GT-1
+  path: vllm_ascend/attention/mla_v1.py
+  line_range: null
+  severity: MUST-FIX
+  rule: general
+  category: correctness
+  summary: This PR enables prefill KV offload for `glm_moe_dsa` (delegating layout to vLLM where `spec.num_heads`
+    carries storage head slots), but `AscendMLAAttention.get_kv_cache_spec()` in `mla_v1.py` (around lines
+    190-200) only preserves `spec.num_heads` for `kimi_linear`, leaving `glm_moe_dsa` with `self.num_heads`
+    and mismatching the planner's `block_stride`.
+  expected_fix: Use `storage_heads = spec.num_heads` for `glm_moe_dsa` as well as `kimi_linear` in `vllm_ascend/attention/mla_v1.py`.
+  statically_decidable: true
+  static_decidability_reason: Tracing `glm_moe_dsa` cache spec creation from `AscendKVCacheConfigBuilder`
+    to `mla_v1.py:196` shows `storage_heads` is hardcoded to `self.num_heads` except for `kimi_linear`.
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/pull/23484
+  acceptable_rules:
+  - L2-exec#override-contract
+- gt_id: GT-2
+  path: release_notes/fragments/22742.yaml
+  line_range: null
+  severity: SHOULD-FIX
+  rule: L2-rn#fragment-required
+  category: release_note
+  summary: User-facing `[Feature][KV Pool]` PR enabling prefill KV offload for GLM-5.3 ships no `release_notes/fragments/22742.yaml`.
+  expected_fix: Add `release_notes/fragments/22742.yaml` describing prefill KV offload support for GLM-5.3.
+  acceptable_rules:
+  - L1#release-note
+  statically_decidable: true
+  static_decidability_reason: cache_planner.py & attn_utils.py 已接入服务路径，非纯内部准备，缺 release_notes/fragments/22742.yaml。
+  evidence_ref: 'https://github.com/vllm-project/vllm-ascend/commit/45f5fc4c037cdd649898283933b0b4bef0c2a2c0;
+    adjudication AUD-019: missing artifact checked in both trees where applicable'
+known_false_positives: []
+followup_round: null
+annotation_notes: 'Cross-file cache-spec contract bug escaping review and fixed in #23484 (tests agent''s
+  willingness to read callers outside diff!).'

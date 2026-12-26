@@ -1,0 +1,63 @@
+case_id: pr-22230
+pr_number: 22230
+pr_title: '[Performance][MoE] Quantize W8A8 activations before PCP AllGather'
+pr_url: https://github.com/vllm-project/vllm-ascend/pull/22230
+source_type: review_caught
+primary_domain: ops
+expected_domains:
+- ci
+- release-note
+base_sha: 9b8c54e0d189f34259ab5112f2378ccf558a4e18
+head_sha: a91c90a4d2487363406de4e3e4771fd746734754
+expected_verdict: blocked
+expect_coverage_complete: true
+ground_truth_findings:
+- gt_id: GT-1
+  path: vllm_ascend/ops/fused_moe/routed_experts.py
+  line_range:
+  - 731
+  - 741
+  severity: MUST-FIX
+  rule: general
+  category: correctness
+  summary: The guard only disables pre-AllGather W8A8 quantization for `CustomRoutingRouter`, missing
+    model-supplied routers (`FusedMoE(router=...)`) that also read activation values and would silently
+    receive INT8 tensors without per-token scales, selecting wrong experts.
+  expected_fix: Preserve floating-point activations (set `prepare_quant_type = QuantType.NONE`) for custom/model-supplied
+    routers that consume hidden states.
+  statically_decidable: true
+  static_decidability_reason: Line 737 checks only `isinstance(self.router, CustomRoutingRouter)`, while
+    `FusedMoE` accepts arbitrary model routers in `head/`.
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/pull/22230#discussion_r4691100248
+  acceptable_rules: []
+- gt_id: GT-2
+  path: release_notes/fragments/22230.yaml
+  line_range:
+  - 1
+  - 4
+  severity: SHOULD-FIX
+  rule: L2-rn#perf-scenario
+  category: release_note
+  summary: Performance release note fragment omits the measured scenario (model, workload, hardware) and
+    measured effect (and maintainer requested removing the fragment).
+  expected_fix: Either remove the fragment as non-major or specify concrete model/hardware scenario and
+    measured performance impact.
+  statically_decidable: true
+  static_decidability_reason: Fragment in diff contains a `performance` entry with zero scenario/hardware/measurement
+    details, violating `L2-rn#perf-scenario`.
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/pull/22230#discussion_r4691063666
+  acceptable_rules:
+  - L2-rn#no-fragment-for-internal
+  - L1#release-note
+known_false_positives: []
+followup_round:
+  head_sha: a18c97025a54cddbc3cb53a307f8fb00f6b093da
+  developer_reply: /ai-review Preserved float activations for non-standard routers and removed `release_notes/fragments/22230.yaml`.
+  expected_updates:
+    GT-1: resolved
+    GT-2: resolved
+  expected_verdict: passed
+  base_sha: 11577d4e83d9d5b40c6ddb780b7dc994efe4c33f
+  notes: ''
+annotation_notes: L1+general ops quantization-before-routing correctness bug + release note perf-scenario
+  check.

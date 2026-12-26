@@ -1,0 +1,121 @@
+case_id: pr-21675
+pr_number: 21675
+pr_title: '[Feature] support MLA attention mode for Kimi-K3.1 DFlash2 draft models'
+pr_url: https://github.com/vllm-project/vllm-ascend/pull/21675
+source_type: review_caught
+primary_domain: speculative-decoding
+expected_domains:
+- ci
+- release-note
+- patch
+- model-execution
+- speculative-decoding
+base_sha: ae9a697311b02421ca6cb09157f0414a5521a71a
+head_sha: 8c1322dde695603afa38eb7dfbd0cc6a0c531d5d
+expected_verdict: blocked
+expect_coverage_complete: true
+ground_truth_findings:
+- gt_id: GT-1
+  path: vllm_ascend/models/qwen3_dflash2.py
+  line_range:
+  - 425
+  - 435
+  severity: MUST-FIX
+  rule: L2-speculative-decoding#draft-parallelism
+  category: spec_decode
+  summary: Sliding-window MLA DFlash2 draft layers can pass startup validation when `decode_context_parallel_size
+    > 1`, even though `AscendMlaDCPImpl` does not pass the sliding-window band to FIA.
+  expected_fix: Add an explicit startup guard rejecting windowed MLA DFlash drafts when `decode_context_parallel_size
+    > 1`.
+  statically_decidable: true
+  static_decidability_reason: Reading `AscendMlaDCPImpl` in `head/` shows no sliding-window band forwarding
+    while line 433 enables `sliding_window` without a DCP guard.
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/pull/21675#discussion_r4665313450
+  acceptable_rules:
+  - L2-speculative-decoding#dispatch-eligibility
+  - general
+- gt_id: GT-2
+  path: vllm_ascend/worker/v2/model_runner.py
+  line_range:
+  - 1428
+  - 1445
+  severity: MUST-FIX
+  rule: L2-speculative-decoding#verification-state
+  category: spec_decode
+  summary: Allowing Kimi-K3.1 DFlash2 to skip exact CPU length sync lets MLA build `actual_seq_kvlen`
+    from `seq_lens_cpu_upper_bound`, which overestimates KV length after token rejections relative to
+    DFlash's rejection-adjusted device length, corrupting windowed attention positions.
+  expected_fix: Either keep host length sync enabled for windowed drafts or update `input_buffers.seq_lens`
+    with rejection-adjusted lengths before windowed MLA execution.
+  statically_decidable: true
+  static_decidability_reason: Comment on lines 1434-1436 explicitly states DFlash draft metadata uses
+    `seq_lens_cpu_upper_bound`, contradicting sliding-window exact KV bounds after rejections.
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/pull/21675#discussion_r4665313439
+  acceptable_rules:
+  - general
+- gt_id: GT-3
+  path: vllm_ascend/models/qwen3_dflash2.py
+  line_range:
+  - 39
+  - 55
+  severity: SHOULD-FIX
+  rule: L2-speculative-decoding#config-default
+  category: spec_decode
+  summary: '`_resolve_draft_layer_causal()` ignores an explicit checkpoint `is_causal=false` when `sliding_attention`
+    layers are present, regressing existing GQA DFlash2 drafts (e.g. `Qwen3.8-27B-DFlash2`) whose upstream
+    contract honors `is_causal` first.'
+  expected_fix: Resolve layer causality with the same precedence as upstream vLLM, honoring explicit `is_causal`
+    first.
+  statically_decidable: true
+  static_decidability_reason: Precedence of `is_causal` vs `layer_types` in `_resolve_draft_layer_causal`
+    is directly inspectable in `qwen3_dflash2.py`.
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/pull/21675#discussion_r4665313428
+  acceptable_rules:
+  - general
+- gt_id: GT-4
+  path: vllm_ascend/models/kimi_k3/kimi_k3.py
+  line_range:
+  - 1163
+  - 1175
+  severity: MUST-FIX
+  rule: general
+  category: correctness
+  summary: When consuming mapped `.self_attn.indexer.` weights (`.indexer.wk.` / `.indexer.weights_proj.`
+    -> `.indexer.wk_weights_proj.`), line 1174 calls `standalone_gate_params.add(name)` instead of `mapped_name`,
+    causing `load_weights()` to return the unmapped checkpoint key and omit the actual model parameter
+    name from `loaded_params`.
+  expected_fix: Record `standalone_gate_params.add(mapped_name)` so weight-load completeness verification
+    sees `wk_weights_proj` as loaded.
+  statically_decidable: true
+  static_decidability_reason: Lines 1170-1174 load `params_dict[mapped_name]` and then add checkpoint
+    `name` instead of `mapped_name` to `standalone_gate_params`, which is unioned into the returned `loaded_params`
+    on line 1194.
+  evidence_ref: deep-audit AUD-003 (confirmed fixed on main at HEAD:vllm_ascend/models/kimi_k3/kimi_k3.py:1265)
+  acceptable_rules: []
+- gt_id: GT-5
+  path: release_notes/fragments/21675.yaml
+  line_range:
+  - 5
+  - 44
+  severity: SHOULD-FIX
+  rule: L2-rn#perf-scenario
+  category: release_note
+  summary: 'Release note fragment contradicts `qwen3_dflash2.py:39-55` by claiming `is_causal` is resolved
+    first (lines 12-14), lists `category: performance` (lines 5-6) with no measured metric/scenario, and
+    narrates internal symbols (`loaded_shard_ids`, `Scheduler._make_cached_request_data`) instead of user-visible
+    symptoms.'
+  expected_fix: Align causality text with the actual code, include measured performance metrics/scenario
+    (or merge into feature), and rewrite bugfix entries around user-visible symptoms.
+  statically_decidable: true
+  static_decidability_reason: Direct contradiction between `21675.yaml:12-14` and `qwen3_dflash2.py:44-49`,
+    plus `L2-rn#perf-scenario` / `L2-rn#user-language` violations.
+  evidence_ref: deep-audit AUD-013 (verified in 8c1322dde6)
+  acceptable_rules:
+  - L2-rn#user-language
+  - L2-rn#bugfix-symptom
+  - L1#release-note
+known_false_positives: []
+followup_round: null
+annotation_notes: Rich multi-defect speculative decoding review testing 3 L2-speculative-decoding rules,
+  a static weight-loading bug (`GT-4`, later fixed on main), and release-note accuracy (`GT-5`). v0.2.0
+  also fixed `GT-3` line_range to [39, 55].

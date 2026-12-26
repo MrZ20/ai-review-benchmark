@@ -1,0 +1,35 @@
+schema_version: review-runtime-lock-v1
+contract: historical-80k-v1
+repository: https://github.com/vllm-project/vllm-ascend
+commit: 30c29915a28eea281292649d1c308489ac8acf35
+max_diff_chars: 80000
+archive_paths:
+- .github/agent-review
+- .github/workflows/scripts/ai_review.py
+- AGENTS.md
+files_sha256:
+  .github/agent-review/L1/checklist.md: 01725d7bde63cbb585f0ec93e8d235a5d279e203687de7c555e78c63e566872c
+  .github/agent-review/L2/ci/checklist.md: 31ad62fac2184773f88667ee46f4faaa337e49b8c49fe22ba1d4752c7b57dafa
+  .github/agent-review/L2/doc-quality/checklist.md: c24b12edb55e3716a214262eadad7b9ea73c47b790289178f80ee9a0b91628d3
+  .github/agent-review/L2/model-execution/checklist.md: c236765d20797168b0140c53b52f1c152005b3cc0c6a73d85990021013490e93
+  .github/agent-review/L2/patch/checklist.md: 084c1c87022502594e14f0b81055d95a10443801c2cb84a6e20ca6ec5cb842e9
+  .github/agent-review/L2/release-note/checklist.md: 65ae9dee0d0c85aaec040e77f55c69954a9177e2d798a63cf881f2fb98415a96
+  .github/agent-review/L2/speculative-decoding/checklist.md: 2a007501a6ac212b47d6e6ba2567582720ba12520c47524b897208c32a93f718
+  .github/agent-review/README.md: cb3400e99830f998a6ee26e460fc4d9400eee130c20ee35cdc0506ab3244b022
+  .github/agent-review/allowlist.txt: 4b39873b2c90bf5395a24e9c1ba4665c9addb449be5c802e94e6d69ff0b69585
+  .github/agent-review/context/architecture.md: a074e0e5f055b9e8dbadbc3409bbd0c9e899dcc9aebe0993b55c33c35a125c7e
+  .github/agent-review/domains.yaml: 5d8cc43d9b5eacbc5f4d821b5774d24c2be28f2c02a8d89373ff0f23ad2d148b
+  .github/agent-review/instructions.md: 16de1a467c94217fc51b43d71dc42552d5b3c89331b60d044d5734971e3216cc
+  .github/agent-review/prompt_template.md: 53628b746e923f8f0528479c89bfe6646062e86e3baaa58d7eb39cb2bd30c2ee
+  .github/workflows/scripts/ai_review.py: 58510583692a4076aab6db7962a0e805616889fa97707b6cd5eee06f7170d955
+  AGENTS.md: 40faf93a2a9e50b6fd314631d9a59e395b2969c02269bbde3b8d9606bcb9d7cf
+external_doc_quality:
+  repository: https://gitcode.com/ascend-ci/doc-quality.git
+  revision: 9b97d74bb8b35746de34f752973ea834478f532f
+  path: skills/01.评估标准
+  status: not_bundled
+  note: The adjacent upstream/ rule pack is required for a real doc-quality rules evaluation. The CPU/mock
+    validation does not establish its availability. Provision this exact revision and record the resulting
+    KB hash before comparing real model runs.
+reason: The current upstream review script removed MAX_DIFF_CHARS and changed merge_findings; v0.3.0 explicitly
+  evaluates the historical 80k policy instead of claiming parity with moving HEAD.

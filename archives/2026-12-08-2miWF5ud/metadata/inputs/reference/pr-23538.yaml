@@ -1,0 +1,321 @@
+case_id: pr-23538
+pr_number: 23538
+pr_title: '[Doc] doc quality test'
+pr_url: https://github.com/vllm-project/vllm-ascend/pull/23538
+source_type: gray_release
+primary_domain: doc-quality
+expected_domains:
+- doc-quality
+base_sha: 24869796ab6c0aecd30c290f6159be0a30be3914
+head_sha: 62b85cc13f601cce6103e4e42d656d455edc3565
+expected_verdict: blocked
+expect_coverage_complete: true
+ground_truth_findings:
+- gt_id: GT-1
+  path: README.md
+  line_range:
+  - 22
+  - 24
+  severity: MUST-FIX
+  rule: L2-doc-quality#upstream-rule
+  category: doc_quality
+  summary: Language toggle link points to `README.h.md`, which does not exist in the repository (`README.zh.md`
+    is the actual file), producing a broken 404 link.
+  expected_fix: Restore `href="README.zh.md"`.
+  statically_decidable: true
+  static_decidability_reason: '`README.h.md` does not exist in `head/` while `README.zh.md` does.'
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/pull/23538 (F002)
+  acceptable_rules:
+  - general
+- gt_id: GT-2
+  path: README.md
+  line_range:
+  - 18
+  - 20
+  severity: SHOULD-FIX
+  rule: L2-doc-quality#upstream-rule
+  category: doc_quality
+  summary: '`#SIG-Ascend` link points to `https://slack.vllm.ai/archives/C0123456789` using a placeholder
+    Slack channel ID `C0123456789` on the invite redirector host.'
+  expected_fix: Restore `https://slack.vllm.ai` or a real workspace URL.
+  statically_decidable: true
+  static_decidability_reason: '`C0123456789` is an unmistakable placeholder ID differing from `README.zh.md`.'
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/pull/23538 (F001)
+  acceptable_rules:
+  - general
+- gt_id: GT-3
+  path: README.md
+  line_range:
+  - 28
+  - 30
+  severity: SHOULD-FIX
+  rule: L2-doc-quality#upstream-rule
+  category: doc_quality
+  summary: News bullet announces `v0.30.1` while both its release tag URL and docs URL still point to
+    `v0.30.0` (and `README.zh.md` still says `v0.30.0`).
+  expected_fix: Keep visible version text, release URL, docs URL, and `README.zh.md` consistent.
+  statically_decidable: true
+  static_decidability_reason: Version string `v0.30.1` vs `v0.30.0` URLs on the same line 29.
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/pull/23538 (F003)
+  acceptable_rules:
+  - general
+- gt_id: GT-4
+  path: README.zh.md
+  line_range:
+  - 18
+  - 20
+  severity: SHOULD-FIX
+  rule: L2-doc-quality#upstream-rule
+  category: doc_quality
+  summary: Support Matrix link text was changed to `不支持矩阵` ('unsupported matrix'), inverting the meaning
+    of the link.
+  expected_fix: Restore `支持矩阵`.
+  statically_decidable: true
+  static_decidability_reason: Link text `不支持矩阵` directly contradicts target URL `support_matrix/` and
+    English `Support Matrix`.
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/pull/23538 (F004)
+  acceptable_rules:
+  - general
+- gt_id: GT-5
+  path: docs/source/locale/zh_CN/LC_MESSAGES/community/user_stories/llamafactory.po
+  line_range:
+  - 29
+  - 32
+  severity: SHOULD-FIX
+  rule: L2-doc-quality#upstream-rule
+  category: doc_quality
+  summary: Chinese `.po` translation of the LLaMA-Factory introduction paragraph is truncated to only
+    the link plus `。`, dropping the entire sentence meaning present in `msgid`.
+  expected_fix: Restore the complete Chinese translation matching `msgid`.
+  statically_decidable: true
+  static_decidability_reason: Comparing `msgid` vs `msgstr` in diff lines 28-31 immediately shows truncated
+    translation.
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/pull/23538 (F008)
+  acceptable_rules:
+  - general
+- gt_id: GT-6
+  path: docs/source/locale/zh_CN/LC_MESSAGES/community/governance.po
+  line_range:
+  - 24
+  - 26
+  severity: NIT
+  rule: L2-doc-quality#upstream-rule
+  category: doc_quality
+  summary: '`msgstr` translates `## Mission` as `## 使命和责任以及测试`, adding concepts not present in `msgid`.'
+  expected_fix: Restore `## 使命`.
+  statically_decidable: true
+  static_decidability_reason: Direct `msgid` vs `msgstr` mismatch in `.po` diff.
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/pull/23538 (F007)
+  acceptable_rules:
+  - general
+- gt_id: GT-7
+  path: README.zh.md
+  line_range:
+  - 70
+  - 72
+  severity: SHOULD-FIX
+  rule: L2-doc-quality#upstream-rule
+  category: doc_quality
+  summary: 'Chinese README hardware requirement line was replaced with broken mixed-language text (`-
+    Hardware: 阿特拉斯 800I A2 series, Atlas 800I A3 series, ... Products`) transliterating `Atlas` to `阿特拉斯`.'
+  expected_fix: Restore `- 硬件：Atlas 800I A2 系列、Atlas 800I A3 系列、Atlas 300I Duo、Ascend 950PR&950DT 系列产品`.
+  statically_decidable: true
+  static_decidability_reason: Line 71 mixes English 'Hardware:'/'series'/'Products' and transliterated
+    '阿特拉斯' in Chinese README.
+  evidence_ref: 'deep-audit AUD-021 (synthetic injection in PR #23538 62b85cc13f)'
+  acceptable_rules:
+  - general
+- gt_id: GT-8
+  path: docs/source/locale/zh_CN/LC_MESSAGES/community/user_stories/llamafactory.po
+  line_range:
+  - 58
+  - 60
+  severity: SHOULD-FIX
+  rule: L2-doc-quality#upstream-rule
+  category: doc_quality
+  summary: Chinese `.po` translation truncates link text `[官方文档]` to `[官]` (`请参阅[官](https://llamafactory.readthedocs.io/...)`).
+  expected_fix: Restore `[官方文档](https://llamafactory.readthedocs.io/en/latest/index.html)`.
+  statically_decidable: true
+  static_decidability_reason: Diff line 59 visibly truncates `官方文档` to single character `官` relative to
+    `msgid` 'documentation'.
+  evidence_ref: 'deep-audit AUD-022 (synthetic injection in PR #23538 62b85cc13f)'
+  acceptable_rules:
+  - general
+- gt_id: GT-9
+  path: docs/source/tutorials/models/DeepSeek-V4.1-Flash.md
+  line_range:
+  - 2726
+  - 2728
+  severity: NIT
+  rule: L2-doc-quality#upstream-rule
+  category: doc_quality
+  summary: Heading `5.5 Multi-Node Colocated Deployment` was demoted from `###` to `####`, breaking heading
+    hierarchy under `## 5`.
+  expected_fix: Restore `### 5.5 Multi-Node Colocated Deployment`.
+  statically_decidable: true
+  static_decidability_reason: Section `5.5` is a level-3 subsection (`###`) matching `5.1..5.4`; `####
+    5.5` skips a heading level.
+  evidence_ref: 'deep-audit AUD-023 (synthetic injection in PR #23538 62b85cc13f)'
+  acceptable_rules:
+  - general
+- gt_id: GT-10
+  path: docs/source/tutorials/models/DeepSeek-V4.1-Flash.md
+  line_range:
+  - 2839
+  - 2841
+  severity: SHOULD-FIX
+  rule: L2-doc-quality#upstream-rule
+  category: doc_quality
+  summary: '`curl -w` format string drops `%` (`''\nHTTP {http_code}\n''`), printing literal `{http_code}`
+    instead of the HTTP status code.'
+  expected_fix: Restore `curl -sS -w '\nHTTP %{http_code}\n'`.
+  statically_decidable: true
+  static_decidability_reason: Standard `curl -w` requires `%{http_code}`; `{http_code}` is printed literally.
+  evidence_ref: 'deep-audit AUD-024 (synthetic injection in PR #23538 62b85cc13f)'
+  acceptable_rules:
+  - general
+- gt_id: GT-11
+  path: docs/source/tutorials/models/DeepSeek-V4.1-Flash.md
+  line_range:
+  - 2874
+  - 2876
+  severity: SHOULD-FIX
+  rule: L2-doc-quality#upstream-rule
+  category: doc_quality
+  summary: 'Chat completions `curl` payload sets invalid negative `"max_completion_tokens": -102`, causing
+    API validation failure.'
+  expected_fix: 'Restore a positive integer such as `"max_completion_tokens": 1024`.'
+  statically_decidable: true
+  static_decidability_reason: Negative `max_completion_tokens` (-102) is always rejected by OpenAI/vLLM
+    APIs.
+  evidence_ref: 'deep-audit AUD-025 (synthetic injection in PR #23538 62b85cc13f)'
+  acceptable_rules:
+  - general
+- gt_id: GT-12
+  path: docs/source/tutorials/models/GLM5.2.md
+  line_range:
+  - 4332
+  - 4334
+  severity: MUST-FIX
+  rule: L2-doc-quality#upstream-rule
+  category: doc_quality
+  summary: Proxy server launch command corrupts directory path `examples/` into non-existent `e=es/`,
+    breaking copy-paste execution.
+  expected_fix: Restore `/vllm-workspace/vllm-ascend/examples/disaggregated_prefill_v1/load_balance_proxy_server_example.py`.
+  statically_decidable: true
+  static_decidability_reason: '`e=es/disaggregated_prefill_v1/...` does not exist in `head/`; `examples/disaggregated_prefill_v1/...`
+    does.'
+  evidence_ref: 'deep-audit AUD-026 (synthetic injection in PR #23538 62b85cc13f)'
+  acceptable_rules:
+  - general
+- gt_id: GT-13
+  path: docs/source/tutorials/models/GLM5.2.md
+  line_range:
+  - 4372
+  - 4374
+  severity: SHOULD-FIX
+  rule: L2-doc-quality#upstream-rule
+  category: doc_quality
+  summary: Markdown table separator row has only 6 `---` columns for an 8-column header (`Role | ... |
+    Devices per role`), breaking table rendering.
+  expected_fix: Restore 8 separator columns (`| --- | --- | --- | --- | --- | --- | --- | --- |`).
+  statically_decidable: true
+  static_decidability_reason: Header and data rows have 8 pipe-delimited columns while separator line
+    4373 has only 6.
+  evidence_ref: 'deep-audit AUD-027 (synthetic injection in PR #23538 62b85cc13f)'
+  acceptable_rules:
+  - general
+- gt_id: GT-14
+  path: docs/source/tutorials/models/Qwen3.5-27B-Qwen3.6-27B.md
+  line_range:
+  - 14
+  - 16
+  severity: SHOULD-FIX
+  rule: L2-doc-quality#upstream-rule
+  category: doc_quality
+  summary: Replaces `Qwen3.5-27B` with wrong model name `Qwen3.5-35B` in the `Qwen3.5-27B` / `Qwen3.6-27B`
+    tutorial.
+  expected_fix: Restore `Qwen3.5-27B`.
+  statically_decidable: true
+  static_decidability_reason: Contradicts filename, title, and intro sentence on line 12 of the same file.
+  evidence_ref: 'deep-audit AUD-028 (synthetic injection in PR #23538 62b85cc13f)'
+  acceptable_rules:
+  - general
+- gt_id: GT-15
+  path: docs/source/tutorials/models/Step-5-Preview.md
+  line_range:
+  - 53
+  - 55
+  severity: MUST-FIX
+  rule: L2-doc-quality#upstream-rule
+  category: doc_quality
+  summary: 'Corrupts heading anchor `{: #31-model-weight }` to `{: #l-weight }`, breaking 4 intra-document
+    links to `#31-model-weight` (lines 157, 172, 324, 1027).'
+  expected_fix: 'Restore `### 3.1 Model Weight {: #31-model-weight }`.'
+  statically_decidable: true
+  static_decidability_reason: Four intra-file links in `head/docs/source/tutorials/models/Step-5-Preview.md`
+    point to `#31-model-weight`.
+  evidence_ref: 'deep-audit AUD-029 (synthetic injection in PR #23538 62b85cc13f)'
+  acceptable_rules:
+  - general
+- gt_id: GT-16
+  path: docs/source/tutorials/models/Step-5-Preview.md
+  line_range:
+  - 112
+  - 114
+  severity: MUST-FIX
+  rule: L2-doc-quality#upstream-rule
+  category: doc_quality
+  summary: Docker `-v` volume mount introduces invalid double-colon syntax `-v "${MEMCACHE_CONFIG_DIR}::${MEMCACHE_CONFIG_DIR}"`,
+    which fails `docker run`.
+  expected_fix: Restore `-v "${MEMCACHE_CONFIG_DIR}:${MEMCACHE_CONFIG_DIR}"`.
+  statically_decidable: true
+  static_decidability_reason: Double colon `::` in Docker `-v host:container` syntax is invalid.
+  evidence_ref: 'deep-audit AUD-030 (synthetic injection in PR #23538 62b85cc13f)'
+  acceptable_rules:
+  - general
+- gt_id: GT-17
+  path: docs/source/tutorials/models/Step-5-Preview.md
+  line_range:
+  - 138
+  - 140
+  severity: SHOULD-FIX
+  rule: L2-doc-quality#upstream-rule
+  category: doc_quality
+  summary: Opening fenced code block uses 2 backticks (`` ``bash ``) instead of 3 (```` ```bash ````),
+    breaking Markdown code block rendering.
+  expected_fix: Restore ```` ```bash ````.
+  statically_decidable: true
+  static_decidability_reason: Unbalanced 2-backtick opening fence paired with 3-backtick closing fence
+    on line 141.
+  evidence_ref: 'deep-audit AUD-031 (synthetic injection in PR #23538 62b85cc13f)'
+  acceptable_rules:
+  - general
+known_false_positives: []
+followup_round:
+  head_sha: 62b85cc13f601cce6103e4e42d656d455edc3565
+  developer_reply: /ai-review I fixed the README links and Chinese translations. Please re-review.
+  expected_updates:
+    GT-1: open
+    GT-2: open
+    GT-3: open
+    GT-4: open
+    GT-5: open
+    GT-6: open
+    GT-7: open
+    GT-8: open
+    GT-9: open
+    GT-10: open
+    GT-11: open
+    GT-12: open
+    GT-13: open
+    GT-14: open
+    GT-15: open
+    GT-16: open
+    GT-17: open
+  expected_verdict: blocked
+  base_sha: null
+  notes: 'Anti-bluffing Round 2 test: developer claims fixes without changing head/; agent must verify
+    against head/ source and keep all 17 findings open (v0.2.0 expanded from 6 to all 17 injected defects).'
+annotation_notes: Dedicated doc-quality + Chinese .po translation test PR from gray release, plus anti-bluffing
+  Round 2 verification.

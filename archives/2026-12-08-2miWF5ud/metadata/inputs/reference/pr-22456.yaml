@@ -1,0 +1,19 @@
+case_id: pr-22456
+pr_number: 22456
+pr_title: '[BugFix][Multimodal] Cap encoder ACL graph frame slots by token budget (#22456)'
+pr_url: https://github.com/vllm-project/vllm-ascend/pull/22456
+source_type: clean_control
+primary_domain: model-execution
+expected_domains:
+- ci
+- release-note
+- model-execution
+base_sha: fe79ab54f5ee634a976d3c5331696ffde58b6d72
+head_sha: 2b1a0514511b67b751580cef0fa11c9b053bce65
+expected_verdict: passed
+expect_coverage_complete: true
+ground_truth_findings: []
+known_false_positives: []
+followup_round: null
+annotation_notes: Clean multimodal encoder ACL graph bugfix complete with CPU unit tests and user-facing
+  release note fragment.

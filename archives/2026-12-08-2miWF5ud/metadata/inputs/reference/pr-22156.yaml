@@ -1,0 +1,70 @@
+case_id: pr-22156
+pr_number: 22156
+pr_title: '[Bugfix][SpecDecode] Fix attention metadata mismatch in FULL-graph DSpark and DFlash decoding'
+pr_url: https://github.com/vllm-project/vllm-ascend/pull/22156
+source_type: review_caught
+primary_domain: speculative-decoding
+expected_domains:
+- ci
+- model-execution
+- speculative-decoding
+base_sha: 8cd3c3762d8a10cd9bd814110c5a3b69999b6269
+head_sha: cb66e726a96c94763a19463326b5cb327e80dea6
+expected_verdict: blocked
+expect_coverage_complete: true
+ground_truth_findings:
+- gt_id: GT-1
+  path: vllm_ascend/worker/v2/spec_decode/dspark/speculator.py
+  line_range:
+  - 398
+  - 410
+  severity: MUST-FIX
+  rule: L2-speculative-decoding#draft-graph-replay
+  category: spec_decode
+  summary: '`_update_draft_attn_metadata()` unconditionally slices `decode_metadata.seq_lens_list` and
+    `decode_metadata.seq_lens_cpu` for non-MLA backends, raising `TypeError`/`AttributeError` on CANN
+    FlashAttn (`fa_v1`) and native FA3 (`flash_attention_v3`) where those FIA-specific fields are `None`
+    or absent.'
+  expected_fix: Restrict FIA KV-row trimming to `AscendAttentionBackend` (or guard against non-FIA backends
+    / `None` metadata fields).
+  statically_decidable: true
+  static_decidability_reason: Reading `fa_v1.py` and `flash_attention_v3.py` in `head/` confirms their
+    metadata leaves `seq_lens_list`/`seq_lens_cpu` unset or `None`, while lines 402/407 unconditionally
+    slice them.
+  evidence_ref: https://github.com/vllm-project/vllm-ascend/pull/22156#discussion_r4600016566
+  acceptable_rules:
+  - general
+  - L2-speculative-decoding#dispatch-eligibility
+- gt_id: GT-2
+  path: vllm_ascend/worker/v2/spec_decode/dflash/speculator.py
+  line_range:
+  - 202
+  - 208
+  severity: MUST-FIX
+  rule: L2-speculative-decoding#draft-graph-replay
+  category: spec_decode
+  summary: 'Identical sibling defect to `GT-1` (`dspark/speculator.py:398-410`): `AscendDFlashSpeculator._update_draft_attn_metadata()`
+    unconditionally slices `metadata.seq_lens_list`, `metadata.seq_lens`, and `metadata.seq_lens_cpu`
+    for non-FIA backends (`fa_v1` / `flash_attention_v3`), raising `TypeError` / `AttributeError` when
+    those FIA fields are absent or `None`.'
+  expected_fix: Restrict KV length trimming to `AscendAttentionBackend` (FIA), matching the `dspark/speculator.py`
+    fix.
+  statically_decidable: true
+  static_decidability_reason: Lines 204-208 unconditionally slice `seq_lens_list` / `seq_lens_cpu` with
+    no backend guard, identical to `dspark/speculator.py:398-410`.
+  evidence_ref: deep-audit AUD-004/AUD-051 (fixed alongside GT-1 in Round 2 36c75f555f)
+  acceptable_rules:
+  - general
+known_false_positives: []
+followup_round:
+  head_sha: 36c75f555f4c5f1fbacd01ba890a7ccbae4be69b
+  developer_reply: /ai-review Scoped FIA KV-row trimming strictly to `self.attn_backends[layer_name] is
+    AscendAttentionBackend`.
+  expected_updates:
+    GT-1: resolved
+    GT-2: resolved
+  expected_verdict: passed
+  base_sha: 58c42a4c1f0d84557c939d7534a294afc8a2cd4c
+  notes: ''
+annotation_notes: Caught by two separate spec-decode reviewers (@peterDengcx and @slippersss); real A5
+  crash prevented.
