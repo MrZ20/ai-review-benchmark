@@ -377,6 +377,7 @@ def test_recapture_releases_and_renews_speculator_draft_graphs(recovery, failure
 
     runner.capture_model.side_effect = capture
 
+    breakable = NS(graph_pool=old_pool)
     pool_ns = load_definitions(
         "vllm_ascend/worker/sentinel/graph_recovery.py",
         ["_renew_graph_pool", "_iter_speculator_graph_managers"],
@@ -386,7 +387,7 @@ def test_recapture_releases_and_renews_speculator_draft_graphs(recovery, failure
         ),
         acl_graph=NS(_acl_graph_wrappers=[]),
         CudaGraphManager=NS,
-        BreakableACLGraphWrapper=NS(_all_instances=[]),
+        BreakableACLGraphWrapper=NS(_all_instances=[breakable]),
     )
     ns["_renew_graph_pool"] = pool_ns["_renew_graph_pool"]
 
@@ -404,6 +405,7 @@ def test_recapture_releases_and_renews_speculator_draft_graphs(recovery, failure
         < events.index("reset_pool")
         < events.index("capture")
     )
+    assert breakable.graph_pool is new_pool
     assert draft_gm.pool is new_pool
     assert runner.cudagraph_manager.pool is new_pool
     assert draft_gm.hidden_states is None
