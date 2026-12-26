@@ -13,7 +13,7 @@ from vllm_ascend.attention.mla_v1 import _mask_empty_context_lse
 @torch.inference_mode()
 def test_mla_empty_history_does_not_change_current_attention():
     heads, qk_dim, value_dim = 12, 192, 128
-    query_ends = [2, 5, 9]
+    query_ends = [2, 6, 9]
     history_size = 128
     kv_ends = [0, history_size, history_size]
     tokens = query_ends[-1]
