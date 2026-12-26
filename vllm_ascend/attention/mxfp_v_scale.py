@@ -216,7 +216,6 @@ class QSAMXFPVScale(MXFPVScale):
                 "Suspend the KV cache before updating weights and wake it afterwards."
             )
         self.layer._refresh_mxfp_v_scale()
-        self.value_scale_cpu.copy_(self.value_scale)
         self._page_template = None
 
     def restore_weights(self) -> None:
