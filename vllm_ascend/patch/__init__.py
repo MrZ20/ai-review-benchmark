@@ -162,10 +162,7 @@
 #       Add `POST /set_metrics_level` on the API server. The handler utility-RPCs
 #       `set_metrics_level` to every EngineCore. That method sets the engine
 #       process level and collective-RPCs the same method on every worker.
-#    Related PR (if no, explain why):
-#       No upstream PR. The command is Ascend MS metric control.
-#    Future Plan:
-#       Drop the monkeypatch if upstream grows a generic runtime-config RPC.
+#       The command is local to Ascend MS metrics.
 #
 # ** 6. File: platform/patch_engram_config.py**
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
