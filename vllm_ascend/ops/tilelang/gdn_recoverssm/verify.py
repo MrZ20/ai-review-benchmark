@@ -195,7 +195,7 @@ def _make_chunked_verify_jit() -> Any:
                             )
                 T.copy(S[base : base + height, 0:HEAD_DIM], state_l1)
                 # Each AIV gets a copy of the K/Q rows projected onto the initial state.
-                T.gemm(probes_l1, state_l1, projection_l0c, transpose_B=True, clear_accum=True)
+                T.gemm(probes_l1, state_l1, projection_l0c, transpose_B=True, clear_accum=False)
                 T.dual_copy(projection_l0c, projection_ub)
                 # Gram entries [j, t] and [j, _PROBE_CAPACITY + t] give K_j dot K_t and K_j dot Q_t.
                 T.gemm(probes_l1, probes_l1, gram_l0c, transpose_B=True, clear_accum=True)
