@@ -7,7 +7,7 @@ from inspect import signature
 from vllm.model_executor.layers.fused_moe import fused_moe_make_expert_params_mapping
 from vllm.model_executor.models import deepseek_mtp
 
-_mapping_signature = signature(fused_moe_make_expert_params_mapping)
+_mapping_signature = signature(deepseek_mtp.fused_moe_make_expert_params_mapping)
 
 
 @wraps(fused_moe_make_expert_params_mapping)
