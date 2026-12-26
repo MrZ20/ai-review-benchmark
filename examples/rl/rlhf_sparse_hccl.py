@@ -109,6 +109,9 @@ def main() -> None:
             client=HTTPVLLMWeightSyncClient(url),
         )
         engine.send_weights(patches)
+    except Exception:
+        print("Sparse update failed. Recover the rollout workers before resuming.")
+        raise
     finally:
         if engine is not None:
             engine.shutdown()
