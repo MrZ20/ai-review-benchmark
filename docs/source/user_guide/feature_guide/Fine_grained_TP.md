@@ -134,6 +134,8 @@ Fine-grained TP shards the configured layer **across the data-parallel (DP) dime
 
 #### Scenario 1 — embedding + LM head TP, stacked with standard TP (standalone MoE serving)
 
+For an existing DP4 and TP4 deployment, add the `finegrained_tp_config` object below to the server's `--additional-config` argument.
+
 ```bash
 vllm serve vllm-ascend/DeepSeek-R1-W8A8 \
     --quantization ascend \
