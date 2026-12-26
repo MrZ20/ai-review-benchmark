@@ -40,7 +40,11 @@ class _MambaPrefillCheckpointFields(TypedDict, total=False):
 def mamba_prefill_checkpoint_fields(
     scheduler_output: SchedulerOutput, req_ids: Sequence[str]
 ) -> _MambaPrefillCheckpointFields:
-    if vllm_version_is("0.35.0"):
+    # TODO: Skip unavailable checkpoint metadata until vLLM 0.35.0 is retired.
+    if not req_ids and vllm_version_is("0.35.0"):
+        return {}
+    # TODO: Skip unavailable checkpoint metadata until vLLM 0.35.0 is retired.
+    if req_ids and vllm_version_is("0.35.0"):
         return {}
     checkpoints = align_mamba_prefill_checkpoints(scheduler_output.mamba_prefill_checkpoints, req_ids)
     return {"mamba_prefill_checkpoints": checkpoints}
