@@ -57,7 +57,7 @@ This feature applies to a single immutable BF16 PLE layer. It does not cover mul
 | Checkpoint | Immutable checkpoint with BF16 PLE shards. The owner and every consumer must use the same checkpoint identity. |
 | Parallelism | HIXL requires ETP=TP and PCP=DCP=1. A3 consumers use their normal TP layout. |
 | Unsupported features | Dummy loading, sleep mode, disk offload, speculative decoding, DBO and elastic EP. |
-| Network | A trusted fabric reachable by the owner and every consumer. Control traffic is neither authenticated nor encrypted. |
+| Network | Every consumer must reach the owner over a trusted fabric. Control traffic lacks authentication and encryption. |
 | Recovery | No transparent owner failover. A failed owner or retained lease requires stopping consumers before owner recovery. |
 | Capacity | HIXL consumers negotiate a receive buffer; it must cover the largest per-layer selected-row batch. |
 
