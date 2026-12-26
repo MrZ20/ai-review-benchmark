@@ -55,7 +55,7 @@ def prepare_draft_fia_lengths(
         return cache[key]
 
     kv_lens = torch.zeros(num_reqs_padded, dtype=torch.int32, device="cpu")
-    live = kv_lens[:num_reqs]
+    live = kv_lens.narrow(0, 0, num_reqs)
     valid_queries = None
     if window_step is None:
         live.copy_(speculator.input_buffers.seq_lens[:num_reqs])
