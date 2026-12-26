@@ -300,7 +300,7 @@ def test_prefill_dummy_sampling_respects_outer_dp_capacity(
     assert spec._lmhead_pad_size == capacity
 
 
-@pytest.mark.parametrize("requests,expected", [(None, 8), (0, 1), (1, 1), (2, 2), (5, 5), (8, 8), (64, 8)])
+@pytest.mark.parametrize("requests,expected", [(None, 8), (0, 1), (1, 1), (2, 2), (3, 3), (4, 4), (5, 5), (6, 6), (7, 7), (8, 8), (64, 8)])
 def test_capture_request_buckets_and_conservative_fallback(draft_mixin, requests, expected):
     mixin, _ = draft_mixin
     draft = make_drafter(mixin)
