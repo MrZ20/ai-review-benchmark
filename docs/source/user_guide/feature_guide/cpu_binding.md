@@ -27,7 +27,7 @@ latency or throughput may degrade.
 
 ## Usage
 
-### Online Serving
+##### Running the online service
 
 Default behavior:
 
