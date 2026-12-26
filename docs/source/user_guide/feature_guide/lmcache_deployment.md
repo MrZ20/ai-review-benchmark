@@ -33,11 +33,10 @@ The supported vLLM Ascend version, hardware, and software stack are listed in th
 
 ### Usage Example
 
-1. Start the LMCache server:
+1. Start the standalone cache process in the first terminal.
 
     ```bash
-    lmcache server --chunk-size 128 --l1-size-gb 50 \
-        --eviction-policy LRU
+    lmcache server --chunk-size 128 --l1-size-gb 50 --eviction-policy LRU
     ```
 
 2. Once the server has started, start vLLM in a second shell. The model arguments are the same as for a run without LMCache; see the [model tutorials](../../tutorials/models/index.md):
