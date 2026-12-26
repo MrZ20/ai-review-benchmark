@@ -77,6 +77,8 @@ To make the check unambiguous, add `--no-enable-prefix-caching` to the vLLM comm
 
 ## Configuration Parameters
 
+Pass connector fields to vLLM and cache sizing options to `lmcache server`.
+
 | Parameter | Type | Default Value | Required | Value Range | Description |
 |------|------|--------|------|----------|------|
 | `kv_connector` | str | `None` | Yes | `LMCacheMPConnector` | The vLLM connector that attaches to the LMCache server |
