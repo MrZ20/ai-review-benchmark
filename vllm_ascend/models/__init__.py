@@ -76,10 +76,6 @@ def register_model():
         "vllm_ascend.models.qwen4_exp:AscendQwen4ExpMTP",
     )
     ModelRegistry.register_model(
-        "Gemma4ForConditionalGeneration",
-        "vllm_ascend.models.gemma4_mm:AscendGemma4ForConditionalGeneration",
-    )
-    ModelRegistry.register_model(
         "KimiLinearForCausalLM",
         "vllm_ascend.models.kimi_k3.kimi_k3:AscendKimiLinearForCausalLM",
     )
@@ -162,6 +158,10 @@ def register_model():
     ModelRegistry.register_model("DeepSeekMTPModel", "vllm_ascend.models.deepseek_mtp:AscendDeepSeekMTP")
     ModelRegistry.register_model("DeepseekV32MTPModel", "vllm_ascend.models.deepseek_mtp:AscendDeepSeekMTP")
     ModelRegistry.register_model("GlmMoeDsaForCausalLM", "vllm_ascend.models.deepseek_mtp:AscendGlmMoeDsaForCausalLM")
+    ModelRegistry.register_model(
+        "Gemma4ForConditionalGeneration",
+        "vllm_ascend.models.gemma4_mm:AscendGemma4ForConditionalGeneration",
+    )
     # Ascend Qwen3.5-VL: NPU-side image preprocessing (resize/patchify +
     # fused rescale/normalize); overwrites the upstream architecture mapping,
     # same pattern as AscendDeepseekV4ForConditionalGeneration (see PR #15457).
