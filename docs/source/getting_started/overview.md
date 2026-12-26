@@ -1,6 +1,6 @@
 # Getting Started
 
-Welcome to the vLLM Ascend plugin. This section guides you from environment setup to your first inference workload.
+Welcome to the vLLM Ascend plugin. This section guides you from environment setup to your first infernece job.
 
 ## Quick Navigation
 
