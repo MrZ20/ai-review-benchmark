@@ -13,8 +13,9 @@ _mapping_signature = signature(fused_moe_make_expert_params_mapping)
 @wraps(fused_moe_make_expert_params_mapping)
 def _make_mtp_expert_params_mapping(model, *args, **kwargs):
     bound = _mapping_signature.bind(model, *args, **kwargs)
-    if "num_redundant_experts" not in bound.arguments:
-        bound.arguments["num_redundant_experts"] = model.num_redundant_experts
+    replica_arg = "num_redundant_experts"
+    if replica_arg not in bound.arguments:
+        bound.arguments[replica_arg] = model.num_redundant_experts
     return fused_moe_make_expert_params_mapping(*bound.args, **bound.kwargs)
 
 
