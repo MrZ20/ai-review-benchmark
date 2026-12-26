@@ -556,7 +556,8 @@ class FIAParamProvider:
         # sparse_mode=0) is valid and avoids redundant mask construction.
         # Sliding-window decode and multi-token replays (speculative-decode
         # verification, draft expansion, chunked prefill) keep the mask.
-        if self.sliding_window is None and getattr(metadata, "max_query_len", 0) == 1:
+        single_token = getattr(metadata, "max_query_len", 0) == 1
+        if self.sliding_window is None and single_token:
             params["atten_mask"] = None
             params["sparse_mode"] = 0
         return params
