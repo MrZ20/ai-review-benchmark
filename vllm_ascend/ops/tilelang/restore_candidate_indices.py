@@ -99,6 +99,5 @@ def restore_candidate_indices_(
     Supply a contiguous int32 row vector for offsets. Its values are read
     only when has_offset is True.
     """
-    restore_candidate_indices_inplace_tl(indices.shape[1], candidates.shape[1], block_size, has_offset)(
-        indices, candidates, offsets
-    )
+    restore = restore_candidate_indices_inplace_tl(indices.shape[1], candidates.shape[1], block_size, has_offset)
+    restore(indices, candidates, offsets)
