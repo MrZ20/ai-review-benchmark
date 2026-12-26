@@ -9,11 +9,18 @@ description = "Replay checklist unit cases and real pull requests across review 
 requires-python = ">=3.10"
 dependencies = ["PyYAML>=6,<7", "regex>=2024.11.6"]
 
+[project.optional-dependencies]
+dev = ["pytest>=8,<10", "ruff"]
+
 [project.scripts]
 bench = "bench.__main__:main"
 
 [tool.setuptools]
 packages = ["bench", "scripts", "scripts.fixtures"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
 
 [tool.ruff]
 target-version = "py310"

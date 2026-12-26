@@ -7,7 +7,7 @@
 | [UT](datasets/vllm-ascend/ut/) | 单条规则能否查出问题，能否放过正确写法和例外 | 169 条规则，885 个独立变更 | 按规则平均的平衡准确率、例外误报率 |
 | [E2E](datasets/vllm-ascend/e2e/) | 完整 PR 中的真实缺陷、误报和多轮修复 | 100 个 PR，50 个有复查，共 150 份快照 | 缺陷召回率、精确率、误拦截和错误关闭 |
 
-[按规则和领域看覆盖情况](audit/v1/coverage.md) · [选样、清洗与版本维护](audit/v1/README.md) · [结果格式和评分](EVALUATION.md) · [历史版 v0.3.0](README.v030.md)
+[按规则和领域看覆盖情况](audit/v1/coverage.md) · [选样与清洗](audit/v1/README.md) · [结果格式和评分](EVALUATION.md) · [草稿 PR 索引](datasets/vllm-ascend/ut/pulls.json)
 
 两套测试分别出分。样本和答案公开，适合回归、定位规则缺口和比较版本。若要考查对未见过的代码的泛化能力，请另外保留未公开的样本。
 
@@ -90,4 +90,15 @@ bench run e2e --mode both --adapter ascend --runtime ../vllm-ascend \
 bench sync-rules --repo ../vllm-ascend --ref origin/main --out runs/policy-next
 ```
 
-查看 `impact.json` 中规则正文、上下文、路由和外部技能的变化，以及受影响的 UT 与 E2E。为新增规则补齐违规和合规样本，有明确例外时再补例外样本。复核受影响的真实 PR 后发布新版本。旧版规则和历史分数保持可复现。
+查看 `impact.json` 中规则正文、上下文、路由和外部技能的变化，以及受影响的 UT 与 E2E。为新增规则补齐违规和合规样本，有明确例外时再补例外样本。复核受影响的真实 PR 后发布新版本。
+
+## 运行框架测试
+
+在已激活的虚拟环境中执行以下命令。原生适配器测试从 `ASCEND_TEST_RUNTIME` 读取固定提交的工作流脚本，用模拟结果验证审查流程，无需模型密钥或 NPU。
+
+```bash
+python -m pip install -e '.[dev]'
+bench fetch ut --rule 'L1#commit-format' --fixtures ../fixtures.git --repo ../ascend.git --upstream ../vllm.git
+ASCEND_TEST_RUNTIME=../ascend.git python -m pytest -q
+bench validate --published
+```

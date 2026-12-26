@@ -1,1 +1,0 @@
-Manifest agrees with 49 cases and exact case-file hashes.

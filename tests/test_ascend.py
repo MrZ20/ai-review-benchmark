@@ -17,15 +17,12 @@ PIN = "2fdcec757c9ff807020780fe0720b6ec6a23e7e1"
 
 @pytest.fixture
 def runtime(tmp_path):
-    # Load only the trusted, immutable workflow. Local runs can point to a
-    # separate checkout when the UT branch's history was not fetched.
+    # The fixture branch has its own root. Load the workflow from the pinned Ascend commit.
     repo = Path(os.getenv("ASCEND_TEST_RUNTIME", ROOT))
     if subprocess.run(
         ["git", "-C", repo, "cat-file", "-e", PIN], check=False, stderr=subprocess.DEVNULL
     ).returncode:
-        pytest.skip(
-            "Fetch the frozen fixture branch or set ASCEND_TEST_RUNTIME to a checkout containing the pin"
-        )
+        pytest.skip(f"Set ASCEND_TEST_RUNTIME to a vllm-ascend repository containing {PIN}")
     runtime = tmp_path / "runtime"
     for path in (
         "AGENTS.md",

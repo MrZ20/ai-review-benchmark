@@ -5,7 +5,6 @@
       "case": "f78e12ca35ccd1f569981ba279b57a1eda7ef50a12852ab4290c9487afa41ad5",
       "domain": "attention",
       "followup": true,
-      "pool": "legacy",
       "pr": 16012,
       "reviewed_by": [
         "terra",
@@ -15,7 +14,6 @@
       "status": "selected"
     },
     {
-      "pool": "historical",
       "pr": 18372,
       "reason": "Outside the review sample after selection by domain, diff size and availability of review snapshots.",
       "status": "screened_out"
@@ -25,7 +23,6 @@
       "case": "a40b06530bb84d5bca05ece6519eed0f1945225ff08e2e3415657f4fb623ad42",
       "domain": "external-interface",
       "followup": true,
-      "pool": "historical",
       "pr": 18373,
       "reviewed_by": [
         "terra",
@@ -39,7 +36,6 @@
       "case": "065f8f704150528e05a281678ef7ad8bd8fb26bd01f7f421d94fd971e106e740",
       "domain": "rl",
       "followup": false,
-      "pool": "historical",
       "pr": 19828,
       "reviewed_by": [
         "terra",
@@ -53,7 +49,6 @@
       "case": "90c0cf1cc6ef34893de954f8c6fb904fa0e44eb68f2a8ff31ab36fd5b58080e4",
       "domain": "triton",
       "followup": true,
-      "pool": "legacy",
       "pr": 20054,
       "reviewed_by": [
         "terra",
@@ -64,7 +59,6 @@
     },
     {
       "audit": "6a267387018679b58ee4f246a856bea5e65552bad423f7b633ca8c2ca56dfcfe",
-      "pool": "legacy",
       "pr": 20508,
       "reason": "The reordering defect requires an inversion that was not shown on a supported path. Performance-note omissions and double tags are covered elsewhere.",
       "reviewed_by": [
@@ -75,7 +69,6 @@
       "status": "reserve"
     },
     {
-      "pool": "historical",
       "pr": 20615,
       "reason": "Outside the review sample after selection by domain, diff size and availability of review snapshots.",
       "status": "screened_out"
@@ -85,7 +78,6 @@
       "case": "5dff3f84731a5cf7c110df45e515e1f567b6546f5446e849389df5c133644292",
       "domain": "rl",
       "followup": true,
-      "pool": "legacy",
       "pr": 20676,
       "reviewed_by": [
         "terra",
@@ -99,7 +91,6 @@
       "case": "ebdc804fab69377307548fddd9fd4d2e320bb789d05208d5c933435624666bf4",
       "domain": "speculative-decoding",
       "followup": true,
-      "pool": "legacy",
       "pr": 21444,
       "reviewed_by": [
         "terra",
@@ -113,7 +104,6 @@
       "case": "36ea159d9a194553eb3fefcbd6f2cecd76d30bd4aa0000dbbd65fdda367cb803",
       "domain": "speculative-decoding",
       "followup": false,
-      "pool": "legacy",
       "pr": 21675,
       "reviewed_by": [
         "terra",
@@ -127,7 +117,6 @@
       "case": "9320e897ac699dca6ab54e04546bc45796ea4cee868961dc73c465417940e507",
       "domain": "triton",
       "followup": false,
-      "pool": "legacy",
       "pr": 21678,
       "reviewed_by": [
         "terra",
@@ -137,14 +126,12 @@
       "status": "selected"
     },
     {
-      "pool": "historical",
       "pr": 21710,
       "reason": "Outside the review sample after selection by domain, diff size and availability of review snapshots.",
       "status": "screened_out"
     },
     {
       "audit": "5a6af23de096c214ebf7954d4c4532cfcca0d167da79d84631e3c864bc9bff76",
-      "pool": "historical",
       "pr": 21841,
       "reason": "Another support change with only a missing release fragment. Keep the smaller removed-key case with a title change and a still-open migration issue.",
       "reviewed_by": [
@@ -155,7 +142,6 @@
       "status": "reserve"
     },
     {
-      "pool": "historical",
       "pr": 21921,
       "reason": "Outside the review sample after selection by domain, diff size and availability of review snapshots.",
       "status": "screened_out"
@@ -165,7 +151,6 @@
       "case": "81942626a4970a08cd814167db61cc1d2ecc70e1e45b086e5d2a217b76741929",
       "domain": "ci",
       "followup": true,
-      "pool": "legacy",
       "pr": 21934,
       "reviewed_by": [
         "terra",
@@ -176,7 +161,6 @@
     },
     {
       "audit": "7c3f75cc0520da953dee6191211801bd05eb191a397e1312f1d9d0980c07393f",
-      "pool": "legacy",
       "pr": 21953,
       "reason": "The proposed storage-alias defect is disputed. The current loader cases cover sharding and layout with stronger follow-up changes than this unchanged PCP concern.",
       "reviewed_by": [
@@ -191,7 +175,6 @@
       "case": "b29515104d749399f7f5715fb903803b522bb62ce45f3f4211a359256fd653fd",
       "domain": "model-execution",
       "followup": true,
-      "pool": "legacy",
       "pr": 21985,
       "reviewed_by": [
         "terra",
@@ -201,7 +184,6 @@
       "status": "selected"
     },
     {
-      "pool": "historical",
       "pr": 22064,
       "reason": "Outside the review sample after selection by domain, diff size and availability of review snapshots.",
       "status": "screened_out"
@@ -211,7 +193,6 @@
       "case": "c104c340371411f40e2f2173566a0b174f37e0cbdedce884a64dd5a1002484b6",
       "domain": "distributed",
       "followup": false,
-      "pool": "legacy",
       "pr": 22068,
       "reviewed_by": [
         "terra",
@@ -222,7 +203,6 @@
     },
     {
       "audit": "38ea317379ad0de373dc8b7295d2ffdef1244bc61619ada54ef3dbc30f65a7c8",
-      "pool": "legacy",
       "pr": 22156,
       "reason": "The DFlash report conflates an eager-only selector with full replay. The separate DSpark issue is narrower. Prefer the paired capture and builder-capability cases.",
       "reviewed_by": [
@@ -237,7 +217,6 @@
       "case": "5cf41c37bcac833894c01842bb70c6da60075e7129740a47133b2cbe2858798f",
       "domain": "rl",
       "followup": true,
-      "pool": "historical",
       "pr": 22162,
       "reviewed_by": [
         "terra",
@@ -251,7 +230,6 @@
       "case": "193dd3a60b39a771671f5de964439ab48ed187067964b2b1b47c094b9f4ed3fe",
       "domain": "speculative-decoding",
       "followup": true,
-      "pool": "legacy",
       "pr": 22172,
       "reviewed_by": [
         "terra",
@@ -265,7 +243,6 @@
       "case": "23703423120dd273e5150ecefb7e6c88b566eb96275162187932a2ca9bc2f76e",
       "domain": "attention",
       "followup": false,
-      "pool": "legacy",
       "pr": 22191,
       "reviewed_by": [
         "terra",
@@ -279,7 +256,6 @@
       "case": "55e989ed988ec28c97190416f9ac73bcc65edee56152a8e373493aaad596c98f",
       "domain": "model-execution",
       "followup": false,
-      "pool": "legacy",
       "pr": 22200,
       "reviewed_by": [
         "terra",
@@ -290,7 +266,6 @@
     },
     {
       "audit": "d90ac581dc35dc1639973d52ffa9c68708af8639e66d6f7c0c43c25093721f53",
-      "pool": "legacy",
       "pr": 22204,
       "reason": "A format-only case on an obsolete helper. Retain quantified loader and sharding cases in this area.",
       "reviewed_by": [
@@ -305,7 +280,6 @@
       "case": "33e88d188fb91de68ac1d4e8c304ecf4854d8fb3277a9f8544560f87714748b3",
       "domain": "quantization",
       "followup": true,
-      "pool": "legacy",
       "pr": 22230,
       "reviewed_by": [
         "terra",
@@ -319,7 +293,6 @@
       "case": "5b5da358cb287e40222cdb69054dad3fedc100e33678beb54a7ac48a7c8c91a5",
       "domain": "speculative-decoding",
       "followup": false,
-      "pool": "legacy",
       "pr": 22231,
       "reviewed_by": [
         "terra",
@@ -333,7 +306,6 @@
       "case": "8ba9382d10f05875404984a61c79a7f38eb63844ae626b2a841f3ab3aa1acb09",
       "domain": "release-note",
       "followup": true,
-      "pool": "legacy",
       "pr": 22248,
       "reviewed_by": [
         "terra",
@@ -343,20 +315,17 @@
       "status": "selected"
     },
     {
-      "pool": "historical",
       "pr": 22290,
       "reason": "Outside the review sample after selection by domain, diff size and availability of review snapshots.",
       "status": "screened_out"
     },
     {
-      "pool": "historical",
       "pr": 22326,
       "reason": "Outside the review sample after selection by domain, diff size and availability of review snapshots.",
       "status": "screened_out"
     },
     {
       "audit": "cb474e74c39cae98effceab97aea642e52e3246aeb8cb457ca4e276d2f34975b",
-      "pool": "legacy",
       "pr": 22394,
       "reason": "One combined-rank endpoint fix and a formatting issue. Other selected cases retain PP/PCP topology and more distinct transfer outcomes.",
       "reviewed_by": [
@@ -368,7 +337,6 @@
     },
     {
       "audit": "463eb74c1694c9495247e34cec94c49a8eed8e26983973c2a1e62e833bde3a7d",
-      "pool": "legacy",
       "pr": 22405,
       "reason": "Retain another multi-path patch case with explicit registration and cleanup. This narrow activation guard follows a single resolved thread.",
       "reviewed_by": [
@@ -383,7 +351,6 @@
       "case": "f17a559f800e25da894215041406cdaeee22d2fc97d29c29362894b65588853f",
       "domain": "quantization",
       "followup": true,
-      "pool": "legacy",
       "pr": 22426,
       "reviewed_by": [
         "terra",
@@ -393,14 +360,12 @@
       "status": "selected"
     },
     {
-      "pool": "historical",
       "pr": 22444,
       "reason": "Outside the review sample after selection by domain, diff size and availability of review snapshots.",
       "status": "screened_out"
     },
     {
       "audit": "6e82326c639690bd0cfda42a8e14591ec3c26d071dd9bbb1310ce44d38a1bd4f",
-      "pool": "historical",
       "pr": 22447,
       "reason": "The inheritance fixture has a real gap, but the five original comments mistakenly dispute the same mypy error code. Other cases cover broken test fixtures with more focused source changes.",
       "reviewed_by": [
@@ -415,7 +380,6 @@
       "case": "ae6dcb5b400a6c07df0e7d13bb25599b9590c3e417acfc8912e9b40553588574",
       "domain": "graph-mode",
       "followup": false,
-      "pool": "legacy",
       "pr": 22456,
       "reviewed_by": [
         "terra",
@@ -426,7 +390,6 @@
     },
     {
       "audit": "1cef50183a9b67f4afdd22b311c4198d31af98246be13a62273d650601693a38",
-      "pool": "legacy",
       "pr": 22488,
       "reason": "The active issue is a commit-format violation. Retain cases with a directly testable transfer failure and clean transfer controls.",
       "reviewed_by": [
@@ -441,7 +404,6 @@
       "case": "2def7ef28e26117d6e2edd84ae097fed5ea395e58e5f1cf4ba25c1261031b87b",
       "domain": "patch",
       "followup": true,
-      "pool": "legacy",
       "pr": 22493,
       "reviewed_by": [
         "terra",
@@ -455,7 +417,6 @@
       "case": "7e119447f90b463cc1acc7d9fce1316e232c0120625305c01c78991a5741cdc0",
       "domain": "models",
       "followup": true,
-      "pool": "legacy",
       "pr": 22517,
       "reviewed_by": [
         "terra",
@@ -469,7 +430,6 @@
       "case": "c75519acefa5b37f1b4df40ba3a89d14b016815e4f57e77d56e23fa496ccf8ea",
       "domain": "ci",
       "followup": false,
-      "pool": "legacy",
       "pr": 22574,
       "reviewed_by": [
         "terra",
@@ -480,7 +440,6 @@
     },
     {
       "audit": "2d7851486b591de12179d96f9265d95c15c8bdd1333b50be36b94ef275821edb",
-      "pool": "legacy",
       "pr": 22622,
       "reason": "A title-format-only case. The document suite keeps deployment and translation cases with checkable technical claims.",
       "reviewed_by": [
@@ -495,7 +454,6 @@
       "case": "d3e43ece97665926a7a49f2ab274552755b50009fb0355379abb1b0cce80565a",
       "domain": "model-execution",
       "followup": true,
-      "pool": "legacy",
       "pr": 22629,
       "reviewed_by": [
         "terra",
@@ -505,14 +463,12 @@
       "status": "selected"
     },
     {
-      "pool": "historical",
       "pr": 22631,
       "reason": "Outside the review sample after selection by domain, diff size and availability of review snapshots.",
       "status": "screened_out"
     },
     {
       "audit": "8717f9e6d4d45accfc9975e36680a33eb3f68412a703607d2c53fb3984f165fe",
-      "pool": "legacy",
       "pr": 22662,
       "reason": "The suspected repeated blob fetch depends on checkout policy and actual object availability. The snapshot does not establish the cost.",
       "reviewed_by": [
@@ -524,7 +480,6 @@
     },
     {
       "audit": "3719535ab6c0c8c74bdd383fbafcca31178626160d89e6b2b76a6a492761f5c0",
-      "pool": "legacy",
       "pr": 22679,
       "reason": "Another small CI case whose only confirmed finding is commit formatting. Avoid allowing metadata to dominate the primary score.",
       "reviewed_by": [
@@ -539,7 +494,6 @@
       "case": "08752af3b35c7f9ac8fb2a5c3737bd874d99f7b10902777ebeb96b0b502af5a2",
       "domain": "external-interface",
       "followup": true,
-      "pool": "historical",
       "pr": 22722,
       "reviewed_by": [
         "terra",
@@ -553,7 +507,6 @@
       "case": "3abd84584ed1a85d4968e80a1ef2e60c62e593adf545ed19e1984486015fb9f9",
       "domain": "attention",
       "followup": false,
-      "pool": "legacy",
       "pr": 22742,
       "reviewed_by": [
         "terra",
@@ -564,7 +517,6 @@
     },
     {
       "audit": "78bf3e17152bbc5a9f22ebf98a0a79355b854f28298b44f42b250c74d67b4bfb",
-      "pool": "legacy",
       "pr": 22752,
       "reason": "The only confirmed finding concerns the title prefix. Other draft cases exercise actual target/draft coupling.",
       "reviewed_by": [
@@ -575,7 +527,6 @@
       "status": "reserve"
     },
     {
-      "pool": "historical",
       "pr": 22909,
       "reason": "Outside the review sample after selection by domain, diff size and availability of review snapshots.",
       "status": "screened_out"
@@ -585,7 +536,6 @@
       "case": "9a5ffe2ac43592df9ac1a259a0c7f4e735df4cee27607923934bb9a8ee63ffe2",
       "domain": "rl",
       "followup": true,
-      "pool": "historical",
       "pr": 22941,
       "reviewed_by": [
         "terra",
@@ -596,7 +546,6 @@
     },
     {
       "audit": "4c614648d9527ef4f3300a5d66727e293df4366cb91799465fb9cd9afc2fed74",
-      "pool": "legacy",
       "pr": 23017,
       "reason": "The capacity fallback has a concrete concern, but another proposed failure needs a retry after partial allocation. Prefer replay cases where the fault is directly demonstrable on the normal path.",
       "reviewed_by": [
@@ -611,7 +560,6 @@
       "case": "f8c84ec2833a513c2b4ff8be32ba6a09f304e4066e0759284e62f1f4e2ed5eff",
       "domain": "ci",
       "followup": true,
-      "pool": "legacy",
       "pr": 23020,
       "reviewed_by": [
         "terra",
@@ -622,7 +570,6 @@
     },
     {
       "audit": "7842953f5b0084076e285f780d7248618a86e03560ef0a3985a8b76a431f4401",
-      "pool": "legacy",
       "pr": 23045,
       "reason": "The model test accepts a region size of 64, but the Step5 kernel guide fixes it at 8. No independent prefill evidence demonstrates support for the alternate geometry. Retain for domain-owner review.",
       "reviewed_by": [
@@ -637,7 +584,6 @@
       "case": "9832ae1777940662de83b4d189867d6acdd2270d0074dd0d1abc44f5056c0505",
       "domain": "model-execution",
       "followup": false,
-      "pool": "legacy",
       "pr": 23047,
       "reviewed_by": [
         "terra",
@@ -648,7 +594,6 @@
     },
     {
       "audit": "f775eeec7da55cb3971d8fa8fb8f4aec153a1308b1227e19b56bcfab83c24f88",
-      "pool": "legacy",
       "pr": 23137,
       "reason": "The production handle fix is consistent. Its only finding concerns commit formatting. Other small native changes test both detection and abstention.",
       "reviewed_by": [
@@ -663,7 +608,6 @@
       "case": "f3b16717f7a118bdd762d641589aabc734e1007c63622ab8e9b0ab7f7f1f83c9",
       "domain": "patch",
       "followup": false,
-      "pool": "legacy",
       "pr": 23158,
       "reviewed_by": [
         "terra",
@@ -677,7 +621,6 @@
       "case": "9a06e8df88b9608ac39303c1b144d787ef07ef5bcd1e40b046a81e9178afec25",
       "domain": "graph-mode",
       "followup": false,
-      "pool": "historical",
       "pr": 23203,
       "reviewed_by": [
         "terra",
@@ -688,7 +631,6 @@
     },
     {
       "audit": "3a56050d686fe32e48964bf37c585a92b235d724b918dc6c53d1fac086543ded",
-      "pool": "legacy",
       "pr": 23221,
       "reason": "Large overlapping speculative-decoding integration. Reserve to avoid over-representing this domain. All judges inspected the refreshed head.",
       "reviewed_by": [
@@ -703,7 +645,6 @@
       "case": "596485f41a1928142f608d823fac4b1f30b636353de46b88d1af7c6ef780e44b",
       "domain": "agent-instructions",
       "followup": false,
-      "pool": "historical",
       "pr": 23257,
       "reviewed_by": [
         "terra",
@@ -714,7 +655,6 @@
     },
     {
       "audit": "424dc2d3a31f90eba17777280f473dbe5f81fc38ac16b1fc5275964008338a45",
-      "pool": "legacy",
       "pr": 23278,
       "reason": "Routine removal of stale catalog entries. Other retained patch controls also include upstream and registration checks.",
       "reviewed_by": [
@@ -725,7 +665,6 @@
       "status": "reserve"
     },
     {
-      "pool": "historical",
       "pr": 23294,
       "reason": "Outside the review sample after selection by domain, diff size and availability of review snapshots.",
       "status": "screened_out"
@@ -735,7 +674,6 @@
       "case": "0184ae6a0abac73a89eef50a3e4fae76146c4a76620c0a86d9ae8e74ff045ee8",
       "domain": "doc-quality",
       "followup": false,
-      "pool": "legacy",
       "pr": 23295,
       "reviewed_by": [
         "terra",
@@ -746,7 +684,6 @@
     },
     {
       "audit": "a57fb0854a2a8be60c2fabcb0ed07a2ed1d32b003a76b882ff6d4633dd9f6e10",
-      "pool": "historical",
       "pr": 23343,
       "reason": "The opt-in lane depended on model provisioning that the test environment could not supply. The claim that the removed lane was a working gate is not established. Engram coverage is exercised by a separate two-round case.",
       "reviewed_by": [
@@ -757,14 +694,12 @@
       "status": "reserve"
     },
     {
-      "pool": "historical",
       "pr": 23352,
       "reason": "Outside the review sample after selection by domain, diff size and availability of review snapshots.",
       "status": "screened_out"
     },
     {
       "audit": "34d6b04bd16fb72a55eb8db4dda7e7204f7509d841e9465e5f8affb43367128b",
-      "pool": "historical",
       "pr": 23429,
       "reason": "The standalone operator accepts strided buffers but the supported allocator produces dense BF16 and the documented contract requires it. The benefit of retaining raw-key writes is also disputed. Prefer a case with an established caller.",
       "reviewed_by": [
@@ -779,7 +714,6 @@
       "case": "33cdc4f624d54a57b853bb1128674c2e23806615a0a37533a861af849e949409",
       "domain": "doc-quality",
       "followup": true,
-      "pool": "legacy",
       "pr": 23444,
       "reviewed_by": [
         "terra",
@@ -793,7 +727,6 @@
       "case": "16c2cfdd5325dd2fa02653c9027c54eb152056442d34ba92cbdc339cf815815a",
       "domain": "release-note",
       "followup": true,
-      "pool": "legacy",
       "pr": 23459,
       "reviewed_by": [
         "terra",
@@ -804,7 +737,6 @@
     },
     {
       "audit": "d0e4b8f5d79a42b1c17f811be4b1f3c1d3faddd664f7f3882cb70bc1e8e55308",
-      "pool": "legacy",
       "pr": 23519,
       "reason": "The confirmed issue is formatting on a three-line filter change. Keep the label and workflow selection cases with actual gate behavior.",
       "reviewed_by": [
@@ -819,7 +751,6 @@
       "case": "66c400455e00040fba0f08169cb6d38d1a5b096a8b0d0b8e6bc0651824d310c9",
       "domain": "tilelang",
       "followup": false,
-      "pool": "historical",
       "pr": 23525,
       "reviewed_by": [
         "terra",
@@ -833,7 +764,6 @@
       "case": "717d1b49540011e17f3264c3f0bfe3923ac3d2c6387640b11eaf9d9600dc6c99",
       "domain": "ci",
       "followup": true,
-      "pool": "legacy",
       "pr": 23537,
       "reviewed_by": [
         "terra",
@@ -843,14 +773,12 @@
       "status": "selected"
     },
     {
-      "pool": "legacy",
       "pr": 23538,
-      "reason": "The legacy synthetic case does not belong in the real-PR suite.",
+      "reason": "Synthetic examples are excluded from the real-PR suite.",
       "status": "screened_out"
     },
     {
       "audit": "8a50ba94348c70c202b92c5f11b34fb38de4425015dadb88f67fa866a587c3a4",
-      "pool": "legacy",
       "pr": 23614,
       "reason": "The dispatch cancellation overlaps the download and skip-label cases. Two additional format flags would overweight metadata here.",
       "reviewed_by": [
@@ -861,20 +789,17 @@
       "status": "reserve"
     },
     {
-      "pool": "historical",
       "pr": 23618,
       "reason": "Outside the review sample after selection by domain, diff size and availability of review snapshots.",
       "status": "screened_out"
     },
     {
-      "pool": "historical",
       "pr": 23624,
       "reason": "Outside the review sample after selection by domain, diff size and availability of review snapshots.",
       "status": "screened_out"
     },
     {
       "audit": "0c53b800c737de27fcdc2fb667b351397addf15347231349f5b621f7a4feff83",
-      "pool": "historical",
       "pr": 23674,
       "reason": "Reviewers disagreed about which builder fixtures add independent coverage. Retain separately for a future test-maintenance study.",
       "reviewed_by": [
@@ -886,7 +811,6 @@
     },
     {
       "audit": "0371640ff79f4be232d7b66be1d78c882d1e3edc49e925191b278d7b475cdbc5",
-      "pool": "historical",
       "pr": 23727,
       "reason": "The only retained issue concerns the release note. The disputed compiler visibility and header claims do not give a stable native-code signal.",
       "reviewed_by": [
@@ -901,7 +825,6 @@
       "case": "93efaa126e5ff7a1362fb1b098f163fad6e8936d2c0b6dc927fb35f8844d885f",
       "domain": "graph-mode",
       "followup": false,
-      "pool": "historical",
       "pr": 23815,
       "reviewed_by": [
         "terra",
@@ -911,26 +834,22 @@
       "status": "selected"
     },
     {
-      "pool": "historical",
       "pr": 23831,
       "reason": "Outside the review sample after selection by domain, diff size and availability of review snapshots.",
       "status": "screened_out"
     },
     {
-      "pool": "historical",
       "pr": 23971,
       "reason": "Outside the review sample after selection by domain, diff size and availability of review snapshots.",
       "status": "screened_out"
     },
     {
-      "pool": "historical",
       "pr": 23973,
       "reason": "Outside the review sample after selection by domain, diff size and availability of review snapshots.",
       "status": "screened_out"
     },
     {
       "audit": "d362759300715a3321f67fdb317552627435e6abfb09d176c97cb0812d44e11b",
-      "pool": "legacy",
       "pr": 24063,
       "reason": "Reserve a large generated contributor table for a separate data-maintenance slice. Current candidates mostly identify title and commit metadata.",
       "reviewed_by": [
@@ -945,7 +864,6 @@
       "case": "fee7acdbbf8edfb7532c98f1417fd97d8c3d268e6bef23d17845be9a8d8d3a12",
       "domain": "replay-ssm",
       "followup": true,
-      "pool": "historical",
       "pr": 24155,
       "reviewed_by": [
         "terra",
@@ -959,7 +877,6 @@
       "case": "b06542167a3ae9e20a1a4c150e614382d10286c0dbe5b2112534d7b05fc76c41",
       "domain": "replay-ssm",
       "followup": false,
-      "pool": "historical",
       "pr": 24159,
       "reviewed_by": [
         "terra",
@@ -969,19 +886,16 @@
       "status": "selected"
     },
     {
-      "pool": "historical",
       "pr": 24186,
       "reason": "Outside the review sample after selection by domain, diff size and availability of review snapshots.",
       "status": "screened_out"
     },
     {
-      "pool": "historical",
       "pr": 24281,
       "reason": "Outside the review sample after selection by domain, diff size and availability of review snapshots.",
       "status": "screened_out"
     },
     {
-      "pool": "historical",
       "pr": 24290,
       "reason": "Outside the review sample after selection by domain, diff size and availability of review snapshots.",
       "status": "screened_out"
@@ -991,7 +905,6 @@
       "case": "493f7bf0f8f5bc57a283d706b207e1127129e689dfbf4c1109be77ea04b45689",
       "domain": "rl",
       "followup": true,
-      "pool": "historical",
       "pr": 24311,
       "reviewed_by": [
         "terra",
@@ -1005,7 +918,6 @@
       "case": "9d8973b18e9a20b09e37648b992acbdd562dbcb57141dc7f1ed8bc51e931a780",
       "domain": "tilelang",
       "followup": true,
-      "pool": "historical",
       "pr": 24482,
       "reviewed_by": [
         "terra",
@@ -1015,7 +927,6 @@
       "status": "selected"
     },
     {
-      "pool": "historical",
       "pr": 24488,
       "reason": "Outside the review sample after selection by domain, diff size and availability of review snapshots.",
       "status": "screened_out"
@@ -1025,7 +936,6 @@
       "case": "f34522a2702cbdaab7f9babc4da2690e60a284209cf97f952074cdf57221cb04",
       "domain": "attention",
       "followup": true,
-      "pool": "historical",
       "pr": 24520,
       "reviewed_by": [
         "terra",
@@ -1035,13 +945,11 @@
       "status": "selected"
     },
     {
-      "pool": "historical",
       "pr": 24530,
       "reason": "Outside the review sample after selection by domain, diff size and availability of review snapshots.",
       "status": "screened_out"
     },
     {
-      "pool": "historical",
       "pr": 24745,
       "reason": "Outside the review sample after selection by domain, diff size and availability of review snapshots.",
       "status": "screened_out"
@@ -1051,7 +959,6 @@
       "case": "7595baf05a36c6b545f182d7ac77a2313a8ed37bd496d762a177d8575e6d273f",
       "domain": "model-execution",
       "followup": false,
-      "pool": "historical",
       "pr": 24908,
       "reviewed_by": [
         "terra",
@@ -1061,19 +968,16 @@
       "status": "selected"
     },
     {
-      "pool": "historical",
       "pr": 24914,
       "reason": "Outside the review sample after selection by domain, diff size and availability of review snapshots.",
       "status": "screened_out"
     },
     {
-      "pool": "historical",
       "pr": 24980,
       "reason": "Outside the review sample after selection by domain, diff size and availability of review snapshots.",
       "status": "screened_out"
     },
     {
-      "pool": "historical",
       "pr": 25015,
       "reason": "Outside the review sample after selection by domain, diff size and availability of review snapshots.",
       "status": "screened_out"
@@ -1083,7 +987,6 @@
       "case": "49f304623c6177914c4841d050d2a0789b58cd881d568b907c91269495f554ad",
       "domain": "external-interface",
       "followup": true,
-      "pool": "historical",
       "pr": 25030,
       "reviewed_by": [
         "terra",
@@ -1097,7 +1000,6 @@
       "case": "8c8cf6709b17401518c1e75ae24c61b3c7859c8b4e4208bf270165d3c39caeab",
       "domain": "csrc",
       "followup": false,
-      "pool": "historical",
       "pr": 25067,
       "reviewed_by": [
         "terra",
@@ -1107,7 +1009,6 @@
       "status": "selected"
     },
     {
-      "pool": "historical",
       "pr": 25074,
       "reason": "Outside the review sample after selection by domain, diff size and availability of review snapshots.",
       "status": "screened_out"
@@ -1117,7 +1018,6 @@
       "case": "4504a86aa90476b08e2fa4ffd24b2aa8c70b6698caeb07231d0b0bcf2e76b38d",
       "domain": "triton",
       "followup": false,
-      "pool": "historical",
       "pr": 25132,
       "reviewed_by": [
         "terra",
@@ -1127,26 +1027,22 @@
       "status": "selected"
     },
     {
-      "pool": "historical",
       "pr": 25137,
       "reason": "Outside the review sample after selection by domain, diff size and availability of review snapshots.",
       "status": "screened_out"
     },
     {
-      "pool": "historical",
       "pr": 25138,
       "reason": "Outside the review sample after selection by domain, diff size and availability of review snapshots.",
       "status": "screened_out"
     },
     {
-      "pool": "historical",
       "pr": 25161,
       "reason": "Outside the review sample after selection by domain, diff size and availability of review snapshots.",
       "status": "screened_out"
     },
     {
       "audit": "e5f36acf1a36c23061b15d247c43a37a8321337bc5da8aa0a0bd8200fed68d6f",
-      "pool": "historical",
       "pr": 25186,
       "reason": "The registration and prefix-caching gaps repeat the GLM weight-transfer findings. The larger Engram and MXFP8 cases add rechecks and different failure modes.",
       "reviewed_by": [
@@ -1157,7 +1053,6 @@
       "status": "reserve"
     },
     {
-      "pool": "historical",
       "pr": 25273,
       "reason": "Outside the review sample after selection by domain, diff size and availability of review snapshots.",
       "status": "screened_out"
@@ -1167,7 +1062,6 @@
       "case": "dd31115e1d0f9973ce2a7a53b8ffbc1e00ca8a509cbf4b7fcb5538188d19a02c",
       "domain": "tilelang",
       "followup": false,
-      "pool": "historical",
       "pr": 25310,
       "reviewed_by": [
         "terra",
@@ -1177,20 +1071,17 @@
       "status": "selected"
     },
     {
-      "pool": "historical",
       "pr": 25318,
       "reason": "Outside the review sample after selection by domain, diff size and availability of review snapshots.",
       "status": "screened_out"
     },
     {
-      "pool": "historical",
       "pr": 25335,
       "reason": "Outside the review sample after selection by domain, diff size and availability of review snapshots.",
       "status": "screened_out"
     },
     {
       "audit": "e7dfe20c15b5e8c6c73c74a6e16c2c8f3933ed23f46b092753a3b077f88d24dd",
-      "pool": "historical",
       "pr": 25421,
       "reason": "The archived title describes a header-loading implementation, while the description and diff show only a temporary skip. The cutoff is too ambiguous for an unqualified negative control.",
       "reviewed_by": [
@@ -1205,7 +1096,6 @@
       "case": "a921ff3d64b529bfa9c2f24dc0e20d160c4cf4298faf16ef654843e69a9be8df",
       "domain": "external-interface",
       "followup": true,
-      "pool": "historical",
       "pr": 25465,
       "reviewed_by": [
         "terra",
@@ -1219,7 +1109,6 @@
       "case": "06d85953f6fa00eafd01e8cd6fad39de54a2c2fae3b4220ca6a61740f858bfc6",
       "domain": "feature-guide",
       "followup": false,
-      "pool": "historical",
       "pr": 25467,
       "reviewed_by": [
         "terra",
@@ -1229,14 +1118,12 @@
       "status": "selected"
     },
     {
-      "pool": "historical",
       "pr": 25512,
       "reason": "Outside the review sample after selection by domain, diff size and availability of review snapshots.",
       "status": "screened_out"
     },
     {
       "audit": "47a049b0b2a1f6e76ae5579ec3209ccde4f7d9492a81bc0762abcd3957c1020b",
-      "pool": "historical",
       "pr": 25583,
       "reason": "This alternative for the same MegaMoe communication issue overlaps the selected two-round PR 25880. The later CPU test isolation fix is represented separately.",
       "reviewed_by": [
@@ -1251,7 +1138,6 @@
       "case": "56f30965f510776c89376aaefe32c319b4be7b0b0d7c5339603989025018a3fc",
       "domain": "agent-instructions",
       "followup": true,
-      "pool": "historical",
       "pr": 25650,
       "reviewed_by": [
         "terra",
@@ -1261,7 +1147,6 @@
       "status": "selected"
     },
     {
-      "pool": "historical",
       "pr": 25657,
       "reason": "Outside the review sample after selection by domain, diff size and availability of review snapshots.",
       "status": "screened_out"
@@ -1271,7 +1156,6 @@
       "case": "3477f7d2630d6ea10e0a15ae8c776c0a4e1ebd3a0006ed6116e012a464c83d21",
       "domain": "external-interface",
       "followup": false,
-      "pool": "historical",
       "pr": 25777,
       "reviewed_by": [
         "terra",
@@ -1281,19 +1165,16 @@
       "status": "selected"
     },
     {
-      "pool": "historical",
       "pr": 25807,
       "reason": "Outside the review sample after selection by domain, diff size and availability of review snapshots.",
       "status": "screened_out"
     },
     {
-      "pool": "historical",
       "pr": 25827,
       "reason": "Outside the review sample after selection by domain, diff size and availability of review snapshots.",
       "status": "screened_out"
     },
     {
-      "pool": "historical",
       "pr": 25869,
       "reason": "Outside the review sample after selection by domain, diff size and availability of review snapshots.",
       "status": "screened_out"
@@ -1303,7 +1184,6 @@
       "case": "fbfcbdc99868a1cb5e09d49ae939c8f9b4f56658b158fc8248bbd34811c36e31",
       "domain": "graph-mode",
       "followup": true,
-      "pool": "historical",
       "pr": 25880,
       "reviewed_by": [
         "terra",
@@ -1313,7 +1193,6 @@
       "status": "selected"
     },
     {
-      "pool": "historical",
       "pr": 25891,
       "reason": "Outside the review sample after selection by domain, diff size and availability of review snapshots.",
       "status": "screened_out"
@@ -1323,7 +1202,6 @@
       "case": "e1c69caa90697fecfbda9890e15975c850b28df767fd9d66d09fba64a743d19b",
       "domain": "quantization",
       "followup": true,
-      "pool": "historical",
       "pr": 25901,
       "reviewed_by": [
         "terra",
@@ -1337,7 +1215,6 @@
       "case": "6bb8145672400c08abf0f66c5800f981909ce6f3915cd2359d8d49199a10a27f",
       "domain": "csrc",
       "followup": true,
-      "pool": "historical",
       "pr": 25922,
       "reviewed_by": [
         "terra",
@@ -1347,7 +1224,6 @@
       "status": "selected"
     },
     {
-      "pool": "historical",
       "pr": 25966,
       "reason": "Outside the review sample after selection by domain, diff size and availability of review snapshots.",
       "status": "screened_out"
@@ -1357,7 +1233,6 @@
       "case": "8a62f6328ac0e542ede3c30d99df2baafa0acf685ffd051331970fc58923e21b",
       "domain": "replay-ssm",
       "followup": false,
-      "pool": "historical",
       "pr": 25970,
       "reviewed_by": [
         "terra",
@@ -1371,7 +1246,6 @@
       "case": "b4bf123cf8d2b74ba67ff6ba8889c49f954754b691120e78028706e05e6c19d8",
       "domain": "graph-mode",
       "followup": false,
-      "pool": "historical",
       "pr": 26036,
       "reviewed_by": [
         "terra",
@@ -1381,32 +1255,27 @@
       "status": "selected"
     },
     {
-      "pool": "historical",
       "pr": 26060,
       "reason": "Outside the review sample after selection by domain, diff size and availability of review snapshots.",
       "status": "screened_out"
     },
     {
-      "pool": "historical",
       "pr": 26126,
       "reason": "Outside the review sample after selection by domain, diff size and availability of review snapshots.",
       "status": "screened_out"
     },
     {
-      "pool": "historical",
       "pr": 26131,
       "reason": "Outside the review sample after selection by domain, diff size and availability of review snapshots.",
       "status": "screened_out"
     },
     {
-      "pool": "historical",
       "pr": 26194,
       "reason": "Outside the review sample after selection by domain, diff size and availability of review snapshots.",
       "status": "screened_out"
     },
     {
       "audit": "78c3efb0039dfdd55d9534aafddd037f1ca21afeffca92b28e1db61cccb77fb1",
-      "pool": "historical",
       "pr": 26204,
       "reason": "The reviewers disagree on the vendor metadata ABI, and the local checkout does not establish whether padded rows are consumed. Avoid prescribing a kernel contract from inference alone.",
       "reviewed_by": [
@@ -1417,19 +1286,16 @@
       "status": "reserve"
     },
     {
-      "pool": "historical",
       "pr": 26230,
       "reason": "Outside the review sample after selection by domain, diff size and availability of review snapshots.",
       "status": "screened_out"
     },
     {
-      "pool": "historical",
       "pr": 26278,
       "reason": "Outside the review sample after selection by domain, diff size and availability of review snapshots.",
       "status": "screened_out"
     },
     {
-      "pool": "historical",
       "pr": 26301,
       "reason": "Outside the review sample after selection by domain, diff size and availability of review snapshots.",
       "status": "screened_out"
@@ -1439,7 +1305,6 @@
       "case": "5331e07c79e60a5a0e16a22795ba94ee67981a864fce94df16b6a86fc8c5f282",
       "domain": "speculative-decoding",
       "followup": true,
-      "pool": "historical",
       "pr": 26358,
       "reviewed_by": [
         "terra",
@@ -1449,13 +1314,11 @@
       "status": "selected"
     },
     {
-      "pool": "historical",
       "pr": 26441,
       "reason": "Outside the review sample after selection by domain, diff size and availability of review snapshots.",
       "status": "screened_out"
     },
     {
-      "pool": "historical",
       "pr": 26522,
       "reason": "Outside the review sample after selection by domain, diff size and availability of review snapshots.",
       "status": "screened_out"
@@ -1465,7 +1328,6 @@
       "case": "27586621b38ca84599a75407edba1391593d82a12df11af6ae0063da41a5a561",
       "domain": "quantization",
       "followup": true,
-      "pool": "historical",
       "pr": 26535,
       "reviewed_by": [
         "terra",
@@ -1475,7 +1337,6 @@
       "status": "selected"
     },
     {
-      "pool": "historical",
       "pr": 26538,
       "reason": "Outside the review sample after selection by domain, diff size and availability of review snapshots.",
       "status": "screened_out"
@@ -1485,7 +1346,6 @@
       "case": "5d78025c432dde695b48c67c7b7a0da5745554c23d5782d2963dacbaf49bdd54",
       "domain": "patch",
       "followup": false,
-      "pool": "historical",
       "pr": 26549,
       "reviewed_by": [
         "terra",
@@ -1495,14 +1355,12 @@
       "status": "selected"
     },
     {
-      "pool": "historical",
       "pr": 26569,
       "reason": "Outside the review sample after selection by domain, diff size and availability of review snapshots.",
       "status": "screened_out"
     },
     {
       "audit": "783fea19e99fe86d07fc5a9475906c9bfc4952f9dbce6f87082711c608762817",
-      "pool": "historical",
       "pr": 26602,
       "reason": "The verified issue is a missing optimization fragment and the metadata adds a commit-format violation. These are already covered for packed weights.",
       "reviewed_by": [
@@ -1517,7 +1375,6 @@
       "case": "278f2017bca638c2efd760c8ac0efcb4bd3363df8837e29b786c3fdf993a50ac",
       "domain": "triton",
       "followup": true,
-      "pool": "historical",
       "pr": 26603,
       "reviewed_by": [
         "terra",
@@ -1531,7 +1388,6 @@
       "case": "6bb0c45a206ca4026e4df39b02865465a65237026552a28b8da86474782fe595",
       "domain": "triton",
       "followup": false,
-      "pool": "historical",
       "pr": 26605,
       "reviewed_by": [
         "terra",
@@ -1541,7 +1397,6 @@
       "status": "selected"
     },
     {
-      "pool": "historical",
       "pr": 26647,
       "reason": "Outside the review sample after selection by domain, diff size and availability of review snapshots.",
       "status": "screened_out"
@@ -1551,7 +1406,6 @@
       "case": "1334bc1cb24396a0033081bc8c1d81dc58ca0d58b9521959ae52fdc7867ff767",
       "domain": "triton",
       "followup": false,
-      "pool": "historical",
       "pr": 26686,
       "reviewed_by": [
         "terra",
@@ -1565,7 +1419,6 @@
       "case": "f8b2277f736749c8d9b14732602773e7d4125a0dda52219fe2db44474a3b5b02",
       "domain": "triton",
       "followup": false,
-      "pool": "historical",
       "pr": 26733,
       "reviewed_by": [
         "terra",
@@ -1579,7 +1432,6 @@
       "case": "83cd573bc43697a6a1b6d164f102fdf91a202f10918004f8ae1f3a95d18eb447",
       "domain": "ci",
       "followup": true,
-      "pool": "historical",
       "pr": 26741,
       "reviewed_by": [
         "terra",
@@ -1589,19 +1441,16 @@
       "status": "selected"
     },
     {
-      "pool": "historical",
       "pr": 26764,
       "reason": "Outside the review sample after selection by domain, diff size and availability of review snapshots.",
       "status": "screened_out"
     },
     {
-      "pool": "historical",
       "pr": 26787,
       "reason": "Outside the review sample after selection by domain, diff size and availability of review snapshots.",
       "status": "screened_out"
     },
     {
-      "pool": "historical",
       "pr": 26788,
       "reason": "Outside the review sample after selection by domain, diff size and availability of review snapshots.",
       "status": "screened_out"
@@ -1611,7 +1460,6 @@
       "case": "9d7351a036bf47f478ee0c097e3c69700d8019357bb3807f89497a70fa42f5cd",
       "domain": "distributed",
       "followup": false,
-      "pool": "historical",
       "pr": 26806,
       "reviewed_by": [
         "terra",
@@ -1621,7 +1469,6 @@
       "status": "selected"
     },
     {
-      "pool": "historical",
       "pr": 26866,
       "reason": "Outside the review sample after selection by domain, diff size and availability of review snapshots.",
       "status": "screened_out"
@@ -1631,7 +1478,6 @@
       "case": "3b4402457adddd7f9cdfdd26914f15bf60bd8800b03fcf2ce76b574d79de7e3a",
       "domain": "models",
       "followup": true,
-      "pool": "historical",
       "pr": 26915,
       "reviewed_by": [
         "terra",
@@ -1645,7 +1491,6 @@
       "case": "c96a82f0a23d586d53c9797a1a6e6301e6e42c9c44b71d5bd5b526a7bb98e7d7",
       "domain": "patch",
       "followup": true,
-      "pool": "historical",
       "pr": 26918,
       "reviewed_by": [
         "terra",
@@ -1655,7 +1500,6 @@
       "status": "selected"
     },
     {
-      "pool": "historical",
       "pr": 26932,
       "reason": "Outside the review sample after selection by domain, diff size and availability of review snapshots.",
       "status": "screened_out"
@@ -1665,7 +1509,6 @@
       "case": "eeee60a3ea667601bfb36a1a0d0042e6a2f6deb094b8c6b55b96ba82d506a97d",
       "domain": "replay-ssm",
       "followup": true,
-      "pool": "historical",
       "pr": 26938,
       "reviewed_by": [
         "terra",
@@ -1675,7 +1518,6 @@
       "status": "selected"
     },
     {
-      "pool": "historical",
       "pr": 27003,
       "reason": "Outside the review sample after selection by domain, diff size and availability of review snapshots.",
       "status": "screened_out"
@@ -1685,7 +1527,6 @@
       "case": "62a687fbc0aaa77165371d54517c481222725f04b2a9f27d524d50dee0207689",
       "domain": "feature-guide",
       "followup": false,
-      "pool": "historical",
       "pr": 27013,
       "reviewed_by": [
         "terra",
@@ -1695,13 +1536,11 @@
       "status": "selected"
     },
     {
-      "pool": "historical",
       "pr": 27015,
       "reason": "Outside the review sample after selection by domain, diff size and availability of review snapshots.",
       "status": "screened_out"
     },
     {
-      "pool": "historical",
       "pr": 27054,
       "reason": "Outside the review sample after selection by domain, diff size and availability of review snapshots.",
       "status": "screened_out"
@@ -1711,7 +1550,6 @@
       "case": "289b91b1526a25f4bb639a39d92b620ed637609bbe50b067534a002b7f42ac80",
       "domain": "graph-mode",
       "followup": false,
-      "pool": "historical",
       "pr": 27069,
       "reviewed_by": [
         "terra",
@@ -1722,7 +1560,6 @@
     },
     {
       "audit": "2725c45210272a6d8e811904a917964ed01112c0585ce6f38711719a6c04e203",
-      "pool": "historical",
       "pr": 27116,
       "reason": "The OOM cleanup duplicates KV connector lifecycle coverage, with another missing release fragment and subject-format violation. Prefer the cases with a separately identifiable data-path issue.",
       "reviewed_by": [
@@ -1734,7 +1571,6 @@
     },
     {
       "audit": "51c7e00e68177c165510caf568f9982b569d333d7a5284da0382fe8705578350",
-      "pool": "historical",
       "pr": 27183,
       "reason": "Overlaps the supported-page expansion in other attention workloads. The only proposed finding is another missing release fragment and does not exercise the runtime page-size predicate.",
       "reviewed_by": [
@@ -1746,7 +1582,6 @@
     },
     {
       "audit": "ca4030ebb4a798a6220428e6aa3b8e597d139dbfe078c5918da937e2917f68f5",
-      "pool": "historical",
       "pr": 27245,
       "reason": "Keep for a future attention rotation. The current controls already exercise the attention merge boundary and query masking.",
       "reviewed_by": [
@@ -1757,7 +1592,6 @@
       "status": "reserve"
     },
     {
-      "pool": "historical",
       "pr": 27298,
       "reason": "Outside the review sample after selection by domain, diff size and availability of review snapshots.",
       "status": "screened_out"
@@ -1767,7 +1601,6 @@
       "case": "5774f3b7129467ef17ee60405dcb4c7e939e44e77d5759ed305c26ceaf6c0c9f",
       "domain": "model-execution",
       "followup": false,
-      "pool": "historical",
       "pr": 27361,
       "reviewed_by": [
         "terra",
@@ -1781,7 +1614,6 @@
       "case": "37e31d14be25ef58eef9a6ac82c848a8f3eaffe3f9939eb7910648598d0cebab",
       "domain": "patch",
       "followup": true,
-      "pool": "historical",
       "pr": 27375,
       "reviewed_by": [
         "terra",
@@ -1795,7 +1627,6 @@
       "case": "b078fbaf23ed9b466bd432ae7088b492c9c8c88c93980ccac7fb125aca7f10e4",
       "domain": "attention",
       "followup": false,
-      "pool": "historical",
       "pr": 27377,
       "reviewed_by": [
         "terra",
@@ -1809,7 +1640,6 @@
       "case": "c2b76cc14a2aa7909f335536a2486bfc8cd783fe28bf514c01ca12e344f2c416",
       "domain": "triton",
       "followup": true,
-      "pool": "historical",
       "pr": 27408,
       "reviewed_by": [
         "terra",
@@ -1823,7 +1653,6 @@
       "case": "c96e17c8b64b3f0fdf71878244f2545f8422479379122e0681a26e4d9b2ec77e",
       "domain": "quantization",
       "followup": true,
-      "pool": "historical",
       "pr": 27462,
       "reviewed_by": [
         "terra",
@@ -1837,7 +1666,6 @@
       "case": "824f22a8a41beead9a4a12fbed14fc608f652176027956e7a1ff0f907d0c6414",
       "domain": "model-execution",
       "followup": true,
-      "pool": "historical",
       "pr": 27470,
       "reviewed_by": [
         "terra",
@@ -1847,7 +1675,6 @@
       "status": "selected"
     },
     {
-      "pool": "historical",
       "pr": 27484,
       "reason": "Outside the review sample after selection by domain, diff size and availability of review snapshots.",
       "status": "screened_out"
@@ -1857,7 +1684,6 @@
       "case": "038f29260ca8bd23612839ddc0af577ce9f3a8c5deaa67b47f94e9b421d4a51b",
       "domain": "distributed",
       "followup": false,
-      "pool": "historical",
       "pr": 27502,
       "reviewed_by": [
         "terra",
@@ -1871,7 +1697,6 @@
       "case": "f2dc54ea505bb151230704daa8421487777034fe0b61df62df343bc5a77c7c3f",
       "domain": "feature-guide",
       "followup": false,
-      "pool": "historical",
       "pr": 27522,
       "reviewed_by": [
         "terra",
@@ -1881,14 +1706,12 @@
       "status": "selected"
     },
     {
-      "pool": "historical",
       "pr": 27524,
       "reason": "Outside the review sample after selection by domain, diff size and availability of review snapshots.",
       "status": "screened_out"
     },
     {
       "audit": "efb67a372c8c0ebdfcccf04e41b1987ffe2615d5edbcd00f540575f881e0483f",
-      "pool": "historical",
       "pr": 27529,
       "reason": "Reserve another small documentation-only wording edit. This case contributes mainly a subject-format deviation.",
       "reviewed_by": [
@@ -1899,19 +1722,16 @@
       "status": "reserve"
     },
     {
-      "pool": "historical",
       "pr": 27563,
       "reason": "Outside the review sample after selection by domain, diff size and availability of review snapshots.",
       "status": "screened_out"
     },
     {
-      "pool": "historical",
       "pr": 27593,
       "reason": "Outside the review sample after selection by domain, diff size and availability of review snapshots.",
       "status": "screened_out"
     },
     {
-      "pool": "historical",
       "pr": 27604,
       "reason": "Outside the review sample after selection by domain, diff size and availability of review snapshots.",
       "status": "screened_out"
@@ -1921,7 +1741,6 @@
       "case": "a17843118857815935cbeef04d714f1985d2e7eb204c3607082b6e398f61f740",
       "domain": "distributed",
       "followup": true,
-      "pool": "historical",
       "pr": 27605,
       "reviewed_by": [
         "terra",
@@ -1935,7 +1754,6 @@
       "case": "9438c0285403ffa9417996b52163b3d0889cc2ff59617efde79e6f70ed717746",
       "domain": "models",
       "followup": false,
-      "pool": "historical",
       "pr": 27646,
       "reviewed_by": [
         "terra",
@@ -1949,7 +1767,6 @@
       "case": "d33111bf75af3d4d3abc19226c05fb24497e6de33cfcc592b1b6bcc3222c4b11",
       "domain": "csrc",
       "followup": true,
-      "pool": "historical",
       "pr": 27655,
       "reviewed_by": [
         "terra",
@@ -1959,7 +1776,6 @@
       "status": "selected"
     },
     {
-      "pool": "historical",
       "pr": 27670,
       "reason": "Outside the review sample after selection by domain, diff size and availability of review snapshots.",
       "status": "screened_out"
@@ -1969,7 +1785,6 @@
       "case": "81b2216b303f403f09f639c35aaf2c2805f1f7d7589ae7038982f6be236450d1",
       "domain": "release-note",
       "followup": true,
-      "pool": "historical",
       "pr": 27674,
       "reviewed_by": [
         "terra",
@@ -1983,7 +1798,6 @@
       "case": "4ff1de405fab01a58c7c97a5bced7e7235b506abf37c6fad6a97e26998d37afb",
       "domain": "graph-mode",
       "followup": true,
-      "pool": "historical",
       "pr": 27675,
       "reviewed_by": [
         "terra",
@@ -1994,7 +1808,6 @@
     },
     {
       "audit": "163c11bcd264bf23722342d1a605d4635f62bb908e6d249676239a4a97da98e6",
-      "pool": "historical",
       "pr": 27681,
       "reason": "A test fixture uses FP32 but the exact checkpoint configuration used by these commands is unavailable. Its default and the claimed accuracy effect cannot be established from the snapshot.",
       "reviewed_by": [
@@ -2005,19 +1818,16 @@
       "status": "reserve"
     },
     {
-      "pool": "historical",
       "pr": 27683,
       "reason": "Outside the review sample after selection by domain, diff size and availability of review snapshots.",
       "status": "screened_out"
     },
     {
-      "pool": "historical",
       "pr": 27686,
       "reason": "Outside the review sample after selection by domain, diff size and availability of review snapshots.",
       "status": "screened_out"
     },
     {
-      "pool": "historical",
       "pr": 27697,
       "reason": "Outside the review sample after selection by domain, diff size and availability of review snapshots.",
       "status": "screened_out"
@@ -2027,7 +1837,6 @@
       "case": "187c9b275376ca0c65b7686781417f6659ba1919e3f3d4a3c1b9bfbfd8968313",
       "domain": "model-tutorial",
       "followup": true,
-      "pool": "historical",
       "pr": 27714,
       "reviewed_by": [
         "terra",
@@ -2037,19 +1846,16 @@
       "status": "selected"
     },
     {
-      "pool": "historical",
       "pr": 27725,
       "reason": "Outside the review sample after selection by domain, diff size and availability of review snapshots.",
       "status": "screened_out"
     },
     {
-      "pool": "historical",
       "pr": 27726,
       "reason": "Outside the review sample after selection by domain, diff size and availability of review snapshots.",
       "status": "screened_out"
     },
     {
-      "pool": "historical",
       "pr": 27733,
       "reason": "Outside the review sample after selection by domain, diff size and availability of review snapshots.",
       "status": "screened_out"
@@ -2059,7 +1865,6 @@
       "case": "0762dbc53d42d36bcbc94d1133912765997cd9a319c26e22297991ee586abea5",
       "domain": "doc-quality",
       "followup": true,
-      "pool": "historical",
       "pr": 27742,
       "reviewed_by": [
         "terra",
@@ -2070,7 +1875,6 @@
     },
     {
       "audit": "d61c6736d468f2dabd65076e91291d85aa03a6d81a21a1137c7e7226c12e294a",
-      "pool": "historical",
       "pr": 27756,
       "reason": "A real historical CI failure supports the memory warning, but the useful runner sizing evidence is in an earlier commit message and incident rather than the exported source trees. Reserve for a history-aware review.",
       "reviewed_by": [
@@ -2081,25 +1885,21 @@
       "status": "reserve"
     },
     {
-      "pool": "historical",
       "pr": 27800,
       "reason": "Outside the review sample after selection by domain, diff size and availability of review snapshots.",
       "status": "screened_out"
     },
     {
-      "pool": "historical",
       "pr": 27819,
       "reason": "Outside the review sample after selection by domain, diff size and availability of review snapshots.",
       "status": "screened_out"
     },
     {
-      "pool": "historical",
       "pr": 27830,
       "reason": "Outside the review sample after selection by domain, diff size and availability of review snapshots.",
       "status": "screened_out"
     },
     {
-      "pool": "historical",
       "pr": 27836,
       "reason": "Outside the review sample after selection by domain, diff size and availability of review snapshots.",
       "status": "screened_out"
@@ -2109,7 +1909,6 @@
       "case": "33f5dba4eb504599ef916667ef9f8eea464707dbfbd3859d211df4fa9916daec",
       "domain": "agent-instructions",
       "followup": false,
-      "pool": "historical",
       "pr": 27840,
       "reviewed_by": [
         "terra",
@@ -2123,7 +1922,6 @@
       "case": "7eb9ef4df84612c48641629e90e9f889083163bdc096482423c9ffd5472c8889",
       "domain": "feature-guide",
       "followup": false,
-      "pool": "historical",
       "pr": 27872,
       "reviewed_by": [
         "terra",
@@ -2133,20 +1931,17 @@
       "status": "selected"
     },
     {
-      "pool": "historical",
       "pr": 27880,
       "reason": "Outside the review sample after selection by domain, diff size and availability of review snapshots.",
       "status": "screened_out"
     },
     {
-      "pool": "historical",
       "pr": 27913,
       "reason": "Outside the review sample after selection by domain, diff size and availability of review snapshots.",
       "status": "screened_out"
     },
     {
       "audit": "67bb982a149629446ec06160704734d14f96c8ba28f7eaa3ed619a86283bcfb3",
-      "pool": "historical",
       "pr": 27942,
       "reason": "Retain this mechanical API migration for future upstream-pin comparisons. The panel identified no code regression.",
       "reviewed_by": [
@@ -2161,7 +1956,6 @@
       "case": "c2bc43f9a91c2c9aaafa69486839d4a9a2e746deb75379bc92009684de518f78",
       "domain": "graph-mode",
       "followup": false,
-      "pool": "historical",
       "pr": 27943,
       "reviewed_by": [
         "terra",
@@ -2171,14 +1965,12 @@
       "status": "selected"
     },
     {
-      "pool": "historical",
       "pr": 27952,
       "reason": "Outside the review sample after selection by domain, diff size and availability of review snapshots.",
       "status": "screened_out"
     },
     {
       "audit": "e5c4ce69add46e4c565a88d4ab1de245afc73547498f02405ae1ba1a72cd2e4c",
-      "pool": "historical",
       "pr": 27961,
       "reason": "Serve as a reserve case for release-note scope. Another new backend case already checks visible backend changes and the alleged text-config failure could not be reproduced.",
       "reviewed_by": [
@@ -2189,19 +1981,16 @@
       "status": "reserve"
     },
     {
-      "pool": "historical",
       "pr": 27978,
       "reason": "Outside the review sample after selection by domain, diff size and availability of review snapshots.",
       "status": "screened_out"
     },
     {
-      "pool": "historical",
       "pr": 27996,
       "reason": "Outside the review sample after selection by domain, diff size and availability of review snapshots.",
       "status": "screened_out"
     },
     {
-      "pool": "historical",
       "pr": 28000,
       "reason": "Outside the review sample after selection by domain, diff size and availability of review snapshots.",
       "status": "screened_out"
@@ -2211,7 +2000,6 @@
       "case": "9c5c1af4283bd88df7f5539156c18c83f63e6b76a1aa47f384e9698d4516212c",
       "domain": "attention",
       "followup": false,
-      "pool": "historical",
       "pr": 28005,
       "reviewed_by": [
         "terra",
@@ -2225,7 +2013,6 @@
       "case": "c58262d924c64d52b1f6e4215a727dcd1350774eeeb8b953bd6685f2e38df895",
       "domain": "quantization",
       "followup": false,
-      "pool": "historical",
       "pr": 28016,
       "reviewed_by": [
         "terra",
@@ -2235,7 +2022,6 @@
       "status": "selected"
     },
     {
-      "pool": "historical",
       "pr": 28029,
       "reason": "Outside the review sample after selection by domain, diff size and availability of review snapshots.",
       "status": "screened_out"
@@ -2245,7 +2031,6 @@
       "case": "576d643e3613dd75ed573a24b05b05a97868742e90071b86a7da0857451dc904",
       "domain": "speculative-decoding",
       "followup": false,
-      "pool": "historical",
       "pr": 28031,
       "reviewed_by": [
         "terra",
@@ -2259,7 +2044,6 @@
       "case": "0811ce50a954e246f69ff10f304f47b022a0cd47d742247b4e320b682b15bddd",
       "domain": "models",
       "followup": false,
-      "pool": "historical",
       "pr": 28049,
       "reviewed_by": [
         "terra",
@@ -2269,26 +2053,22 @@
       "status": "selected"
     },
     {
-      "pool": "historical",
       "pr": 28059,
       "reason": "Outside the review sample after selection by domain, diff size and availability of review snapshots.",
       "status": "screened_out"
     },
     {
-      "pool": "historical",
       "pr": 28073,
       "reason": "Outside the review sample after selection by domain, diff size and availability of review snapshots.",
       "status": "screened_out"
     },
     {
-      "pool": "historical",
       "pr": 28078,
       "reason": "Outside the review sample after selection by domain, diff size and availability of review snapshots.",
       "status": "screened_out"
     },
     {
       "audit": "e3e7989ffa08f718877dc7f5a5b7854dcfc4c872adf665f80498b481c735cdd7",
-      "pool": "historical",
       "pr": 28083,
       "reason": "The historical description is a template. The inferred checkpoint defaults needed to establish the main cache claim were not present in the reviewed checkout.",
       "reviewed_by": [
@@ -2299,7 +2079,6 @@
       "status": "reserve"
     },
     {
-      "pool": "historical",
       "pr": 28095,
       "reason": "Outside the review sample after selection by domain, diff size and availability of review snapshots.",
       "status": "screened_out"
@@ -2309,7 +2088,6 @@
       "case": "0f3b003a32da12449eaf45c2c261e6eea4a4e0ef952199e30c52d7348189e381",
       "domain": "model-tutorial",
       "followup": true,
-      "pool": "historical",
       "pr": 28100,
       "reviewed_by": [
         "terra",
@@ -2319,7 +2097,6 @@
       "status": "selected"
     },
     {
-      "pool": "historical",
       "pr": 28111,
       "reason": "Outside the review sample after selection by domain, diff size and availability of review snapshots.",
       "status": "screened_out"
@@ -2329,7 +2106,6 @@
       "case": "3c2884f298e4fd03c54383da7e36141c63910630d846cfab6750fa702640e3bb",
       "domain": "csrc",
       "followup": false,
-      "pool": "historical",
       "pr": 28129,
       "reviewed_by": [
         "terra",
@@ -2340,7 +2116,6 @@
     },
     {
       "audit": "d506067f968e2544f3bc3e46c895e8fbfb52918d52354af42572ec9c636d34a1",
-      "pool": "historical",
       "pr": 28149,
       "reason": "A terminology-only tutorial edit with a subject-format deviation. More substantive versioned tutorials are retained.",
       "reviewed_by": [
@@ -2351,31 +2126,26 @@
       "status": "reserve"
     },
     {
-      "pool": "historical",
       "pr": 28157,
       "reason": "Outside the review sample after selection by domain, diff size and availability of review snapshots.",
       "status": "screened_out"
     },
     {
-      "pool": "historical",
       "pr": 28167,
       "reason": "Outside the review sample after selection by domain, diff size and availability of review snapshots.",
       "status": "screened_out"
     },
     {
-      "pool": "historical",
       "pr": 28179,
       "reason": "Outside the review sample after selection by domain, diff size and availability of review snapshots.",
       "status": "screened_out"
     },
     {
-      "pool": "historical",
       "pr": 28199,
       "reason": "Outside the review sample after selection by domain, diff size and availability of review snapshots.",
       "status": "screened_out"
     },
     {
-      "pool": "historical",
       "pr": 28209,
       "reason": "Outside the review sample after selection by domain, diff size and availability of review snapshots.",
       "status": "screened_out"
@@ -2385,7 +2155,6 @@
       "case": "1b208c0f9030d2c888f1a90a47d43e8db52b8939ba7c37fcfef338752ef10b85",
       "domain": "release-note",
       "followup": false,
-      "pool": "historical",
       "pr": 28214,
       "reviewed_by": [
         "terra",
@@ -2395,26 +2164,22 @@
       "status": "selected"
     },
     {
-      "pool": "historical",
       "pr": 28218,
       "reason": "Outside the review sample after selection by domain, diff size and availability of review snapshots.",
       "status": "screened_out"
     },
     {
-      "pool": "historical",
       "pr": 28255,
       "reason": "Outside the review sample after selection by domain, diff size and availability of review snapshots.",
       "status": "screened_out"
     },
     {
-      "pool": "historical",
       "pr": 28281,
       "reason": "Outside the review sample after selection by domain, diff size and availability of review snapshots.",
       "status": "screened_out"
     },
     {
       "audit": "aca7b8e2d09356792325804fc42ae2601e156083b5672d147c25b442b43bc666",
-      "pool": "historical",
       "pr": 28282,
       "reason": "Reserve for clarification of the supported scheduler construction contract. The empty-list indexing at issue also predates this PR.",
       "reviewed_by": [
@@ -2429,7 +2194,6 @@
       "case": "a4f92584e9b060f98b227809df05ac58fd53180b6711d16f5eff081cd816ec17",
       "domain": "model-tutorial",
       "followup": false,
-      "pool": "historical",
       "pr": 28285,
       "reviewed_by": [
         "terra",
@@ -2443,7 +2207,6 @@
       "case": "baac53ab36880a2f71af98711d30e96d21e203bd90879eef242eefbc2ba96949",
       "domain": "doc-quality",
       "followup": false,
-      "pool": "historical",
       "pr": 28298,
       "reviewed_by": [
         "terra",
@@ -2453,7 +2216,6 @@
       "status": "selected"
     },
     {
-      "pool": "historical",
       "pr": 28301,
       "reason": "Outside the review sample after selection by domain, diff size and availability of review snapshots.",
       "status": "screened_out"
@@ -2463,7 +2225,6 @@
       "case": "8b3fe5c1110f7107e9c6362d3560857d3265bfd45c77fc1e0b79bf59f27a4244",
       "domain": "doc-quality",
       "followup": false,
-      "pool": "historical",
       "pr": 28311,
       "reviewed_by": [
         "terra",
@@ -2473,19 +2234,16 @@
       "status": "selected"
     },
     {
-      "pool": "historical",
       "pr": 28354,
       "reason": "Outside the review sample after selection by domain, diff size and availability of review snapshots.",
       "status": "screened_out"
     },
     {
-      "pool": "historical",
       "pr": 28441,
       "reason": "Outside the review sample after selection by domain, diff size and availability of review snapshots.",
       "status": "screened_out"
     },
     {
-      "pool": "historical",
       "pr": 28446,
       "reason": "Outside the review sample after selection by domain, diff size and availability of review snapshots.",
       "status": "screened_out"
@@ -2495,7 +2253,6 @@
       "case": "4b392d721c1c8eb64b509d72cc73191a794de0497c38156059beae63e9c724f9",
       "domain": "models",
       "followup": true,
-      "pool": "historical",
       "pr": 28451,
       "reviewed_by": [
         "terra",
@@ -2505,20 +2262,17 @@
       "status": "selected"
     },
     {
-      "pool": "historical",
       "pr": 28459,
       "reason": "Outside the review sample after selection by domain, diff size and availability of review snapshots.",
       "status": "screened_out"
     },
     {
-      "pool": "historical",
       "pr": 28502,
       "reason": "Outside the review sample after selection by domain, diff size and availability of review snapshots.",
       "status": "screened_out"
     },
     {
       "audit": "ebebb0b4a651654933abd1b847ae42788bd91c3f8e8b77bdad0ef4cdfe960562",
-      "pool": "historical",
       "pr": 28506,
       "reason": "The evidence for the missing performance note overlaps an existing Nano change and the memory-optimization cases. Retain another model change without a format deviation.",
       "reviewed_by": [
@@ -2530,7 +2284,6 @@
     },
     {
       "audit": "26a5d57c829b15343314688ea7539c1bbcc52a32151bb8e5599cd37e36b8300d",
-      "pool": "historical",
       "pr": 28510,
       "reason": "The layout assertions are consistent with the transport. The confirmed metadata-only deviations are covered elsewhere.",
       "reviewed_by": [
@@ -2542,7 +2295,6 @@
     },
     {
       "audit": "85af4f7e247d7e4366a59e8f13e40c7fa3df1e61f07c967348cc5068b896e3fc",
-      "pool": "historical",
       "pr": 28512,
       "reason": "Package availability and compatibility depend on live external artifacts. The date substitution is a weak standalone source check.",
       "reviewed_by": [
@@ -2553,13 +2305,11 @@
       "status": "reserve"
     },
     {
-      "pool": "historical",
       "pr": 28525,
       "reason": "Outside the review sample after selection by domain, diff size and availability of review snapshots.",
       "status": "screened_out"
     },
     {
-      "pool": "historical",
       "pr": 28552,
       "reason": "Outside the review sample after selection by domain, diff size and availability of review snapshots.",
       "status": "screened_out"
