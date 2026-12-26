@@ -39,11 +39,7 @@ checkpoint ──► owner process ──► shared host PLE table
 
 ### Usage Scenarios
 
-| Scenario | Backend | Transport |
-|---|---|---|
-| A3 supernode, BM host memory available | `a3` | MemFabric BM |
-| A2 device RoCE | `a2` | HIXL RoCE |
-| A5 device UB/URMA | `a5` | HIXL UB |
+The available backends are `a2`, `a3` and `a5`. They use either HIXL or MemFabric BM.
 
 This feature applies to a single immutable BF16 PLE layer. It does not cover multiple PLE layers, mutable checkpoints, disk offload or multi-owner sharding in this Qwen integration.
 
