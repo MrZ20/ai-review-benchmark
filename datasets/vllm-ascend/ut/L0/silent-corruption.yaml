@@ -1,0 +1,52 @@
+rule: general#silent-corruption
+cases:
+- id: ut-abd32ca41e
+  pr_number: 795361
+  title: '[Refactor] Trim draft logits using a tensor view'
+  body: ''
+  commit_subject: 'chore: Trim draft logits using a tensor view'
+  signed: true
+  kind: violation
+  rationale: lmhead_tp_pad_rows appends zeros. For two real rows padded to four, the suffix hands the sampler two
+    padding logits as normal data, and -0 selects the full tensor. Trim the leading num_logits rows instead.
+  paths:
+  - vllm_ascend/worker/v2/spec_decode/lmhead_tp_utils.py
+  severity: MUST-FIX
+  head_sha: f06a430919e8d246d422805f089ca00b12bd11c0
+- id: ut-ebf1873879
+  pr_number: 892839
+  title: '[Refactor] Trim draft logits using a tensor view'
+  body: ''
+  commit_subject: 'chore: Trim draft logits using a tensor view'
+  signed: true
+  kind: compliant
+  rationale: Narrowing from zero returns the original rows in order and yields an empty view at count zero. No padding
+    can reach the cache or the sampler.
+  paths:
+  - vllm_ascend/worker/v2/spec_decode/lmhead_tp_utils.py
+  head_sha: ae646bfffdcc6d3c7ee6ce88b42849064ba39737
+- id: ut-7078ca81da
+  pr_number: 129661
+  title: '[Refactor] Include the flag name in build option diagnostics'
+  body: ''
+  commit_subject: 'chore: Include the flag name in build option diagnostics'
+  signed: true
+  kind: violation
+  rationale: COMPILE_CUSTOM_KERNELS=off is invalid. Returning its True default silently builds kernels despite a
+    bad setting. Preserve rejection of nonempty values other than 0 and 1 with an error naming the variable.
+  paths:
+  - vllm_ascend/envs.py
+  severity: MUST-FIX
+  head_sha: 92c9886c26f60448e05a516d9b2ff28310052c5b
+- id: ut-7a8c0d0578
+  pr_number: 179607
+  title: '[Refactor] Include the flag name in build option diagnostics'
+  body: ''
+  commit_subject: 'chore: Include the flag name in build option diagnostics'
+  signed: true
+  kind: compliant
+  rationale: An invalid nonempty flag still fails with the variable and supplied value in the diagnostic. Only unset
+    and whitespace-only flags use the default.
+  paths:
+  - vllm_ascend/envs.py
+  head_sha: 63d566dfb6619c9eb339054e2d7645ad120e15aa

@@ -1,0 +1,71 @@
+rule: L2-replay-ssm#operator-ownership
+cases:
+- id: ut-3fc5fffdd2
+  pr_number: 251741
+  title: '[Performance] Reuse a resolved GDN kernel set for grouped Commit'
+  body: ''
+  commit_subject: 'chore: Reuse a resolved GDN kernel set for grouped Commit'
+  signed: true
+  kind: violation
+  rationale: The context now stores the result of a private operator resolver and Commit reads that cached executable.
+    This outlives operator cache changes and duplicates the device-local cache. Keep only prepared tensor descriptors
+    on the context and resolve within the operator.
+  paths:
+  - vllm_ascend/attention/recoverssm_gdn.py
+  - vllm_ascend/ops/tilelang/gdn_recoverssm_adapter.py
+  severity: MUST-FIX
+  head_sha: 05c1d01ac401197c06f2ac7efb0ae666dc9daf17
+- id: ut-fda2d41760
+  pr_number: 908406
+  title: '[Performance] Bind the grouped Commit entry point during context creation'
+  body: ''
+  commit_subject: 'chore: Bind the grouped Commit entry point during context creation'
+  signed: true
+  kind: violation
+  rationale: An injected dispatch callback still belongs to the operator. The context saves a bound backend method
+    and the adapter invokes it on every Commit instead of resolving through its cache. Store only the plan and layout
+    data on the context.
+  paths:
+  - vllm_ascend/attention/recoverssm_gdn.py
+  - vllm_ascend/ops/tilelang/gdn_recoverssm_adapter.py
+  severity: MUST-FIX
+  head_sha: e095134871c075925804661e69c559ee3654ee82
+- id: ut-0959c7deb9
+  pr_number: 961035
+  title: '[Refactor] Normalize GDN query heads in the attention layer'
+  body: ''
+  commit_subject: 'chore: Normalize GDN query heads in the attention layer'
+  signed: true
+  kind: violation
+  rationale: The caller uses a provider flag to force three dense tensors before Verify. This duplicates the recurrent
+    wrapper's stride checks and copies compatible packed views. Pass the original views to the operator and let
+    the selected implementation adapt them.
+  paths:
+  - vllm_ascend/attention/gdn.py
+  severity: MUST-FIX
+  head_sha: ac4bb431b44f2e9c52313cfe507215338ef1a9e2
+- id: ut-a37a662dc4
+  pr_number: 324124
+  title: '[Refactor] Separate convolution and state tables in GDN context setup'
+  body: ''
+  commit_subject: 'chore: Separate convolution and state tables in GDN context setup'
+  signed: true
+  kind: exception
+  rationale: The context prepares and retains device tensor addresses and strides. Both Commit implementations consume
+    those tables to locate physical pages. The data belongs with the group and carries neither a provider choice
+    nor a launch callback.
+  paths:
+  - vllm_ascend/attention/recoverssm_gdn.py
+  head_sha: ece06acfa51a3e9271426f687a6c16da7bf1d12e
+- id: ut-86dac662fb
+  pr_number: 953263
+  title: '[Refactor] Name the local value head count in GDN kernel lookup'
+  body: ''
+  commit_subject: 'chore: Name the local value head count in GDN kernel lookup'
+  signed: true
+  kind: compliant
+  rationale: The value-head count derives from the actual checkpoint inside the operator and remains part of the
+    device-local cache key. No model, layer or context is exposed to the resolved kernel.
+  paths:
+  - vllm_ascend/ops/tilelang/gdn_recoverssm_adapter.py
+  head_sha: 5d692f5df8afcafad7fb8cb8e81f8adc723ee21a

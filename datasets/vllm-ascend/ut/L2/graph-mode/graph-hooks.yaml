@@ -1,0 +1,43 @@
+rule: L2-graph-mode#graph-hooks
+cases:
+- id: ut-201d7e587d
+  pr_number: 760807
+  title: '[Refactor] Give DFlash a dedicated graph warmup hook'
+  body: ''
+  commit_subject: 'chore: Give DFlash a dedicated graph warmup hook'
+  signed: true
+  kind: violation
+  rationale: DFlashAclGraphManager already inherits AscendGraphManagerMixin. The pinned CudaGraphManager.capture
+    calls its _warmup_for_capture with the prepared forward and rebuilds consumed metadata. The new identical override
+    duplicates static and HiSparse branches without changing inputs or timing. Remove it.
+  paths:
+  - vllm_ascend/worker/v2/spec_decode/dflash/aclgraph.py
+  severity: SHOULD-FIX
+  head_sha: 5f64c783d316aaccfeceeef2434a23e6135543ba
+- id: ut-7a7f21cfc7
+  pr_number: 133276
+  title: '[Refactor] Determine draft capture work from the descriptor map'
+  body: ''
+  commit_subject: 'chore: Determine draft capture work from the descriptor map'
+  signed: true
+  kind: violation
+  rationale: The pinned manager's needs_capture already exposes whether its capture plan contains entries. Reading
+    _capture_descs and reproducing that predicate at the target handoff adds a dependency on private plan representation.
+    Use the public hook.
+  paths:
+  - vllm_ascend/worker/v2/aclgraph_utils.py
+  severity: SHOULD-FIX
+  head_sha: c50299e7784bdfbb348ccbdb47734603be93667d
+- id: ut-7c3fe292d7
+  pr_number: 884877
+  title: '[Refactor] Put capture-time static collection first in the shared warmup hook'
+  body: ''
+  commit_subject: 'chore: Put capture-time static collection first in the shared warmup hook'
+  signed: true
+  kind: compliant
+  rationale: The shared hook still receives the prepared callable from upstream for target and draft. It uses the
+    static collector only on the dedicated path and one eager invocation otherwise. Upstream remains responsible
+    for rebuilding capture inputs.
+  paths:
+  - vllm_ascend/worker/v2/aclgraph_utils.py
+  head_sha: f74037d4a2302acb7451af9a5daab30ea99f3f38

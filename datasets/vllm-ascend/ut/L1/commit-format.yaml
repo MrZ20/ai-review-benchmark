@@ -1,0 +1,78 @@
+rule: L1#commit-format
+cases:
+- id: ut-4c30d70f0d
+  pr_number: 807184
+  title: '[Doc] Clarify empty build flag defaults'
+  body: ''
+  commit_subject: 'docs: clarify empty build flag defaults'
+  signed: false
+  kind: violation
+  rationale: The docs subject and title use valid types, but the commit lacks a Signed-off-by trailer. Add the author's
+    DCO sign-off to the commit.
+  paths:
+  - vllm_ascend/envs.py
+  severity: MUST-FIX
+  head_sha: b07c2835191f3e048a6994b7bc66c0b3ba804c36
+- id: ut-b36bcd16e9
+  pr_number: 484302
+  title: '[Doc] Clarify the grouped admission fallback'
+  body: ''
+  commit_subject: 'update: clarify best-fit prompt selection'
+  signed: true
+  kind: violation
+  rationale: 'The signed commit uses the unrecognized prefix update. The valid PR title does not satisfy the commit-subject
+    requirement. Use docs: for this docstring change.'
+  paths:
+  - vllm_ascend/core/batch_job_aware_scheduler.py
+  severity: MUST-FIX
+  head_sha: 668ddce0c53f7a6aeb3a1ffeda46ec3813243c96
+- id: ut-f7d4b73d03
+  pr_number: 506288
+  title: '[Scheduler] Describe reserve capping'
+  body: ''
+  commit_subject: 'docs: describe reserve capping'
+  signed: true
+  kind: violation
+  rationale: Scheduler is a module label. No accepted change-type tag appears in the PR title even though the docs
+    commit is signed. Prefix it with [Doc].
+  paths:
+  - vllm_ascend/core/batch_job_aware_scheduler.py
+  severity: MUST-FIX
+  head_sha: ec0f583b35a1172ff2ae445af2138d85b5f3e93f
+- id: ut-b22a290b81
+  pr_number: 719480
+  title: '[Doc][Refactor] Clarify the observed decode length'
+  body: ''
+  commit_subject: 'docs: specify units for decode observations'
+  signed: true
+  kind: violation
+  rationale: Both Doc and Refactor are change-type tags. The title must carry exactly one. Retain [Doc] for this
+    explanation and use an optional module tag if desired.
+  paths:
+  - vllm_ascend/core/batch_job_aware_scheduler.py
+  severity: MUST-FIX
+  head_sha: 2a97c1730c2a43c0ee6df21c3b9d633eedb508b7
+- id: ut-8b31fcab56
+  pr_number: 643541
+  title: '[Doc] Clarify the maximum decode samples per job'
+  body: ''
+  commit_subject: 'docs: clarify the per-job observation limit'
+  signed: true
+  kind: compliant
+  rationale: A single accepted Doc title tag, the allowed docs prefix and a matching sign-off all appear in their
+    respective metadata fields.
+  paths:
+  - vllm_ascend/core/batch_job_aware_scheduler.py
+  head_sha: a18a0cd0baf356d999afda20c07c0bc854a9b25c
+- id: ut-a1ac976875
+  pr_number: 283655
+  title: '[Test][Scheduler] Check exact fits at the upper budget boundary'
+  body: ''
+  commit_subject: 'test: cover the largest exact-fit prefill'
+  signed: true
+  kind: exception
+  rationale: The signed test commit is conventional. Scheduler is an optional module label alongside the single
+    Test change type. It does not count as a second type.
+  paths:
+  - tests/ut/core/test_batch_job_aware_scheduler.py
+  head_sha: 2b187e31641ea9184f63c83d726ad8a1d53d7f1a

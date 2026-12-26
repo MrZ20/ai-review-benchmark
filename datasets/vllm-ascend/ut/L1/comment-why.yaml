@@ -1,0 +1,40 @@
+rule: L1#comment-why
+cases:
+- id: ut-5e64d6bae0
+  pr_number: 169998
+  title: '[Refactor] Handle unfiltered batches at the NPU sampler dispatch point'
+  body: ''
+  commit_subject: 'chore: Handle unfiltered batches at the NPU sampler dispatch point'
+  signed: true
+  kind: violation
+  rationale: The dispatch code now handles absent k and p only on the fused operator branch. Explain why no filtering
+    is required and why this avoids invoking that operator. This is a permanent dispatch contract, with no temporary
+    compatibility claim.
+  paths:
+  - vllm_ascend/worker/v2/sample/apply_top_k_top_p.py
+  severity: SHOULD-FIX
+  head_sha: 189768d7891115bb3fef4dd477e00e9578b24863
+- id: ut-01b3a77d51
+  pr_number: 616597
+  title: '[Refactor] Handle unfiltered batches at the NPU sampler dispatch point'
+  body: ''
+  commit_subject: 'chore: Handle unfiltered batches at the NPU sampler dispatch point'
+  signed: true
+  kind: compliant
+  rationale: The inline explanation names both missing filter inputs and the identity operation they imply for fused
+    dispatch. A temporary workaround is not introduced.
+  paths:
+  - vllm_ascend/worker/v2/sample/apply_top_k_top_p.py
+  head_sha: 02318759403cc0d2fbc2ecdd143d36f928380d5e
+- id: ut-25180005d8
+  pr_number: 677789
+  title: '[Refactor] Use membership checks for parsed job names'
+  body: ''
+  commit_subject: 'chore: Use membership checks for parsed job names'
+  signed: true
+  kind: exception
+  rationale: This is a plain in-memory dictionary cache hit. No model, chip, operator or upstream special case is
+    introduced and the branch requires no architecture rationale.
+  paths:
+  - vllm_ascend/core/batch_job_aware_scheduler.py
+  head_sha: 856b14534869d825f4321dbdce57c6f034c36b53

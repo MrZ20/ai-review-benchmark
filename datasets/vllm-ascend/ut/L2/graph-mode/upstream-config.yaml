@@ -1,0 +1,42 @@
+rule: L2-graph-mode#upstream-config
+cases:
+- id: ut-f53e7f8425
+  pr_number: 920738
+  title: '[Feature] Expose Breakable graph selection in Ascend compilation settings'
+  body: ''
+  commit_subject: 'chore: Expose Breakable graph selection in Ascend compilation settings'
+  signed: true
+  kind: violation
+  rationale: The pinned vLLM CompilationConfig already owns use_breakable_cudagraph and its explicit value wins
+    in is_breakable_cudagraph_enabled. A second Ascend switch can silently overwrite that choice. Reuse the standard
+    option and keep one precedence rule.
+  paths:
+  - vllm_ascend/ascend_config.py
+  - vllm_ascend/platform.py
+  severity: SHOULD-FIX
+  head_sha: 56371631ad4d8e9798227a3a5b0a565eaa3c345d
+- id: ut-36edc48cca
+  pr_number: 232204
+  title: '[Refactor] Group explicit vLLM capture limits in the Ascend default resolver'
+  body: ''
+  commit_subject: 'chore: Group explicit vLLM capture limits in the Ascend default resolver'
+  signed: true
+  kind: compliant
+  rationale: Either an explicit max_cudagraph_capture_size or a size list prevents the platform default from overriding
+    the user. Existing prefill and decode overrides retain their own checks. No duplicate configuration channel
+    is introduced.
+  paths:
+  - vllm_ascend/platform.py
+  head_sha: 1c4e9dbbd712b24d6ad45ba4fc222256d0ce843a
+- id: ut-a7d10f9eb5
+  pr_number: 337515
+  title: '[Refactor] Explain the SuperKernel dependency during config validation'
+  body: ''
+  commit_subject: 'chore: Explain the SuperKernel dependency during config validation'
+  signed: true
+  kind: exception
+  rationale: SuperKernel optimization and its dependency on Ascend static kernel generation are vendor-specific.
+    A diagnostic naming the existing Ascend keys does not duplicate an upstream graph setting.
+  paths:
+  - vllm_ascend/ascend_config.py
+  head_sha: df9abed0ca9489ca29a117afb6eaddfae8db0c07

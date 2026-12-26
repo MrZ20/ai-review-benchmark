@@ -1,0 +1,64 @@
+rule: L1#no-silent-none
+cases:
+- id: ut-19f8922d73
+  pr_number: 231991
+  title: '[Refactor] Handle requests without a decode estimate'
+  body: ''
+  commit_subject: 'chore: Handle requests without a decode estimate'
+  signed: true
+  kind: violation
+  rationale: A job with no completed requests has no statistic. _collect_job_decode_info compares the returned prediction
+    with an integer threshold, so None raises TypeError. Return the cold-start estimate for this supported case.
+  paths:
+  - vllm_ascend/core/batch_job_aware_scheduler.py
+  severity: SHOULD-FIX
+  head_sha: 0013d262f48bc124b2eeae1f0620f57e1bd0d6c3
+- id: ut-f8dd9432e2
+  pr_number: 135406
+  title: '[Refactor] Handle requests without a decode estimate'
+  body: ''
+  commit_subject: 'chore: Handle requests without a decode estimate'
+  signed: true
+  kind: compliant
+  rationale: The cold-start case still yields an integer to _collect_job_decode_info. The threshold comparison needs
+    no caller-side fallback.
+  paths:
+  - vllm_ascend/core/batch_job_aware_scheduler.py
+  head_sha: 6e1a599c042c2d7e35eca55d8665285c6f7ade44
+- id: ut-22227de789
+  pr_number: 172792
+  title: '[Refactor] Keep flag conversion errors out of build setup'
+  body: ''
+  commit_subject: 'chore: Keep flag conversion errors out of build setup'
+  signed: true
+  kind: violation
+  rationale: Invalid nonempty COMPILE_CUSTOM_KERNELS values now produce None. setup.py treats it as false and skips
+    compilation, hiding a malformed request. Raise a named ValueError.
+  paths:
+  - vllm_ascend/envs.py
+  severity: SHOULD-FIX
+  head_sha: bec29563efdeff792358acf9dceb6705cf7be1c1
+- id: ut-29c9778468
+  pr_number: 507014
+  title: '[Refactor] Separate non-layer prefixes from index parsing'
+  body: ''
+  commit_subject: 'chore: Separate non-layer prefixes from index parsing'
+  signed: true
+  kind: exception
+  rationale: parse_layer_idx explicitly returns int or None. is_mtp_layer checks the missing-index case before comparing
+    layer numbers. An absent prefix match is a normal lookup result.
+  paths:
+  - vllm_ascend/utils.py
+  head_sha: 4cd8cecf6d20f503e1a07551fa647c85ed632d0a
+- id: ut-9e8712b0ca
+  pr_number: 736364
+  title: '[Refactor] Handle an absent request queue before reading a sample stamp'
+  body: ''
+  commit_subject: 'chore: Handle an absent request queue before reading a sample stamp'
+  signed: true
+  kind: exception
+  rationale: WaveTracker.take_sample_wave advertises an optional stamp. An absent queue means there is no pending
+    sample, which callers can distinguish from a legitimate wave zero.
+  paths:
+  - vllm_ascend/observability/runtime_guard/state.py
+  head_sha: 888df79445a30267c1d83a86f45a8b97c21e8a77

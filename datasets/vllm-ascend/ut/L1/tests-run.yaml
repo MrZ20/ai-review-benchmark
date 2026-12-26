@@ -1,0 +1,64 @@
+rule: L1#tests-run
+cases:
+- id: ut-49ab3b0bf1
+  pr_number: 636639
+  title: '[Test] Verify zero-index padding before the LM-head gather'
+  body: ''
+  commit_subject: 'chore: Verify zero-index padding before the LM-head gather'
+  signed: true
+  kind: violation
+  rationale: torch.tensor(..., device='npu:0') requests a real allocator. tests/ut/conftest.py mocks torch.npu methods
+    but does not install an NPU tensor backend. Use CPU tensors for this device-independent pad operation.
+  paths:
+  - tests/ut/core/test_utils.py
+  severity: SHOULD-FIX
+  head_sha: d68f439df079c4666362c6c61c06131a23a33aa1
+- id: ut-86195f6afd
+  pr_number: 656335
+  title: '[Test] Verify zero-index padding before the LM-head gather'
+  body: ''
+  commit_subject: 'chore: Verify zero-index padding before the LM-head gather'
+  signed: true
+  kind: compliant
+  rationale: CPU indices exercise the actual torch padding operation and verify the gathered row indices. No hardware-dependent
+    API is required.
+  paths:
+  - tests/ut/core/test_utils.py
+  head_sha: 3b3056b0f3f969a7311311965ee3105e69513fe1
+- id: ut-88c0a1b50d
+  pr_number: 110960
+  title: '[Test] Check that LM-head padding preserves row dtype'
+  body: ''
+  commit_subject: 'chore: Check that LM-head padding preserves row dtype'
+  signed: true
+  kind: violation
+  rationale: Tensor.npu() needs a real storage transfer. The torch.npu namespace stub alone cannot make this Tensor
+    method usable on CPU. Keep the BF16 test data on CPU.
+  paths:
+  - tests/ut/core/test_utils.py
+  severity: SHOULD-FIX
+  head_sha: 9c9edde69605cd741c7f54045e86485914657be0
+- id: ut-1f09054573
+  pr_number: 657911
+  title: '[Test] Validate LM-head overrun diagnostics on the worker device'
+  body: ''
+  commit_subject: 'chore: Validate LM-head overrun diagnostics on the worker device'
+  signed: true
+  kind: exception
+  rationale: The shared CPU fixture makes torch.npu.current_device() return 'cpu'. Allocation is therefore a CPU
+    operation, and the overrun exercises the production ValueError path without NPU hardware.
+  paths:
+  - tests/ut/core/test_utils.py
+  head_sha: 6a6683f2e0ee668ded83bd97540aa35b337e1801
+- id: ut-1a8bf48130
+  pr_number: 875411
+  title: '[Test] Distinguish ND and internal storage layouts'
+  body: ''
+  commit_subject: 'chore: Distinguish ND and internal storage layouts'
+  signed: true
+  kind: compliant
+  rationale: The tensor descriptor is a plain namespace. Both NPU format results come from a patched torch_npu function
+    and no real NPU storage is allocated.
+  paths:
+  - tests/ut/core/test_utils.py
+  head_sha: 97942b0f91dc92fbecd5c0aa310ad9ed3dc9fae9

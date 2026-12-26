@@ -1,0 +1,52 @@
+rule: L2-rl#routing-replay
+cases:
+- id: ut-e40652f23f
+  pr_number: 115171
+  title: '[Refactor][RL] Use logical DP counts to index gathered expert IDs'
+  body: ''
+  commit_subject: 'chore: Use logical DP counts to index gathered expert IDs'
+  signed: true
+  kind: violation
+  rationale: For [5, 9] real rows and physical SP shards [3, 3, 5, 5], DP1 starts at six, not five. The changed
+    slice captures padding in place of DP1's first routing row. Sum the prior SP sizes.
+  paths:
+  - vllm_ascend/ops/fused_moe/routed_experts_capture.py
+  severity: MUST-FIX
+  head_sha: bb4cdfcefa1e9171599e0c4fda85d005d48ff0e1
+- id: ut-154f97a495
+  pr_number: 303209
+  title: '[Refactor][RL] Trim the collected MC2 expert rows in a single slice'
+  body: ''
+  commit_subject: 'chore: Trim the collected MC2 expert rows in a single slice'
+  signed: true
+  kind: violation
+  rationale: With two shards [A,B,pad] and [C,D,pad], taking four leading rows returns A,B,pad,C. Remove the MC2
+    suffix independently on each TP shard before flattening.
+  paths:
+  - vllm_ascend/ops/fused_moe/routed_experts_capture.py
+  severity: MUST-FIX
+  head_sha: 0a8e242e9ab1baf2dbbeb37aa0cee6b243c0799c
+- id: ut-99b173bba5
+  pr_number: 796762
+  title: '[Refactor][RL] Name the boundary between DP routing shards'
+  body: ''
+  commit_subject: 'chore: Name the boundary between DP routing shards'
+  signed: true
+  kind: compliant
+  rationale: The sum still covers all physical SP shards on earlier DP ranks. For [3,3,5,5] rank one begins at six
+    and the final slice returns its nine logical rows.
+  paths:
+  - vllm_ascend/ops/fused_moe/routed_experts_capture.py
+  head_sha: 1f72edc631adef758df2790e906ca94ecc93c316
+- id: ut-59f0711c3d
+  pr_number: 477123
+  title: '[Refactor][RL] Express per-shard MC2 unpadding with flatten'
+  body: ''
+  commit_subject: 'chore: Express per-shard MC2 unpadding with flatten'
+  signed: true
+  kind: compliant
+  rationale: The gathered rows are first separated by TP rank. Slicing within each rank removes its padding before
+    flatten(0,1), preserving the token order and top-k dimension.
+  paths:
+  - vllm_ascend/ops/fused_moe/routed_experts_capture.py
+  head_sha: 9e3e095bc09bf506f3b789ad1c48c052c95b65b0

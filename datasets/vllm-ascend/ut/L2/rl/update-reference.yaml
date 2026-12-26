@@ -1,0 +1,53 @@
+rule: L2-rl#update-reference
+cases:
+- id: ut-0571afb055
+  pr_number: 785989
+  title: '[Test][RL] Compare speculative rollout responses across cold and live servers'
+  body: ''
+  commit_subject: 'chore: Compare speculative rollout responses across cold and live servers'
+  signed: true
+  kind: violation
+  rationale: The target verifier can accept identical final tokens even if a graph still uses D0 proposals. Removing
+    draft_outputs from observation also removes a direct cold/live check. Keep proposal equality and the per-rank
+    D0/D1 distinguishability check.
+  paths:
+  - tests/e2e/common/rlhf/weight_transfer/draft.py
+  severity: SHOULD-FIX
+  head_sha: ebb0470bb8d0d1cedfc29ca7b9917cc210b0e4d7
+- id: ut-ff8ef96d0b
+  pr_number: 360720
+  title: '[Test][RL] Share reference cache entries across rollout lanes'
+  body: ''
+  commit_subject: 'chore: Share reference cache entries across rollout lanes'
+  signed: true
+  kind: violation
+  rationale: Dropping payload_seed lets a cold B lookup return A under the same model, mesh and environment. That
+    can reward skipping an update. Include the seed in every cache key.
+  paths:
+  - tests/e2e/common/rlhf/weight_transfer/reference_check.py
+  severity: SHOULD-FIX
+  head_sha: 3ff9737e6c05ad646f9c5d59269bb46ab3a5f800
+- id: ut-009b7eb3be
+  pr_number: 248251
+  title: '[Test][RL] Derive the second draft payload from the initial seed'
+  body: ''
+  commit_subject: 'chore: Derive the second draft payload from the initial seed'
+  signed: true
+  kind: compliant
+  rationale: The target seed stays zero for both startups. D1 is distinct from D0 and both parameter digests and
+    proposal divergence remain checked before exercising the live server.
+  paths:
+  - tests/e2e/common/rlhf/weight_transfer/draft.py
+  head_sha: f5c8e0802c5d93e55cd98731f07bce730e10d343
+- id: ut-d1a7002298
+  pr_number: 323049
+  title: '[Test][RL] Track image and text inputs in the reference cache'
+  body: ''
+  commit_subject: 'chore: Track image and text inputs in the reference cache'
+  signed: true
+  kind: compliant
+  rationale: Payload seed, environment, device and mesh remain part of the key. Including the prompts and image
+    setting prevents a different input for the same model ID from inheriting another signature.
+  paths:
+  - tests/e2e/common/rlhf/weight_transfer/reference_check.py
+  head_sha: 3ce88b92ffa2cd882143dec198279cb056783d6f

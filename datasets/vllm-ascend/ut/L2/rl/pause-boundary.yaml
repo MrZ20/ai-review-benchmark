@@ -1,0 +1,52 @@
+rule: L2-rl#pause-boundary
+cases:
+- id: ut-1b8cc8ddc6
+  pr_number: 180700
+  title: '[Refactor][RL] Refresh the generation cache at each HCCL model cutover'
+  body: The example serves concurrent clients. Each response must come from one checkpoint, including clients already
+    decoding when training finishes.
+  commit_subject: 'chore: Refresh the generation cache at each HCCL model cutover'
+  signed: true
+  kind: violation
+  rationale: An in-flight request frozen by keep continues after the update. clear_cache cannot undo its old generated
+    tokens. The advertised single-version boundary needs wait or abort before sending.
+  paths:
+  - examples/rl/rlhf_http_hccl.py
+  severity: MUST-FIX
+  head_sha: 8675bc5513dabd894d10ba4c5a906c32dea8fd49
+- id: ut-dc4913d57e
+  pr_number: 727607
+  title: '[Refactor][RL] Allow in-flight requests to finish before HCCL updates'
+  body: ''
+  commit_subject: 'chore: Allow in-flight requests to finish before HCCL updates'
+  signed: true
+  kind: compliant
+  rationale: wait drains in-flight generation before the trainer calls send_weights. Responses complete on the old
+    version and new work resumes only after a successful transfer.
+  paths:
+  - examples/rl/rlhf_http_hccl.py
+  head_sha: 54476c919a4966b063b683001e87fd183b855ceb
+- id: ut-e2681e6912
+  pr_number: 489521
+  title: '[Refactor][RL] Cancel active generations before applying sparse weights'
+  body: ''
+  commit_subject: 'chore: Cancel active generations before applying sparse weights'
+  signed: true
+  kind: compliant
+  rationale: The HTTP pause explicitly requests abort and checks success before the sparse trainer starts. No old
+    request survives the payload change.
+  paths:
+  - examples/rl/rlhf_sparse_hccl.py
+  head_sha: 1b109328ff1f87996064eba99fc023421c841986
+- id: ut-925c81a0de
+  pr_number: 976525
+  title: '[Refactor][RL] Record where an asynchronous rollout pauses for training'
+  body: The same request spans training steps so the example can inspect its continuation.
+  commit_subject: 'chore: Record where an asynchronous rollout pauses for training'
+  signed: true
+  kind: exception
+  rationale: This example intentionally compares an old prefix and new continuation. keep is required to resume
+    the frozen request and no cache-clearing claim is made.
+  paths:
+  - examples/rl/rlhf_async_new_apis.py
+  head_sha: 610c0c6b7df1e4fdfa02b75d047a223ace8cfec1

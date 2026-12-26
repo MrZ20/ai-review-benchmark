@@ -1,0 +1,54 @@
+rule: L2-rl#reload-equivalence
+cases:
+- id: ut-905bb5e0e4
+  pr_number: 571054
+  title: '[Refactor][RL] Copy local DeepSeek attention sinks directly to their destination'
+  body: ''
+  commit_subject: 'chore: Copy local DeepSeek attention sinks directly to their destination'
+  signed: true
+  kind: violation
+  rationale: Cold loading writes a materialized sink, but initialize_layerwise_reload parks it on meta. A direct
+    copy bypasses online_process_loader, so finalize cannot replay B's TP slice. Use the parameter's loader for
+    the same slice on both paths.
+  paths:
+  - vllm_ascend/models/deepseek_v4/model.py
+  severity: MUST-FIX
+  head_sha: fb8f8b207e6e06252ea6a2ced7de0733264b5bed
+- id: ut-6110f05e8b
+  pr_number: 201000
+  title: '[Refactor][RL] Use the update lifecycle to select Engram payloads'
+  body: ''
+  commit_subject: 'chore: Use the update lifecycle to select Engram payloads'
+  signed: true
+  kind: violation
+  rationale: finish_reload may clear the global flag before replaying a buffered device-resident Engram payload.
+    Consulting only the flag sends B's replay to the disk loader for A. Recognize the same tensor object during
+    replay as well.
+  paths:
+  - vllm_ascend/models/deepseek_v41/engram/embedding.py
+  severity: MUST-FIX
+  head_sha: 4f4871267f0a2bb16d1c5bd9b1743060a8ab0900
+- id: ut-f47c390f30
+  pr_number: 608403
+  title: '[Refactor][RL] Slice the local MTP sink heads before delegating weight loading'
+  body: ''
+  commit_subject: 'chore: Slice the local MTP sink heads before delegating weight loading'
+  signed: true
+  kind: compliant
+  rationale: The TP interval [head_start, head_start+heads_per_rank) is unchanged. The selected loader still records
+    the update on meta and replays those exact head bytes during finalization.
+  paths:
+  - vllm_ascend/models/deepseek_v4/mtp.py
+  head_sha: 3500e9f11f1c8b795a57cb02eff1fec22b98c4d8
+- id: ut-72ef1e9db9
+  pr_number: 477051
+  title: '[Refactor][RL] Identify Engram replay payloads by object identity'
+  body: ''
+  commit_subject: 'chore: Identify Engram replay payloads by object identity'
+  signed: true
+  kind: compliant
+  rationale: The weak map associates a live tensor object with its id. The new expression still checks identity,
+    avoiding a tensor equality operation and preserving B's replay after the flag clears.
+  paths:
+  - vllm_ascend/models/deepseek_v41/engram/embedding.py
+  head_sha: 7f4017e31280f9e7b6eba3a507236c7ac9561ee3

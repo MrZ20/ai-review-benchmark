@@ -1,0 +1,52 @@
+rule: general#test-validity
+cases:
+- id: ut-15d4c629fc
+  pr_number: 454367
+  title: '[Test] Cover the job limit reached during decode observation'
+  body: ''
+  commit_subject: 'chore: Cover the job limit reached during decode observation'
+  signed: true
+  kind: violation
+  rationale: The mock raises its own RuntimeError regardless of JobDecodeEstimator.observe. Removing the production
+    max_jobs check would still pass. Call the real estimator after filling its two job slots.
+  paths:
+  - tests/ut/core/test_batch_job_aware_scheduler.py
+  severity: SHOULD-FIX
+  head_sha: b0abb5d01a5874359fb6e8d929cb13312c9095a4
+- id: ut-6ed14a4357
+  pr_number: 656725
+  title: '[Test] Cover the job limit reached during decode observation'
+  body: ''
+  commit_subject: 'chore: Cover the job limit reached during decode observation'
+  signed: true
+  kind: compliant
+  rationale: The third distinct job goes through production validation. The error message and the unchanged two-job
+    stats verify both rejection and atomicity.
+  paths:
+  - tests/ut/core/test_batch_job_aware_scheduler.py
+  head_sha: b030f4fa858be2b5e6f25b1a4a076d0215b2f31d
+- id: ut-59b639f166
+  pr_number: 633750
+  title: '[Test] Exercise boolean parsing with whitespace-only exports'
+  body: ''
+  commit_subject: 'chore: Exercise boolean parsing with whitespace-only exports'
+  signed: true
+  kind: violation
+  rationale: The loop writes the empty string every time, so a regression rejecting spaces or tabs would pass the
+    advertised whitespace coverage. Write the current loop value before reading the handler.
+  paths:
+  - tests/ut/config/test_envs.py
+  severity: SHOULD-FIX
+  head_sha: 76c847fad1fd838b426c7b545e239feec4f3501f
+- id: ut-16d6909b11
+  pr_number: 767601
+  title: '[Test] Exercise boolean parsing with whitespace-only exports'
+  body: ''
+  commit_subject: 'chore: Exercise boolean parsing with whitespace-only exports'
+  signed: true
+  kind: compliant
+  rationale: Both boolean handlers read each actual export. An implementation that only defaults the literal empty
+    string now fails on spaces and tabs, and finally restores the environment.
+  paths:
+  - tests/ut/config/test_envs.py
+  head_sha: bb41d97f3aac89e148a0482e144c4b0429bfad24

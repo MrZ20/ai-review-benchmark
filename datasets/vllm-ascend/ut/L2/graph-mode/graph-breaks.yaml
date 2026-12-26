@@ -1,0 +1,70 @@
+rule: L2-graph-mode#graph-breaks
+cases:
+- id: ut-93f3bf38d8
+  pr_number: 499245
+  title: '[Performance] Return the Mistral attention result directly'
+  body: ''
+  commit_subject: 'chore: Return the Mistral attention result directly'
+  signed: true
+  kind: violation
+  rationale: The sparse MQA callback now returns a fresh tensor, but its caller ignores that return. The next captured
+    o_proj reads the preallocated result with no write. Copy the eager result into the captured destination on every
+    replay.
+  paths:
+  - vllm_ascend/models/mistral5/attention.py
+  severity: MUST-FIX
+  head_sha: 794b9ec045dec80c29eedc6a31fe8e8981384668
+- id: ut-1a07cc5d96
+  pr_number: 898969
+  title: '[Refactor] Rely on the Step5 custom op boundary during capture'
+  body: ''
+  commit_subject: 'chore: Rely on the Step5 custom op boundary during capture'
+  signed: true
+  kind: violation
+  rationale: A registered custom op alone does not rerun Python inside a replayed segment. Removing the break skips
+    Step5's per-step connector wait and save on the next PIECEWISE replay, allowing stale KV use. Keep the eager
+    boundary around this stateful operation.
+  paths:
+  - vllm_ascend/models/step5/model.py
+  severity: MUST-FIX
+  head_sha: 526cc5edc77c1617935067358fd9bbfb687ed820
+- id: ut-405129a248
+  pr_number: 374372
+  title: '[Refactor] Separate attention evaluation from graph output publication'
+  body: ''
+  commit_subject: 'chore: Separate attention evaluation from graph output publication'
+  signed: true
+  kind: compliant
+  rationale: The decorated callback still executes for every replay and copies into the persistent result. Both
+    NanoGDP and sparse MQA consumers see the updated storage, regardless of the temporary address returned by the
+    eager function.
+  paths:
+  - vllm_ascend/models/mistral5/attention.py
+  head_sha: 4aa361cd6d9cfacf42ce3a986d3b00db1e4962c3
+- id: ut-ef18a80744
+  pr_number: 328052
+  title: '[Performance] Replay optimized SuperKernel segments in a tight loop'
+  body: ''
+  commit_subject: 'chore: Replay optimized SuperKernel segments in a tight loop'
+  signed: true
+  kind: violation
+  rationale: The even entries are graph replay methods. Iterating segments[::2] is appropriate for optimization
+    but drops all intervening Python callbacks during execution. In a graph with eager attention the downstream
+    segment reads stale output. Delegate replay of the complete ordered sequence.
+  paths:
+  - vllm_ascend/compilation/breakable_aclgraph.py
+  severity: MUST-FIX
+  head_sha: 8ecd474e16acefaf6ef332a3af4ae521f663fbf8
+- id: ut-bbd134e2e6
+  pr_number: 699278
+  title: '[Refactor] Isolate the graph segments passed to SuperKernel optimization'
+  body: ''
+  commit_subject: 'chore: Isolate the graph segments passed to SuperKernel optimization'
+  signed: true
+  kind: exception
+  rationale: Only the optimization iterator excludes odd-index eager callbacks. The capture retains its complete
+    segment list, and runtime still delegates to the parent replay implementation. No per-step connector or attention
+    work is lost.
+  paths:
+  - vllm_ascend/compilation/breakable_aclgraph.py
+  head_sha: 0e97e835d05bb71b07e4e4f67df014256711b5df

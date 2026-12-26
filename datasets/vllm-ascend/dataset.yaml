@@ -1,0 +1,9 @@
+version: 1.0.0
+repository: vllm-project/vllm-ascend
+upstream: vllm-project/vllm
+ut:
+  repository: MrZ20/ai-review-benchmark
+  ref: vllm-ascend
+  base_sha: 74f168059e0bd374b63f275f9d5d7add721d7809
+  source_sha: 2fdcec757c9ff807020780fe0720b6ec6a23e7e1
+  upstream_sha: cd32c411e0366decdf6bfd28e821072977a9b4e2

@@ -1,0 +1,68 @@
+rule: L2-tilelang#warmup-and-specialization
+cases:
+- id: ut-b6db5ca5bd
+  pr_number: 270619
+  title: '[Refactor] Route KDA executor lookup through the base cache'
+  body: ''
+  commit_subject: 'chore: Route KDA executor lookup through the base cache'
+  signed: true
+  kind: violation
+  rationale: An unwarmed record dtype or index stride during ACL capture now enters _get_or_compile, which compiles
+    on a miss. Preserve the pre-launch decline so the prepared fallback can run without changing state or compiling
+    TileLang inside capture.
+  paths:
+  - vllm_ascend/ops/tilelang/kimi/kda_recoverssm.py
+  severity: SHOULD-FIX
+  head_sha: f7ec61fc0e3b7478c7f6627b0d639cf61c9f138c
+- id: ut-799b4444fe
+  pr_number: 599087
+  title: '[Refactor] Let the TileLang factory manage GDN executable caching'
+  body: ''
+  commit_subject: 'chore: Let the TileLang factory manage GDN executable caching'
+  signed: true
+  kind: violation
+  rationale: Every _build_jit call creates a fresh decorated JIT object. Its native call cache lacks the key populated
+    by registry warmup, causing capture-time launch checks to fail. Reuse the device-local object's JIT implementation.
+  paths:
+  - vllm_ascend/ops/tilelang/gdn_recoverssm/_jit.py
+  severity: SHOULD-FIX
+  head_sha: 44a58d86e9ea1ab0c7876e92bba978c6e18dd524
+- id: ut-960f66dd31
+  pr_number: 268371
+  title: '[Refactor] Load the KDA compiler with the operator module'
+  body: ''
+  commit_subject: 'chore: Load the KDA compiler with the operator module'
+  signed: true
+  kind: violation
+  rationale: The KDA module is importable in CPU dispatch tests and in workers without the optional compiler. An
+    unconditional tilelang import now fails before HAS_TILELANG can decline the path. Keep compiler loading inside
+    the worker-side compile method.
+  paths:
+  - vllm_ascend/ops/tilelang/kimi/kda_recoverssm.py
+  severity: SHOULD-FIX
+  head_sha: 13316ba1c238b37fea7b5e1cd6401ede05c96607
+- id: ut-9e6481b2fb
+  pr_number: 490895
+  title: '[Performance] Return a warmed KDA executor before testing capture state'
+  body: ''
+  commit_subject: 'chore: Return a warmed KDA executor before testing capture state'
+  signed: true
+  kind: compliant
+  rationale: The device check still runs before cache access, even for hits. The lookup reads the identical _compiled_cache
+    entry populated by compile(key), while a miss during capture still declines before any state mutation.
+  paths:
+  - vllm_ascend/ops/tilelang/kimi/kda_recoverssm.py
+  head_sha: 5d0a196a43b85f671ecbbf407ab43175fff41596
+- id: ut-d15385b1d0
+  pr_number: 989725
+  title: '[Refactor] Reuse GDN JIT state through a local reference'
+  body: ''
+  commit_subject: 'chore: Reuse GDN JIT state through a local reference'
+  signed: true
+  kind: exception
+  rationale: The first call lazily constructs the single decorated implementation. All later warmup and runtime
+    calls return that same object. Multiple stride and dtype keys can safely specialize it without a new JIT object
+    per variant.
+  paths:
+  - vllm_ascend/ops/tilelang/gdn_recoverssm/_jit.py
+  head_sha: 22c21d83c2b32a555310b17a42b18e45d20c5a8d

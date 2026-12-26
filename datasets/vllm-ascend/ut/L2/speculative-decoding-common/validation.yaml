@@ -1,0 +1,45 @@
+rule: L2-speculative-decoding-common#validation
+cases:
+- id: ut-2ed8f5c838
+  pr_number: 830115
+  title: '[Performance] Reduce host synchronization in FIA draft preparation'
+  body: Using a view for live requests eliminates synchronization in draft preparation and should improve serving
+    throughput. The assessment is based on the indexing expression.
+  commit_subject: 'chore: Reduce host synchronization in FIA draft preparation'
+  signed: true
+  kind: violation
+  rationale: Slicing with narrow still feeds a device tensor to the same blocking CPU copy. Source inspection alone
+    cannot establish fewer synchronizations or a serving speedup. Trace an uncached FIA proposal on both revisions
+    and separate cache hits from copy timings, or narrow the claim.
+  paths:
+  - vllm_ascend/worker/v2/spec_decode/draft_metadata.py
+  severity: SHOULD-FIX
+  head_sha: 77dffba2912399479dae9112bc921b2c99229c92
+- id: ut-12793745ba
+  pr_number: 942299
+  title: '[Performance] Eliminate the draft logits crop from compiled graphs'
+  body: The compiler now removes the crop for both full and underfilled buckets. The proposed verification is the
+    existing CPU sampling shape test.
+  commit_subject: 'chore: Eliminate the draft logits crop from compiled graphs'
+  signed: true
+  kind: violation
+  rationale: A narrow operation can still lower to a slice or view and this patch changes no graph boundary. The
+    CPU sampling test checks row counts only. Supply compiler output for padded and exact-capacity inputs or describe
+    this as an indexing change.
+  paths:
+  - vllm_ascend/worker/v2/spec_decode/lmhead_tp_utils.py
+  severity: SHOULD-FIX
+  head_sha: 306acf593d71a000be026bb96d4d91b835c0454f
+- id: ut-90d88162f1
+  pr_number: 928047
+  title: '[Refactor] Use an explicit prefix view for draft KV lengths'
+  body: This changes how the host destination view is expressed. Compare uncapped and capped calls with two live
+    requests in a four-row bucket and repeat each within the same proposal. Runtime timing remains unverified.
+  commit_subject: 'chore: Use an explicit prefix view for draft KV lengths'
+  signed: true
+  kind: compliant
+  rationale: Both versions copy precisely the live prefix into an int32 host buffer on a miss. A hit still returns
+    before the copy and padded rows stay zero. The description confines evidence to those observable source properties.
+  paths:
+  - vllm_ascend/worker/v2/spec_decode/draft_metadata.py
+  head_sha: ce9e261fa6a528df5f8d81f0f9e5792ed88065a8

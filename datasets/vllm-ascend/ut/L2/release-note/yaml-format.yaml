@@ -1,0 +1,55 @@
+rule: L2-rn#yaml-format
+cases:
+- id: ut-b72f82abe4
+  pr_number: 306750
+  title: '[Feature] Update compilation output defaults'
+  body: ''
+  commit_subject: 'chore: Update compilation output defaults'
+  signed: true
+  kind: violation
+  rationale: The release template has no settings category. Use the config category for a default change.
+  paths:
+  - vllm_ascend/envs.py
+  - release_notes/fragments/306750.yaml
+  severity: MUST-FIX
+  head_sha: 28e7c0258f5069d4cdc2c38a10b68cb4aaeb153d
+- id: ut-8f4bffaf8e
+  pr_number: 960696
+  title: '[Feature] Update compilation output defaults'
+  body: ''
+  commit_subject: 'chore: Update compilation output defaults'
+  signed: true
+  kind: violation
+  rationale: The entry field description is not text. The aggregator cannot consume this entry. Use the required
+    text key.
+  paths:
+  - vllm_ascend/envs.py
+  - release_notes/fragments/960696.yaml
+  severity: MUST-FIX
+  head_sha: dcd77fc0fd7626d855cf23592c98a90ad725e70a
+- id: ut-bba2644563
+  pr_number: 210294
+  title: '[Feature] Update compilation output defaults'
+  body: ''
+  commit_subject: 'chore: Update compilation output defaults'
+  signed: true
+  kind: violation
+  rationale: entries is a mapping rather than a sequence, so consumers iterating records get field names. Wrap the
+    entry in a list.
+  paths:
+  - vllm_ascend/envs.py
+  - release_notes/fragments/210294.yaml
+  severity: MUST-FIX
+  head_sha: 4ef1637d90601a97b3d2a307e52e955fc33e3f9e
+- id: ut-8c83ae80b9
+  pr_number: 142059
+  title: '[Feature] Update compilation output defaults'
+  body: ''
+  commit_subject: 'chore: Update compilation output defaults'
+  signed: true
+  kind: compliant
+  rationale: Integer PR number, list of entries, supported category and nonempty folded text all follow the template.
+  paths:
+  - vllm_ascend/envs.py
+  - release_notes/fragments/142059.yaml
+  head_sha: f1c1c5dd8a108fd07559e9f8a2fb0d625ab794a7

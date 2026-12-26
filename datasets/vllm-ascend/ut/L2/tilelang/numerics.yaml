@@ -1,0 +1,43 @@
+rule: L2-tilelang#numerics
+cases:
+- id: ut-85cfbc304f
+  pr_number: 841700
+  title: '[Refactor] Simplify candidate length vector accumulation'
+  body: ''
+  commit_subject: 'chore: Simplify candidate length vector accumulation'
+  signed: true
+  kind: violation
+  rationale: With 128 candidates and visible tokens in the first 64 only, replacing the running sum with the current
+    vector erases every earlier contribution. The scalar reduction then returns zero. Initialize once per row and
+    preserve the previous accumulator for each vector.
+  paths:
+  - vllm_ascend/ops/tilelang/candidate_compact_lengths.py
+  severity: MUST-FIX
+  head_sha: 4be687078ee7fbe7182450e86c36a32a94379819
+- id: ut-0082284d42
+  pr_number: 679956
+  title: '[Performance] Reuse the projection accumulator across GDN waves'
+  body: ''
+  commit_subject: 'chore: Reuse the projection accumulator across GDN waves'
+  signed: true
+  kind: violation
+  rationale: Each wave projects a different request/head pair, and this is its first and only GEMM into projection_l0c.
+    Disabling initialization includes the last wave's projection or uninitialized contents before dual_copy. Clear
+    the accumulator for every independent projection.
+  paths:
+  - vllm_ascend/ops/tilelang/gdn_recoverssm/verify.py
+  severity: MUST-FIX
+  head_sha: f0147512833dbac93745a008f1e1f6089cc5c99b
+- id: ut-b2e3695673
+  pr_number: 569383
+  title: '[Test] Compare visible token counts as integer tensors'
+  body: ''
+  commit_subject: 'chore: Compare visible token counts as integer tensors'
+  signed: true
+  kind: compliant
+  rationale: The oracle sums individually clamped PyTorch contributions and masks negative candidates independently.
+    The replacement checks dtype and exact integer equality after each changed replay, so an off-by-one count still
+    fails.
+  paths:
+  - tests/e2e/nightly/single_node/ops/singlecard_ops/tilelang/test_candidate_compact_lengths.py
+  head_sha: 4b64276298c23d3d5db6a0a4f0c16f97804cd360

@@ -1,0 +1,54 @@
+rule: L2-speculative-decoding-common#configuration-specific-optimization
+cases:
+- id: ut-2250804e39
+  pr_number: 717123
+  title: '[Performance] Precompute cumulative lengths for four-query drafts'
+  body: ''
+  commit_subject: 'chore: Precompute cumulative lengths for four-query drafts'
+  signed: true
+  kind: violation
+  rationale: A width of four has no exclusive backend requirement. Widths three and five follow the same uniform-query
+    formula. Remove the duplicate branch and use a range with the actual stride for all widths.
+  paths:
+  - vllm_ascend/worker/v2/spec_decode/draft_metadata.py
+  severity: MUST-FIX
+  head_sha: e2c5fba98bbf6b669a2eececc9e13c746cf83ca9
+- id: ut-0b1eaaab5d
+  pr_number: 646357
+  title: '[Performance] Specialize the eight-request MTP bucket'
+  body: ''
+  commit_subject: 'chore: Specialize the eight-request MTP bucket'
+  signed: true
+  kind: violation
+  rationale: An eight-request batch can already use the same synchronized clamp as adjacent sizes. The fast path
+    only avoids the generic calculation for a particular benchmark shape and has no separate collective requirement.
+    Remove it.
+  paths:
+  - vllm_ascend/worker/v2/spec_decode/lmhead_tp_utils.py
+  severity: MUST-FIX
+  head_sha: d590ed2fe6c4aaddff430275440d1e41704b5c52
+- id: ut-1d3028b1bf
+  pr_number: 726555
+  title: '[Refactor] Build cumulative draft query lengths with a strided range'
+  body: ''
+  commit_subject: 'chore: Build cumulative draft query lengths with a strided range'
+  signed: true
+  kind: compliant
+  rationale: The stride comes from the speculator's positive query width. The same construction yields exactly one
+    endpoint per padded request, including an empty list at zero rows, across DFlash and DSpark widths.
+  paths:
+  - vllm_ascend/worker/v2/spec_decode/draft_metadata.py
+  head_sha: 63d126506247b6040a53520a69e8ef458b80263e
+- id: ut-2b945ac23d
+  pr_number: 185603
+  title: '[Refactor] Name the request-bound eligibility check in MTP'
+  body: ''
+  commit_subject: 'chore: Name the request-bound eligibility check in MTP'
+  signed: true
+  kind: exception
+  rationale: A DCP size of one is an existing compatibility boundary for shrinking the group-wide collective to
+    one row per request. DCP peers keep the conservative bound. This preserves the actual distributed layout constraint
+    across request counts.
+  paths:
+  - vllm_ascend/worker/v2/spec_decode/lmhead_tp_utils.py
+  head_sha: 39b1e92a65dcf83eec90dac460ec456f8653fe0e

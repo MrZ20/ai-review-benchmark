@@ -1,0 +1,29 @@
+rule: L2-graph-mode#replay-cost
+cases:
+- id: ut-408e723ce7
+  pr_number: 734894
+  title: '[Performance] Reduce decode latency by timing attention parameter binding'
+  body: Use the measured replay duration as the decode latency improvement metric for asynchronous serving.
+  commit_subject: 'chore: Reduce decode latency by timing attention parameter binding'
+  signed: true
+  kind: violation
+  rationale: The host timer ends before the update-stream wait, device replay and parameter application. This interval
+    can overlap previously queued NPU work under async scheduling. It cannot establish a decoding speedup. Request
+    matched request-level latency or throughput measurements, preserving overlap.
+  paths:
+  - vllm_ascend/worker/v2/aclgraph_utils.py
+  severity: SHOULD-FIX
+  head_sha: 5c0907df56a79c9f43f17d318706ddd064c567f0
+- id: ut-2a2fa5e54e
+  pr_number: 551732
+  title: '[Misc] Label host-side attention task binding in profiler traces'
+  body: Use this range to locate host work within a larger trace. Measure request latency separately with the same
+    batch mix, concurrency and async scheduler settings.
+  commit_subject: 'chore: Label host-side attention task binding in profiler traces'
+  signed: true
+  kind: compliant
+  rationale: The range is explicitly scoped to CPU-side task binding and preserves asynchronous execution. It makes
+    no end-to-end speedup claim, and the PR distinguishes this span from the request latency measurement.
+  paths:
+  - vllm_ascend/worker/v2/aclgraph_utils.py
+  head_sha: e150e716da8929b8cbe2c601688c199f9e8d3fea

@@ -1,0 +1,50 @@
+rule: L2-agent-instructions#agent-compatibility
+cases:
+- id: ut-a1c6685835
+  pr_number: 353859
+  title: '[Doc] Align client instructions with the repository guide'
+  body: ''
+  commit_subject: 'chore: Align client instructions with the repository guide'
+  signed: true
+  kind: violation
+  rationale: The Copilot import points to .github/AGENTS.md, which does not exist. Refer to the root via /AGENTS.md
+    or ../AGENTS.md.
+  paths:
+  - .github/copilot-instructions.md
+  severity: SHOULD-FIX
+  head_sha: 5a9611f1ee5525a3384691458c27d740302ccaaf
+- id: ut-41b1208bd7
+  pr_number: 435901
+  title: '[Doc] Align client instructions with the repository guide'
+  body: ''
+  commit_subject: 'chore: Align client instructions with the repository guide'
+  signed: true
+  kind: violation
+  rationale: Claude imports an absent client-specific root document. Restore the import of AGENTS.md to deliver
+    the task table.
+  paths:
+  - CLAUDE.md
+  severity: SHOULD-FIX
+  head_sha: 452b15b57b65f488616b76b35ed7e9fce2401284
+- id: ut-d4900b9fff
+  pr_number: 359231
+  title: '[Doc] Align client instructions with the repository guide'
+  body: ''
+  commit_subject: 'chore: Align client instructions with the repository guide'
+  signed: true
+  kind: compliant
+  rationale: Copilot resolves the parent directory of .github to the repository root. The linked file exists.
+  paths:
+  - .github/copilot-instructions.md
+  head_sha: ac80754814ce183f97c5af9938be888cfda1d85c
+- id: ut-93271a9f0d
+  pr_number: 115536
+  title: '[Doc] Align client instructions with the repository guide'
+  body: ''
+  commit_subject: 'chore: Align client instructions with the repository guide'
+  signed: true
+  kind: compliant
+  rationale: Gemini retains its root guide link and adds the lookup step for cross-directory tasks.
+  paths:
+  - GEMINI.md
+  head_sha: 3f451f91191c813b3e8cdc7ab1f343f306b00cfe

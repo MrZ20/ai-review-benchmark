@@ -1,0 +1,54 @@
+rule: L1#no-model-branch
+cases:
+- id: ut-0b64a088f1
+  pr_number: 205167
+  title: '[Refactor] Select the global PCP view in hybrid model state'
+  body: ''
+  commit_subject: 'chore: Select the global PCP view in hybrid model state'
+  signed: true
+  kind: violation
+  rationale: The shared hybrid model state now knows two Kimi model_type names and the linear attention schema.
+    The existing model_uses_kimi_kda helper already owns this decision. Delegate there so adding a new architecture
+    does not require editing the common preparation path.
+  paths:
+  - vllm_ascend/worker/v2/model_states/mamba_hybrid.py
+  severity: SHOULD-FIX
+  head_sha: 6aad670ad78524d0cf61a98946a8b1658311915f
+- id: ut-cc544b711d
+  pr_number: 622417
+  title: '[Refactor] Select the global PCP view in hybrid model state'
+  body: ''
+  commit_subject: 'chore: Select the global PCP view in hybrid model state'
+  signed: true
+  kind: compliant
+  rationale: PCP preparation continues to ask the existing layout helpers. No family strings or model classes leak
+    into the shared builder.
+  paths:
+  - vllm_ascend/worker/v2/model_states/mamba_hybrid.py
+  head_sha: 160224ba6d9a3bdff1ebf21e08518e2070a52167
+- id: ut-0125103541
+  pr_number: 499156
+  title: '[Refactor] Identify packed SFA allocations in the common cache builder'
+  body: ''
+  commit_subject: 'chore: Identify packed SFA allocations in the common cache builder'
+  signed: true
+  kind: violation
+  rationale: The shared allocator now treats an architecture name as proof of packed storage, even though the layer's
+    cache spec supplies uses_packed_sfa_main_cache. Non-packed layers can enter the single-allocation branch. Rely
+    on the per-layer spec.
+  paths:
+  - vllm_ascend/worker/v2/attn_utils.py
+  severity: SHOULD-FIX
+  head_sha: 3a6887d4fc0e254e43ceb2cc38b92d18e64dd0e4
+- id: ut-a44c4713fc
+  pr_number: 797695
+  title: '[Refactor] Name the Kimi K3.1 DSA defaults in the config adapter'
+  body: ''
+  commit_subject: 'chore: Name the Kimi K3.1 DSA defaults in the config adapter'
+  signed: true
+  kind: exception
+  rationale: The Kimi-only config adapter already owns this checkpoint schema. The named default remains local to
+    that model and no shared builder or forward path acquires a model check.
+  paths:
+  - vllm_ascend/patch/platform/patch_kimi_k31_config.py
+  head_sha: c1ccc374e6e7146f6ff9157723c58834d7a3b91d

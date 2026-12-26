@@ -1,0 +1,42 @@
+rule: L2-patch#minimal-target
+cases:
+- id: ut-d8ccd92542
+  pr_number: 257428
+  title: '[Refactor][Patch] Cover direct callers of the fused expert mapping utility'
+  body: ''
+  commit_subject: 'chore: Cover direct callers of the fused expert mapping utility'
+  signed: true
+  kind: violation
+  rationale: DeepSeekMTP reads its own imported binding. Replacing the shared fused_moe export extends the draft-specific
+    default to unrelated consumers without a reason in Why. Restrict the override to deepseek_mtp's local name.
+  paths:
+  - vllm_ascend/patch/worker/patch_deepseek_mtp.py
+  - vllm_ascend/patch/__init__.py
+  severity: SHOULD-FIX
+  head_sha: 1ce46ed5e99e9d10fe6ac70c7fa82077d0b355a5
+- id: ut-9a66436bfe
+  pr_number: 491135
+  title: '[Refactor][Patch] Keep MTP mapping argument normalization at the model import'
+  body: ''
+  commit_subject: 'chore: Keep MTP mapping argument normalization at the model import'
+  signed: true
+  kind: compliant
+  rationale: Signature binding still invokes the imported original. Only the DeepSeek MTP module's copy is rebound.
+    Other fused MoE consumers see no change.
+  paths:
+  - vllm_ascend/patch/worker/patch_deepseek_mtp.py
+  - vllm_ascend/patch/__init__.py
+  head_sha: 7f8830de98ded7897604b6870dffd723ad205374
+- id: ut-e091c23251
+  pr_number: 481093
+  title: '[Refactor][Patch] Explain the profiler override across cached worker imports'
+  body: ''
+  commit_subject: 'chore: Explain the profiler override across cached worker imports'
+  signed: true
+  kind: exception
+  rationale: The two validator assignments are intentional. GPUWorker captured its own imported function and later
+    importers resolve the defining module. The catalog explicitly justifies both.
+  paths:
+  - vllm_ascend/patch/__init__.py
+  - vllm_ascend/patch/worker/patch_worker_profiler.py
+  head_sha: 087c888e2454a23aa260e043cda399a65ecd50c0

@@ -1,0 +1,57 @@
+rule: L2-speculative-decoding#ci-selection
+cases:
+- id: ut-8605358a15
+  pr_number: 213281
+  title: '[Test] Use a concise name for mixed DSpark graph coverage'
+  body: ''
+  commit_subject: 'chore: Use a concise name for mixed DSpark graph coverage'
+  signed: true
+  kind: violation
+  rationale: schedule_main2main.yaml passes main2main_tests.json, which selects the complete four-card DSpark node
+    including default_full_and_piecewise. File-based PR selection can still work while the scheduled selector no
+    longer collects. Update the precise node ID with the rename.
+  paths:
+  - tests/e2e/pull_request/four_card/model_runner_v2/test_deepseek_v4.py
+  severity: SHOULD-FIX
+  head_sha: 00281d308b8863060c3480bf50e680c5db0844c1
+- id: ut-5aee0e8ea5
+  pr_number: 911754
+  title: '[Test] Keep the mixed DSpark case aligned with the scheduled selector'
+  body: ''
+  commit_subject: 'chore: Keep the mixed DSpark case aligned with the scheduled selector'
+  signed: true
+  kind: compliant
+  rationale: Only the first parameter ID changes. The scheduled selector retains False, 1024 and the model suffix,
+    and estimated_times plus the A5 file list still reference the same four-card path. This verifies selection by
+    inspection only.
+  paths:
+  - tests/e2e/pull_request/four_card/model_runner_v2/test_deepseek_v4.py
+  - .github/workflows/configs/main2main_tests.json
+  head_sha: 0d489bb3d94e6f069451d3f89de02b302e97567e
+- id: ut-ea1e4e484d
+  pr_number: 574628
+  title: '[Test] Run the Qwen3 draft case under the default graph policy'
+  body: The one-card suite should continue to exercise both DFlash graph modes.
+  commit_subject: 'chore: Run the Qwen3 draft case under the default graph policy'
+  signed: true
+  kind: violation
+  rationale: The scheduled and one-card PR selectors still include the file or function, but the new runtime skip
+    removes its explicit FULL_DECODE_ONLY coverage. Restore that variant or narrow the skip to a demonstrated unsupported
+    setup.
+  paths:
+  - tests/e2e/pull_request/one_card/model_runner_v2/test_qwen3_8b_dflash.py
+  severity: SHOULD-FIX
+  head_sha: ab27c2bdb72074d6b3061fe809e81b40d15a9fb1
+- id: ut-587dc871a4
+  pr_number: 613146
+  title: '[Test] Clarify the EAGLE graph-disabled variant name'
+  body: ''
+  commit_subject: 'chore: Clarify the EAGLE graph-disabled variant name'
+  signed: true
+  kind: exception
+  rationale: The scheduled EAGLE entry stops at the function name, unlike the DSpark node selector. Renaming a parameter
+    ID leaves all three modes selected and the PR timing manifest uses only the path. No new skip or mode change
+    appears.
+  paths:
+  - tests/e2e/pull_request/one_card/model_runner_v2/test_llama3_1_8b_eagle.py
+  head_sha: 2b625bc6da490f6ed118bc5d64430d92e0f58ca4

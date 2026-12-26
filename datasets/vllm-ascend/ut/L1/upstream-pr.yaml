@@ -1,0 +1,54 @@
+rule: L1#upstream-pr
+cases:
+- id: ut-1b40eb9e89
+  pr_number: 731272
+  title: '[Performance] Reuse the private reference sampler buffer for custom fill values'
+  body: ''
+  commit_subject: 'chore: Reuse the private reference sampler buffer for custom fill values'
+  signed: true
+  kind: violation
+  rationale: Reusing an already private PyTorch buffer is backend-independent. The new optimization has neither
+    an upstream proposal nor a TODO describing when to remove the local variant. Propose it to vLLM's reference
+    sampler or state the upstream adoption condition inline.
+  paths:
+  - vllm_ascend/worker/v2/sample/apply_top_k_top_p.py
+  severity: SHOULD-FIX
+  head_sha: 352c09152e72c9ee8277cb585a39e83f5a5ef39e
+- id: ut-042da6be6e
+  pr_number: 310726
+  title: '[Performance] Reuse the private reference sampler buffer for custom fill values'
+  body: ''
+  commit_subject: 'chore: Reuse the private reference sampler buffer for custom fill values'
+  signed: true
+  kind: compliant
+  rationale: The optimization is general, but the adjacent TODO explicitly names the upstream destination and the
+    behavior that allows the local fills to be removed.
+  paths:
+  - vllm_ascend/worker/v2/sample/apply_top_k_top_p.py
+  head_sha: f508c99deb515bc849a0ceeae246c5d16c19b20c
+- id: ut-ff2310f9ea
+  pr_number: 610974
+  title: '[Performance] Short-circuit single-length job queues'
+  body: ''
+  commit_subject: 'chore: Short-circuit single-length job queues'
+  signed: true
+  kind: violation
+  rationale: The fast path optimizes an ordinary best-fit queue without any Ascend hardware dependency. The TODO
+    offers no adoption or removal criterion. Propose the path to the upstream request queue or track when its equivalent
+    can replace the local code.
+  paths:
+  - vllm_ascend/core/batch_job_aware_scheduler.py
+  severity: SHOULD-FIX
+  head_sha: 1dc486c55d4dc9a04a43d360faab2dc9bb0b05d4
+- id: ut-500505401b
+  pr_number: 800865
+  title: '[Refactor] Keep the NPU layout policy check close to weight conversion'
+  body: ''
+  commit_subject: 'chore: Keep the NPU layout policy check close to weight conversion'
+  signed: true
+  kind: exception
+  rationale: The policy controls Ascend FRACTAL_NZ conversions. Naming the existing hardware lookup does not introduce
+    a backend-independent optimization that should be proposed upstream.
+  paths:
+  - vllm_ascend/utils.py
+  head_sha: 9aa86a5a079852104abcedcc1f4ed5ade34a5761

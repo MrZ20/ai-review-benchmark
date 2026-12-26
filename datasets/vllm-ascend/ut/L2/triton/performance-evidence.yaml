@@ -1,0 +1,29 @@
+rule: L2-triton#performance-evidence
+cases:
+- id: ut-117aa7728e
+  pr_number: 414888
+  title: '[Performance] Speed up low-batch output gating with larger tiles'
+  body: Larger tiles reduce the number of programs for one-token requests. We expect this to improve end-to-end
+    decode throughput based on launch counts.
+  commit_subject: 'chore: Speed up low-batch output gating with larger tiles'
+  signed: true
+  kind: violation
+  rationale: At one token and hidden 1536 a 2048-element tile supplies just one program versus three before. Grid
+    size alone proves no slowdown. The speedup claim needs matched device, shape, baseline and synchronized timings
+    for decode and prefill.
+  paths:
+  - vllm_ascend/ops/triton/flash_attention_output.py
+  severity: SHOULD-FIX
+  head_sha: 6c4d2fb92133b7521f2ac57da3cfe0efe130bfff
+- id: ut-18be52ac9b
+  pr_number: 119017
+  title: '[Test] Cover one-token gate launches in the accuracy matrix'
+  body: Exercise the short decode layout in the existing correctness test. No throughput or timing claim is made.
+  commit_subject: 'chore: Cover one-token gate launches in the accuracy matrix'
+  signed: true
+  kind: compliant
+  rationale: The new input checks projection identity, independent sigmoid output and padding for one-token shapes.
+    The PR makes no latency inference from the smaller grid. Device performance remains unmeasured.
+  paths:
+  - tests/e2e/nightly/single_node/ops/singlecard_ops/triton/test_flash_attention_gate.py
+  head_sha: 865f973105e56df67f8729d234c19d988ff1aede

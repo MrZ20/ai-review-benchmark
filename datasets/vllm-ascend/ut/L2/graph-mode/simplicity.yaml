@@ -1,0 +1,40 @@
+rule: L2-graph-mode#simplicity
+cases:
+- id: ut-b96b50289e
+  pr_number: 485321
+  title: '[Refactor] Isolate graph model invocation behind a method'
+  body: ''
+  commit_subject: 'chore: Isolate graph model invocation behind a method'
+  signed: true
+  kind: violation
+  rationale: The only caller delegates exactly the same args and kwargs and retains all real context setup and cleanup.
+    Removing _invoke_model changes no behavior. Call original_model directly within the existing try/finally.
+  paths:
+  - vllm_ascend/worker/v2/aclgraph_utils.py
+  severity: SHOULD-FIX
+  head_sha: 05f38dbc54ef8a329a13845f01955536453b305e
+- id: ut-0994f58bd5
+  pr_number: 914109
+  title: '[Refactor] Derive the graph update branch directly from captured tasks'
+  body: ''
+  commit_subject: 'chore: Derive the graph update branch directly from captured tasks'
+  signed: true
+  kind: compliant
+  rationale: The decision still reads the graph's own task list at the time of replay. There is no extra cache to
+    invalidate when the descriptor is recaptured, and the existing manager retains ordering and metadata handling.
+  paths:
+  - vllm_ascend/worker/v2/aclgraph_utils.py
+  head_sha: 237b6debbb2fece228a2fc1dbda7b03ff1d5bbde
+- id: ut-4fe200fdbf
+  pr_number: 983259
+  title: '[Refactor] Centralize renewal of graph pool references'
+  body: ''
+  commit_subject: 'chore: Centralize renewal of graph pool references'
+  signed: true
+  kind: exception
+  rationale: The helper updates two independent weak registries after resetting the global pool and snapshots their
+    contents before iteration. It enforces a shared lifetime constraint across both wrapper types, so it does more
+    than forward a single call.
+  paths:
+  - vllm_ascend/worker/sentinel/graph_recovery.py
+  head_sha: 7295622c1ae12e688d5f95da72425779b8e4c296

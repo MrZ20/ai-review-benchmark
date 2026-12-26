@@ -1,0 +1,57 @@
+rule: L1#no-item-sync
+cases:
+- id: ut-e64cd123fd
+  pr_number: 703295
+  title: '[Misc] Include LM-head batch statistics in debug logs'
+  body: The LM-head TP runner owns the padded gather and unpadding before the sampler sees its rows. Diagnostics
+    here cover the Ascend path only. Existing model outputs and the non-TP delegate are unchanged.
+  commit_subject: 'chore: Include LM-head batch statistics in debug logs'
+  signed: true
+  kind: violation
+  rationale: NPU logits are produced for every LM-head TP sample. Python evaluates any().item() before checking
+    the debug level, imposing a host wait even in normal serving. Keep only host metadata in logs or defer the device
+    check and supply profiling evidence.
+  paths:
+  - vllm_ascend/worker/v2/model_runner.py
+  severity: MUST-FIX
+  head_sha: 360eb31a9ce35e3bc74b9ddbb65c232c921da1fd
+- id: ut-ce2b63cc8f
+  pr_number: 501480
+  title: '[Misc] Include LM-head batch statistics in debug logs'
+  body: The LM-head TP runner owns the padded gather and unpadding before the sampler sees its rows. Diagnostics
+    here cover the Ascend path only. Existing model outputs and the non-TP delegate are unchanged.
+  commit_subject: 'chore: Include LM-head batch statistics in debug logs'
+  signed: true
+  kind: compliant
+  rationale: num_logits is taken from tensor shape metadata and capacity is already a Python integer. Logging them
+    never reads a device value.
+  paths:
+  - vllm_ascend/worker/v2/model_runner.py
+  head_sha: ff854ddd6883bbc508576e8a84234851511c14a6
+- id: ut-b8d1233ca3
+  pr_number: 820618
+  title: '[Refactor] Avoid rewriting logits when no positions were filtered'
+  body: ''
+  commit_subject: 'chore: Avoid rewriting logits when no positions were filtered'
+  signed: true
+  kind: violation
+  rationale: On the non-default mask_value sampling path, masked is computed on the logits device. any().item()
+    blocks each invocation to decide whether to launch torch.where. Keep the existing device-side selection or document
+    and profile a necessary synchronization.
+  paths:
+  - vllm_ascend/worker/v2/sample/apply_top_k_top_p.py
+  severity: MUST-FIX
+  head_sha: 95e340e52311448c12e0ba7305e1cb3e7fa7051d
+- id: ut-72eb95a3b3
+  pr_number: 370267
+  title: '[Misc] Trace the longest scheduled sequence before attention'
+  body: The runner computes the CPU upper bound before metadata reaches model hooks. Only debug mode scans host
+    values and no model inputs or device operations change.
+  commit_subject: 'chore: Trace the longest scheduled sequence before attention'
+  signed: true
+  kind: exception
+  rationale: torch.from_numpy wraps the CPU upper-bound array built by np.add. The maximum and item() operate entirely
+    on host memory. The similarly named live NPU seq_lens is untouched.
+  paths:
+  - vllm_ascend/worker/v2/model_runner.py
+  head_sha: 10e6dfb555131de010c459d686d77eadf0c3a790

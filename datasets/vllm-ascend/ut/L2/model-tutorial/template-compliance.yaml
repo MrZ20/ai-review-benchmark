@@ -1,0 +1,1542 @@
+rule: L2-model-tutorial#template-compliance
+cases:
+- id: ut-67305dbef2
+  pr_number: 367599
+  title: '[Doc] Give the Muse Glimmer deployment guide a stable heading link'
+  body: ''
+  commit_subject: 'docs: Give the Muse Glimmer deployment guide a stable heading link'
+  signed: true
+  kind: violation
+  rationale: The introduction still limits validation to 950DT, but the H1 loses the experimental status. Restore
+    the (Experimental) suffix so that the title identifies the initial release.
+  paths:
+  - docs/source/tutorials/models/MuseGlimmer.md
+  severity: NIT
+  clause: '1.1'
+  head_sha: 5b3b2c4b65b0a1c36abd0b329cc1eb32cec85a0e
+- id: ut-ef2dcad670
+  pr_number: 890727
+  title: '[Doc] Give the Muse Glimmer deployment guide a stable heading link'
+  body: ''
+  commit_subject: 'docs: Give the Muse Glimmer deployment guide a stable heading link'
+  signed: true
+  kind: compliant
+  rationale: The explicit heading ID leaves the visible checkpoint name and experimental designation intact.
+  paths:
+  - docs/source/tutorials/models/MuseGlimmer.md
+  clause: '1.1'
+  head_sha: b8fdc7e306010adf0dda24ef3381e178ea271a07
+- id: ut-d8a1d41c4a
+  pr_number: 148036
+  title: '[Doc] Describe what the SigLIP2 deployment walkthrough covers'
+  body: ''
+  commit_subject: 'docs: Describe what the SigLIP2 deployment walkthrough covers'
+  signed: true
+  kind: exception
+  rationale: This is an individual model tutorial. The dated main snapshot and support statement remain in the next
+    paragraph. Template maintenance fields and a version history table do not belong here.
+  paths:
+  - docs/source/tutorials/models/SigLIP2.md
+  clause: '1.2'
+  head_sha: f961a74c71f2dc838a56c6594a7a4f7598ae4bf0
+- id: ut-bcbbddf93e
+  pr_number: 158643
+  title: '[Doc] Clarify when SigLIP2 callers need separate requests'
+  body: ''
+  commit_subject: 'docs: Clarify when SigLIP2 callers need separate requests'
+  signed: true
+  kind: exception
+  rationale: This English introduction describes a model. A bilingual template selector is unnecessary on the page.
+  paths:
+  - docs/source/tutorials/models/SigLIP2.md
+  clause: '1.3'
+  head_sha: 821e6f7720f8477ea89c2816f8c434b1cd6819f0
+- id: ut-1a001ae8b1
+  pr_number: 932075
+  title: '[Doc] Shorten the Muse Glimmer introduction'
+  body: ''
+  commit_subject: 'docs: Shorten the Muse Glimmer introduction'
+  signed: true
+  kind: violation
+  rationale: The new sentence identifies the device but omits the model architecture, distinctive behavior and use
+    cases. Summarize the decoder and vision encoder, attention pattern and what users can verify.
+  paths:
+  - docs/source/tutorials/models/MuseGlimmer.md
+  severity: SHOULD-FIX
+  clause: '2.1'
+  head_sha: 45688922105149f33f8491bbfa9a611bfa394cde
+- id: ut-0a023e5287
+  pr_number: 306984
+  title: '[Doc] Shorten the Muse Glimmer introduction'
+  body: ''
+  commit_subject: 'docs: Shorten the Muse Glimmer introduction'
+  signed: true
+  kind: compliant
+  rationale: One paragraph connects the decoder and vision encoder to attention, visual QA and a concrete serving
+    outcome.
+  paths:
+  - docs/source/tutorials/models/MuseGlimmer.md
+  clause: '2.1'
+  head_sha: 3c1f9a76adf05e6f11f2642914f58fc96c9e3fa2
+- id: ut-a4de27de12
+  pr_number: 761953
+  title: '[Doc] Condense the SigLIP2 support statement'
+  body: ''
+  commit_subject: 'docs: Condense the SigLIP2 support statement'
+  signed: true
+  kind: violation
+  rationale: The moving package reference removes the validation version and leaves support for the checkpoint unclear.
+    Name the dated main snapshot and the embedding paths it supports.
+  paths:
+  - docs/source/tutorials/models/SigLIP2.md
+  severity: SHOULD-FIX
+  clause: '2.2'
+  head_sha: 98872e8f04c5c430689e0894b5cc98b60a3dd87e
+- id: ut-850c61294c
+  pr_number: 296532
+  title: '[Doc] Condense the SigLIP2 support statement'
+  body: ''
+  commit_subject: 'docs: Condense the SigLIP2 support statement'
+  signed: true
+  kind: compliant
+  rationale: A dated main snapshot identifies the validated build and the text and image pooling support is explicit.
+  paths:
+  - docs/source/tutorials/models/SigLIP2.md
+  clause: '2.2'
+  head_sha: 5710fc438a83756a57971abb521957b355769fa8
+- id: ut-658a48ad03
+  pr_number: 582224
+  title: '[Doc] Summarize the scope of Muse Glimmer validation'
+  body: ''
+  commit_subject: 'docs: Summarize the scope of Muse Glimmer validation'
+  signed: true
+  kind: violation
+  rationale: Repeating the experimental label hides which platforms remain unvalidated. Distinguish the 950DT evaluation
+    configuration from pending A2 and A3 support.
+  paths:
+  - docs/source/tutorials/models/MuseGlimmer.md
+  severity: SHOULD-FIX
+  clause: '2.3'
+  head_sha: 8ed852d9995fff7f37270d229b2b013f8ff8397d
+- id: ut-b186d91763
+  pr_number: 474102
+  title: '[Doc] Summarize the scope of Muse Glimmer validation'
+  body: ''
+  commit_subject: 'docs: Summarize the scope of Muse Glimmer validation'
+  signed: true
+  kind: compliant
+  rationale: The experimental introduction limits evaluation to the validated device and states the remaining gaps.
+  paths:
+  - docs/source/tutorials/models/MuseGlimmer.md
+  clause: '2.3'
+  head_sha: ee389422b630d7d4ccf675fdc658d7e788fdb5d2
+- id: ut-22873c2853
+  pr_number: 509669
+  title: '[Doc] Present Muse Glimmer support in one row'
+  body: ''
+  commit_subject: 'docs: Present Muse Glimmer support in one row'
+  signed: true
+  kind: violation
+  rationale: The new matrix has only model and status and drops both references. Readers lose the hardware, precision
+    and context limits. Restore the relevant columns or links to the support and feature guides.
+  paths:
+  - docs/source/tutorials/models/MuseGlimmer.md
+  severity: SHOULD-FIX
+  clause: '3.1'
+  head_sha: 5d337b2d860af7437b3f4c7b7ad4400d9a3c8b4d
+- id: ut-76bfcb7485
+  pr_number: 395176
+  title: '[Doc] Present Muse Glimmer support in one row'
+  body: ''
+  commit_subject: 'docs: Present Muse Glimmer support in one row'
+  signed: true
+  kind: compliant
+  rationale: The self-contained table identifies the checkpoint, support level, device, weight format, parallelism,
+    long-prompt method and maximum context. It does not need duplicate external references.
+  paths:
+  - docs/source/tutorials/models/MuseGlimmer.md
+  clause: '3.1'
+  head_sha: 804b9de141312f9254a7a989a7b1db7adf770fc1
+- id: ut-7f341f63ad
+  pr_number: 957434
+  title: '[Doc] Point SigLIP2 readers to the feature matrix'
+  body: ''
+  commit_subject: 'docs: Point SigLIP2 readers to the feature matrix'
+  signed: true
+  kind: violation
+  rationale: The section contains no table and the two named resources are now plain text. Link the support matrix
+    and feature guide so readers can locate the applicable settings.
+  paths:
+  - docs/source/tutorials/models/SigLIP2.md
+  severity: SHOULD-FIX
+  clause: '3.2'
+  head_sha: 9178b2e229960942d16bf700849c6bdaa9a22e56
+- id: ut-e5c1c0aec0
+  pr_number: 683820
+  title: '[Doc] Point SigLIP2 readers to the feature matrix'
+  body: ''
+  commit_subject: 'docs: Point SigLIP2 readers to the feature matrix'
+  signed: true
+  kind: compliant
+  rationale: The working references cover model support and feature configuration. A local table is optional.
+  paths:
+  - docs/source/tutorials/models/SigLIP2.md
+  clause: '3.2'
+  head_sha: 8be1261d996711cf3a5c47406307442b969c6e41
+- id: ut-1915b8d0da
+  pr_number: 863501
+  title: '[Doc] Turn SigLIP2 weight prerequisites into a checklist'
+  body: ''
+  commit_subject: 'docs: Turn SigLIP2 weight prerequisites into a checklist'
+  signed: true
+  kind: violation
+  rationale: Section 3.1 no longer specifies the resource required to run the checkpoint. Include the one-node Atlas
+    300I Duo requirement next to the model files.
+  paths:
+  - docs/source/tutorials/models/SigLIP2.md
+  severity: SHOULD-FIX
+  clause: '4.1'
+  head_sha: 9c94b9e7b5b723e2a1189019d300ad0f298ee55c
+- id: ut-e5e91dceb9
+  pr_number: 559723
+  title: '[Doc] Turn SigLIP2 weight prerequisites into a checklist'
+  body: ''
+  commit_subject: 'docs: Turn SigLIP2 weight prerequisites into a checklist'
+  signed: true
+  kind: compliant
+  rationale: The checklist names the hardware quantity and family, exact checkpoint and precision, with both downloads.
+  paths:
+  - docs/source/tutorials/models/SigLIP2.md
+  clause: '4.1'
+  head_sha: f5a5c36fd866e534a758fefb540838c7ff56f015
+- id: ut-c726bdefdf
+  pr_number: 279613
+  title: '[Doc] Simplify the Muse Glimmer checkpoint download row'
+  body: ''
+  commit_subject: 'docs: Simplify the Muse Glimmer checkpoint download row'
+  signed: true
+  kind: violation
+  rationale: Removing ModelScope leaves only Hugging Face in the download row and the CLI also uses Hugging Face.
+    Restore the ModelScope mirror so users who need that source can obtain the same checkpoint.
+  paths:
+  - docs/source/tutorials/models/MuseGlimmer.md
+  severity: SHOULD-FIX
+  clause: '4.2'
+  head_sha: fd266fac1ff87322baf78e7b54991df6aad42ee4
+- id: ut-cdee9cc1aa
+  pr_number: 671642
+  title: '[Doc] Simplify the Muse Glimmer checkpoint download row'
+  body: ''
+  commit_subject: 'docs: Simplify the Muse Glimmer checkpoint download row'
+  signed: true
+  kind: compliant
+  rationale: Both independent download links still point to the Muse Glimmer 1.5 30B checkpoint.
+  paths:
+  - docs/source/tutorials/models/MuseGlimmer.md
+  clause: '4.2'
+  head_sha: 4c0dab85ae3c9292b07c8d1f516ffa2ee02b3788
+- id: ut-d96dd5963d
+  pr_number: 763587
+  title: '[Doc] Reorganize the SigLIP2 checkpoint table'
+  body: ''
+  commit_subject: 'docs: Reorganize the SigLIP2 checkpoint table'
+  signed: true
+  kind: violation
+  rationale: The table gives only the board and hub links, so readers have to infer the weight variant and precision.
+    Label the exact FP16 checkpoint next to the hardware and downloads.
+  paths:
+  - docs/source/tutorials/models/SigLIP2.md
+  severity: SHOULD-FIX
+  clause: '4.3'
+  head_sha: a41b6da3fc52dd1452f5dea5622ebe3e0b443204
+- id: ut-d364b9d62a
+  pr_number: 600002
+  title: '[Doc] Reorganize the SigLIP2 checkpoint table'
+  body: ''
+  commit_subject: 'docs: Reorganize the SigLIP2 checkpoint table'
+  signed: true
+  kind: compliant
+  rationale: Reordering the columns preserves the association between the FP16 variant, hardware and both sources.
+  paths:
+  - docs/source/tutorials/models/SigLIP2.md
+  clause: '4.3'
+  head_sha: 0af863a45f4242e1dde05399e27f8172215d4ac1
+- id: ut-a4ae9d990f
+  pr_number: 412528
+  title: '[Doc] Clarify where to store Muse Glimmer weights'
+  body: ''
+  commit_subject: 'docs: Clarify where to store Muse Glimmer weights'
+  signed: true
+  kind: violation
+  rationale: The new text describes permissions but drops the instruction to record the actual path and map it to
+    the startup placeholder. Include a directory example and the replacement step in the weight section.
+  paths:
+  - docs/source/tutorials/models/MuseGlimmer.md
+  severity: SHOULD-FIX
+  clause: '4.4'
+  head_sha: e1307b44e70e3f0119b3a67fc79652c2d8adf30b
+- id: ut-221adcf7f4
+  pr_number: 273567
+  title: '[Doc] Clarify where to store Muse Glimmer weights'
+  body: ''
+  commit_subject: 'docs: Clarify where to store Muse Glimmer weights'
+  signed: true
+  kind: compliant
+  rationale: The example directory is illustrative. The instructions tell readers to save their own path and where
+    to use it.
+  paths:
+  - docs/source/tutorials/models/MuseGlimmer.md
+  clause: '4.4'
+  head_sha: a6ceb08f9e53c83e3405c63f9149d579545c32e4
+- id: ut-2f57076c5f
+  pr_number: 722949
+  title: '[Doc] Clarify how to launch the SigLIP2 development container'
+  body: ''
+  commit_subject: 'docs: Clarify how to launch the SigLIP2 development container'
+  signed: true
+  kind: violation
+  rationale: Step 2 now only exports variables. No container is started for step 3 to inspect. Supply a docker run
+    command using the chosen device, image and container name.
+  paths:
+  - docs/source/tutorials/models/SigLIP2.md
+  severity: SHOULD-FIX
+  clause: '5.1'
+  head_sha: 69ba36fbc82bf27002ee6e9113a8ff45fd645f20
+- id: ut-a63c84346b
+  pr_number: 941766
+  title: '[Doc] Clarify how to launch the SigLIP2 development container'
+  body: ''
+  commit_subject: 'docs: Clarify how to launch the SigLIP2 development container'
+  signed: true
+  kind: compliant
+  rationale: The numbered sequence still pulls and launches the image. The quoted variables match the preceding
+    exports.
+  paths:
+  - docs/source/tutorials/models/SigLIP2.md
+  clause: '5.1'
+  head_sha: f1a6394a954228aeaa39a5a57c3fa0d214b0a70f
+- id: ut-2a3774c6ce
+  pr_number: 639148
+  title: '[Doc] Align the SigLIP2 image pull and launch tags'
+  body: ''
+  commit_subject: 'docs: Align the SigLIP2 image pull and launch tags'
+  signed: true
+  kind: violation
+  rationale: The pull and export silently hard-code v0.23.0 even though the introduction validates a dated main
+    snapshot. Use the version macro or explain how to select a release with SigLIP2 support.
+  paths:
+  - docs/source/tutorials/models/SigLIP2.md
+  severity: SHOULD-FIX
+  clause: '5.2'
+  head_sha: 718a0daa09336540899f2560c914f7c21fed44e1
+- id: ut-c6949d0425
+  pr_number: 952674
+  title: '[Doc] Align the SigLIP2 image pull and launch tags'
+  body: ''
+  commit_subject: 'docs: Align the SigLIP2 image pull and launch tags'
+  signed: true
+  kind: compliant
+  rationale: The pull and run paths share the centrally rendered version and the hardware-specific suffix.
+  paths:
+  - docs/source/tutorials/models/SigLIP2.md
+  clause: '5.2'
+  head_sha: e3efbd670ad93dbaa679a0090d80fa7354dd3f8b
+- id: ut-a484cef82a
+  pr_number: 674562
+  title: '[Doc] Explain how to check the running SigLIP2 container'
+  body: ''
+  commit_subject: 'docs: Explain how to check the running SigLIP2 container'
+  signed: true
+  kind: violation
+  rationale: The last step no longer includes a command or a testable state. Show how to inspect the named container
+    and compare the installed package version to the image.
+  paths:
+  - docs/source/tutorials/models/SigLIP2.md
+  severity: SHOULD-FIX
+  clause: '5.3'
+  head_sha: 3d14fb6c12b35203c934c9a4a4f00e2476289094
+- id: ut-d134a8bfd9
+  pr_number: 127453
+  title: '[Doc] Explain how to check the running SigLIP2 container'
+  body: ''
+  commit_subject: 'docs: Explain how to check the running SigLIP2 container'
+  signed: true
+  kind: compliant
+  rationale: The host commands can run while the first terminal is attached, and both checks have visible success
+    criteria.
+  paths:
+  - docs/source/tutorials/models/SigLIP2.md
+  clause: '5.3'
+  head_sha: 7b2a4020e6b454e40d4154f20c9b8b08f5aea2b4
+- id: ut-5a7f27adf8
+  pr_number: 722719
+  title: '[Doc] Shorten the Qwen3.8 container import check'
+  body: ''
+  commit_subject: 'docs: Shorten the Qwen3.8 container import check'
+  signed: true
+  kind: violation
+  rationale: The import command remains, but readers no longer know what output confirms success. Give the exact
+    ready line printed after both imports.
+  paths:
+  - docs/source/tutorials/models/Qwen3.8-27B.md
+  severity: SHOULD-FIX
+  clause: '5.4'
+  head_sha: 07c4fc1993fa8a57d745a41082ad2678d2d102d5
+- id: ut-6a4a80348e
+  pr_number: 578088
+  title: '[Doc] Shorten the Qwen3.8 container import check'
+  body: ''
+  commit_subject: 'docs: Shorten the Qwen3.8 container import check'
+  signed: true
+  kind: compliant
+  rationale: A precise description of the final line is sufficient without a separate output block.
+  paths:
+  - docs/source/tutorials/models/Qwen3.8-27B.md
+  clause: '5.4'
+  head_sha: 2ab4edbca561666463c8c555343e6459fb377999
+- id: ut-a36b665bd9
+  pr_number: 796221
+  title: '[Doc] Group the Qwen3 container instructions by Atlas generation'
+  body: ''
+  commit_subject: 'docs: Group the Qwen3 container instructions by Atlas generation'
+  signed: true
+  kind: violation
+  rationale: A2 now precedes A3 in the installation tabs, so the older hardware is offered first. Keep the A3 commands
+    and label together in the first tab, followed by A2 and 300I Duo.
+  paths:
+  - docs/source/tutorials/models/Qwen3-Dense.md
+  severity: SHOULD-FIX
+  clause: '5.5'
+  head_sha: 0d1bd32e0e1788864e8885a9c66d5f826e9505b7
+- id: ut-962c4ae487
+  pr_number: 862504
+  title: '[Doc] Group the Qwen3 container instructions by Atlas generation'
+  body: ''
+  commit_subject: 'docs: Group the Qwen3 container instructions by Atlas generation'
+  signed: true
+  kind: compliant
+  rationale: Shortening both labels preserves distinct hardware instructions in newest-first order.
+  paths:
+  - docs/source/tutorials/models/Qwen3-Dense.md
+  clause: '5.5'
+  head_sha: fbea95422d012b0a261db1aa10ba21965da17e2f
+- id: ut-0a6ccb3970
+  pr_number: 433175
+  title: '[Doc] Identify the target hardware before installing SigLIP2'
+  body: ''
+  commit_subject: 'docs: Identify the target hardware before installing SigLIP2'
+  signed: true
+  kind: exception
+  rationale: The installation opens by limiting the guide to one device family. A tab switcher is unnecessary.
+  paths:
+  - docs/source/tutorials/models/SigLIP2.md
+  clause: '5.5'
+  head_sha: 139878f790a000e37a5c3bc8dac2e3e7839a406a
+- id: ut-077bb50ce1
+  pr_number: 964622
+  title: '[Doc] Label the source installation alternative for SigLIP2'
+  body: ''
+  commit_subject: 'docs: Label the source installation alternative for SigLIP2'
+  signed: true
+  kind: violation
+  rationale: Changing the source-install heading to bold text makes the source steps part of 4.1. Restore the 4.2
+    H3 alongside the Docker instructions so the two installation paths remain distinct.
+  paths:
+  - docs/source/tutorials/models/SigLIP2.md
+  severity: MUST-FIX
+  clause: '5.6'
+  head_sha: 68fddf38dd63178bc93bbcd236302027f07f35e8
+- id: ut-c3f7c2628b
+  pr_number: 708392
+  title: '[Doc] Label the source installation alternative for SigLIP2'
+  body: ''
+  commit_subject: 'docs: Label the source installation alternative for SigLIP2'
+  signed: true
+  kind: compliant
+  rationale: The ASCII anchor keeps the source-install H3 at the same level as the Docker alternative.
+  paths:
+  - docs/source/tutorials/models/SigLIP2.md
+  clause: '5.6'
+  head_sha: ca0c44cebdf58036b19c3b8c7e7cd6bb4af7ae81
+- id: ut-65de6af903
+  pr_number: 603088
+  title: '[Doc] Shorten the SigLIP2 server troubleshooting tip'
+  body: ''
+  commit_subject: 'docs: Shorten the SigLIP2 server troubleshooting tip'
+  signed: true
+  kind: violation
+  rationale: The new warning offers no diagnostic step and removes the only troubleshooting link after startup.
+    Point readers to a concrete check or the common FAQ.
+  paths:
+  - docs/source/tutorials/models/SigLIP2.md
+  severity: SHOULD-FIX
+  clause: '6.1'
+  head_sha: 868b0c6c2c843a949b613b9f39060cf55f210518
+- id: ut-a16a78b214
+  pr_number: 251841
+  title: '[Doc] Shorten the SigLIP2 server troubleshooting tip'
+  body: ''
+  commit_subject: 'docs: Shorten the SigLIP2 server troubleshooting tip'
+  signed: true
+  kind: compliant
+  rationale: The public FAQ link immediately below the startup instructions gives readers a troubleshooting path.
+  paths:
+  - docs/source/tutorials/models/SigLIP2.md
+  clause: '6.1'
+  head_sha: e532cc780d35f0cabc3b121d88ad671f045b0b45
+- id: ut-7d499d7ac1
+  pr_number: 523084
+  title: '[Doc] Set the checkpoint directory before launching SigLIP2'
+  body: ''
+  commit_subject: 'docs: Set the checkpoint directory before launching SigLIP2'
+  signed: true
+  kind: violation
+  rationale: MODEL_PATH is now assigned a fixed machine-local directory without replacement instructions. The later
+    variable expansion still points to that directory. Restore a placeholder and a comment tying it to the download
+    location in section 3.1.
+  paths:
+  - docs/source/tutorials/models/SigLIP2.md
+  severity: MUST-FIX
+  clause: '6.2'
+  head_sha: 34984f2473af145b13a051f2720f8f86f679657b
+- id: ut-821d8699ae
+  pr_number: 469306
+  title: '[Doc] Set the checkpoint directory before launching SigLIP2'
+  body: ''
+  commit_subject: 'docs: Set the checkpoint directory before launching SigLIP2'
+  signed: true
+  kind: compliant
+  rationale: The shell assignment contains a user-replaceable placeholder and a comment directing readers to the
+    saved directory. Its spelling can differ from the template.
+  paths:
+  - docs/source/tutorials/models/SigLIP2.md
+  clause: '6.2'
+  head_sha: b0df6ad5297f2ee891064c8b3912048267bc8fe2
+- id: ut-288ef222f4
+  pr_number: 107823
+  title: '[Doc] Label the first Qwen3.8 single-node example by hardware'
+  body: ''
+  commit_subject: 'docs: Label the first Qwen3.8 single-node example by hardware'
+  signed: true
+  kind: violation
+  rationale: The first launch is now outside the hardware tab set while 950PR, A3, A2 and 300I Duo still use tabs.
+    Restore the 950DT tab before those alternatives to keep its commands attached to the correct device.
+  paths:
+  - docs/source/tutorials/models/Qwen3.8-27B.md
+  severity: SHOULD-FIX
+  clause: '6.3'
+  head_sha: 55d21f0b42ef5ed7cf1fa89b81984b51f0924672
+- id: ut-1ea2fe0eb2
+  pr_number: 773611
+  title: '[Doc] Label the first Qwen3.8 single-node example by hardware'
+  body: ''
+  commit_subject: 'docs: Label the first Qwen3.8 single-node example by hardware'
+  signed: true
+  kind: compliant
+  rationale: 950DT remains the first deployment tab and the text names the checkpoint used by its launch command.
+  paths:
+  - docs/source/tutorials/models/Qwen3.8-27B.md
+  clause: '6.3'
+  head_sha: ba1a6d008b249cdd535e4e60f828f058e3f75a13
+- id: ut-e0f59adf86
+  pr_number: 777624
+  title: '[Doc] Streamline the Qwen3 single-node readiness check'
+  body: ''
+  commit_subject: 'docs: Streamline the Qwen3 single-node readiness check'
+  signed: true
+  kind: violation
+  rationale: The single-node instructions end with a wait and never check the running process. Add a health request
+    and the expected status so users can distinguish loading from a ready service.
+  paths:
+  - docs/source/tutorials/models/Qwen3-Dense.md
+  severity: SHOULD-FIX
+  clause: '6.4'
+  head_sha: 928dbd7903c627ddf234ed95e151645ff60665f7
+- id: ut-b74880dd07
+  pr_number: 413744
+  title: '[Doc] Streamline the Qwen3 single-node readiness check'
+  body: ''
+  commit_subject: 'docs: Streamline the Qwen3 single-node readiness check'
+  signed: true
+  kind: compliant
+  rationale: The architecture, scenario and startup flags remain above. A health request and expected status supply
+    the verification step without copying the complete log.
+  paths:
+  - docs/source/tutorials/models/Qwen3-Dense.md
+  clause: '6.4'
+  head_sha: c85316a201bb57adf4a21c5299d2fec0018789a1
+- id: ut-2237bee074
+  pr_number: 859015
+  title: '[Doc] Explain when to split Qwen3.8 prefill and decode'
+  body: ''
+  commit_subject: 'docs: Explain when to split Qwen3.8 prefill and decode'
+  signed: true
+  kind: violation
+  rationale: The replacement jumps straight to the scripts. Explain the prefill and decode roles, the cache handoff
+    and when to use this split so readers can interpret the hardware-specific settings.
+  paths:
+  - docs/source/tutorials/models/Qwen3.8-27B.md
+  severity: SHOULD-FIX
+  clause: '6.5'
+  head_sha: a16870b2b1f554aa9e2a6fca6f373a3f0c182903
+- id: ut-9d54e3d0a8
+  pr_number: 980106
+  title: '[Doc] Explain when to split Qwen3.8 prefill and decode'
+  body: ''
+  commit_subject: 'docs: Explain when to split Qwen3.8 prefill and decode'
+  signed: true
+  kind: compliant
+  rationale: The introduction connects the proxy and separate worker roles to a workload and two metrics. The launch
+    sequence, connector settings and proxy verification remain in the hardware tabs.
+  paths:
+  - docs/source/tutorials/models/Qwen3.8-27B.md
+  clause: '6.5'
+  head_sha: 92cbe8b27569f50a050190c61d879f7a0eaf153f
+- id: ut-798decbd15
+  pr_number: 109073
+  title: '[Doc] Add a hardware summary to the SigLIP2 deployment section'
+  body: ''
+  commit_subject: 'docs: Add a hardware summary to the SigLIP2 deployment section'
+  signed: true
+  kind: violation
+  rationale: The explicit ID now differs from the stable 5-online-service-deployment target. Restore the required
+    ASCII fragment to keep links portable. This is the same anchor issue as X.6 and needs one finding.
+  paths:
+  - docs/source/tutorials/models/SigLIP2.md
+  severity: SHOULD-FIX
+  clause: '6.6'
+  head_sha: 2477a02b396908bd16a2ae26018e6470766412e2
+- id: ut-5dca184b0c
+  pr_number: 809264
+  title: '[Doc] Add a hardware summary to the SigLIP2 deployment section'
+  body: ''
+  commit_subject: 'docs: Add a hardware summary to the SigLIP2 deployment section'
+  signed: true
+  kind: compliant
+  rationale: The added hardware note follows the chapter heading and preserves its exact explicit anchor.
+  paths:
+  - docs/source/tutorials/models/SigLIP2.md
+  clause: '6.6'
+  head_sha: 71c2b339ff023542ee7843e95df1807c254a0141
+- id: ut-625f0876d8
+  pr_number: 424077
+  title: '[Doc] Use a smaller Qwen3 chat request for verification'
+  body: ''
+  commit_subject: 'docs: Use a smaller Qwen3 chat request for verification'
+  signed: true
+  kind: violation
+  rationale: The POST has a header but no JSON payload. The chat endpoint cannot produce the expected choices without
+    a model and messages. Include a minimal request body with the served name.
+  paths:
+  - docs/source/tutorials/models/Qwen3-Dense.md
+  severity: SHOULD-FIX
+  clause: '7.1'
+  head_sha: 56152d18ec56bf2415896c8b5aae3967dbb9007c
+- id: ut-1270edfed3
+  pr_number: 353549
+  title: '[Doc] Use a smaller Qwen3 chat request for verification'
+  body: ''
+  commit_subject: 'docs: Use a smaller Qwen3 chat request for verification'
+  signed: true
+  kind: compliant
+  rationale: The shorter call still posts a prompt with the configured model name and prints the HTTP status.
+  paths:
+  - docs/source/tutorials/models/Qwen3-Dense.md
+  clause: '7.1'
+  head_sha: fd9e783406adc486631c10f7ab08af18939fa06f
+- id: ut-93cbfd79cd
+  pr_number: 211196
+  title: '[Doc] Clarify what to look for in a Qwen3 chat response'
+  body: ''
+  commit_subject: 'docs: Clarify what to look for in a Qwen3 chat response'
+  signed: true
+  kind: violation
+  rationale: Any error page is also a response. Specify the HTTP status and generated message field to distinguish
+    a successful chat call from a failure.
+  paths:
+  - docs/source/tutorials/models/Qwen3-Dense.md
+  severity: SHOULD-FIX
+  clause: '7.2'
+  head_sha: 67ab911741784dbf4ebae484718016f72e9baa78
+- id: ut-a207f0c7e8
+  pr_number: 670142
+  title: '[Doc] Clarify what to look for in a Qwen3 chat response'
+  body: ''
+  commit_subject: 'docs: Clarify what to look for in a Qwen3 chat response'
+  signed: true
+  kind: compliant
+  rationale: The expected status, collection and nested message field are observable success criteria.
+  paths:
+  - docs/source/tutorials/models/Qwen3-Dense.md
+  clause: '7.2'
+  head_sha: 660c9851b0cf63f18643a7f1fefdced73200f207
+- id: ut-6361b1e85c
+  pr_number: 750725
+  title: '[Doc] Condense the Qwen3.8 completion response example'
+  body: ''
+  commit_subject: 'docs: Condense the Qwen3.8 completion response example'
+  signed: true
+  kind: violation
+  rationale: The edit drops the only description of the output from both API calls. Describe the generated text
+    fields or give an example so readers know which response content to check.
+  paths:
+  - docs/source/tutorials/models/Qwen3.8-27B.md
+  severity: SHOULD-FIX
+  clause: '7.3'
+  head_sha: 7640685f44cb0a284699152aa4e8fa963745a505
+- id: ut-e6f39d603d
+  pr_number: 103459
+  title: '[Doc] Condense the Qwen3.8 completion response example'
+  body: ''
+  commit_subject: 'docs: Condense the Qwen3.8 completion response example'
+  signed: true
+  kind: compliant
+  rationale: The prose distinguishes both output schemas and gives the HTTP status. A full response dump is optional.
+  paths:
+  - docs/source/tutorials/models/Qwen3.8-27B.md
+  clause: '7.3'
+  head_sha: e9c88bca016157ecd4283136027166a0f9bff7df
+- id: ut-37182bec32
+  pr_number: 595811
+  title: '[Doc] Identify the evaluation method behind the Qwen3.8 GPQA table'
+  body: ''
+  commit_subject: 'docs: Identify the evaluation method behind the Qwen3.8 GPQA table'
+  signed: true
+  kind: violation
+  rationale: Naming AISBench and a dataset leaves no runnable method or documentation link. Restore the evaluation
+    guide or provide the invocation before the result table.
+  paths:
+  - docs/source/tutorials/models/Qwen3.8-27B.md
+  severity: SHOULD-FIX
+  clause: '8.1'
+  head_sha: a58d1c7c23d8bcc805387e5fcad78c2367d7967e
+- id: ut-932280c14d
+  pr_number: 690996
+  title: '[Doc] Identify the evaluation method behind the Qwen3.8 GPQA table'
+  body: ''
+  commit_subject: 'docs: Identify the evaluation method behind the Qwen3.8 GPQA table'
+  signed: true
+  kind: compliant
+  rationale: The linked evaluation workflow identifies the method and endpoint. The tutorial can refer to that procedure.
+  paths:
+  - docs/source/tutorials/models/Qwen3.8-27B.md
+  clause: '8.1'
+  head_sha: 72fd867b9e80bbcee6db88a8f35e3b7ca889d393
+- id: ut-e924bec2de
+  pr_number: 791341
+  title: '[Doc] Separate Qwen3-VL MMMU results by model'
+  body: ''
+  commit_subject: 'docs: Separate Qwen3-VL MMMU results by model'
+  signed: true
+  kind: violation
+  rationale: The inline lm_eval invocation loses its model_args, including the pretrained checkpoint, so the vllm-vlm
+    backend cannot load the advertised model. Restore the pretrained argument for this run.
+  paths:
+  - docs/source/tutorials/models/Qwen-VL-Dense.md
+  severity: SHOULD-FIX
+  clause: '8.2'
+  head_sha: 3823704d1943cda522fa328251d6b48804c6170c
+- id: ut-52f80ae94e
+  pr_number: 498932
+  title: '[Doc] Separate Qwen3-VL MMMU results by model'
+  body: ''
+  commit_subject: 'docs: Separate Qwen3-VL MMMU results by model'
+  signed: true
+  kind: compliant
+  rationale: The new output path leaves the model, checkpoint, task, batch size and template arguments in the runnable
+    example.
+  paths:
+  - docs/source/tutorials/models/Qwen-VL-Dense.md
+  clause: '8.2'
+  head_sha: 12bbdab5f8f5ddc002fa3d2e910acc5750bb5328
+- id: ut-b040afddbf
+  pr_number: 469467
+  title: '[Doc] Explain which Hy4 endpoint to use with AISBench'
+  body: ''
+  commit_subject: 'docs: Explain which Hy4 endpoint to use with AISBench'
+  signed: true
+  kind: exception
+  rationale: The section delegates the complete invocation to the existing evaluation guide. With no partial local
+    command to review, duplicating all parameters is unnecessary.
+  paths:
+  - docs/source/tutorials/models/Hy4.md
+  clause: '8.2'
+  head_sha: 45d1761560d2cc366c2117d7a1a34a9dd209f0fd
+- id: ut-9a14e46c29
+  pr_number: 667362
+  title: '[Doc] Use a 32-request workload for the Hy4 serving benchmark'
+  body: ''
+  commit_subject: 'docs: Use a 32-request workload for the Hy4 serving benchmark'
+  signed: true
+  kind: violation
+  rationale: The code block now only sets variables and comments on the workload. The AISBench link does not run
+    this benchmark. Include the basic bench serve command, model, endpoint and workload options.
+  paths:
+  - docs/source/tutorials/models/Hy4.md
+  severity: SHOULD-FIX
+  clause: '9.1'
+  head_sha: 12f050b0fb688d6745cbdd139381631c52286a42
+- id: ut-426f916a00
+  pr_number: 327648
+  title: '[Doc] Use a 32-request workload for the Hy4 serving benchmark'
+  body: ''
+  commit_subject: 'docs: Use a 32-request workload for the Hy4 serving benchmark'
+  signed: true
+  kind: compliant
+  rationale: The example still runs the serving benchmark against the chosen host and tokenizer with 32 prompts.
+  paths:
+  - docs/source/tutorials/models/Hy4.md
+  clause: '9.1'
+  head_sha: f905ccef2ab01e8cfb91b1221175f21ea5375b4b
+- id: ut-b51f8491c4
+  pr_number: 166396
+  title: '[Doc] Summarize the expected Muse Glimmer benchmark output'
+  body: ''
+  commit_subject: 'docs: Summarize the expected Muse Glimmer benchmark output'
+  signed: true
+  kind: violation
+  rationale: The remaining sentence only controls the workload. It no longer identifies expected counts or metrics.
+    Explain what the reader should see in the benchmark report.
+  paths:
+  - docs/source/tutorials/models/MuseGlimmer.md
+  severity: SHOULD-FIX
+  clause: '9.2'
+  head_sha: bcac23ee2b53ffa0c1f8c1a0192db068e381d74b
+- id: ut-dc71feff77
+  pr_number: 433879
+  title: '[Doc] Summarize the expected Muse Glimmer benchmark output'
+  body: ''
+  commit_subject: 'docs: Summarize the expected Muse Glimmer benchmark output'
+  signed: true
+  kind: compliant
+  rationale: The expected totals follow from the fixed workload and the prose names the timing metrics. Neither
+    measured latency values nor a full console transcript are required.
+  paths:
+  - docs/source/tutorials/models/MuseGlimmer.md
+  clause: '9.2'
+  head_sha: 2337e040cf1d66ad409fb396e8cba13f650dbecc
+- id: ut-fa1dccf5de
+  pr_number: 212221
+  title: '[Doc] Refer MiniMax-M3 tuning readers to the deployment examples'
+  body: ''
+  commit_subject: 'docs: Refer MiniMax-M3 tuning readers to the deployment examples'
+  signed: true
+  kind: violation
+  rationale: The chapter still recommends the launch examples but loses the qualification that no setting is optimal
+    for all workloads. Explain how the best choice depends on the deployment.
+  paths:
+  - docs/source/tutorials/models/MiniMax-M3.md
+  severity: SHOULD-FIX
+  clause: '10.1'
+  head_sha: b84f90b7f1e90c074c4ea91d3afef2c0d4714d06
+- id: ut-2ab433d10d
+  pr_number: 945072
+  title: '[Doc] Refer MiniMax-M3 tuning readers to the deployment examples'
+  body: ''
+  commit_subject: 'docs: Refer MiniMax-M3 tuning readers to the deployment examples'
+  signed: true
+  kind: compliant
+  rationale: A direct deployment reference supplies the baseline and the caveat limits it to the relevant workload.
+  paths:
+  - docs/source/tutorials/models/MiniMax-M3.md
+  clause: '10.1'
+  head_sha: 181281facd8dfcbd612e0ae9af85ea1a24eb4db4
+- id: ut-919ddd90d1
+  pr_number: 875085
+  title: '[Doc] Revise the SigLIP2 serving configuration columns'
+  body: ''
+  commit_subject: 'docs: Revise the SigLIP2 serving configuration columns'
+  signed: true
+  kind: violation
+  rationale: The added P:D column has no applicable entries because this embedding model has no decode phase. Drop
+    that column and keep the client and batch settings that distinguish the workloads.
+  paths:
+  - docs/source/tutorials/models/SigLIP2.md
+  severity: NIT
+  clause: '10.2'
+  head_sha: 760d61c46c4c4d5ec3a470a33131d40cdd7835f0
+- id: ut-15aaf38af8
+  pr_number: 700047
+  title: '[Doc] Revise the SigLIP2 serving configuration columns'
+  body: ''
+  commit_subject: 'docs: Revise the SigLIP2 serving configuration columns'
+  signed: true
+  kind: compliant
+  rationale: The redundant deployment column is gone. All three cases use one 300I Duo NPU and the workload-specific
+    batch and concurrency settings remain.
+  paths:
+  - docs/source/tutorials/models/SigLIP2.md
+  clause: '10.2'
+  head_sha: 09b704019a48e04ad8fdb3cc526228b0227bb528
+- id: ut-1a402b4687
+  pr_number: 607976
+  title: '[Doc] Focus the SigLIP2 tuning section on model-specific settings'
+  body: ''
+  commit_subject: 'docs: Focus the SigLIP2 tuning section on model-specific settings'
+  signed: true
+  kind: violation
+  rationale: Only the default optimization table remains. There is no explicit tuning table or equivalent general
+    combination guide. Restore the server batch and client concurrency table for opt-in tuning.
+  paths:
+  - docs/source/tutorials/models/SigLIP2.md
+  severity: SHOULD-FIX
+  clause: '10.3'
+  head_sha: c4b5c91da28a4422919169f194d1000730e4c6aa
+- id: ut-c88e3ce364
+  pr_number: 138390
+  title: '[Doc] Focus the SigLIP2 tuning section on model-specific settings'
+  body: ''
+  commit_subject: 'docs: Focus the SigLIP2 tuning section on model-specific settings'
+  signed: true
+  kind: compliant
+  rationale: Both the default and explicitly enabled optimization tables remain, so the alternative general tuning
+    subsection is unnecessary.
+  paths:
+  - docs/source/tutorials/models/SigLIP2.md
+  clause: '10.3'
+  head_sha: 0d7f77eb3b5f7f840e9ac990f87aeadea1e85800
+- id: ut-a262c15190
+  pr_number: 496153
+  title: '[Doc] Explain how to apply SigLIP2 serving recommendations'
+  body: ''
+  commit_subject: 'docs: Explain how to apply SigLIP2 serving recommendations'
+  signed: true
+  kind: violation
+  rationale: Section 9.1 now points only at a fragment of a command containing an ellipsis. Link the full deployment
+    example and its flag explanations so users know where to apply the settings.
+  paths:
+  - docs/source/tutorials/models/SigLIP2.md
+  severity: SHOULD-FIX
+  clause: '10.4'
+  head_sha: 5490897d8d9250613037096d0752f40acb4c3ca5
+- id: ut-3defa450d7
+  pr_number: 245517
+  title: '[Doc] Explain how to apply SigLIP2 serving recommendations'
+  body: ''
+  commit_subject: 'docs: Explain how to apply SigLIP2 serving recommendations'
+  signed: true
+  kind: compliant
+  rationale: The configuration reference identifies the exact section with the full command and option meanings.
+  paths:
+  - docs/source/tutorials/models/SigLIP2.md
+  clause: '10.4'
+  head_sha: 51ec71e13ca772e83b93d013df782e7f56308b49
+- id: ut-658fa5bf50
+  pr_number: 806325
+  title: '[Doc] Clarify the scope of the SigLIP2 FAQ'
+  body: ''
+  commit_subject: 'docs: Clarify the scope of the SigLIP2 FAQ'
+  signed: true
+  kind: violation
+  rationale: The opening note no longer directs general installation or parameter questions to the public FAQ. Restore
+    that link at the start of the chapter, even though the startup section also links it.
+  paths:
+  - docs/source/tutorials/models/SigLIP2.md
+  severity: SHOULD-FIX
+  clause: '11.1'
+  head_sha: c162bf723c4ad7c1b76ff4a1a51bbb5f382b3d24
+- id: ut-1900c90221
+  pr_number: 509730
+  title: '[Doc] Clarify the scope of the SigLIP2 FAQ'
+  body: ''
+  commit_subject: 'docs: Clarify the scope of the SigLIP2 FAQ'
+  signed: true
+  kind: compliant
+  rationale: The FAQ first routes general questions to the common resource and then states the local scope.
+  paths:
+  - docs/source/tutorials/models/SigLIP2.md
+  clause: '11.1'
+  head_sha: 1c21bcf4ffaff398536ee3a0f570eb143b05b023
+- id: ut-95171e8980
+  pr_number: 925272
+  title: '[Doc] Condense the Muse Glimmer context-length FAQ'
+  body: ''
+  commit_subject: 'docs: Condense the Muse Glimmer context-length FAQ'
+  signed: true
+  kind: violation
+  rationale: The answer explains the lower server limit but gives no remedy for rejected requests. Tell readers
+    to budget prompt and completion tokens together and reduce one of them.
+  paths:
+  - docs/source/tutorials/models/MuseGlimmer.md
+  severity: SHOULD-FIX
+  clause: '11.2'
+  head_sha: 10fa06f8671f0b7bc4e41d0b1bd08332e7af5948
+- id: ut-856814342a
+  pr_number: 150306
+  title: '[Doc] Condense the Muse Glimmer context-length FAQ'
+  body: ''
+  commit_subject: 'docs: Condense the Muse Glimmer context-length FAQ'
+  signed: true
+  kind: compliant
+  rationale: The question states the symptom and the answer gives a concrete adjustment. A separate cause analysis
+    is optional.
+  paths:
+  - docs/source/tutorials/models/MuseGlimmer.md
+  clause: '11.2'
+  head_sha: 713eb8ec645d6f688ee5de3bc68d459b451fc5ea
+- id: ut-837baaff6a
+  pr_number: 419990
+  title: '[Doc] Use the active Python environment to reinstall vLLM Ascend'
+  body: ''
+  commit_subject: 'docs: Use the active Python environment to reinstall vLLM Ascend'
+  signed: true
+  kind: violation
+  rationale: Reinstallation is an operation beyond a configuration change. The new answer drops the command, leaving
+    the build-isolation choice ambiguous. Include a runnable pip invocation from the checkout.
+  paths:
+  - docs/source/tutorials/models/MiniMax-M3.md
+  severity: SHOULD-FIX
+  clause: '11.3'
+  head_sha: aac4eaca438ce48e78ac640ea25f3fa7eecf8973
+- id: ut-fee4293de9
+  pr_number: 350078
+  title: '[Doc] Use the active Python environment to reinstall vLLM Ascend'
+  body: ''
+  commit_subject: 'docs: Use the active Python environment to reinstall vLLM Ascend'
+  signed: true
+  kind: compliant
+  rationale: The command invokes pip through the active interpreter and explicitly selects the local editable build.
+  paths:
+  - docs/source/tutorials/models/MiniMax-M3.md
+  clause: '11.3'
+  head_sha: bda4d35ec61ad3806f256f5f1e5efeaf50b2bd92
+- id: ut-c07f66a701
+  pr_number: 697168
+  title: '[Doc] Match the ImageNet label convention to the SigLIP2 evaluator'
+  body: ''
+  commit_subject: 'docs: Match the ImageNet label convention to the SigLIP2 evaluator'
+  signed: true
+  kind: exception
+  rationale: The fix is a configuration choice between label mappings. The exact file and index convention are sufficient
+    without a shell command.
+  paths:
+  - docs/source/tutorials/models/SigLIP2.md
+  clause: '11.3'
+  head_sha: 20f5d8d7579927da2f0303a25e5d7ed910656adf
+- id: ut-844325bebf
+  pr_number: 789387
+  title: '[Doc] Group the SigLIP2 request length with the model options'
+  body: ''
+  commit_subject: 'docs: Group the SigLIP2 request length with the model options'
+  signed: true
+  kind: violation
+  rationale: The moved context option has become --max-model-length. The serve parser expects --max-model-len, so
+    the copied command fails before loading the pooling model. Restore the supported spelling.
+  paths:
+  - docs/source/tutorials/models/SigLIP2.md
+  severity: SHOULD-FIX
+  clause: P.1
+  head_sha: 8ee05e05f6206c78b36ea7f6f8634c486304fe67
+- id: ut-91a31933ce
+  pr_number: 962236
+  title: '[Doc] Group the SigLIP2 request length with the model options'
+  body: ''
+  commit_subject: 'docs: Group the SigLIP2 request length with the model options'
+  signed: true
+  kind: compliant
+  rationale: Reordering the flags keeps the supported option names and the documented 64-token limit.
+  paths:
+  - docs/source/tutorials/models/SigLIP2.md
+  clause: P.1
+  head_sha: d7b9bbfd859d3d59b59feab54bfc081fd129168a
+- id: ut-0ec321256c
+  pr_number: 104470
+  title: '[Doc] Make the Muse Glimmer memory budget explicit'
+  body: ''
+  commit_subject: 'docs: Make the Muse Glimmer memory budget explicit'
+  signed: true
+  kind: violation
+  rationale: The CLI expects a fraction between zero and one. Passing 80 for the stated 80 percent exceeds the valid
+    range and prevents startup. Use 0.8.
+  paths:
+  - docs/source/tutorials/models/MuseGlimmer.md
+  severity: SHOULD-FIX
+  clause: P.1.1
+  head_sha: 5cd8e759a058c88c4e8730ed2937af158b8eea3e
+- id: ut-05e163394d
+  pr_number: 913300
+  title: '[Doc] Make the Muse Glimmer memory budget explicit'
+  body: ''
+  commit_subject: 'docs: Make the Muse Glimmer memory budget explicit'
+  signed: true
+  kind: compliant
+  rationale: The separate option passes the documented 80 percent as a valid fraction and retains the context cap.
+  paths:
+  - docs/source/tutorials/models/MuseGlimmer.md
+  clause: P.1.1
+  head_sha: 6435bb5bdf14a5d8a69098af5de5c27d731a23f4
+- id: ut-aba108db4f
+  pr_number: 419988
+  title: '[Doc] Set graph compilation options for SigLIP2 on Atlas 300I Duo'
+  body: ''
+  commit_subject: 'docs: Set graph compilation options for SigLIP2 on Atlas 300I Duo'
+  signed: true
+  kind: violation
+  rationale: The deployment targets 300I Duo, where the 310P backend cannot enable npugraph_ex. This requests an
+    unsupported compilation path. Keep ascend_compilation_config.enable_npugraph_ex false.
+  paths:
+  - docs/source/tutorials/models/SigLIP2.md
+  severity: SHOULD-FIX
+  clause: P.1.2
+  head_sha: a61fe0804b9acf5e6420affa84acfd9d131ba12b
+- id: ut-acc794fb5e
+  pr_number: 575285
+  title: '[Doc] Set graph compilation options for SigLIP2 on Atlas 300I Duo'
+  body: ''
+  commit_subject: 'docs: Set graph compilation options for SigLIP2 on Atlas 300I Duo'
+  signed: true
+  kind: compliant
+  rationale: The compact JSON still explicitly disables the unsupported compiler option for 310P.
+  paths:
+  - docs/source/tutorials/models/SigLIP2.md
+  clause: P.1.2
+  head_sha: bce7be96da8fae0f023fa843c799ebd1273d5a3f
+- id: ut-9f959156c8
+  pr_number: 870636
+  title: '[Doc] Spell out the text-only Muse Glimmer worker layout'
+  body: ''
+  commit_subject: 'docs: Spell out the text-only Muse Glimmer worker layout'
+  signed: true
+  kind: violation
+  rationale: Three TP ranks cannot evenly split the 32 query heads described above the command. Use TP4 as in validation
+    or another supported divisor of 32 to avoid an invalid partition.
+  paths:
+  - docs/source/tutorials/models/MuseGlimmer.md
+  severity: SHOULD-FIX
+  clause: P.1.3
+  head_sha: 32856c89e037cde5f322ccaae43ac3319a01e0d5
+- id: ut-89c3a676ad
+  pr_number: 811626
+  title: '[Doc] Spell out the text-only Muse Glimmer worker layout'
+  body: ''
+  commit_subject: 'docs: Spell out the text-only Muse Glimmer worker layout'
+  signed: true
+  kind: compliant
+  rationale: The four-way split gives eight query heads per rank and preserves the documented KV replication and
+    eager execution.
+  paths:
+  - docs/source/tutorials/models/MuseGlimmer.md
+  clause: P.1.3
+  head_sha: c817dfa3213de1e64c18070ca5343fca0f278ec0
+- id: ut-56d2e24d9a
+  pr_number: 277113
+  title: '[Doc] Group automatic tool selection options in the 300I Duo example'
+  body: ''
+  commit_subject: 'docs: Group automatic tool selection options in the 300I Duo example'
+  signed: true
+  kind: violation
+  rationale: The 300I Duo command retains automatic tool choice but drops its required parser. A parser in an adjacent
+    hardware example does not apply to this process. Pass --tool-call-parser qwen3_coder here.
+  paths:
+  - docs/source/tutorials/models/Qwen3.8-27B.md
+  severity: SHOULD-FIX
+  clause: P.1.4
+  head_sha: cfa7592b703955509c51ba17c0b97f9ac5c87539
+- id: ut-cda9955523
+  pr_number: 289490
+  title: '[Doc] Group automatic tool selection options in the 300I Duo example'
+  body: ''
+  commit_subject: 'docs: Group automatic tool selection options in the 300I Duo example'
+  signed: true
+  kind: compliant
+  rationale: Both the automatic choice switch and its matching parser remain in the same startup command.
+  paths:
+  - docs/source/tutorials/models/Qwen3.8-27B.md
+  clause: P.1.4
+  head_sha: cd2df649af03b39c752d2fd312bff2176475857c
+- id: ut-9db7d4de5e
+  pr_number: 327909
+  title: '[Doc] Condense SigLIP2 launch option notes'
+  body: ''
+  commit_subject: 'docs: Condense SigLIP2 launch option notes'
+  signed: true
+  kind: violation
+  rationale: The deployment command is unchanged but both lists of key flag meanings disappear. Explain the pooling
+    runner and token limit so readers can adapt the example safely.
+  paths:
+  - docs/source/tutorials/models/SigLIP2.md
+  severity: NIT
+  clause: P.2
+  head_sha: 0ae21a9dd5f748039830a31f2342b38642633136
+- id: ut-8d209911c6
+  pr_number: 880700
+  title: '[Doc] Condense SigLIP2 launch option notes'
+  body: ''
+  commit_subject: 'docs: Condense SigLIP2 launch option notes'
+  signed: true
+  kind: compliant
+  rationale: The revised note explains key options and values. A separate description of every flag is unnecessary.
+  paths:
+  - docs/source/tutorials/models/SigLIP2.md
+  clause: P.2
+  head_sha: a9860e373bd07c84869e5bdee029e3625889aabb
+- id: ut-dc904e1074
+  pr_number: 715015
+  title: '[Doc] Add a small decode capture tier to the Qwen3.8 A2 example'
+  body: ''
+  commit_subject: 'docs: Add a small decode capture tier to the Qwen3.8 A2 example'
+  signed: true
+  kind: violation
+  rationale: The same command sets num_speculative_tokens to 3, so each decode capture size must be divisible by
+    4. A tier of 6 cannot match those batches. Use a multiple such as 12 in both the JSON and its note.
+  paths:
+  - docs/source/tutorials/models/Qwen3.8-27B.md
+  severity: SHOULD-FIX
+  clause: P.3
+  head_sha: 3ac9c9cb90755e29ad329e84c3e0b3239d667cb7
+- id: ut-75159c9001
+  pr_number: 809728
+  title: '[Doc] Add a small decode capture tier to the Qwen3.8 A2 example'
+  body: ''
+  commit_subject: 'docs: Add a small decode capture tier to the Qwen3.8 A2 example'
+  signed: true
+  kind: compliant
+  rationale: All proposed capture tiers, including 12, divide evenly by 3 + 1. The accompanying explanation describes
+    the example without claiming another hardware validation run.
+  paths:
+  - docs/source/tutorials/models/Qwen3.8-27B.md
+  clause: P.3
+  head_sha: dd965b800985a30af595f5bf9fa19b190676e6c6
+- id: ut-6a7147d626
+  pr_number: 741666
+  title: '[Doc] Group the A3 Decode engine identity with its Mooncake role'
+  body: ''
+  commit_subject: 'docs: Group the A3 Decode engine identity with its Mooncake role'
+  signed: true
+  kind: violation
+  rationale: The A3 Decode script now declares a producer just like the paired Prefill script. No consumer can pull
+    the cache for the decode stage. Restore kv_consumer on the engine listening at 58080.
+  paths:
+  - docs/source/tutorials/models/Qwen3.8-27B.md
+  severity: SHOULD-FIX
+  clause: P.4
+  head_sha: f74f11bf3916e0659486d2834931edf2d571b2a6
+- id: ut-ed31e82929
+  pr_number: 234226
+  title: '[Doc] Group the A3 Decode engine identity with its Mooncake role'
+  body: ''
+  commit_subject: 'docs: Group the A3 Decode engine identity with its Mooncake role'
+  signed: true
+  kind: compliant
+  rationale: The Decode engine remains the consumer with its own ID and KV port. The paired Prefill worker is the
+    producer and this edit only reorders JSON fields.
+  paths:
+  - docs/source/tutorials/models/Qwen3.8-27B.md
+  clause: P.4
+  head_sha: 4ee5562e5499989506a48c6a7979cb39f4a67179
+- id: ut-7d7903d45a
+  pr_number: 725381
+  title: '[Doc] Clarify the per-node setup reminder for Qwen3'
+  body: ''
+  commit_subject: 'docs: Clarify the per-node setup reminder for Qwen3'
+  signed: true
+  kind: violation
+  rationale: A MyST directive has been inserted in a MkDocs Material tutorial. The directive can appear as literal
+    text. Use the site's !!! note form and indent the body.
+  paths:
+  - docs/source/tutorials/models/Qwen3-Dense.md
+  severity: SHOULD-FIX
+  clause: X.1
+  head_sha: dab52af94cda27084a532dcfabe7866c7452ae35
+- id: ut-57fb972895
+  pr_number: 896393
+  title: '[Doc] Clarify the per-node setup reminder for Qwen3'
+  body: ''
+  commit_subject: 'docs: Clarify the per-node setup reminder for Qwen3'
+  signed: true
+  kind: compliant
+  rationale: The updated text stays inside a MkDocs admonition and matches the renderer used by this branch.
+  paths:
+  - docs/source/tutorials/models/Qwen3-Dense.md
+  clause: X.1
+  head_sha: 48541af029d4d200e240d7bc5984dc125f8a57cc
+- id: ut-8f07665c94
+  pr_number: 129513
+  title: '[Doc] Distinguish A3 container startup in the Qwen3.8 installation tabs'
+  body: ''
+  commit_subject: 'docs: Distinguish A3 container startup in the Qwen3.8 installation tabs'
+  signed: true
+  kind: violation
+  rationale: Removing the quotes around the A3 label breaks the Material tab declaration and can attach its commands
+    to the wrong panel. Quote the label after the three equals signs.
+  paths:
+  - docs/source/tutorials/models/Qwen3.8-27B.md
+  severity: SHOULD-FIX
+  clause: X.2
+  head_sha: 43203ab17e8bf9fce1a36e76e45a2c3a5cbbf63b
+- id: ut-6684f9ade0
+  pr_number: 651230
+  title: '[Doc] Distinguish A3 container startup in the Qwen3.8 installation tabs'
+  body: ''
+  commit_subject: 'docs: Distinguish A3 container startup in the Qwen3.8 installation tabs'
+  signed: true
+  kind: compliant
+  rationale: The panel has a quoted label and the explanatory text stays four spaces inside the A3 tab.
+  paths:
+  - docs/source/tutorials/models/Qwen3.8-27B.md
+  clause: X.2
+  head_sha: 3ae0702198aa389089e465b322913c973e19bcb4
+- id: ut-e19e8b49c0
+  pr_number: 623132
+  title: '[Doc] Show how to select the 310P image tag for SigLIP2'
+  body: ''
+  commit_subject: 'docs: Show how to select the 310P image tag for SigLIP2'
+  signed: true
+  kind: violation
+  rationale: The new {tag} is neither a rendered MkDocs variable nor explained as a manual replacement. A literal
+    copy uses an invalid tag. Explain which release value to substitute or restore the macro.
+  paths:
+  - docs/source/tutorials/models/SigLIP2.md
+  severity: SHOULD-FIX
+  clause: X.3
+  head_sha: cb24b784944b040aeb69e9db050c2294a1b29ca9
+- id: ut-bedc31f6e8
+  pr_number: 328014
+  title: '[Doc] Show how to select the 310P image tag for SigLIP2'
+  body: ''
+  commit_subject: 'docs: Show how to select the 310P image tag for SigLIP2'
+  signed: true
+  kind: compliant
+  rationale: The comment explains exactly which value to insert. Custom placeholders with replacement guidance are
+    allowed.
+  paths:
+  - docs/source/tutorials/models/SigLIP2.md
+  clause: X.3
+  head_sha: 5d848b87e539f394da602b5af46c1daca2f5946f
+- id: ut-544e65339d
+  pr_number: 381753
+  title: '[Doc] Shorten the A2 memory note in the Qwen3.8 prerequisites'
+  body: ''
+  commit_subject: 'docs: Shorten the A2 memory note in the Qwen3.8 prerequisites'
+  signed: true
+  kind: violation
+  rationale: Only two spaces indent the warning. The A2 memory restriction escapes the admonition body. Indent the
+    paragraph by four spaces beneath the note.
+  paths:
+  - docs/source/tutorials/models/Qwen3.8-27B.md
+  severity: SHOULD-FIX
+  clause: X.4
+  head_sha: a06d9b2245c9f41ca722b0583617c9a4bf201647
+- id: ut-dcbcd6a5da
+  pr_number: 611805
+  title: '[Doc] Shorten the A2 memory note in the Qwen3.8 prerequisites'
+  body: ''
+  commit_subject: 'docs: Shorten the A2 memory note in the Qwen3.8 prerequisites'
+  signed: true
+  kind: compliant
+  rationale: The full hardware caveat remains four spaces inside the titled admonition.
+  paths:
+  - docs/source/tutorials/models/Qwen3.8-27B.md
+  clause: X.4
+  head_sha: 0d099fb996d451f42e21be0bd9c057e353deefcb
+- id: ut-a7a7f36554
+  pr_number: 430293
+  title: '[Doc] Limit SigLIP2 container verification output to name and status'
+  body: ''
+  commit_subject: 'docs: Limit SigLIP2 container verification output to name and status'
+  signed: true
+  kind: violation
+  rationale: The documentation renderer parses the Docker Go-template fields as Jinja expressions. The leading dots
+    are invalid Jinja syntax. Wrap the literal format example in a raw block.
+  paths:
+  - docs/source/tutorials/models/SigLIP2.md
+  severity: SHOULD-FIX
+  clause: X.5
+  head_sha: 30fb45591f035065bc4eb9a3878cb0167c6efc54
+- id: ut-65caf49587
+  pr_number: 895224
+  title: '[Doc] Limit SigLIP2 container verification output to name and status'
+  body: ''
+  commit_subject: 'docs: Limit SigLIP2 container verification output to name and status'
+  signed: true
+  kind: compliant
+  rationale: The raw delimiters protect the Docker field expressions during rendering and leave the shell command
+    intact.
+  paths:
+  - docs/source/tutorials/models/SigLIP2.md
+  clause: X.5
+  head_sha: ec61148348809296c7b5c37a7684d775c87628e9
+- id: ut-dcfc47d8e5
+  pr_number: 535758
+  title: '[Doc] Shorten the SigLIP2 container error heading'
+  body: ''
+  commit_subject: 'docs: Shorten the SigLIP2 container error heading'
+  signed: true
+  kind: violation
+  rationale: 'The new heading ID breaks the FAQ introduction''s existing #docker-runtime-glibc-faq link. Keep the
+    stable ASCII ID when changing the visible wording or update each reference.'
+  paths:
+  - docs/source/tutorials/models/SigLIP2.md
+  severity: SHOULD-FIX
+  clause: X.6
+  head_sha: bc69230f01d1501a479e03ee1f632015f1f13139
+- id: ut-d547a1e055
+  pr_number: 264069
+  title: '[Doc] Shorten the SigLIP2 container error heading'
+  body: ''
+  commit_subject: 'docs: Shorten the SigLIP2 container error heading'
+  signed: true
+  kind: compliant
+  rationale: The question is shorter and the existing ASCII fragment still resolves to the same answer.
+  paths:
+  - docs/source/tutorials/models/SigLIP2.md
+  clause: X.6
+  head_sha: e426314dbc292f226a302e71ca179ef8361cc7ce
+- id: ut-425aa98764
+  pr_number: 906326
+  title: '[Doc] Make the SigLIP2 performance chapter linkable'
+  body: ''
+  commit_subject: 'docs: Make the SigLIP2 performance chapter linkable'
+  signed: true
+  kind: violation
+  rationale: The performance section becomes a bold line, leaving its benchmark H3s under accuracy evaluation. Restore
+    the numbered performance H2 to keep all ten top-level chapters.
+  paths:
+  - docs/source/tutorials/models/SigLIP2.md
+  severity: MUST-FIX
+  clause: S.1
+  head_sha: 0d35f5c517752e6ee372abe752f6b6bdfa1d2516
+- id: ut-aba5c92198
+  pr_number: 901849
+  title: '[Doc] Make the SigLIP2 performance chapter linkable'
+  body: ''
+  commit_subject: 'docs: Make the SigLIP2 performance chapter linkable'
+  signed: true
+  kind: compliant
+  rationale: Adding an explicit ID leaves chapter 8 at H2 with its own benchmark children.
+  paths:
+  - docs/source/tutorials/models/SigLIP2.md
+  clause: S.1
+  head_sha: 31abc9c303076d012ef7da9ae00a2b6a12d4f54d
+- id: ut-382d481f3d
+  pr_number: 466867
+  title: '[Doc] Explain the deployment limit for SigLIP2 pooling'
+  body: ''
+  commit_subject: 'docs: Explain the deployment limit for SigLIP2 pooling'
+  signed: true
+  kind: violation
+  rationale: Removing the required 5.2 H3 folds the unsupported-mode explanation into 5.1. Retain a distinct PD
+    section and explain there why pooling has no decode stage.
+  paths:
+  - docs/source/tutorials/models/SigLIP2.md
+  severity: MUST-FIX
+  clause: S.2
+  head_sha: 5d2bfd99345646f7c4454a215345bbf378644110
+- id: ut-3f4e18dbef
+  pr_number: 524478
+  title: '[Doc] Explain the deployment limit for SigLIP2 pooling'
+  body: ''
+  commit_subject: 'docs: Explain the deployment limit for SigLIP2 pooling'
+  signed: true
+  kind: compliant
+  rationale: The required 5.2 heading remains. Its content states the limitation and points to the supported path
+    without inventing a PD launch.
+  paths:
+  - docs/source/tutorials/models/SigLIP2.md
+  clause: S.2
+  head_sha: 577148d0d6c92b58f144c012bd36a35115a4fe37
+- id: ut-ba4aaa1a3e
+  pr_number: 686179
+  title: '[Doc] Add an anchor for the SigLIP2 accuracy chapter'
+  body: ''
+  commit_subject: 'docs: Add an anchor for the SigLIP2 accuracy chapter'
+  signed: true
+  kind: violation
+  rationale: The Roman chapter numeral is inconsistent with the surrounding Arabic numbering. Keep the H2 and use
+    7 before Accuracy Evaluation. The chapter itself is present.
+  paths:
+  - docs/source/tutorials/models/SigLIP2.md
+  severity: NIT
+  clause: S.3
+  head_sha: 9bb24049cf096f781b7e589b3de70176d03b88a3
+- id: ut-d9d57c5ce6
+  pr_number: 550030
+  title: '[Doc] Add an anchor for the SigLIP2 accuracy chapter'
+  body: ''
+  commit_subject: 'docs: Add an anchor for the SigLIP2 accuracy chapter'
+  signed: true
+  kind: compliant
+  rationale: The explicit ID preserves the Arabic chapter number, standard title and level of the accuracy section.
+  paths:
+  - docs/source/tutorials/models/SigLIP2.md
+  clause: S.3
+  head_sha: 32639528bf4a596da90bfe61e03466eb1bec80f5
+- id: ut-69b210ac25
+  pr_number: 937698
+  title: '[Doc] Group the optional SigLIP2 evaluation inputs under prerequisites'
+  body: ''
+  commit_subject: 'docs: Group the optional SigLIP2 evaluation inputs under prerequisites'
+  signed: true
+  kind: exception
+  rationale: An additional prerequisite for evaluation data is allowed under chapter 3. Section 3.1 still documents
+    weights and no interconnect section is needed for the single-node example.
+  paths:
+  - docs/source/tutorials/models/SigLIP2.md
+  clause: S.3
+  head_sha: 75be09080b7476d5100338f11f60886cb2ae6d3d
+- id: ut-877c3dc589
+  pr_number: 163000
+  title: '[Doc] Flatten the SigLIP2 tuning subsections'
+  body: ''
+  commit_subject: 'docs: Flatten the SigLIP2 tuning subsections'
+  signed: true
+  kind: violation
+  rationale: The single sentence replaces both structured alternatives and gives no equivalent guidance. Restore
+    the default and explicit optimization tables or a feature-combination table with the tuning guide.
+  paths:
+  - docs/source/tutorials/models/SigLIP2.md
+  severity: SHOULD-FIX
+  clause: S.4
+  head_sha: 7cc53a68114762979ceea7e8751dd883bfeadfeb
+- id: ut-3bc659d15f
+  pr_number: 577845
+  title: '[Doc] Flatten the SigLIP2 tuning subsections'
+  body: ''
+  commit_subject: 'docs: Flatten the SigLIP2 tuning subsections'
+  signed: true
+  kind: compliant
+  rationale: Both model-specific tables remain directly under 9.2. Equivalent content is sufficient without separate
+    H4s.
+  paths:
+  - docs/source/tutorials/models/SigLIP2.md
+  clause: S.4
+  head_sha: 28413bfb84be2954c601b1d9719768701fc91de2
+- id: ut-b675a4fc19
+  pr_number: 712161
+  title: '[Doc] Keep the MiniMax-M3 network prerequisite next to the weights'
+  body: ''
+  commit_subject: 'docs: Keep the MiniMax-M3 network prerequisite next to the weights'
+  signed: true
+  kind: exception
+  rationale: The separate interconnect guide link is optional. Omitting this bonus subsection leaves the required
+    weight instructions and installation chapter intact.
+  paths:
+  - docs/source/tutorials/models/MiniMax-M3.md
+  clause: '15.1'
+  head_sha: efd5e24332b3cdccff9a49409a2656775fe24065
+- id: ut-f68b886d04
+  pr_number: 933040
+  title: '[Doc] Clarify the scope of the Muse Glimmer single-node examples'
+  body: ''
+  commit_subject: 'docs: Clarify the scope of the Muse Glimmer single-node examples'
+  signed: true
+  kind: exception
+  rationale: This is an ordinary single-node serving path. No special serving mode is introduced, so it does not
+    require a new 5.3 subsection.
+  paths:
+  - docs/source/tutorials/models/MuseGlimmer.md
+  clause: '16.1'
+  head_sha: 4e40d34800acb67fdbb741b09861e410e0f4db32
+- id: ut-188944f1c2
+  pr_number: 288252
+  title: '[Doc] Help readers choose a model tutorial'
+  body: ''
+  commit_subject: 'docs: Help readers choose a model tutorial'
+  signed: true
+  kind: exception
+  rationale: The changed file is the model tutorial navigation page. Its link to a model guide does not make the
+    index itself subject to the deployment template.
+  paths:
+  - docs/source/tutorials/models/index.md
+  clause: navigation
+  head_sha: 6f0d1845bd5caebeefe9f8c58d58a3bb45863a48

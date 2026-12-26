@@ -1,0 +1,41 @@
+rule: L2-exec#310p-parity
+cases:
+- id: ut-0082b7a1f7
+  pr_number: 367039
+  title: '[Feature] Expose masked logit updates in all Ascend sampler traces'
+  body: Make the token exclusion step visible in traces of both Ascend-specific sampling implementations.
+  commit_subject: 'chore: Expose masked logit updates in all Ascend sampler traces'
+  signed: true
+  kind: violation
+  rationale: The new profiler range only surrounds the main runner's LM-head TP path. The separate NPUModelRunner310V2.sample
+    calls index_fill_ directly even for the same masked-token feature. Instrument the 310P implementation too or
+    narrow the promised scope.
+  paths:
+  - vllm_ascend/worker/v2/model_runner.py
+  severity: SHOULD-FIX
+  head_sha: e4eefc289856b981e24957b5597ee66daa19530f
+- id: ut-1acb9b5e2c
+  pr_number: 119170
+  title: '[Feature] Mark token exclusion in the two custom sampling paths'
+  body: ''
+  commit_subject: 'chore: Mark token exclusion in the two custom sampling paths'
+  signed: true
+  kind: compliant
+  rationale: Both custom sample methods record the same range at the actual logits write. The 310P override keeps
+    its host-history and rejection bookkeeping, and the generic upstream sampler is outside the stated scope.
+  paths:
+  - vllm_ascend/worker/v2/model_runner.py
+  - vllm_ascend/_310p/worker/v2/model_runner.py
+  head_sha: 4b0d1f3d6e8529e16272486b0074019f0a4d2fdf
+- id: ut-c8383de451
+  pr_number: 864965
+  title: '[Refactor] Identify unsupported output quantization by attention class'
+  body: ''
+  commit_subject: 'chore: Identify unsupported output quantization by attention class'
+  signed: true
+  kind: exception
+  rationale: AscendAttentionBackendImpl310 specializes forward_impl and inherits the public forward validation.
+    Its diagnostic changes through inheritance, so editing the 310P file would duplicate behavior.
+  paths:
+  - vllm_ascend/attention/attention_v1.py
+  head_sha: 9d0d081f56c8c87d045c31825c80c9b1f3d279e8

@@ -1,0 +1,54 @@
+rule: L1#no-new-globals
+cases:
+- id: ut-2f68aed096
+  pr_number: 334377
+  title: '[Refactor] Share parsed job labels across queue instances'
+  body: ''
+  commit_subject: 'chore: Share parsed job labels across queue instances'
+  signed: true
+  kind: violation
+  rationale: Every parser now aliases one mutable request cache. A parser's clear or remove affects all schedulers,
+    and no lifetime or synchronization policy is given. Retain per-instance ownership or inject a deliberately shared
+    cache.
+  paths:
+  - vllm_ascend/core/batch_job_aware_scheduler.py
+  severity: MUST-FIX
+  head_sha: 4a9e55274a01047e58e979fe8e55894c811c4b7f
+- id: ut-26afe7902e
+  pr_number: 896610
+  title: '[Refactor] Let job name parsers accept an existing request cache'
+  body: ''
+  commit_subject: 'chore: Let job name parsers accept an existing request cache'
+  signed: true
+  kind: compliant
+  rationale: An explicitly supplied mapping is owned by the caller. Existing parsers still create their own dictionaries,
+    including when the injected cache would be empty.
+  paths:
+  - vllm_ascend/core/batch_job_aware_scheduler.py
+  head_sha: e9bc08f67dcd48929e350432c7341db9e73a5034
+- id: ut-49d955dce5
+  pr_number: 380974
+  title: '[Refactor] Name the scheduler''s fallback job label'
+  body: ''
+  commit_subject: 'chore: Name the scheduler''s fallback job label'
+  signed: true
+  kind: exception
+  rationale: The default job label is an immutable uppercase string. Request-specific data continues to live on
+    each JobNameParser instance.
+  paths:
+  - vllm_ascend/core/batch_job_aware_scheduler.py
+  head_sha: fcf284eb4d1981a4e956661380d45f6944eb07e8
+- id: ut-edda221a93
+  pr_number: 232329
+  title: '[Misc] Record why quantized reductions use BF16'
+  body: ''
+  commit_subject: 'chore: Record why quantized reductions use BF16'
+  signed: true
+  kind: violation
+  rationale: The new module dictionary is written on every skipped collective, mixing communicators and relying
+    on an unsynchronized read-modify-write. Uppercase spelling does not make the counter immutable. Store counts
+    on the communicator or explain process lifetime and concurrency.
+  paths:
+  - vllm_ascend/distributed/device_communicators/int8_all_reduce.py
+  severity: MUST-FIX
+  head_sha: 0cc06c4895bea8747b77bf549c0f02d5449ccae7

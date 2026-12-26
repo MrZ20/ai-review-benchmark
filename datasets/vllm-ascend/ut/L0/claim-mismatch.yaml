@@ -1,0 +1,53 @@
+rule: general#claim-mismatch
+cases:
+- id: ut-286c8168b9
+  pr_number: 894507
+  title: '[Doc] Describe fallback behavior for oversized prompts'
+  body: ''
+  commit_subject: 'chore: Describe fallback behavior for oversized prompts'
+  signed: true
+  kind: violation
+  rationale: For a nonempty bucket containing only a length-10 prompt and a budget of 4, bisect_right returns zero.
+    The second lookup returns the first request for chunking. Document the smallest oversized fallback instead of
+    promising None.
+  paths:
+  - vllm_ascend/core/batch_job_aware_scheduler.py
+  severity: SHOULD-FIX
+  head_sha: 903a895df8d5f9bcf793919ee7764d9e299c8687
+- id: ut-8a0a7f81e5
+  pr_number: 400958
+  title: '[Doc] Describe fallback behavior for oversized prompts'
+  body: ''
+  commit_subject: 'chore: Describe fallback behavior for oversized prompts'
+  signed: true
+  kind: compliant
+  rationale: The idx-1 path chooses the greatest fitting length and the idx=0 fallback chooses the smallest queued
+    length. Empty buckets still return None.
+  paths:
+  - vllm_ascend/core/batch_job_aware_scheduler.py
+  head_sha: 75ddf9cd35ec16e1051334baa606cf5834bf20e3
+- id: ut-e39372e6fa
+  pr_number: 259823
+  title: '[Doc] Clarify the supported values in environment errors'
+  body: ''
+  commit_subject: 'chore: Clarify the supported values in environment errors'
+  signed: true
+  kind: violation
+  rationale: The parser only checks the two numeric strings. Exporting VERBOSE=true will raise the very error that
+    recommends true. List only 0 and 1 in the message.
+  paths:
+  - vllm_ascend/envs.py
+  severity: SHOULD-FIX
+  head_sha: a4280d360d68293738ac06787e5634a4edf97c45
+- id: ut-c7e6b6723a
+  pr_number: 875523
+  title: '[Doc] Clarify the supported values in environment errors'
+  body: ''
+  commit_subject: 'chore: Clarify the supported values in environment errors'
+  signed: true
+  kind: compliant
+  rationale: Both documented tokens map to the corresponding bool in _bool_env. Surrounding spaces are still stripped
+    and the message makes no further acceptance claim.
+  paths:
+  - vllm_ascend/envs.py
+  head_sha: 84555e244ec82cd0caf2c653015fdabbea3b6f53

@@ -1,0 +1,54 @@
+rule: L2-speculative-decoding#regression-assertion
+cases:
+- id: ut-dabb438720
+  pr_number: 289714
+  title: '[Test] Simplify the Qwen3 DFlash acceptance comparison'
+  body: ''
+  commit_subject: 'chore: Simplify the Qwen3 DFlash acceptance comparison'
+  signed: true
+  kind: violation
+  rationale: Qwen3 drafts seven positions. Only comparing the first allows all later accepted prefixes to disappear
+    without failing. Keep the existing per-position check in the selected serving case.
+  paths:
+  - tests/e2e/pull_request/one_card/model_runner_v2/test_qwen3_8b_dflash.py
+  severity: SHOULD-FIX
+  head_sha: a2143afb8c9d9d794a1534c0e3ac440da7ea9f39
+- id: ut-3ca6c3b89e
+  pr_number: 992649
+  title: '[Test] Check draft logits cache dimensions after sampling'
+  body: ''
+  commit_subject: 'chore: Check draft logits cache dimensions after sampling'
+  signed: true
+  kind: violation
+  rationale: The cache retains its shape even if the probabilistic sampler writes the wrong request, step, or padding
+    row. The existing production sample_draft test builds an independent sentinel-based expected cache. Preserve
+    its value comparison.
+  paths:
+  - tests/ut/worker/v2/test_lmhead_tp_utils.py
+  severity: SHOULD-FIX
+  head_sha: 1fc20ac88ab81a21f06ce8aaac0f35f98d80c701
+- id: ut-ce3d1b660f
+  pr_number: 179296
+  title: '[Test] Check EAGLE returns a completion for every prompt'
+  body: ''
+  commit_subject: 'chore: Check EAGLE returns a completion for every prompt'
+  signed: true
+  kind: compliant
+  rationale: The selected serving case now checks nonempty generated token sequences for the original prompts and
+    retains the acceptance check. This adds an observable serving failure without duplicating the launch or asserting
+    internal metadata.
+  paths:
+  - tests/e2e/pull_request/one_card/model_runner_v2/test_llama3_1_8b_eagle.py
+  head_sha: ce7fc1db71e3bd54e22fd495febb49b5e323ffd9
+- id: ut-0c84e1dd6d
+  pr_number: 962646
+  title: '[Test] Compare every DFlash draft position with its acceptance target'
+  body: ''
+  commit_subject: 'chore: Compare every DFlash draft position with its acceptance target'
+  signed: true
+  kind: compliant
+  rationale: A changed draft depth could otherwise truncate the reference comparison through zip. strict=True makes
+    mismatched lengths fail in the same serving test without another case or kernel launch.
+  paths:
+  - tests/e2e/pull_request/one_card/model_runner_v2/test_qwen3_8b_dflash.py
+  head_sha: b61c1e43909b1fcf8593acd939ff9b3f4166203e

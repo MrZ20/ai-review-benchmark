@@ -1,0 +1,54 @@
+rule: L2-rl#update-lifecycle-reuse
+cases:
+- id: ut-38240bc649
+  pr_number: 682500
+  title: '[Refactor][RL] Validate the trainer iterator before NPU staging'
+  body: ''
+  commit_subject: 'chore: Validate the trainer iterator before NPU staging'
+  signed: true
+  kind: violation
+  rationale: NCCLTrainerWeightTransferEngine._checked_iter already compares each tensor with the supplied ParamMeta.
+    A second shape check in the unpacked sender duplicates that upstream responsibility and can drift. Keep the
+    existing checked iterator and device staging.
+  paths:
+  - vllm_ascend/distributed/weight_transfer/hccl_engine.py
+  severity: SHOULD-FIX
+  head_sha: 702816f5310d86a71d21c560b4cc2862df92b0b1
+- id: ut-256a2b1fce
+  pr_number: 437564
+  title: '[Refactor][RL] Unify startup of the HCCL worker update'
+  body: ''
+  commit_subject: 'chore: Unify startup of the HCCL worker update'
+  signed: true
+  kind: violation
+  rationale: The parent _start_weight_update opens a reload session before the NPU NZ preflight can reject it. An
+    unsupported NZ worker can enter the engine and then fail locally. Finish the device preflight before delegating
+    the transition once.
+  paths:
+  - vllm_ascend/worker/worker.py
+  severity: SHOULD-FIX
+  head_sha: cadd79730dc83636e0b3a8ed92ed6f0c75444328
+- id: ut-b2a1b9a333
+  pr_number: 992275
+  title: '[Refactor][RL] Group post-update work under a single worker hook'
+  body: ''
+  commit_subject: 'chore: Group post-update work under a single worker hook'
+  signed: true
+  kind: compliant
+  rationale: The inherited finish runs exactly once before the Ascend refresh. An exception exits before refreshing
+    the derived GDN biases or V scales. Disk reload still calls the same hook.
+  paths:
+  - vllm_ascend/worker/worker.py
+  head_sha: 53c31229bdfab575301b83942f2469d9b44c081f
+- id: ut-9ba99034d7
+  pr_number: 195693
+  title: '[Refactor][RL] Extract the preflight for layer reload validators'
+  body: ''
+  commit_subject: 'chore: Extract the preflight for layer reload validators'
+  signed: true
+  kind: exception
+  rationale: The supported parent lacks the WeightReloadValidator call until vllm#75256. This scoped preflight retains
+    its removal condition and checks the chosen model before a single parent start.
+  paths:
+  - vllm_ascend/worker/worker.py
+  head_sha: f51c5f0d6771af7809b7a7128ffb60b896bbcfea

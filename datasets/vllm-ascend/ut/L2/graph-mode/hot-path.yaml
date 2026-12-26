@@ -1,0 +1,41 @@
+rule: L2-graph-mode#hot-path
+cases:
+- id: ut-becd76f6fe
+  pr_number: 181999
+  title: '[Misc] Include captured token sizes in the graph activation message'
+  body: ''
+  commit_subject: 'chore: Include captured token sizes in the graph activation message'
+  signed: true
+  kind: violation
+  rationale: Python evaluates the sorted set of all captured sizes on every FULL replay before info_once can suppress
+    duplicate messages. This adds O(number of buckets) host work to ordinary decode. Derive it once at the end of
+    capture.
+  paths:
+  - vllm_ascend/worker/v2/aclgraph_utils.py
+  severity: SHOULD-FIX
+  head_sha: a3e68584813a9c11dd212e6f9a4d5607566c797b
+- id: ut-d0cdef63f4
+  pr_number: 413471
+  title: '[Misc] Report the available FULL graph shapes after capture'
+  body: ''
+  commit_subject: 'chore: Report the available FULL graph shapes after capture'
+  signed: true
+  kind: compliant
+  rationale: The descriptor inventory is built when capture finishes, including after recapture. Neither normal
+    decode nor the disabled graph path traverses the graph dictionary to prepare a suppressed message.
+  paths:
+  - vllm_ascend/worker/v2/aclgraph_utils.py
+  head_sha: e0df44fe3632a345a8159c80b0ef34d324f2ddea
+- id: ut-950b880341
+  pr_number: 474388
+  title: '[Refactor] Prepare the DP token vector at graph replay entry'
+  body: ''
+  commit_subject: 'chore: Prepare the DP token vector at graph replay entry'
+  signed: true
+  kind: violation
+  rationale: Hoisting torch.full out of the pending-Engram branch allocates and fills a CPU tensor on every ordinary
+    FULL decode, even when there is no Engram hook. Keep construction inside the only branch that consumes it.
+  paths:
+  - vllm_ascend/worker/v2/aclgraph_utils.py
+  severity: SHOULD-FIX
+  head_sha: 2368d647b280b2138449d6ba25e3c02d5a609553

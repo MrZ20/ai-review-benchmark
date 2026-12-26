@@ -1,0 +1,39 @@
+rule: L2-patch#upstream-plan
+cases:
+- id: ut-5204fb5446
+  pr_number: 331140
+  title: '[Refactor][Patch] Condense the runtime metrics control inventory'
+  body: ''
+  commit_subject: 'chore: Condense the runtime metrics control inventory'
+  signed: true
+  kind: violation
+  rationale: The metrics override now has neither an upstream proposal nor a retirement condition. State when the
+    generic engine/worker RPC will replace these bindings.
+  paths:
+  - vllm_ascend/patch/__init__.py
+  severity: MUST-FIX
+  head_sha: 7628ea6ea07434f4939c9a840aecc252d280b7a7
+- id: ut-addba4f2ef
+  pr_number: 247662
+  title: '[Refactor][Patch] Record the release boundary for the host tensor view backport'
+  body: ''
+  commit_subject: 'chore: Record the release boundary for the host tensor view backport'
+  signed: true
+  kind: compliant
+  rationale: Even without a linked upstream PR the plan has an observable removal trigger. The live v0.35.0 gate
+    identifies exactly which supported release still needs the backport.
+  paths:
+  - vllm_ascend/patch/__init__.py
+  head_sha: 7a3a608cbd451a397af9e0306811a0b047528403
+- id: ut-fffd818305
+  pr_number: 161488
+  title: '[Refactor][Patch] Refine the metric-level RPC migration criteria'
+  body: ''
+  commit_subject: 'chore: Refine the metric-level RPC migration criteria'
+  signed: true
+  kind: exception
+  rationale: A local-only feature need not invent a related upstream PR. The entry names the missing generic hook
+    and a testable condition under which both overrides can be deleted.
+  paths:
+  - vllm_ascend/patch/__init__.py
+  head_sha: c3b31958501bb89369e1c9ab94bd9f8bae418660

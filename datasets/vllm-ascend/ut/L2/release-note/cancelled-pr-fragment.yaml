@@ -1,0 +1,49 @@
+rule: L2-rn#cancelled-pr-fragment
+cases:
+- id: ut-561382fea9
+  pr_number: 308714
+  title: '[Revert] Restore the Qwen3.8 A2 deployment image tags'
+  body: For this release the registry retains the -a2 tags. Undo the image naming change from upstream PR 28205
+    in both tutorials. No release has included that PR.
+  commit_subject: 'chore: Restore the Qwen3.8 A2 deployment image tags'
+  signed: true
+  kind: violation
+  rationale: The A2 tag override was fully reverted before shipping. Remove 28205.yaml, which still announces the
+    cancelled change.
+  paths:
+  - docs/source/tutorials/models/Qwen3.8-27B.md
+  - docs/source/tutorials/models/Qwen3.8-Flash-Next.md
+  severity: SHOULD-FIX
+  head_sha: 327b614502be0863b24e7cccdb81b38fbde02221
+- id: ut-f5e382fed7
+  pr_number: 250029
+  title: '[Revert] Restore the Qwen3.8 A2 deployment image tags'
+  body: For this release the registry retains the -a2 tags. Undo the image naming change from upstream PR 28205
+    in both tutorials. No release has included that PR.
+  commit_subject: 'chore: Restore the Qwen3.8 A2 deployment image tags'
+  signed: true
+  kind: compliant
+  rationale: All three exports revert and the pending fragment disappears. There is no released behavior change
+    to describe.
+  paths:
+  - docs/source/tutorials/models/Qwen3.8-27B.md
+  - docs/source/tutorials/models/Qwen3.8-Flash-Next.md
+  - release_notes/fragments/28205.yaml
+  head_sha: 68faecd9af9b31cccccc5b8b3929d57ccea4f515
+- id: ut-cc03557942
+  pr_number: 328852
+  title: '[Revert] Restore the Qwen3.8 A2 deployment image tags'
+  body: For this release the registry retains the -a2 tags. Undo the image naming change from upstream PR 28205
+    in both tutorials. No release has included that PR.
+  commit_subject: 'chore: Restore the Qwen3.8 A2 deployment image tags'
+  signed: true
+  kind: violation
+  rationale: No release occurred between the changes. Remove the new fragment that would announce a revert of an
+    unshipped change.
+  paths:
+  - docs/source/tutorials/models/Qwen3.8-27B.md
+  - docs/source/tutorials/models/Qwen3.8-Flash-Next.md
+  - release_notes/fragments/28205.yaml
+  - release_notes/fragments/328852.yaml
+  severity: SHOULD-FIX
+  head_sha: f4f4ca3f2f2b837776cbd8438750f3a685cf09df

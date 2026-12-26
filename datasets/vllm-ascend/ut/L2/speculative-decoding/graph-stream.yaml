@@ -1,0 +1,54 @@
+rule: L2-speculative-decoding#graph-stream
+cases:
+- id: ut-38957b3f22
+  pr_number: 828178
+  title: '[Refactor] Order the draft replay and parameter update streams'
+  body: ''
+  commit_subject: 'chore: Order the draft replay and parameter update streams'
+  signed: true
+  kind: violation
+  rationale: FIA resolves tasks from fresh draft metadata prepared on the execution stream. The reversed wait no
+    longer orders that producer before work on update_stream. Restore the update stream's wait on the current stream
+    and verify back-to-back replays with changed lengths. A runtime race has not been measured.
+  paths:
+  - vllm_ascend/worker/v2/spec_decode/dflash/aclgraph.py
+  severity: SHOULD-FIX
+  head_sha: df23f332678d152f57f28578f40efd740942da23
+- id: ut-28a830713a
+  pr_number: 477427
+  title: '[Refactor] Preserve the requested mode inside draft graph recording'
+  body: ''
+  commit_subject: 'chore: Preserve the requested mode inside draft graph recording'
+  signed: true
+  kind: violation
+  rationale: The parent passes FULL while recording. Forwarding it into the inner descriptor makes Ascend _multi_step_decode
+    call run_fullgraph for the graph still under construction. Convert only the inner FULL descriptor to NONE so
+    the parent records the steps.
+  paths:
+  - vllm_ascend/worker/v2/spec_decode/target_dependent_ar/aclgraph.py
+  severity: SHOULD-FIX
+  head_sha: 472954e92f571649ebfff34b19d14735a4ff67ee
+- id: ut-900c4c03ea
+  pr_number: 999934
+  title: '[Refactor] Spell out draft prefill fallback for sharded context'
+  body: ''
+  commit_subject: 'chore: Spell out draft prefill fallback for sharded context'
+  signed: true
+  kind: exception
+  rationale: PCP staging and restore_draft_prefill's all-gather occur outside forward. Keeping prefill out of FULL
+    is required even when decode supports it. Piecewise remains available where configured and NONE otherwise.
+  paths:
+  - vllm_ascend/worker/v2/spec_decode/target_dependent_ar/aclgraph.py
+  head_sha: 010a9068f43a39c34dee5757336742bd59e34613
+- id: ut-5b0807b538
+  pr_number: 246675
+  title: '[Refactor] Bind the AR update stream once per replay'
+  body: ''
+  commit_subject: 'chore: Bind the AR update stream once per replay'
+  signed: true
+  kind: compliant
+  rationale: The same stream still waits on the metadata producer before replay and runs the resolved update afterwards.
+    The patch introduces no private stream, pool or synchronization point.
+  paths:
+  - vllm_ascend/worker/v2/spec_decode/target_dependent_ar/aclgraph.py
+  head_sha: 10c52a5b222da1dc5bce5052901dcf39d263caad

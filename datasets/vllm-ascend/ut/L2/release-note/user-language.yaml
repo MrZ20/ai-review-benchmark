@@ -1,0 +1,42 @@
+rule: L2-rn#user-language
+cases:
+- id: ut-d6a3208dd4
+  pr_number: 138813
+  title: '[Feature] Enable MC2 for prefill by default'
+  body: ''
+  commit_subject: 'chore: Enable MC2 for prefill by default'
+  signed: true
+  kind: violation
+  rationale: The text only describes a dataclass initializer. State the externally observable default, the key and
+    the override.
+  paths:
+  - vllm_ascend/ascend_config.py
+  - release_notes/fragments/138813.yaml
+  severity: SHOULD-FIX
+  head_sha: 7956c200bd57df8f5a882121f219dbfb45e69fa2
+- id: ut-049aeb5839
+  pr_number: 586499
+  title: '[Feature] Enable MC2 for prefill by default'
+  body: ''
+  commit_subject: 'chore: Enable MC2 for prefill by default'
+  signed: true
+  kind: compliant
+  rationale: The note explains what happens to prefill when the setting is omitted and how to opt out.
+  paths:
+  - vllm_ascend/ascend_config.py
+  - release_notes/fragments/586499.yaml
+  head_sha: 6bd53d012b6dd835043eb48646278575c4799756
+- id: ut-0abace3563
+  pr_number: 334326
+  title: '[Feature] Enable MC2 for prefill by default'
+  body: ''
+  commit_subject: 'chore: Enable MC2 for prefill by default'
+  signed: true
+  kind: violation
+  rationale: The public field is enable_prefill_mc2. The proposed key prefill_mc2_enabled does not exist. Use the
+    exact option name.
+  paths:
+  - vllm_ascend/ascend_config.py
+  - release_notes/fragments/334326.yaml
+  severity: SHOULD-FIX
+  head_sha: 0087863acab3017fca1c195d0e21a1e322347fda

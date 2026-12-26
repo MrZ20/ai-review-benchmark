@@ -1,0 +1,41 @@
+rule: L2-graph-mode#resource-sharing
+cases:
+- id: ut-f53899e66c
+  pr_number: 137350
+  title: '[Refactor] Scope FIA graph workspace keys to attention layers'
+  body: ''
+  commit_subject: 'chore: Scope FIA graph workspace keys to attention layers'
+  signed: true
+  kind: violation
+  rationale: Ordinary homogeneous FULL layers can share one capture workspace. Adding the unique layer name requests
+    one per layer. For 32 layers with W bytes each that is 31W additional live bytes in the bucket, competing with
+    KV cache. Separate only incompatible shapes or mask modes.
+  paths:
+  - vllm_ascend/attention/attention_v1.py
+  severity: SHOULD-FIX
+  head_sha: 5fa0614928fe542645f14f7fda334691f74b5eff
+- id: ut-1aca74f9fd
+  pr_number: 713343
+  title: '[Refactor] Key paged graph scratch by attention geometry'
+  body: ''
+  commit_subject: 'chore: Key paged graph scratch by attention geometry'
+  signed: true
+  kind: compliant
+  rationale: The paged-attention key distinguishes head geometry without including layer identity. Identical layers
+    still reuse a single resource for this capture. Distinct query head counts can require different workspace sizes.
+  paths:
+  - vllm_ascend/attention/attention_v1.py
+  head_sha: 4557dd2bed2e6f77f803523de7423b899ef62fde
+- id: ut-ab30e8a5d3
+  pr_number: 747549
+  title: '[Refactor] Identify diffusion scratch by the captured tensor layouts'
+  body: ''
+  commit_subject: 'chore: Identify diffusion scratch by the captured tensor layouts'
+  signed: true
+  kind: exception
+  rationale: A diffusion graph captures both mask modes and heterogeneous head shapes. Separate scratch for these
+    incompatible calls is justified. The key still depends on geometry and mask semantics, so equal layers reuse
+    storage.
+  paths:
+  - vllm_ascend/attention/attention_v1.py
+  head_sha: 3e325685412121e627a173ed050919d1a46bb0d6

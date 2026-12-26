@@ -1,0 +1,56 @@
+rule: L2-speculative-decoding#unnecessary-mechanism
+cases:
+- id: ut-41dd3fc5b5
+  pr_number: 801147
+  title: '[Refactor] Build DSpark host lengths at the DCP boundary'
+  body: ''
+  commit_subject: 'chore: Build DSpark host lengths at the DCP boundary'
+  signed: true
+  kind: violation
+  rationale: The shared FIA helper already copies rejection-adjusted lengths, zeroes padding and reuses a proposal
+    cache. This second implementation duplicates preparation and repeats the device-to-host copy on cache hits.
+    Call the shared helper after the existing backend check.
+  paths:
+  - vllm_ascend/worker/v2/spec_decode/dspark/speculator.py
+  severity: MUST-FIX
+  head_sha: 124071fc74aa4169c666ba04bc5907d390c71949
+- id: ut-4d6f0d9c5b
+  pr_number: 577797
+  title: '[Performance] Skip DFlash query setup when no drafts are requested'
+  body: ''
+  commit_subject: 'chore: Skip DFlash query setup when no drafts are requested'
+  signed: true
+  kind: violation
+  rationale: The pinned DFlash.propose already separates context storage from query generation for K=0. Returning
+    from the Ascend adapter skips _store_hidden_states and _precompute_context_kv, leaving stale draft context for
+    the next step. Remove the local zero-depth path.
+  paths:
+  - vllm_ascend/worker/v2/spec_decode/dflash/speculator.py
+  severity: MUST-FIX
+  head_sha: 4c07dc2db494160e96dd527aa4da2794a32be8fb
+- id: ut-223561db96
+  pr_number: 180857
+  title: '[Refactor] Read the host tensor from shared DSpark length preparation'
+  body: ''
+  commit_subject: 'chore: Read the host tensor from shared DSpark length preparation'
+  signed: true
+  kind: compliant
+  rationale: The existing backend gate still avoids work for device-length consumers. The only remaining preparation
+    is the shared uncapped path, whose first result is the padded host tensor and whose second result is unused
+    for DSpark.
+  paths:
+  - vllm_ascend/worker/v2/spec_decode/dspark/speculator.py
+  head_sha: 772f903538463966d57a645d9a9d47382a0db190
+- id: ut-ec191a479b
+  pr_number: 989657
+  title: '[Refactor] Document the physical block stride at the DFlash kernel boundary'
+  body: ''
+  commit_subject: 'chore: Document the physical block stride at the DFlash kernel boundary'
+  signed: true
+  kind: exception
+  rationale: This adapter has a concrete role. Pinned DFlash.propose supplies the group block stride while the Ascend
+    Triton launcher keeps it keyword-only after CP arguments. The physical stride can exceed logical block size.
+    The patch keeps the explicit conversion and common input preparation.
+  paths:
+  - vllm_ascend/worker/v2/spec_decode/dflash/speculator.py
+  head_sha: 40eb015b066498839ec47e2fd6e33d9038eab747

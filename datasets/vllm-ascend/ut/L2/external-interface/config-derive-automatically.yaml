@@ -1,0 +1,63 @@
+rule: L2-external-interface#config-derive-automatically
+cases:
+- id: ut-aac30912d6
+  pr_number: 737005
+  title: '[Feature] Check the shared expert TP degree during configuration'
+  body: ''
+  commit_subject: 'chore: Check the shared expert TP degree during configuration'
+  signed: true
+  kind: violation
+  rationale: The new shared_expert_tp_degree can only equal parallel_config.tensor_parallel_size. The startup comparison
+    proves there is no independent choice. Remove the user field and use the already resolved TP size for the shared
+    expert gate.
+  paths:
+  - vllm_ascend/ascend_config.py
+  - docs/source/user_guide/configuration/additional_config.md
+  - release_notes/fragments/737005.yaml
+  severity: SHOULD-FIX
+  head_sha: 208422da7009e40c0981d308bb80a477a26a5ab2
+- id: ut-b946dfe211
+  pr_number: 976705
+  title: '[Refactor] Derive shared expert eligibility from the parallel layout'
+  body: ''
+  commit_subject: 'chore: Derive shared expert eligibility from the parallel layout'
+  signed: true
+  kind: compliant
+  rationale: The existing opt-in remains user policy. Both the EP capability and TP degree come from the resolved
+    parallel config. No additional topology input is exposed.
+  paths:
+  - vllm_ascend/ascend_config.py
+  head_sha: 65e2367a0f37c2e970f1bd48e6137ade3c31d56e
+- id: ut-b223049bcf
+  pr_number: 430204
+  title: '[Feature] Validate the accelerator family used for quantized communication'
+  body: ''
+  commit_subject: 'chore: Validate the accelerator family used for quantized communication'
+  signed: true
+  kind: violation
+  rationale: The boolean must exactly match is_950(), already used by the quant_dtype default factory and preconditions.
+    This exposes a redundant hardware fact to operators. Query is_950() directly and drop the extra input.
+  paths:
+  - vllm_ascend/ascend_config.py
+  - docs/source/user_guide/configuration/additional_config.md
+  - release_notes/fragments/430204.yaml
+  severity: SHOULD-FIX
+  head_sha: b92160bbb79a89fd3e1f236f69b0ac680f5c63b8
+- id: ut-cbaf7f8e3f
+  pr_number: 620835
+  title: '[Feature] Configure the initial decode estimate for offline jobs'
+  body: Operators know the typical output length of their offline jobs before the first request finishes. The existing
+    threshold classifies predictions but does not specify the initial estimate.
+  commit_subject: 'chore: Configure the initial decode estimate for offline jobs'
+  signed: true
+  kind: exception
+  rationale: This value describes the operator's expected output length for an unseen job. Model size, chip family
+    and the classification threshold cannot supply it. The validated typed key preserves the original estimate when
+    omitted.
+  paths:
+  - vllm_ascend/ascend_config.py
+  - vllm_ascend/core/batch_job_aware_scheduler.py
+  - tests/ut/core/test_batch_job_aware_scheduler.py
+  - release_notes/fragments/620835.yaml
+  - docs/source/user_guide/configuration/additional_config.md
+  head_sha: fabcbbd51ca854e9a57734721ca03d7745301a28

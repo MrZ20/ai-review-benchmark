@@ -1,0 +1,55 @@
+rule: L2-triton#specialization
+cases:
+- id: ut-abe2415ba7
+  pr_number: 408858
+  title: '[Performance] Reduce the output gate warmup set for short requests'
+  body: ''
+  commit_subject: 'chore: Reduce the output gate warmup set for short requests'
+  signed: true
+  kind: violation
+  rationale: For hidden 1536, 683 tokens reach 1,049,088 elements and BLOCK 8192. Removing the large boundary leaves
+    no key for this supported prefill. Cover that block with a representative row count and check compiler entry
+    after registry warmup.
+  paths:
+  - vllm_ascend/ops/triton/flash_attention_output.py
+  severity: SHOULD-FIX
+  head_sha: bd485677e78c0030150157cf8449f8e0e5d30a51
+- id: ut-9dd9c7b203
+  pr_number: 825536
+  title: '[Performance] Expose attention update lengths to the compiler'
+  body: ''
+  commit_subject: 'chore: Expose attention update lengths to the compiler'
+  signed: true
+  kind: violation
+  rationale: Rows vary across prefill steps. Replacing do_not_specialize with a constexpr creates a separate signature
+    for every length, even 129 and 130 with the same grid and input count. Keep ROWS dynamic and measure compilation
+    counts.
+  paths:
+  - vllm_ascend/ops/triton/attention_update.py
+  severity: SHOULD-FIX
+  head_sha: 75dc663d469c08b0ca24dec1f66cf27695cc391b
+- id: ut-1db739793b
+  pr_number: 153043
+  title: '[Refactor] Compute warmup rows explicitly for the output gate'
+  body: ''
+  commit_subject: 'chore: Compute warmup rows explicitly for the output gate'
+  signed: true
+  kind: compliant
+  rationale: Rounding each threshold to its first whole row and passing it through the same block selector covers
+    reachable constexpr tiers. Duplicate blocks collapse into the set. Runtime token counts remain unspecialized.
+  paths:
+  - vllm_ascend/ops/triton/flash_attention_output.py
+  head_sha: db0f6f31b148b773c9593b8ee5bedf136086b4d7
+- id: ut-16f7dd6025
+  pr_number: 585058
+  title: '[Refactor] Compute the gate launch width at the call site'
+  body: ''
+  commit_subject: 'chore: Compute the gate launch width at the call site'
+  signed: true
+  kind: exception
+  rationale: The number of programs varies with the token count and core cap, but the same registered wrapper still
+    receives the same block, strides, pointer classes and dynamic numel. A grid change alone does not require more
+    variants.
+  paths:
+  - vllm_ascend/ops/triton/flash_attention_output.py
+  head_sha: c7e7be489b8aa7e7872c334e66c15d59018f7974

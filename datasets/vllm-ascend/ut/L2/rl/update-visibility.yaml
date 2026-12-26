@@ -1,0 +1,53 @@
+rule: L2-rl#update-visibility
+cases:
+- id: ut-16ce88f451
+  pr_number: 447653
+  title: '[Refactor][RL] Close the HCCL trainer and resume scheduling together'
+  body: ''
+  commit_subject: 'chore: Close the HCCL trainer and resume scheduling together'
+  signed: true
+  kind: violation
+  rationale: If a worker fails halfway through a layer or during finish, finally now resumes all generation against
+    potentially mixed weights. Keep resume on the success path. Shutdown alone cannot roll back.
+  paths:
+  - examples/rl/rlhf_http_hccl.py
+  severity: MUST-FIX
+  head_sha: 814573c4842d22d379e43295f602d373280a43a5
+- id: ut-7abdd6cd1e
+  pr_number: 186321
+  title: '[Refactor][RL] Let the trainer retry transient HCCL update failures'
+  body: ''
+  commit_subject: 'chore: Let the trainer retry transient HCCL update failures'
+  signed: true
+  kind: violation
+  rationale: The first send can fail after some ranks have loaded shards. Leaving the engine ready permits a retry
+    on the same failed group and partial session. Fail closed, release the communicator and require a new session
+    after recovery.
+  paths:
+  - vllm_ascend/distributed/weight_transfer/hccl_engine.py
+  severity: MUST-FIX
+  head_sha: 45f3265e138a0e4c79e631e9f70a02f7743663ac
+- id: ut-ba4b8f8525
+  pr_number: 725874
+  title: '[Refactor][RL] Separate successful generation resume from HCCL teardown'
+  body: ''
+  commit_subject: 'chore: Separate successful generation resume from HCCL teardown'
+  signed: true
+  kind: compliant
+  rationale: Only successful START, transfer and FINISH return through shutdown to resume. An exception on any worker
+    propagates through finally with the server still paused.
+  paths:
+  - examples/rl/rlhf_http_hccl.py
+  head_sha: a3aafffe4b1f96e1730ff32c41b150b3e31a0c1f
+- id: ut-4f742b7210
+  pr_number: 113793
+  title: '[Refactor][RL] Keep sparse rollout failures visible to the trainer'
+  body: ''
+  commit_subject: 'chore: Keep sparse rollout failures visible to the trainer'
+  signed: true
+  kind: compliant
+  rationale: A sparse loader can write before it throws. Re-raising the original error still executes shutdown and
+    skips the downstream resume, preserving the recovery boundary.
+  paths:
+  - examples/rl/rlhf_sparse_hccl.py
+  head_sha: d0750dfe749373c1bf6e308b311bb630d43d0eb3

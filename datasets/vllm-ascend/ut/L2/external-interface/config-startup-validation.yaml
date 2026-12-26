@@ -1,0 +1,65 @@
+rule: L2-external-interface#config-startup-validation
+cases:
+- id: ut-8890265f75
+  pr_number: 574135
+  title: '[Feature] Round the offline scheduler reserve in configurable block groups'
+  body: Some users prefer coarser reserve increments than the fixed additive margin. A quantum of one preserves
+    existing admission.
+  commit_subject: 'chore: Round the offline scheduler reserve in configurable block groups'
+  signed: true
+  kind: violation
+  rationale: The int annotation accepts zero. With batch scheduling enabled and running requests, RunningBlockReserver._finalize_reserve
+    calls _cdiv(requested, 0) and fails during admission. Enforce a strictly positive reserve_quantum in BatchJobSchedConfig.
+  paths:
+  - vllm_ascend/ascend_config.py
+  - vllm_ascend/core/batch_job_aware_scheduler.py
+  - docs/source/user_guide/configuration/additional_config.md
+  - release_notes/fragments/574135.yaml
+  severity: MUST-FIX
+  head_sha: b1079d5498ad67ffdaabe2d920e898f094c1fd5e
+- id: ut-0b5fa32c84
+  pr_number: 373096
+  title: '[Feature] Round the offline scheduler reserve in configurable block groups'
+  body: Some users prefer coarser reserve increments than the fixed additive margin. A quantum of one preserves
+    existing admission.
+  commit_subject: 'chore: Round the offline scheduler reserve in configurable block groups'
+  signed: true
+  kind: compliant
+  rationale: SchedulerConfig constructs the nested pydantic config at startup. Field(gt=0) rejects zero and negatives
+    before the reserve calculation ever reaches _cdiv. The default is a valid one-block group.
+  paths:
+  - vllm_ascend/ascend_config.py
+  - vllm_ascend/core/batch_job_aware_scheduler.py
+  - docs/source/user_guide/configuration/additional_config.md
+  - release_notes/fragments/373096.yaml
+  head_sha: 388dbba4b3e000d094f1324af4c2be224d0bf8e7
+- id: ut-f51ef645e1
+  pr_number: 252734
+  title: '[Feature] Accept the quantized collective threshold in MiB'
+  body: ''
+  commit_subject: 'chore: Accept the quantized collective threshold in MiB'
+  signed: true
+  kind: violation
+  rationale: The documented mutually exclusive settings min_numel and min_payload_mib are accepted together. The
+    latter silently overwrites the former, so the communicator routes payloads using a different threshold. Reject
+    the combination before resolving the MiB value.
+  paths:
+  - vllm_ascend/ascend_config.py
+  - docs/source/user_guide/configuration/additional_config.md
+  - release_notes/fragments/252734.yaml
+  severity: MUST-FIX
+  head_sha: c2d50dccb908d0f49e54de4e7bd64b9194b933a0
+- id: ut-8b868f1094
+  pr_number: 223561
+  title: '[Feature] Accept the quantized collective threshold in MiB'
+  body: ''
+  commit_subject: 'chore: Accept the quantized collective threshold in MiB'
+  signed: true
+  kind: compliant
+  rationale: The existing startup precondition now rejects a conflicting pair for enabled collectives before converting
+    MiB to BF16 elements. Explicit thresholds participate in the existing A5 INT8 validation.
+  paths:
+  - vllm_ascend/ascend_config.py
+  - docs/source/user_guide/configuration/additional_config.md
+  - release_notes/fragments/223561.yaml
+  head_sha: b88fb5c0deb52444c3c7d069f6cd0d70b5d56cfb

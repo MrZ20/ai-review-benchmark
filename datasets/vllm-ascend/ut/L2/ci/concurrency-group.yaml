@@ -1,0 +1,40 @@
+rule: L2-ci#concurrency-group
+cases:
+- id: ut-49e74b4b91
+  pr_number: 617753
+  title: '[CI] Scope review serialization to each discussion'
+  body: ''
+  commit_subject: 'chore: Scope review serialization to each discussion'
+  signed: true
+  kind: violation
+  rationale: A run_id is unique per invocation. Two commands on the same PR can update the same summary concurrently.
+    Restore the payload PR number.
+  paths:
+  - .github/workflows/ai_review.yml
+  severity: SHOULD-FIX
+  head_sha: 5f940acba780c49133864feebbaa2510e74a532f
+- id: ut-1f68948165
+  pr_number: 959318
+  title: '[CI] Scope review serialization to each discussion'
+  body: ''
+  commit_subject: 'chore: Scope review serialization to each discussion'
+  signed: true
+  kind: violation
+  rationale: The constant group couples unrelated PRs. A burst on one PR can evict the pending review of another.
+    Include the PR number.
+  paths:
+  - .github/workflows/ai_review.yml
+  severity: SHOULD-FIX
+  head_sha: ca538a123843e28d4c02f134dd2b91855001ab58
+- id: ut-345acc755d
+  pr_number: 453013
+  title: '[CI] Scope review serialization to each discussion'
+  body: ''
+  commit_subject: 'chore: Scope review serialization to each discussion'
+  signed: true
+  kind: compliant
+  rationale: The prefix is stable and the repository dispatch carries the PR number. All invocations for the same
+    PR serialize.
+  paths:
+  - .github/workflows/ai_review.yml
+  head_sha: 733f1d3bd984da1373333fd571e5a288946ab3fb

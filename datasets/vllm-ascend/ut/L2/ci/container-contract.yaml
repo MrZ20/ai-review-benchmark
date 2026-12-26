@@ -1,0 +1,37 @@
+rule: L2-ci#container-contract
+cases:
+- id: ut-d233a80767
+  pr_number: 211382
+  title: '[CI] Adjust the review worker environment'
+  body: ''
+  commit_subject: 'chore: Adjust the review worker environment'
+  signed: true
+  kind: violation
+  rationale: The review stage needs DSH and the review tooling installed by the image. Removing its container assumes
+    these are on the CPU host. Keep the declared image.
+  paths:
+  - .github/workflows/ai_review.yml
+  severity: SHOULD-FIX
+  head_sha: 9399a28c3d357190375ad75d38a7678c7b0dc6ff
+- id: ut-8766476397
+  pr_number: 533721
+  title: '[CI] Adjust the review worker environment'
+  body: ''
+  commit_subject: 'chore: Adjust the review worker environment'
+  signed: true
+  kind: compliant
+  rationale: The inline map still names the same AI Review image and does not move the tools to the host.
+  paths:
+  - .github/workflows/ai_review.yml
+  head_sha: 5ea41b5f7034139afa37609b64067909a96ba2f7
+- id: ut-3098aa75ba
+  pr_number: 483643
+  title: '[CI] Adjust the review worker environment'
+  body: ''
+  commit_subject: 'chore: Adjust the review worker environment'
+  signed: true
+  kind: exception
+  rationale: The review signal uses only host shell built-ins. No dependency needs a container.
+  paths:
+  - .github/workflows/pr_refresh_ci_gate.yaml
+  head_sha: f05f913003ecfa10055bd2691083c0e0cb62e5f1

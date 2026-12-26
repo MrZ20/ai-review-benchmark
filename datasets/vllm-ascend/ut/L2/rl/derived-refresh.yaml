@@ -1,0 +1,52 @@
+rule: L2-rl#derived-refresh
+cases:
+- id: ut-d41e487982
+  pr_number: 770808
+  title: '[Refactor][RL] Refresh the recurrent gate bias directly from the loaded weights'
+  body: ''
+  commit_subject: 'chore: Refresh the recurrent gate bias directly from the loaded weights'
+  signed: true
+  kind: violation
+  rationale: Replacing _recurrent_dt_bias_fp32 on every reload leaves the captured recurrentGDN reader at the original
+    address. Use bias.copy_ when shape and device match so replay sees B's bytes.
+  paths:
+  - vllm_ascend/attention/gdn.py
+  severity: MUST-FIX
+  head_sha: 643de02762a34e09786b0037b7450779f27f06ca
+- id: ut-cac5d7d2a2
+  pr_number: 415594
+  title: '[Refactor][RL] Streamline the QSA V-scale refresh while KV is suspended'
+  body: ''
+  commit_subject: 'chore: Streamline the QSA V-scale refresh while KV is suspended'
+  signed: true
+  kind: violation
+  rationale: A suspended-KV update can change QSA calibration. Removing the CPU snapshot update leaves A's bytes
+    in restore_cache after loading B. Copy the refreshed scale into its backup before wake.
+  paths:
+  - vllm_ascend/attention/mxfp_v_scale.py
+  severity: MUST-FIX
+  head_sha: a4409d226986f8d27b9974d2a1121e77b4366855
+- id: ut-e895fb54de
+  pr_number: 493069
+  title: '[Refactor][RL] Publish a detached checkpoint bias to the recurrent gate'
+  body: ''
+  commit_subject: 'chore: Publish a detached checkpoint bias to the recurrent gate'
+  signed: true
+  kind: compliant
+  rationale: detach removes gradient bookkeeping from the source only. The existing FP32 buffer receives the new
+    bytes in place, so the captured recurrentGDN argument keeps its data pointer.
+  paths:
+  - vllm_ascend/attention/gdn.py
+  head_sha: 05b69251a4a2e0d243e7578d1ef620741f505100
+- id: ut-ddaec90d35
+  pr_number: 511507
+  title: '[Refactor][RL] Make the KV restore source explicit in the MXFP page filler'
+  body: ''
+  commit_subject: 'chore: Make the KV restore source explicit in the MXFP page filler'
+  signed: true
+  kind: compliant
+  rationale: A KV-only wake can precede weight remapping. restore_cache still copies the refreshed CPU snapshot
+    to the page device, writes all scale pages and rebuilds the template used on reuse.
+  paths:
+  - vllm_ascend/attention/mxfp_v_scale.py
+  head_sha: 38b45afa1c88ad849754eeb5db35f28ef6f9e488

@@ -1,0 +1,51 @@
+rule: L1#no-magic-numbers
+cases:
+- id: ut-24af9c7cf9
+  pr_number: 118191
+  title: '[Refactor] Centralize cold-start decode estimates'
+  body: ''
+  commit_subject: 'chore: Centralize cold-start decode estimates'
+  signed: true
+  kind: violation
+  rationale: The literal in predict hides the cold-start policy and bypasses the existing named estimate. Use _COLD_START_DEFAULT_DECODE
+    so the fallback and its documented policy stay aligned.
+  paths:
+  - vllm_ascend/core/batch_job_aware_scheduler.py
+  severity: SHOULD-FIX
+  head_sha: 8e6f74948792bd0f210bab26351fad068fa6b924
+- id: ut-1ec0018a2d
+  pr_number: 596578
+  title: '[Refactor] Centralize cold-start decode estimates'
+  body: ''
+  commit_subject: 'chore: Centralize cold-start decode estimates'
+  signed: true
+  kind: compliant
+  rationale: The estimate is read from the documented class constant. No unexplained policy number appears in the
+    scheduling path.
+  paths:
+  - vllm_ascend/core/batch_job_aware_scheduler.py
+  head_sha: 6975bfc6f0f9ce9f7402c4021298b7645d0301a0
+- id: ut-76a89b1c1a
+  pr_number: 379905
+  title: '[Test] Cover a non-power-of-two ceiling division remainder'
+  body: ''
+  commit_subject: 'chore: Cover a non-power-of-two ceiling division remainder'
+  signed: true
+  kind: exception
+  rationale: The new values are concrete arithmetic test data in an existing case table. They express 97 tokens
+    split across 12-token blocks, not a production threshold.
+  paths:
+  - tests/ut/core/test_batch_job_aware_scheduler.py
+  head_sha: 344b98657d1603330213d31a96509562bd233691
+- id: ut-82a3c7899e
+  pr_number: 844473
+  title: '[Refactor] Read the channel dimension from the trailing axis'
+  body: ''
+  commit_subject: 'chore: Read the channel dimension from the trailing axis'
+  signed: true
+  kind: exception
+  rationale: The new index selects a tensor dimension. The existing minimum channel threshold is unchanged, so it
+    is outside the introduced-number check.
+  paths:
+  - vllm_ascend/distributed/device_communicators/int8_all_reduce.py
+  head_sha: 7ac6f87d9ca8af50a42cf9c0f5939dfe77300d9e

@@ -1,0 +1,53 @@
+rule: L2-exec#attention-positional
+cases:
+- id: ut-c90a45c21f
+  pr_number: 598145
+  title: '[Refactor] Group configuration arguments in the attention builder'
+  body: ''
+  commit_subject: 'chore: Group configuration arguments in the attention builder'
+  signed: true
+  kind: violation
+  rationale: AscendFlashAttentionMetadataBuilder in fa_v1.py passes layer_names second and vllm_config third positionally.
+    Swapping those slots in its parent binds a list as the config, breaking builder initialization before the first
+    forward. Preserve the inherited order.
+  paths:
+  - vllm_ascend/attention/attention_v1.py
+  severity: MUST-FIX
+  head_sha: 28b97c362f89f7146f9c8a56aaa8556b704c0824
+- id: ut-5c74967789
+  pr_number: 913080
+  title: '[Refactor] Require explicit naming of the DSA destination'
+  body: ''
+  commit_subject: 'chore: Require explicit naming of the DSA destination'
+  signed: true
+  kind: violation
+  rationale: The context-parallel wrapper in dsa_cp.py supplies output as the fifth positional argument. Making
+    output keyword-only in the parent raises TypeError before projection on that path. Preserve the positional contract.
+  paths:
+  - vllm_ascend/attention/dsa_v1.py
+  severity: MUST-FIX
+  head_sha: 813aaad6bbb471ebb68c7051872e0bc665f94fec
+- id: ut-cf649a4fa2
+  pr_number: 429050
+  title: '[Refactor] Identify the destination buffer in the DSA PCP call'
+  body: ''
+  commit_subject: 'chore: Identify the destination buffer in the DSA PCP call'
+  signed: true
+  kind: compliant
+  rationale: The fourth argument remains metadata and the existing output keyword names the same fifth parameter
+    on the DSA base. The PCP wrapper still passes its caller-owned buffer, including for empty local queries.
+  paths:
+  - vllm_ascend/attention/context_parallel/dsa_cp.py
+  head_sha: 681a69e1f95432d38ae4b26957df7f3f0a638799
+- id: ut-54d9ecd13f
+  pr_number: 889299
+  title: '[Refactor] Annotate V4.1 parallel attention output storage'
+  body: ''
+  commit_subject: 'chore: Annotate V4.1 parallel attention output storage'
+  signed: true
+  kind: compliant
+  rationale: Adding the same output annotation as the base changes neither the default nor any positional slot.
+    The PCP forward call into dsa_v41 still binds all four operands in order.
+  paths:
+  - vllm_ascend/attention/context_parallel/dsa_v41_cp.py
+  head_sha: 9d4b60423a331c1e2067420d24c1046d37fbe46e

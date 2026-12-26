@@ -1,0 +1,53 @@
+rule: L2-patch#catalog-entry
+cases:
+- id: ut-720a02cc63
+  pr_number: 539206
+  title: '[Refactor][Patch] Shorten the worker profiling notes in the patch inventory'
+  body: ''
+  commit_subject: 'chore: Shorten the worker profiling notes in the patch inventory'
+  signed: true
+  kind: violation
+  rationale: 'The profiler entry retains the target, implementation and #65565 removal plan but leaves Why empty.
+    Document why the upstream support table blocks construction on NPU.'
+  paths:
+  - vllm_ascend/patch/__init__.py
+  severity: SHOULD-FIX
+  head_sha: 0f452a926fa02af82248123aa6d07029af688d39
+- id: ut-0360aacefe
+  pr_number: 469295
+  title: '[Refactor][Patch] Pass explicit MTP replica counts through without rewriting arguments'
+  body: ''
+  commit_subject: 'chore: Pass explicit MTP replica counts through without rewriting arguments'
+  signed: true
+  kind: violation
+  rationale: The worker implementation now has an explicit pass-through branch but the PR does not update the catalog.
+    Record how it preserves explicit values, including zero, alongside the omission path.
+  paths:
+  - vllm_ascend/patch/worker/patch_deepseek_mtp.py
+  severity: SHOULD-FIX
+  head_sha: 32be35e5defe7b71fb9d0e24d892f8f39c6b278b
+- id: ut-4ee6c3527a
+  pr_number: 338087
+  title: '[Refactor][Patch] Clarify how the MTP adapter handles an explicit replica count'
+  body: ''
+  commit_subject: 'chore: Clarify how the MTP adapter handles an explicit replica count'
+  signed: true
+  kind: compliant
+  rationale: The worker's explicit-argument path and the catalog change together. The target, reason, upstream PR
+    and removal plan remain attached to the same binding.
+  paths:
+  - vllm_ascend/patch/worker/patch_deepseek_mtp.py
+  - vllm_ascend/patch/__init__.py
+  head_sha: c4e006647254a3a04f956a834980bde54b492b63
+- id: ut-b988dfa823
+  pr_number: 881794
+  title: '[Refactor][Patch] Document both bindings of the worker profiler validator'
+  body: ''
+  commit_subject: 'chore: Document both bindings of the worker profiler validator'
+  signed: true
+  kind: compliant
+  rationale: Both patched symbols, the upstream limitation, cached-import behavior, related PR and removal trigger
+    are present. The revised entry also identifies when the validation runs.
+  paths:
+  - vllm_ascend/patch/__init__.py
+  head_sha: a7b61f1ce7e85a2aea01741555ce3095c586203c

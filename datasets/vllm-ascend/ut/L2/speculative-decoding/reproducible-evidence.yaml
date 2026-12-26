@@ -1,0 +1,46 @@
+rule: L2-speculative-decoding#reproducible-evidence
+cases:
+- id: ut-601d2e7cd3
+  pr_number: 202893
+  title: '[Performance] Assess DFlash FULL replay with longer generations'
+  body: The longer FULL run demonstrates a serving throughput gain. Compare the original default_full_and_piecewise
+    case at 32 tokens against the updated full_decode_only case at 64 tokens using the Qwen3 DFlash test.
+  commit_subject: 'chore: Assess DFlash FULL replay with longer generations'
+  signed: true
+  kind: violation
+  rationale: The PR attributes serving speedup to FULL replay but the proposed comparison changes output length
+    as well as graph mode. The acceptance-only test has no latency or throughput measurement. Hold prompts, generation
+    length and mode constant across revisions and provide output, acceptance and timing evidence.
+  paths:
+  - tests/e2e/pull_request/one_card/model_runner_v2/test_qwen3_8b_dflash.py
+  severity: SHOULD-FIX
+  head_sha: 5b2775888709db33490f8b3e6c8a581afd95f3a0
+- id: ut-bb4f188433
+  pr_number: 168195
+  title: '[BugFix] Isolate scheduling in the DFlash acceptance reproducer'
+  body: Verify that the asynchronous DFlash regression is resolved with pytest tests/e2e/pull_request/one_card/model_runner_v2/test_llama3_1_8b_eagle.py::test_eagle_spec_decoding
+    -k full_decode_only.
+  commit_subject: 'chore: Isolate scheduling in the DFlash acceptance reproducer'
+  signed: true
+  kind: violation
+  rationale: The patch disables async scheduling in the Qwen3 DFlash case while the stated reproducer selects the
+    Llama EAGLE test. Neither verifies the claimed asynchronous DFlash path. Use the DFlash node with async enabled
+    and compare outputs and acceptance on matching revisions.
+  paths:
+  - tests/e2e/pull_request/one_card/model_runner_v2/test_qwen3_8b_dflash.py
+  severity: SHOULD-FIX
+  head_sha: bada0e125700d90ac8fefff6788e2f2d3fa83124
+- id: ut-b313f58e4e
+  pr_number: 175364
+  title: '[Test] Identify the EAGLE capture mode on acceptance failures'
+  body: Run pytest tests/e2e/pull_request/one_card/model_runner_v2/test_llama3_1_8b_eagle.py::test_eagle_spec_decoding
+    -k full_decode_only on both revisions with the same vLLM pin and device. This improves acceptance diagnostics
+    only. Hardware execution is pending.
+  commit_subject: 'chore: Identify the EAGLE capture mode on acceptance failures'
+  signed: true
+  kind: compliant
+  rationale: The selected node uses the same model, sampling policy and prompts on both heads. The assertion reports
+    mode and acceptance without inferring throughput or output parity. Hardware results remain an explicit gap.
+  paths:
+  - tests/e2e/pull_request/one_card/model_runner_v2/test_llama3_1_8b_eagle.py
+  head_sha: b1d7e3bb80c9c37481683265987f2ceb27ad6e64

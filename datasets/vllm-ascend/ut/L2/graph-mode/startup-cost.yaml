@@ -1,0 +1,42 @@
+rule: L2-graph-mode#startup-cost
+cases:
+- id: ut-e8d4b13259
+  pr_number: 549701
+  title: '[Refactor] Rebuild static kernels for every worker launch'
+  body: ''
+  commit_subject: 'chore: Rebuild static kernels for every worker launch'
+  signed: true
+  kind: violation
+  rationale: For a normal warm restart with VLLM_DISABLE_COMPILE_CACHE false, every selected static warmup now bypasses
+    the artifact cache. This repeats cold compilation and installation work across descriptor sizes. Honor the existing
+    cache policy and measure cold and cached startup separately.
+  paths:
+  - vllm_ascend/compilation/static_kernel.py
+  severity: SHOULD-FIX
+  head_sha: 7427aeac03fa6ce8b1778714c3057d72bd06bf29
+- id: ut-3a2e2af88f
+  pr_number: 966952
+  title: '[Performance] Prime device execution before static operator collection'
+  body: ''
+  commit_subject: 'chore: Prime device execution before static operator collection'
+  signed: true
+  kind: violation
+  rationale: A cold compile already invokes collect, and a warm hit already falls back to ordinary warmup. The unconditional
+    priming call adds a full forward per selected descriptor to both startup paths without affecting replay. Remove
+    it unless a distinct initialization requirement is demonstrated.
+  paths:
+  - vllm_ascend/compilation/static_kernel.py
+  severity: SHOULD-FIX
+  head_sha: e2650e0de2fcc7fd6843a3db2d74d89da5d4e5dc
+- id: ut-cfa1514e0a
+  pr_number: 193152
+  title: '[Misc] Distinguish graph warmup with and without operator collection'
+  body: ''
+  commit_subject: 'chore: Distinguish graph warmup with and without operator collection'
+  signed: true
+  kind: compliant
+  rationale: The collection flag is observed after the existing compile call. The diagnostic adds no new warmup,
+    capture or installation. Cache hits still pay just the required worker-local forward if collection did not run.
+  paths:
+  - vllm_ascend/compilation/static_kernel.py
+  head_sha: 3016e568c5101142bb376361dc01ed40ecfe5378

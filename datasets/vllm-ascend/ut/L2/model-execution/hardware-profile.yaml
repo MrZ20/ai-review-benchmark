@@ -1,0 +1,28 @@
+rule: L2-exec#hardware-profile
+cases:
+- id: ut-0e759cd590
+  pr_number: 722169
+  title: '[Refactor] Simplify worker setup for local KV transport'
+  body: ''
+  commit_subject: 'chore: Simplify worker setup for local KV transport'
+  signed: true
+  kind: violation
+  rationale: The direct is_950 branch happens to agree with today's A5 profile but duplicates LOCAL_KV_COMM_RESOURCE.
+    Adding support to another profile would skip setup on that worker. Keep the capability query.
+  paths:
+  - vllm_ascend/worker/worker.py
+  severity: SHOULD-FIX
+  head_sha: 12b11a20f21053929feaa3335b6b8d8201b36ea9
+- id: ut-03ee337c8b
+  pr_number: 378344
+  title: '[Refactor] Represent the FP32 cube default in the hardware profile'
+  body: ''
+  commit_subject: 'chore: Represent the FP32 cube default in the hardware profile'
+  signed: true
+  kind: compliant
+  rationale: Only the A5 profile opts into the new capability. The worker consumes that policy while respecting
+    explicit cube_math_type and HF32 settings. No chip identity is needed at the call site.
+  paths:
+  - vllm_ascend/device/hardware_profile.py
+  - vllm_ascend/worker/worker.py
+  head_sha: ded759ac11347e34cc05744c0bb8eca27f3b3861

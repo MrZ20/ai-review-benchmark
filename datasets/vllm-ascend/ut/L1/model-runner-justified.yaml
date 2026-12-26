@@ -1,0 +1,68 @@
+rule: L1#model-runner-justified
+cases:
+- id: ut-6d5b11607a
+  pr_number: 656295
+  title: '[Misc] Report the rank-local PCP profiling budget at startup'
+  body: Include the computed token count in engine startup logs.
+  commit_subject: 'chore: Report the rank-local PCP profiling budget at startup'
+  signed: true
+  kind: violation
+  rationale: The new startup diagnostic runs inside NPUModelRunner.profile_run, but the PR gives no reason it belongs
+    there, no cost on NPU and no model-compatibility analysis. Explain why only the runner sees the resolved budget
+    and quantify the host-only, startup-only impact.
+  paths:
+  - vllm_ascend/worker/v2/model_runner.py
+  severity: MUST-FIX
+  head_sha: c2f21209f524311e48bf474f4d6dc70e60246d2e
+- id: ut-aa94b60d62
+  pr_number: 762454
+  title: '[Misc] Report the rank-local PCP profiling budget at startup'
+  body: Model hooks run after the runner has substituted the local profile budget, so they cannot compare it to
+    the original global budget. A single host log during profile_run adds no NPU operations or decode work and preserves
+    every model's token allocation. The existing profile tests exercise the same budget calculation.
+  commit_subject: 'chore: Report the rank-local PCP profiling budget at startup'
+  signed: true
+  kind: compliant
+  rationale: The PR identifies where the final local budget is available, why model callbacks cannot observe it
+    and the exact cost and compatibility scope. The added log reads only host integers during startup.
+  paths:
+  - vllm_ascend/worker/v2/model_runner.py
+  head_sha: ab8c0c6b46bf80519d9303586886b1e7e144a869
+- id: ut-3986d70477
+  pr_number: 110887
+  title: '[Misc] Trace extra LM-head sampling rows'
+  body: The new diagnostic uses integer metadata and introduces no device wait.
+  commit_subject: 'chore: Trace extra LM-head sampling rows'
+  signed: true
+  kind: violation
+  rationale: The PR explains the host-only cost but omits why sampler or model extension points cannot own this
+    new runner behavior and which paths it affects. Explain the gather/trim boundary and compatibility with regular
+    and speculative sampling.
+  paths:
+  - vllm_ascend/worker/v2/model_runner.py
+  severity: MUST-FIX
+  head_sha: 47af2afa8e4f8177937872d196f074913997ae7d
+- id: ut-bdd4aaa303
+  pr_number: 298224
+  title: '[Misc] Trace LM-head padding at the gather boundary'
+  body: ''
+  commit_subject: 'chore: Trace LM-head padding at the gather boundary'
+  signed: true
+  kind: compliant
+  rationale: The inline rationale covers the extension boundary, host-only performance impact, and compatibility
+    of TP, non-TP and draft sampling. A separate PR paragraph is optional.
+  paths:
+  - vllm_ascend/worker/v2/model_runner.py
+  head_sha: ae0382312a7591046d084dc24fd1e105bf25378e
+- id: ut-5ac56da99e
+  pr_number: 609689
+  title: '[Refactor] Name the count of live LM-head logits'
+  body: ''
+  commit_subject: 'chore: Name the count of live LM-head logits'
+  signed: true
+  kind: exception
+  rationale: Only a local alias changes. The same row count is read and the same prefix is returned to both samplers.
+    The rule concerns new runner behavior.
+  paths:
+  - vllm_ascend/worker/v2/model_runner.py
+  head_sha: 1062732b3beef29e7362e0f35dafb89faf6891dc

@@ -1,0 +1,52 @@
+rule: L2-rl#e2e-transaction-reuse
+cases:
+- id: ut-59e0a98cb5
+  pr_number: 131083
+  title: '[Test][RL] List DFlash IPC updates as their own pytest entry'
+  body: ''
+  commit_subject: 'chore: List DFlash IPC updates as their own pytest entry'
+  signed: true
+  kind: violation
+  rationale: EAGLE3 and DFlash use identical TP2 unpacked transactions, fixtures and marks. Duplicating the entry
+    loses the single parameterized owner with no protocol difference. Restore DFlash to the existing parameter list.
+  paths:
+  - tests/e2e/pull_request/two_card/rlhf/weight_transfer/ipc/draft/test_qwen_ipc.py
+  severity: SHOULD-FIX
+  head_sha: 1272df021d1253d682e537b78fda424a9646c246
+- id: ut-4993ec5d21
+  pr_number: 497106
+  title: '[Test][RL] Shorten the speculative HCCL transaction'
+  body: ''
+  commit_subject: 'chore: Shorten the speculative HCCL transaction'
+  signed: true
+  kind: violation
+  rationale: run_draft_weight_transfer exercises D0→D1→D0 on both IPC and HCCL. Dropping the second step loses detection
+    of stale state during restoration in both lanes. Retain the shared reverse update.
+  paths:
+  - tests/e2e/common/rlhf/weight_transfer/draft.py
+  severity: SHOULD-FIX
+  head_sha: 54edcda9b766a1fa8c9560b88096e56931127b95
+- id: ut-3466608397
+  pr_number: 893785
+  title: '[Test][RL] Use stable architecture names for the Qwen HCCL matrix'
+  body: ''
+  commit_subject: 'chore: Use stable architecture names for the Qwen HCCL matrix'
+  signed: true
+  kind: compliant
+  rationale: Both speculative cases continue to use the shared HCCL entry and draft transaction. The packed skip
+    mark, unpacked CI run and role restoration are unchanged.
+  paths:
+  - tests/e2e/pull_request/two_card/rlhf/weight_transfer/hccl/draft/test_qwen_hccl.py
+  head_sha: 1ec36be818db8f978caff5aa0cad8f4a662851f1
+- id: ut-a78506370b
+  pr_number: 707216
+  title: '[Test][RL] Name the synchronization point in the IPC draft exchange'
+  body: ''
+  commit_subject: 'chore: Name the synchronization point in the IPC draft exchange'
+  signed: true
+  kind: exception
+  rationale: Unlike a separate HCCL trainer, both same-device IPC exporters must rendezvous before and after each
+    update. The backend-specific helper stays inside the common draft protocol.
+  paths:
+  - tests/e2e/common/rlhf/weight_transfer/npu_ipc.py
+  head_sha: d8873a9424e65dd3fe73490696fe0e5d9ccaeba3

@@ -1,0 +1,78 @@
+rule: L2-external-interface#no-new-env-vars
+cases:
+- id: ut-12fa0152c9
+  pr_number: 987628
+  title: '[Feature] Allow launchers to set the default CPU binding policy'
+  body: Our deployment scripts already use environment variables for build defaults.
+  commit_subject: 'chore: Allow launchers to set the default CPU binding policy'
+  signed: true
+  kind: violation
+  rationale: The new centralized key controls a runtime choice already exposed as AscendConfig.enable_cpu_binding.
+    The worker reads it after configuration exists. Keep the typed boolean and pass the deployment policy through
+    additional_config.
+  paths:
+  - vllm_ascend/envs.py
+  - tests/ut/config/test_envs.py
+  - vllm_ascend/ascend_config.py
+  - docs/source/user_guide/configuration/env_vars.md
+  - release_notes/fragments/987628.yaml
+  severity: MUST-FIX
+  head_sha: 3ea471b4a53857ccec7dafa6571596a806f446b7
+- id: ut-33f2d41664
+  pr_number: 332358
+  title: '[Feature] Let wheel builders control compilation database export'
+  body: The wheel builder invokes CMake from setup.py before any engine or VllmConfig exists. Packagers need to
+    omit compilation databases in distribution builds.
+  commit_subject: 'chore: Let wheel builders control compilation database export'
+  signed: true
+  kind: violation
+  rationale: This is a legitimate pre-config consumer but neither the dict nor the generated environment reference
+    says whether the new switch is sensitive. The bootstrap exception requires explicit sensitivity along with default,
+    range, explanation and guide coverage.
+  paths:
+  - vllm_ascend/envs.py
+  - tests/ut/config/test_envs.py
+  - setup.py
+  severity: MUST-FIX
+  head_sha: 5bc6cc57a2be4f552ffcd1f06c1764ae8c4e6111
+- id: ut-6cf32d5901
+  pr_number: 618960
+  title: '[Feature] Let wheel builders control compilation database export'
+  body: The wheel builder invokes CMake from setup.py before any engine or VllmConfig exists. Packagers need to
+    omit compilation databases in distribution builds.
+  commit_subject: 'chore: Let wheel builders control compilation database export'
+  signed: true
+  kind: exception
+  rationale: setup.py consumes this build-only key before VllmConfig can exist. The PR explains why, keeps parsing
+    centralized and documents 0/1, the unchanged default and non-sensitive status both beside the definition and
+    in the environment guide.
+  paths:
+  - vllm_ascend/envs.py
+  - tests/ut/config/test_envs.py
+  - setup.py
+  - docs/source/user_guide/configuration/env_vars.md
+  head_sha: 5b115b80837ff2d630b29dde84b0bd38f43f2b58
+- id: ut-220c66cf21
+  pr_number: 409522
+  title: '[Feature] Respect the CMake parallel build setting when MAX_JOBS is absent'
+  body: ''
+  commit_subject: 'chore: Respect the CMake parallel build setting when MAX_JOBS is absent'
+  signed: true
+  kind: exception
+  rationale: CMAKE_BUILD_PARALLEL_LEVEL belongs to CMake. The existing MAX_JOBS handler reads a tool-owned setting
+    without registering a new Ascend variable. MAX_JOBS still wins.
+  paths:
+  - vllm_ascend/envs.py
+  head_sha: cfc850c004e6907cda5a80a104f5e01dc92319f5
+- id: ut-bcdf65b2f9
+  pr_number: 514735
+  title: '[Refactor] Use a single lookup for boolean build flags'
+  body: ''
+  commit_subject: 'chore: Use a single lookup for boolean build flags'
+  signed: true
+  kind: compliant
+  rationale: Only the existing parser changes. VERBOSE and COMPILE_CUSTOM_KERNELS keep the same names, blank-value
+    defaults and strict 0/1 behavior. The key set is unchanged.
+  paths:
+  - vllm_ascend/envs.py
+  head_sha: 863d52d392301c38c3d4ea6d657e1ab4fabae472

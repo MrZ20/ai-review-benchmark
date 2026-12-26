@@ -1,0 +1,70 @@
+rule: L2-replay-ssm#algorithm-selection
+cases:
+- id: ut-231556d0d9
+  pr_number: 116653
+  title: '[Performance] Prefer recurrent GDN Verify for small local batches'
+  body: Use a smaller launch for low-concurrency serving. The proposed boundary follows the usual eight-request
+    graph bucket.
+  commit_subject: 'chore: Prefer recurrent GDN Verify for small local batches'
+  signed: true
+  kind: violation
+  rationale: A cutoff of eight state rows diverts otherwise legal chunked calls. Batch size can include graph padding
+    and says nothing about the measured crossover at each live window and local head count. Remove this unsubstantiated
+    threshold or supply a matched algorithm sweep.
+  paths:
+  - vllm_ascend/ops/tilelang/gdn_recoverssm_adapter.py
+  severity: MUST-FIX
+  head_sha: 1598482258db8a4e3740a254dd26b54dbede1488
+- id: ut-6b0dac4c15
+  pr_number: 931009
+  title: '[Performance] Derive the GDN Verify window from packed token rows'
+  body: ''
+  commit_subject: 'chore: Derive the GDN Verify window from packed token rows'
+  signed: true
+  kind: violation
+  rationale: Packed token count divided by row count is an average, not the configured replay pitch or a bound on
+    each live span. With spans [1, 3] and W=4 it selects W=2, which can disagree with the replay layout and later
+    Commit. Preserve the configured capacity and use offsets for each request.
+  paths:
+  - vllm_ascend/ops/tilelang/gdn_recoverssm_adapter.py
+  severity: MUST-FIX
+  head_sha: e4c3b7888c35ba48c2805b7e27a84c8d82303c17
+- id: ut-241b956a0a
+  pr_number: 599968
+  title: '[Performance] Check the query view once for packed GDN Verify'
+  body: ''
+  commit_subject: 'chore: Check the query view once for packed GDN Verify'
+  signed: true
+  kind: violation
+  rationale: Matching shapes do not guarantee matching storage offsets. An aligned Q and K sliced one BF16 element
+    into another allocation cannot both use the Cube copy path. Keep both runtime alignment checks so an unaligned
+    K reaches recurrent Verify.
+  paths:
+  - vllm_ascend/ops/tilelang/gdn_recoverssm/verify.py
+  severity: MUST-FIX
+  head_sha: fea4b6990ccc26bbe1659a33d6f43e49b9ca5c48
+- id: ut-7234dc1bf6
+  pr_number: 469503
+  title: '[Refactor] Express the chunked GDN head limit in vector threads'
+  body: ''
+  commit_subject: 'chore: Express the chunked GDN head limit in vector threads'
+  signed: true
+  kind: exception
+  rationale: Each head consumes 64 vector threads and the available 256 allow at most four. Multiplication expresses
+    the same resource limit and preserves fallback for larger supported GQA ratios. This boundary has a kernel contract
+    independent of benchmark results.
+  paths:
+  - vllm_ascend/ops/tilelang/gdn_recoverssm/verify.py
+  head_sha: ac84d222a37de9fd6667920b14ca07e7641494f0
+- id: ut-f4e45e222a
+  pr_number: 912162
+  title: '[Refactor] Group the Q and K alignment checks in chunked Verify'
+  body: ''
+  commit_subject: 'chore: Group the Q and K alignment checks in chunked Verify'
+  signed: true
+  kind: compliant
+  rationale: The same view predicate is evaluated for both tensors after the immutable layout and dtype checks.
+    The first misaligned view still causes a recurrent fallback, with no batch or deployment threshold.
+  paths:
+  - vllm_ascend/ops/tilelang/gdn_recoverssm/verify.py
+  head_sha: c77a1cfdab33d6b6de5e41a2e815e97f3b698905

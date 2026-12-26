@@ -1,0 +1,41 @@
+rule: L2-graph-mode#ownership
+cases:
+- id: ut-b8f0dd6287
+  pr_number: 788936
+  title: '[Refactor] Retain graph descriptors for model runner diagnostics'
+  body: ''
+  commit_subject: 'chore: Retain graph descriptors for model runner diagnostics'
+  signed: true
+  kind: violation
+  rationale: NPUModelRunner now snapshots the graph manager's keys into its own state. release_graphs clears the
+    live map during sleep or recovery, leaving stale runner diagnostics until the next successful capture. Query
+    the manager when logging or report from the manager directly.
+  paths:
+  - vllm_ascend/worker/v2/model_runner.py
+  severity: SHOULD-FIX
+  head_sha: 6cfdc73987c56f522695dbadfa28daef1d3afeda
+- id: ut-2c99751ffa
+  pr_number: 371935
+  title: '[Misc] Report graph inventory from the target capture owner'
+  body: ''
+  commit_subject: 'chore: Report graph inventory from the target capture owner'
+  signed: true
+  kind: compliant
+  rationale: The graph manager reads its own live inventory directly after parent capture. The runner stores no
+    parallel key list or lifecycle flag that could diverge after a graph release.
+  paths:
+  - vllm_ascend/worker/v2/aclgraph_utils.py
+  head_sha: dbf9203cccf0e7d9c1bc4e66f68087c0befe4cf7
+- id: ut-ff94c42f74
+  pr_number: 134103
+  title: '[Refactor] Keep the maskless replay policy with FIA metadata'
+  body: ''
+  commit_subject: 'chore: Keep the maskless replay policy with FIA metadata'
+  signed: true
+  kind: compliant
+  rationale: The backend provider identifies actual single-token decode without a sliding window and returns both
+    mask arguments together. Neither the runner nor graph lifecycle code needs to know FIA-specific sparse mode
+    semantics.
+  paths:
+  - vllm_ascend/attention/attention_v1.py
+  head_sha: a4117e51208cd32843f40b7a66d04b8174abc2ab

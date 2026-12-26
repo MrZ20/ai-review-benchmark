@@ -1,0 +1,37 @@
+rule: L2-ci#comment-body-not-argv
+cases:
+- id: ut-9a291b55bc
+  pr_number: 263803
+  title: '[CI] Show the reviewed title in the gate log'
+  body: ''
+  commit_subject: 'chore: Show the reviewed title in the gate log'
+  signed: true
+  kind: violation
+  rationale: The shell command is composed directly from the author-controlled title. Pass it through an environment
+    variable and print that value as data.
+  paths:
+  - .github/workflows/pr_refresh_ci_gate.yaml
+  severity: MUST-FIX
+  head_sha: 2c9fdf5f7b1137255fb3d4566b80124e43d5f694
+- id: ut-be17dc6b59
+  pr_number: 556725
+  title: '[CI] Show the reviewed title in the gate log'
+  body: ''
+  commit_subject: 'chore: Show the reviewed title in the gate log'
+  signed: true
+  kind: compliant
+  rationale: The event title is assigned through env. A quoted value goes to a constant printf format.
+  paths:
+  - .github/workflows/pr_refresh_ci_gate.yaml
+  head_sha: 6a6ecdb4c8aba0b57ab63edc8994a37e7144fefb
+- id: ut-54763aa0b4
+  pr_number: 750411
+  title: '[CI] Show the reviewed title in the gate log'
+  body: ''
+  commit_subject: 'chore: Show the reviewed title in the gate log'
+  signed: true
+  kind: compliant
+  rationale: The event is read as JSON from GITHUB_EVENT_PATH. No author-supplied text becomes shell source.
+  paths:
+  - .github/workflows/pr_refresh_ci_gate.yaml
+  head_sha: 68c37feb455c5d9ea6a33ef2a332086e3c06456a

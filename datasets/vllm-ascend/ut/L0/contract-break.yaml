@@ -1,0 +1,56 @@
+rule: general#contract-break
+cases:
+- id: ut-d451181d43
+  pr_number: 950100
+  title: '[Refactor] Clarify the layerwise cache group argument'
+  body: ''
+  commit_subject: 'chore: Clarify the layerwise cache group argument'
+  signed: true
+  kind: violation
+  rationale: The grouped block-key plane calls prepare_load_entries(..., group_id=group). Renaming that keyword
+    to cache_group breaks grouped prefill with TypeError. Retain group_id or migrate the call site in the same change.
+  paths:
+  - vllm_ascend/distributed/kv_transfer/kv_pool/ascend_store/backend/session_tracker.py
+  - tests/ut/distributed/ascend_store/test_mooncake_hybrid.py
+  severity: MUST-FIX
+  head_sha: 174c12ba1eefe2a2221d98540e10ceaae74a8ca7
+- id: ut-8bf4571b7d
+  pr_number: 137719
+  title: '[Refactor] Clarify the layerwise cache group argument'
+  body: ''
+  commit_subject: 'chore: Clarify the layerwise cache group argument'
+  signed: true
+  kind: compliant
+  rationale: The grouped block-key plane passes cache_group by name after the rename. The ungrouped plane uses the
+    unchanged default of zero, so both callers remain compatible.
+  paths:
+  - vllm_ascend/distributed/kv_transfer/kv_pool/ascend_store/backend/session_tracker.py
+  - tests/ut/distributed/ascend_store/test_mooncake_hybrid.py
+  - vllm_ascend/distributed/kv_transfer/kv_pool/ascend_store/layerwise/planes/block_key.py
+  head_sha: 59aa2ce3e0611be34b7306604971d347696731b5
+- id: ut-a0d583bf2d
+  pr_number: 659282
+  title: '[Refactor] Make observed output length keyword-only'
+  body: ''
+  commit_subject: 'chore: Make observed output length keyword-only'
+  signed: true
+  kind: violation
+  rationale: BatchJobAwareScheduler._free_request still supplies request.num_output_tokens positionally when a request
+    stops naturally. The keyword-only signature fails before resource release. Update the caller or keep positional
+    compatibility.
+  paths:
+  - vllm_ascend/core/batch_job_aware_scheduler.py
+  severity: MUST-FIX
+  head_sha: 38309df4d4ae3043a07ef06c1660e0f64acdb3f9
+- id: ut-2091b1691d
+  pr_number: 204785
+  title: '[Refactor] Identify the output length at the scheduler call site'
+  body: ''
+  commit_subject: 'chore: Identify the output length at the scheduler call site'
+  signed: true
+  kind: compliant
+  rationale: The existing observe signature accepts decode_len by name. Direct positional callers also remain supported
+    because the definition is unchanged.
+  paths:
+  - vllm_ascend/core/batch_job_aware_scheduler.py
+  head_sha: c6443b4c039a1c83774ca852e114a3b280984763

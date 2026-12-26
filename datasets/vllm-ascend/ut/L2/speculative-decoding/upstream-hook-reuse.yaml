@@ -1,0 +1,68 @@
+rule: L2-speculative-decoding#upstream-hook-reuse
+cases:
+- id: ut-e8c9cbb5bb
+  pr_number: 823963
+  title: '[Refactor] Use parent defaults for draft prefill sampling'
+  body: ''
+  commit_subject: 'chore: Use parent defaults for draft prefill sampling'
+  signed: true
+  kind: violation
+  rationale: The pinned TargetDependentARSpeculator.propose passes skip_sample=True for zero requested drafts so
+    prefill still updates KV. Omitting the argument switches the parent _prefill default to False and writes drafts
+    for a skipped request. Preserve the flag.
+  paths:
+  - vllm_ascend/worker/v2/spec_decode/target_dependent_ar/speculator.py
+  severity: SHOULD-FIX
+  head_sha: 19dbe84f2e5653ca34c5117aad51c041ad707323
+- id: ut-6ccf64c9c0
+  pr_number: 897308
+  title: '[Refactor] Make the KV-only prefill flag explicit'
+  body: ''
+  commit_subject: 'chore: Make the KV-only prefill flag explicit'
+  signed: true
+  kind: compliant
+  rationale: On cd32c411e0 _prefill accepts skip_sample by name. The Ascend metadata filter and scoped LM-head capacity
+    still run before the parent. The inherited prefill can update KV and then skip sampling when K is zero.
+  paths:
+  - vllm_ascend/worker/v2/spec_decode/target_dependent_ar/speculator.py
+  head_sha: 3aa6d16c48ee87f49227224a9d0a9966e50bcc87
+- id: ut-a5d5c0ee9e
+  pr_number: 287177
+  title: '[Performance] Share the target configuration during draft loading'
+  body: ''
+  commit_subject: 'chore: Share the target configuration during draft loading'
+  signed: true
+  kind: violation
+  rationale: loading_config.parallel_config is overwritten before the upstream loader runs. Without the shallow
+    copy this mutates the shared target object, and the finally assignment restores only an alias. Preserve an isolated
+    copy so a PP target keeps its original parallel state on success and failure.
+  paths:
+  - vllm_ascend/worker/v2/spec_decode/target_dependent_ar/speculator.py
+  severity: SHOULD-FIX
+  head_sha: 182ce54de2dc070133f03dc652bd5544625195e9
+- id: ut-ad51931858
+  pr_number: 371045
+  title: '[Refactor] Restore the target config immediately after weight loading'
+  body: ''
+  commit_subject: 'chore: Restore the target config immediately after weight loading'
+  signed: true
+  kind: violation
+  rationale: The inherited loader can raise from model construction or weight loading. Restoring only on normal
+    return leaves self.vllm_config bound to draft parallel settings after failure. Keep the original finally around
+    the parent operation.
+  paths:
+  - vllm_ascend/worker/v2/spec_decode/target_dependent_ar/speculator.py
+  severity: SHOULD-FIX
+  head_sha: 49e07c12917bf38e206321352fb6271f62df419c
+- id: ut-2f99f2697d
+  pr_number: 691479
+  title: '[Refactor] Separate upstream attention settings from the draft view'
+  body: ''
+  commit_subject: 'chore: Separate upstream attention settings from the draft view'
+  signed: true
+  kind: compliant
+  rationale: super().attn_vllm_config is resolved once along the existing MRO. Only the shallow copy receives the
+    isolated draft parallel configuration. Upstream attention settings and the target instance survive unchanged.
+  paths:
+  - vllm_ascend/worker/v2/spec_decode/target_dependent_ar/speculator.py
+  head_sha: 6281ac9f99d28656463fa2410053e84a68335fb0

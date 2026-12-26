@@ -1,0 +1,52 @@
+rule: L2-rl#target-draft-isolation
+cases:
+- id: ut-de003fa5d7
+  pr_number: 431933
+  title: '[Refactor][RL] Use the default weight update entry after worker preflight'
+  body: ''
+  commit_subject: 'chore: Use the default weight update entry after worker preflight'
+  signed: true
+  kind: violation
+  rationale: start_draft_weight_update validates draft modules but the parent defaults to the target. Draft checkpoint
+    names then reach the wrong model. Forward is_draft on every parent start.
+  paths:
+  - vllm_ascend/worker/worker.py
+  severity: MUST-FIX
+  head_sha: 4beaefca162cadb987de210d5b0263a97fdb43f3
+- id: ut-dcc7282749
+  pr_number: 631412
+  title: '[Refactor][RL] Scope the HCCL metadata cache to the device session'
+  body: ''
+  commit_subject: 'chore: Scope the HCCL metadata cache to the device session'
+  signed: true
+  kind: violation
+  rationale: A target A, draft D, then metadata-free A round on the same worker loses A's metadata. Clearing the
+    cache for D leaves the worker posting zero receives for A. Keep a distinct entry per model.
+  paths:
+  - vllm_ascend/distributed/weight_transfer/hccl_engine.py
+  severity: MUST-FIX
+  head_sha: 4866b9d42a531be48e3bb81699ac82f3a77e3f2c
+- id: ut-1499091d4d
+  pr_number: 578580
+  title: '[Refactor][RL] Pass the selected model explicitly to the worker preflight'
+  body: ''
+  commit_subject: 'chore: Pass the selected model explicitly to the worker preflight'
+  signed: true
+  kind: compliant
+  rationale: The draft flag selects precisely one model for validation and is independently passed to the parent
+    start. The next ordinary call defaults to target without relying on mutable role state.
+  paths:
+  - vllm_ascend/worker/worker.py
+  head_sha: f217ba999b60180c6eca42878500151fe8f5e9d4
+- id: ut-be055910a0
+  pr_number: 944330
+  title: '[Refactor][RL] Name the active HCCL metadata owner once per receive'
+  body: ''
+  commit_subject: 'chore: Name the active HCCL metadata owner once per receive'
+  signed: true
+  kind: compliant
+  rationale: Both hits and misses use the selected model object as key. Alternating target and draft retains two
+    independent records until init_transfer_engine resets the session.
+  paths:
+  - vllm_ascend/distributed/weight_transfer/hccl_engine.py
+  head_sha: 8e1da3e13477dfd3562573486f98c4a20252c20a

@@ -1,0 +1,157 @@
+"""Build disposable review inputs. Only the evaluator opens annotation files."""
+
+from __future__ import annotations
+
+import os
+import shutil
+import subprocess
+from dataclasses import dataclass
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from .corpus import ROOT, RULE, Dataset, domains, dump, git
+
+
+@dataclass
+class Sources:
+    repo: Path | None = None
+    upstream: Path | None = None
+    skills: Path | None = None
+    fixtures: Path = ROOT
+
+
+def checkout(repo: Path, revision: str, dest: Path) -> None:
+    """Export an exact tree, without .git, working-tree edits, or later commits."""
+    dest.mkdir(parents=True)
+    with TemporaryDirectory() as tmp:
+        env = {**os.environ, "GIT_INDEX_FILE": str(Path(tmp) / "index")}
+        subprocess.run(["git", "read-tree", revision], cwd=repo, env=env, check=True)
+        subprocess.run(
+            ["git", "checkout-index", "-a", "--prefix", str(dest.resolve()) + "/"],
+            cwd=repo,
+            env=env,
+            check=True,
+        )
+
+
+def target_text(db: Dataset, rid: str) -> str:
+    rule = db.rules[rid]
+    page = (db.kb / rule.path).read_text()
+    intro = page[: RULE.search(page).start()].split("\n## ")[0].strip()
+    parts = [intro, rule.text]
+    if "## Evidence bar & Do Not Report" in page:
+        parts.append(page[page.index("## Evidence bar & Do Not Report") :].strip())
+    return "\n\n".join(parts) + "\n"
+
+
+def prepare_policy(db: Dataset, info: dict, dest: Path, skills: Path | None):
+    active = set(info["domains"])
+    if target := info["target_rule"]:
+        dest.mkdir()
+        text = target_text(db, target)
+        (dest / "target.md").write_text(text)
+        if active & {"speculative-decoding", "replay-ssm"}:
+            shared = Path("L2/speculative-decoding-common/checklist.md")
+            (dest / shared.parent).mkdir(parents=True)
+            shutil.copyfile(db.kb / shared, dest / shared)
+    else:
+        shutil.copytree(db.kb, dest)
+    for domain in active.intersection(db.lock["skill_dirs"]):
+        if not skills:
+            raise ValueError(
+                f"{domain} requires --skills <doc-quality repository> at {db.lock['skills_sha']}"
+            )
+        prefix = db.lock["skill_dirs"][domain]
+        revision = f"{db.lock['skills_sha']}:{prefix}"
+        location = dest / "L2" / domain / "upstream"
+        checkout(skills, revision, location)
+        if target:
+            (location.parent / "checklist.md").write_text(text)
+
+
+def diff(repo, base, head, fixture=False):
+    data = git(
+        repo,
+        "diff",
+        "--binary",
+        "--no-color",
+        "--no-ext-diff",
+        "--no-textconv",
+        "--find-renames",
+        base,
+        head,
+        "--",
+    )
+    if fixture:
+        data = data.replace(b".github/fixture-workflows/", b".github/workflows/")
+    return data
+
+
+def seed_history(case: dict) -> dict:
+    """Project the first review only. Exclude all fix outcomes and hidden annotations."""
+    findings = []
+    for defect in case["defects"]:
+        findings.append(
+            {
+                k: defect.get(k)
+                for k in ("id", "path", "line", "description", "evidence", "suggestion", "severity", "rule")
+            }
+        )
+    return {"findings": findings, "comments": case["followup"].get("comments", [])}
+
+
+def prepare(
+    db: Dataset, suite: str, case: dict, sources: Sources, dest: Path, *, round_no=1, history=None
+) -> dict:
+    """Prepare a standalone task with no benchmark keys, expected verdicts, or fix commits."""
+    ut = suite == "ut"
+    repo = sources.fixtures if ut else sources.repo
+    if not repo or not sources.upstream:
+        raise ValueError("Supply --upstream for both suites and --repo for E2E")
+    snapshot = case if round_no == 1 else case["followup"]
+    base = db.config["ut"]["base_sha"] if ut else snapshot["base_sha"]
+    head = snapshot["head_sha"]
+    upstream = db.config["ut"]["upstream_sha"] if ut else snapshot["upstream_sha"]
+    paths = snapshot["paths"]
+    title = snapshot.get("title", case["title"])
+    body = snapshot.get("body", case.get("body", ""))
+    commits = snapshot.get("commits") or git(
+        repo, "log", "--format=%B%x00", f"{base}..{head}"
+    ).decode().strip("\0\n").split("\0\n")
+    info = {
+        "id": case["id"],
+        "suite": suite,
+        "round": round_no,
+        "pr": {"number": case["pr_number"], "title": title, "body": body, "commits": commits},
+        "target_rule": case["rule"] if ut else None,
+        "clause": case.get("clause"),
+        "base_sha": base,
+        "head_sha": head,
+        "upstream_sha": upstream,
+        "paths": paths,
+        "domains": [db.rules[case["rule"]].domain] if ut else domains(db.kb, paths),
+        "policy_sha": db.lock["source_sha"],
+        "skills_sha": db.lock["skills_sha"],
+    }
+    dest.mkdir(parents=True, exist_ok=True)
+    if round_no == 2:
+        info["previous_pr"] = {"title": case["title"], "body": case.get("body", "")}
+        info.update({f"previous_{k}": case[k] for k in ("head_sha", "base_sha", "upstream_sha")})
+        if history is None:
+            history = seed_history(case)
+        (dest / "previous.diff").write_bytes(diff(repo, case["base_sha"], case["head_sha"]))
+        (dest / "changes.diff").write_bytes(diff(repo, case["head_sha"], head))
+    prepare_policy(db, info, dest / "rules", sources.skills)
+    (dest / "diff.patch").write_bytes(diff(repo, base, head, ut))
+    for name, revision in (("base", base), ("head", head)):
+        root = dest / name
+        checkout(repo, revision, root)
+        if ut:
+            # These workflows must remain inert on GitHub, including in PRs about CI.
+            inert = root / ".github/fixture-workflows"
+            shutil.copytree(inert, root / ".github/workflows", dirs_exist_ok=True)
+            shutil.rmtree(inert)
+    checkout(sources.upstream, upstream, dest / "vllm")
+    dump(dest / "input.json", info)
+    dump(dest / "history.json", history or {"findings": [], "comments": []})
+    return info

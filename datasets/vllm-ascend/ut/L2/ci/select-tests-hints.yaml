@@ -1,0 +1,39 @@
+rule: L2-ci#select-tests-hints
+cases:
+- id: ut-a9d38e3ab9
+  pr_number: 724171
+  title: '[CI] Update TileLang integration test selection'
+  body: ''
+  commit_subject: 'chore: Update TileLang integration test selection'
+  signed: true
+  kind: violation
+  rationale: TileLang integration skips unless is_950(). Moving it to a2-1 prevents execution. Restore its A5 override.
+  paths:
+  - .github/workflows/configs/test_config.yaml
+  severity: SHOULD-FIX
+  head_sha: 71ca13aea96f2522d23c40347fdd7bffd8c10c88
+- id: ut-5f6c6a8199
+  pr_number: 250777
+  title: '[CI] Update TileLang integration test selection'
+  body: ''
+  commit_subject: 'chore: Update TileLang integration test selection'
+  signed: true
+  kind: compliant
+  rationale: Only the execution time estimate changes. The A5 override and the file-level test selection remain
+    intact.
+  paths:
+  - .github/workflows/configs/estimated_times.yaml
+  head_sha: bd57aca05cf8e67c9e293f38ac3d5ae7352a1ec8
+- id: ut-70c9c4c25b
+  pr_number: 440773
+  title: '[CI] Update TileLang integration test selection'
+  body: ''
+  commit_subject: 'chore: Update TileLang integration test selection'
+  signed: true
+  kind: violation
+  rationale: The estimates registry accepts file paths only. A pytest node ID leaves this file without an entry.
+    Restore the file key.
+  paths:
+  - .github/workflows/configs/estimated_times.yaml
+  severity: SHOULD-FIX
+  head_sha: 6fe4911f98af6213703d95418a33e82598a2d9ab

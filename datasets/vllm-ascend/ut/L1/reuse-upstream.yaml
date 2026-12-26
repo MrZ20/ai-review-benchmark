@@ -1,0 +1,53 @@
+rule: L1#reuse-upstream
+cases:
+- id: ut-00409d9d37
+  pr_number: 354451
+  title: '[Refactor] Keep token alignment arithmetic in the config module'
+  body: ''
+  commit_subject: 'chore: Keep token alignment arithmetic in the config module'
+  signed: true
+  kind: violation
+  rationale: The removed import identifies the exact vLLM cdiv implementation. Recreating the same positive ceiling
+    division for batch alignment adds a second implementation with no incompatibility. Restore the upstream import.
+  paths:
+  - vllm_ascend/ascend_config.py
+  severity: SHOULD-FIX
+  head_sha: 917c7e3ae2fca4d9d8e706ffd5d0f1e164561ae4
+- id: ut-a1666a51d0
+  pr_number: 498653
+  title: '[Refactor] Reuse vLLM token alignment arithmetic'
+  body: ''
+  commit_subject: 'chore: Reuse vLLM token alignment arithmetic'
+  signed: true
+  kind: compliant
+  rationale: pad_num_tokens now uses the same upstream cdiv primitive as the config path. The existing shared-expert
+    and SP guards still own the Ascend-specific policy.
+  paths:
+  - vllm_ascend/utils.py
+  head_sha: 5d6405e8888537b0664fbedc36aec2acd3c4ae46
+- id: ut-5e4dd65c8b
+  pr_number: 351240
+  title: '[Refactor] Separate reference sampling for top-k and top-p'
+  body: ''
+  commit_subject: 'chore: Separate reference sampling for top-k and top-p'
+  signed: true
+  kind: violation
+  rationale: Both branches dispatch the same upstream reference with exactly the same arguments. There is no distinct
+    top-p policy here. Normalize to one call so the implementations cannot drift.
+  paths:
+  - vllm_ascend/worker/v2/sample/apply_top_k_top_p.py
+  severity: SHOULD-FIX
+  head_sha: bc997b5350e260c8c6aca3b4253c46c933b64249
+- id: ut-63a516d70e
+  pr_number: 318736
+  title: '[Refactor] Reuse the reference filtering adapter for custom mask values'
+  body: ''
+  commit_subject: 'chore: Reuse the reference filtering adapter for custom mask values'
+  signed: true
+  kind: compliant
+  rationale: The custom-value branch now calls the existing wrapper over the upstream reference implementation.
+    Its local sentinel handling still preserves original infinities, and the wrapper remains available to the 310P
+    CPU fixtures.
+  paths:
+  - vllm_ascend/worker/v2/sample/apply_top_k_top_p.py
+  head_sha: de34fa26d3e10c87f41aeaf6d111cf1505839e36

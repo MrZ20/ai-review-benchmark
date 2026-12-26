@@ -1,0 +1,39 @@
+rule: L2-agent-instructions#unsupported-requirement
+cases:
+- id: ut-db80c61555
+  pr_number: 393941
+  title: '[Doc] Clarify registration for CPU tests'
+  body: ''
+  commit_subject: 'chore: Clarify registration for CPU tests'
+  signed: true
+  kind: violation
+  rationale: The estimates file only handles hardware paths. Demanding CPU unit-test registrations prevents valid
+    standalone tests from following tests/AGENTS.md. Keep registration scoped to the PR E2E suite.
+  paths:
+  - tests/AGENTS.md
+  severity: SHOULD-FIX
+  head_sha: a0c04b7c489ee70e261f4d5d3dfbd6e1b8e70ba4
+- id: ut-6be5c98c2b
+  pr_number: 743234
+  title: '[Doc] Clarify registration for CPU tests'
+  body: ''
+  commit_subject: 'chore: Clarify registration for CPU tests'
+  signed: true
+  kind: compliant
+  rationale: This distinguishes CPU unit tests from E2E tests and keeps both supported.
+  paths:
+  - tests/AGENTS.md
+  head_sha: 261df91499c9bc452ec23160eb1c60185f974b98
+- id: ut-b31093840c
+  pr_number: 228064
+  title: '[Doc] Clarify registration for CPU tests'
+  body: ''
+  commit_subject: 'chore: Clarify registration for CPU tests'
+  signed: true
+  kind: violation
+  rationale: Existing CPU tests use mocked device functions, as required by the testing guide. Forcing tests/ut/attention/test_attention_v1.py
+    onto NPU would exclude it from the CPU suite. Restrict hardware checks to E2E.
+  paths:
+  - tests/AGENTS.md
+  severity: SHOULD-FIX
+  head_sha: 9683cddae2f2492bdfb9a583901e3ba2d0b7668e

@@ -1,0 +1,53 @@
+rule: general#concurrency-order
+cases:
+- id: ut-1573b783e5
+  pr_number: 382494
+  title: '[Refactor] Reuse the wave accessor while recording sample stamps'
+  body: ''
+  commit_subject: 'chore: Reuse the wave accessor while recording sample stamps'
+  signed: true
+  kind: violation
+  rationale: WaveTracker uses threading.Lock. The first nonempty call to record_sample_waves holds that lock and
+    calls current_wave, which tries to acquire it again on the same thread. Read the field directly inside the critical
+    section or use a reentrant lock.
+  paths:
+  - vllm_ascend/observability/runtime_guard/state.py
+  severity: MUST-FIX
+  head_sha: 2d30f0d324cbbed22564f2c1973c7b37b5f379aa
+- id: ut-57bc269741
+  pr_number: 975028
+  title: '[Refactor] Reuse the wave accessor while recording sample stamps'
+  body: ''
+  commit_subject: 'chore: Reuse the wave accessor while recording sample stamps'
+  signed: true
+  kind: compliant
+  rationale: The direct read and every append stay under one lock. No accessor attempts a nested acquisition, and
+    asynchronous takes cannot observe partial stamp updates.
+  paths:
+  - vllm_ascend/observability/runtime_guard/state.py
+  head_sha: 6be86a9b415f631bebbb564b230a6ff9b5f45585
+- id: ut-65cdb7ea32
+  pr_number: 192451
+  title: '[Refactor] Make the scale synchronization group explicit'
+  body: ''
+  commit_subject: 'chore: Make the scale synchronization group explicit'
+  signed: true
+  kind: violation
+  rationale: For two supported TP ranks on the quantized path only rank zero enters the FP32 MAX. Rank one proceeds
+    to the int8 SUM, so ranks issue mismatched collectives. All members must enter MAX then SUM in the same order.
+  paths:
+  - vllm_ascend/distributed/device_communicators/int8_all_reduce.py
+  severity: MUST-FIX
+  head_sha: 372f80a313976b6b81f30bd13730f774fd5b6d9e
+- id: ut-ec9dd0933a
+  pr_number: 648371
+  title: '[Refactor] Make the scale synchronization group explicit'
+  body: ''
+  commit_subject: 'chore: Make the scale synchronization group explicit'
+  signed: true
+  kind: compliant
+  rationale: Both scale MAX and payload SUM run on the same communicator in the same order for every participating
+    rank. No rank-local guard alters collective participation.
+  paths:
+  - vllm_ascend/distributed/device_communicators/int8_all_reduce.py
+  head_sha: a09075a5530f23b566ff2ae8c2be330b9928b02c

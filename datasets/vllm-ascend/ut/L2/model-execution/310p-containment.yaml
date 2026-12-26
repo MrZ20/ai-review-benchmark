@@ -1,0 +1,42 @@
+rule: L2-exec#310p-containment
+cases:
+- id: ut-f5f89720c3
+  pr_number: 752588
+  title: '[Refactor] Select the compatibility worker during platform setup'
+  body: ''
+  commit_subject: 'chore: Select the compatibility worker during platform setup'
+  signed: true
+  kind: violation
+  rationale: The shared platform now hardcodes the 310P implementation even though hardware_profile.default_worker_cls
+    already supplies it. The implementation path would have to be updated in two places. Delegate to the profile
+    and keep device behavior local.
+  paths:
+  - vllm_ascend/platform.py
+  severity: SHOULD-FIX
+  head_sha: 779f66d9c8656854341fab806bf51dbf2a933bbb
+- id: ut-8abc3f8d22
+  pr_number: 485522
+  title: '[Refactor] Use the 310P kernel preference as the default block size'
+  body: ''
+  commit_subject: 'chore: Use the 310P kernel preference as the default block size'
+  signed: true
+  kind: compliant
+  rationale: Only AscendAttentionBackend310 derives its preferred size from its own [128, 64] list. Explicit sizes
+    still bypass the hook, and standard attention needs no compatibility branch.
+  paths:
+  - vllm_ascend/_310p/attention/attention_v1.py
+  head_sha: 5aca6b88855bc4d5e2ce8b16edd709394b37f61c
+- id: ut-8d139dfcdb
+  pr_number: 769357
+  title: '[Misc] Log compatibility worker selection before worker startup'
+  body: Diagnose 310P worker import failures from the launcher log. The worker itself cannot report a failure that
+    occurs before its class is loaded.
+  commit_subject: 'chore: Log compatibility worker selection before worker startup'
+  signed: true
+  kind: exception
+  rationale: The process choosing the worker must log the selected class before importing the 310P module, including
+    for import failures. This justifies the profile-based diagnostic at bootstrap. It adds no worker implementation
+    or duplicated class path.
+  paths:
+  - vllm_ascend/platform.py
+  head_sha: 31f3343a481f85aa81b5f44f588016d4ca16c938

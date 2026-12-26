@@ -1,0 +1,41 @@
+rule: L2-rn#breaking-migration
+cases:
+- id: ut-82744d86f6
+  pr_number: 561647
+  title: '[Feature] Show compiler diagnostics by default'
+  body: ''
+  commit_subject: 'chore: Show compiler diagnostics by default'
+  signed: true
+  kind: violation
+  rationale: The new default is described without the opt-out step. Add VERBOSE=0 to preserve quiet builds.
+  paths:
+  - vllm_ascend/envs.py
+  - release_notes/fragments/561647.yaml
+  severity: SHOULD-FIX
+  head_sha: e62938ad41716111f240a9a10efe7683478f0d61
+- id: ut-c1df8ff75d
+  pr_number: 965141
+  title: '[Feature] Show compiler diagnostics by default'
+  body: ''
+  commit_subject: 'chore: Show compiler diagnostics by default'
+  signed: true
+  kind: violation
+  rationale: The setting is named but the old and new behavior of unset VERBOSE are missing. Explain what changes
+    on upgrade.
+  paths:
+  - vllm_ascend/envs.py
+  - release_notes/fragments/965141.yaml
+  severity: SHOULD-FIX
+  head_sha: d87f3babb21832f82ccab8a1e46108013cb27331
+- id: ut-98414b80fe
+  pr_number: 856015
+  title: '[Feature] Show compiler diagnostics by default'
+  body: ''
+  commit_subject: 'chore: Show compiler diagnostics by default'
+  signed: true
+  kind: compliant
+  rationale: The prior and new default, the exact override and behavior without migration are present.
+  paths:
+  - vllm_ascend/envs.py
+  - release_notes/fragments/856015.yaml
+  head_sha: 6b37d2854cbfeb419fd6ac373d7f674306c4d14e

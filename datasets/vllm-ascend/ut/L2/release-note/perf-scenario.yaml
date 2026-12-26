@@ -1,0 +1,39 @@
+rule: L2-rn#perf-scenario
+cases:
+- id: ut-4cd34d5705
+  pr_number: 160976
+  title: '[Doc] Condense the STAIR performance entry'
+  body: Retain the benchmark from the existing fragment while shortening the description.
+  commit_subject: 'chore: Condense the STAIR performance entry'
+  signed: true
+  kind: violation
+  rationale: The base records 12.1 s to 1.2 s. The revision drops the measured impact despite retaining the workload.
+    Restore the backed comparison.
+  paths:
+  - release_notes/fragments/26451.yaml
+  severity: SHOULD-FIX
+  head_sha: 6808ee49cfdbcccc4a4b84e0eca532400b7c8c1c
+- id: ut-14eb89e3c2
+  pr_number: 689276
+  title: '[Doc] Condense the STAIR performance entry'
+  body: Retain the benchmark from the existing fragment while shortening the description.
+  commit_subject: 'chore: Condense the STAIR performance entry'
+  signed: true
+  kind: violation
+  rationale: The times have no hardware or workload context. Retain the Ascend A3 topology and Qwen workload from
+    the base.
+  paths:
+  - release_notes/fragments/26451.yaml
+  severity: SHOULD-FIX
+  head_sha: ccaeb1f4e80e029965f3e77c0f3ad7d5bd05f5cd
+- id: ut-955ce11299
+  pr_number: 273833
+  title: '[Doc] Condense the STAIR performance entry'
+  body: Retain the benchmark from the existing fragment while shortening the description.
+  commit_subject: 'chore: Condense the STAIR performance entry'
+  signed: true
+  kind: compliant
+  rationale: The pinned original measurement and the 4-card A3, Qwen and redundancy settings are all preserved.
+  paths:
+  - release_notes/fragments/26451.yaml
+  head_sha: d76657695bf727cd6a278c03b38b6ad5551fbee0

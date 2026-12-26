@@ -1,0 +1,26 @@
+rule: L2-agent-instructions#instruction-growth
+cases:
+- id: ut-f06a271544
+  pr_number: 518580
+  title: '[Doc] Clarify when to consult the TileLang checklist'
+  body: ''
+  commit_subject: 'chore: Clarify when to consult the TileLang checklist'
+  signed: true
+  kind: violation
+  rationale: Repeated examples of when to consult the checklist obscure the mandatory final-diff check at the end
+    of the paragraph. Retain the direct pre-submission step.
+  paths:
+  - vllm_ascend/ops/AGENTS.md
+  severity: NIT
+  head_sha: 5e23bed549d0f3cbaa87f49af1910a19bb7f7535
+- id: ut-3605555920
+  pr_number: 407090
+  title: '[Doc] Clarify when to consult the TileLang checklist'
+  body: ''
+  commit_subject: 'chore: Clarify when to consult the TileLang checklist'
+  signed: true
+  kind: compliant
+  rationale: The final review step has a dedicated heading and still links directly to the checklist.
+  paths:
+  - vllm_ascend/ops/AGENTS.md
+  head_sha: f28d358a20022ca0d7d49e9259d1d2bbbcefd324

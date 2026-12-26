@@ -1,0 +1,66 @@
+rule: L2-rl#sparse-update
+cases:
+- id: ut-b334a8b4e1
+  pr_number: 263598
+  title: '[Refactor][RL] Restore sparse expert tensors at the end of a patch'
+  body: ''
+  commit_subject: 'chore: Restore sparse expert tensors at the end of a patch'
+  signed: true
+  kind: violation
+  rationale: A loader exception skips the normal tail and leaves w13 and w2 in checkpoint order. The next inference
+    or retry sees transposed dimensions. Keep restoration in finally for every entered layer.
+  paths:
+  - vllm_ascend/distributed/weight_transfer/sparse_hccl_engine.py
+  severity: MUST-FIX
+  head_sha: 565757c23d09d6b9d4a419b40bd8cfef70757466
+- id: ut-12f736afb8
+  pr_number: 760475
+  title: '[Refactor][RL] Give the sparse checkpoint loader contiguous expert weights'
+  body: ''
+  commit_subject: 'chore: Give the sparse checkpoint loader contiguous expert weights'
+  signed: true
+  kind: violation
+  rationale: For contiguous inference storage, transposing two nontrivial expert dimensions and calling contiguous()
+    creates a copy. A single scatter updates that copy, which finally discards. Use a transposed view sharing the
+    inference storage.
+  paths:
+  - vllm_ascend/distributed/weight_transfer/sparse_hccl_engine.py
+  severity: MUST-FIX
+  head_sha: 25cd07ecc939169505e0997d08eebaf8dd2f53e8
+- id: ut-d6d7cacf6b
+  pr_number: 462134
+  title: '[Refactor][RL] Filter sparse HCCL patches before submitting collective work'
+  body: ''
+  commit_subject: 'chore: Filter sparse HCCL patches before submitting collective work'
+  signed: true
+  kind: violation
+  rationale: An update touching one entry is nonempty. Filtering out its sole index drops a valid update and leaves
+    the peer expecting its payload. Skip only zero-length patches.
+  paths:
+  - vllm_ascend/distributed/weight_transfer/sparse_hccl_engine.py
+  severity: MUST-FIX
+  head_sha: f674754ce79134d347bcba9919b7ee012be4328b
+- id: ut-5b86ae21ad
+  pr_number: 748922
+  title: '[Refactor][RL] Express sparse expert layout in terms of the trailing matrix axes'
+  body: ''
+  commit_subject: 'chore: Express sparse expert layout in terms of the trailing matrix axes'
+  signed: true
+  kind: compliant
+  rationale: Both supported rank-three expert weights expose the same storage through transpose(-2, -1). The one-element
+    patch remains visible when finally restores the inference view.
+  paths:
+  - vllm_ascend/distributed/weight_transfer/sparse_hccl_engine.py
+  head_sha: 02d0e16b40bb1f8cb729ed228002ccf72d4589d1
+- id: ut-0fc4199cb6
+  pr_number: 457643
+  title: '[Refactor][RL] Skip empty sparse collectives at the HCCL boundary'
+  body: ''
+  commit_subject: 'chore: Skip empty sparse collectives at the HCCL boundary'
+  signed: true
+  kind: exception
+  rationale: The HCCL receiver skips zero-element collectives. Filtering indices with numel()==0 preserves single-entry
+    payloads in order and bypasses the parent only when there are no wire bytes.
+  paths:
+  - vllm_ascend/distributed/weight_transfer/sparse_hccl_engine.py
+  head_sha: 94d95424d27dd3dcde401f6a810ebf30e734b965

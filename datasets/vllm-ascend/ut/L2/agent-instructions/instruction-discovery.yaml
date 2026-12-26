@@ -1,0 +1,41 @@
+rule: L2-agent-instructions#instruction-discovery
+cases:
+- id: ut-b6cee49834
+  pr_number: 695971
+  title: '[Doc] Add a guide for weight loading'
+  body: ''
+  commit_subject: 'chore: Add a guide for weight loading'
+  signed: true
+  kind: violation
+  rationale: The root table has no loading task and the parent guide has no link to the new guide. A PR editing
+    a weight loader through a model will miss the shard-offset check. Add a table link.
+  paths:
+  - vllm_ascend/model_loader/AGENTS.md
+  severity: SHOULD-FIX
+  head_sha: 155a84d017e292c460e20694e59d5bb1c54b6f73
+- id: ut-8d56267d8a
+  pr_number: 334488
+  title: '[Doc] Add a guide for weight loading'
+  body: ''
+  commit_subject: 'chore: Add a guide for weight loading'
+  signed: true
+  kind: compliant
+  rationale: The loading row links the actual model_loader guide. The directory already has an owner.
+  paths:
+  - vllm_ascend/model_loader/AGENTS.md
+  - AGENTS.md
+  head_sha: 6b395c2d7edeee0035a28047c14717e8cdab09bd
+- id: ut-66c58f7120
+  pr_number: 873522
+  title: '[Doc] Add a guide for weight loading'
+  body: ''
+  commit_subject: 'chore: Add a guide for weight loading'
+  signed: true
+  kind: violation
+  rationale: The new root row uses model_loaders with a trailing s. The guide exists only in model_loader, so a
+    weight-loading task cannot reach it. Correct the path.
+  paths:
+  - vllm_ascend/model_loader/AGENTS.md
+  - AGENTS.md
+  severity: SHOULD-FIX
+  head_sha: 01b991a802916dc581b1dbb4fdb73799a3d330dd

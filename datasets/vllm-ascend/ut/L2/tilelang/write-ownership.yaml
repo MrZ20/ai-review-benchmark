@@ -1,0 +1,55 @@
+rule: L2-tilelang#write-ownership
+cases:
+- id: ut-7995a3a9aa
+  pr_number: 998362
+  title: '[Performance] Retain KDA scratch views on the Verify owner'
+  body: ''
+  commit_subject: 'chore: Retain KDA scratch views on the Verify owner'
+  signed: true
+  kind: violation
+  rationale: The constructor resolves persistent scratch for its current execution slot. Caching those tensors on
+    the layer bypasses lane and ubatch selection, so concurrent slots can overwrite the same probes or projections
+    during graph replay. Fetch per launch from the workspace manager.
+  paths:
+  - vllm_ascend/ops/tilelang/kimi/kda_recoverssm.py
+  severity: MUST-FIX
+  head_sha: b69907e673490b02da3177201eda6f240cb46984
+- id: ut-8f9025452a
+  pr_number: 417810
+  title: '[Refactor] Index recovery records by the local verification row'
+  body: ''
+  commit_subject: 'chore: Index recovery records by the local verification row'
+  signed: true
+  kind: violation
+  rationale: With two scheduled requests mapped to pages [3, 1], row zero writes page zero instead of page three.
+    Commit subsequently reads stale deltas and keys from page three. Address the replay record by the validated
+    page ID, preserving the null slot.
+  paths:
+  - vllm_ascend/ops/tilelang/gdn_recoverssm/verify.py
+  severity: MUST-FIX
+  head_sha: b17b59f2b7b9de7fb5fc229ee4cc18613e19dd32
+- id: ut-da99f99627
+  pr_number: 483842
+  title: '[Refactor] Derive KDA workspace slices from the active vector count'
+  body: ''
+  commit_subject: 'chore: Derive KDA workspace slices from the active vector count'
+  signed: true
+  kind: compliant
+  rationale: Both scratch views still come from the current workspace slot and expose exactly two vector subcores
+    per active Cube core. cores is capped by the reserved cube_cores and neither slice reallocates storage.
+  paths:
+  - vllm_ascend/ops/tilelang/kimi/kda_recoverssm.py
+  head_sha: c9a130a6a22236a5e9c8881081cfc62fd77c2b48
+- id: ut-2f6ba43e7e
+  pr_number: 736807
+  title: '[Refactor] Borrow KDA output by narrowing the token dimension'
+  body: ''
+  commit_subject: 'chore: Borrow KDA output by narrowing the token dimension'
+  signed: true
+  kind: exception
+  rationale: The owner validates the requested token count against capacity times window. narrow returns a view
+    into the same retained slot. The model consumes the result before the next layer borrows that slot, so a private
+    allocation is unnecessary.
+  paths:
+  - vllm_ascend/ops/tilelang/kimi/kda_recoverssm.py
+  head_sha: ad23d74d054a18df6fc6f4f7627c2dcbaa3f5bf5

@@ -1,0 +1,52 @@
+rule: general#logic-boundary
+cases:
+- id: ut-37d850a5b1
+  pr_number: 472827
+  title: '[Refactor] Locate the largest prefill that fits the admission budget'
+  body: ''
+  commit_subject: 'chore: Locate the largest prefill that fits the admission budget'
+  signed: true
+  kind: violation
+  rationale: With prompt lengths [8, 16] and budget 16, bisect_left returns 1 and the idx-1 lookup chooses 8. Regular
+    admission should pick the largest fitting request. Use the right insertion point or explicitly include equality.
+  paths:
+  - vllm_ascend/core/batch_job_aware_scheduler.py
+  severity: MUST-FIX
+  head_sha: 983098a42b145d2ee79dc8e8df894f6230aa91ce
+- id: ut-3e297ad6d3
+  pr_number: 593037
+  title: '[Refactor] Locate the largest prefill that fits the admission budget'
+  body: ''
+  commit_subject: 'chore: Locate the largest prefill that fits the admission budget'
+  signed: true
+  kind: compliant
+  rationale: Prompt lengths and token budgets are integers. Searching for the first length at least budget+1 includes
+    exact fits. A budget below every length still selects the first bucket.
+  paths:
+  - vllm_ascend/core/batch_job_aware_scheduler.py
+  head_sha: a031073251bfc49fa40e6b63c6c7e9a83e482f28
+- id: ut-f7a906463d
+  pr_number: 592675
+  title: '[Refactor] Express sequence parallel padding as a token delta'
+  body: ''
+  commit_subject: 'chore: Express sequence parallel padding as a token delta'
+  signed: true
+  kind: violation
+  rationale: With SP enabled, TP=4 and an aligned capture size of 8, platform._setup_compile_backend now receives
+    12. The remainder-zero case must add zero, including for an empty batch. Reduce the delta modulo TP size.
+  paths:
+  - vllm_ascend/utils.py
+  severity: MUST-FIX
+  head_sha: 39f265f9a05678030eacce257d425c95b81295ff
+- id: ut-1e305ebe4f
+  pr_number: 283396
+  title: '[Refactor] Express sequence parallel padding as a token delta'
+  body: ''
+  commit_subject: 'chore: Express sequence parallel padding as a token delta'
+  signed: true
+  kind: compliant
+  rationale: The modular complement is zero for aligned rows, three at TP=4 for one row, and zero for an empty batch.
+    The early return for non-shared batches remains unchanged.
+  paths:
+  - vllm_ascend/utils.py
+  head_sha: 1c862589a58c34902e5ae117ee095f8a3d87d125

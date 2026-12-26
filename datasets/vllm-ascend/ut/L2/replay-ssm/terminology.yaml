@@ -1,0 +1,43 @@
+rule: L2-replay-ssm#terminology
+cases:
+- id: ut-09a1ceb813
+  pr_number: 886561
+  title: '[Doc] Describe the GDN projection stage in the operator module'
+  body: ''
+  commit_subject: 'chore: Describe the GDN projection stage in the operator module'
+  signed: true
+  kind: violation
+  rationale: The same chunked verification is renamed after a Cube hardware operation, so the module description
+    no longer matches supports_chunked_verify or the guide. Keep chunked Verify as the algorithm name and explain
+    where Cube executes projections.
+  paths:
+  - vllm_ascend/ops/tilelang/gdn_recoverssm/verify.py
+  severity: MUST-FIX
+  head_sha: 72288f9dc8099e28c5e283ff6f526529ba9b81b6
+- id: ut-2d97a27be3
+  pr_number: 496030
+  title: '[Doc] Identify the GDN Verify variants in the hardware guide'
+  body: ''
+  commit_subject: 'chore: Identify the GDN Verify variants in the hardware guide'
+  signed: true
+  kind: violation
+  rationale: The guide replaces the algorithm name with the backend and even calls recurrent verification a backend
+    alternative. TileLang implements chunked Verify and Triton implements recurrent Verify here. Preserve those
+    algorithm names distinctly from the provider labels.
+  paths:
+  - vllm_ascend/ops/tilelang/docs/gdn_recoverssm.md
+  severity: MUST-FIX
+  head_sha: 487bdd4c5b8b8d9b77a02bb869cec4d50ad81aca
+- id: ut-76e8ef3292
+  pr_number: 333193
+  title: '[Doc] Explain the GDN Verify algorithm and backend split'
+  body: ''
+  commit_subject: 'chore: Explain the GDN Verify algorithm and backend split'
+  signed: true
+  kind: compliant
+  rationale: This keeps the established chunked and recurrent Verify names, identifies Cube as the projection hardware
+    and separates both implementations from the common replay format.
+  paths:
+  - vllm_ascend/ops/tilelang/gdn_recoverssm/verify.py
+  - vllm_ascend/ops/tilelang/docs/gdn_recoverssm.md
+  head_sha: 7e81e91bfeefa25b7586d21717974fde54809cfb

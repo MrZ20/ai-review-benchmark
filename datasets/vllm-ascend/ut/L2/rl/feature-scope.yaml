@@ -1,0 +1,52 @@
+rule: L2-rl#feature-scope
+cases:
+- id: ut-722f9e423a
+  pr_number: 373283
+  title: '[Refactor][RL] Honor the sleep cleanup option at worker shutdown boundaries'
+  body: ''
+  commit_subject: 'chore: Honor the sleep cleanup option at worker shutdown boundaries'
+  signed: true
+  kind: violation
+  rationale: With enabled=false and sleep_mode_extra_cleanup=true, ordinary sleep now destroys graphs and HCCL.
+    Keep both the master switch and cleanup setting in NPUWorker.sleep.
+  paths:
+  - vllm_ascend/worker/worker.py
+  severity: MUST-FIX
+  head_sha: b414dec1aec80964ca6e3a3ae0c0e2ad8be6b3e9
+- id: ut-8b99ebdd03
+  pr_number: 726608
+  title: '[Refactor][RL] Align default rollout settings across worker processes'
+  body: ''
+  commit_subject: 'chore: Align default rollout settings across worker processes'
+  signed: true
+  kind: violation
+  rationale: RlConfig.apply runs for omitted rl_config. Treating the default false enabled field as present forces
+    NZ off and activates server dev mode in ordinary inference. Branch on its value.
+  paths:
+  - vllm_ascend/ascend_config.py
+  severity: MUST-FIX
+  head_sha: b8297da97555d8565908018a5d5e4a53c864194a
+- id: ut-ffa6716dc6
+  pr_number: 669500
+  title: '[Refactor][RL] Group batch-invariant setup with rollout defaults'
+  body: ''
+  commit_subject: 'chore: Group batch-invariant setup with rollout defaults'
+  signed: true
+  kind: compliant
+  rationale: The early return in apply still protects disabled and omitted RL. Only enabled rollouts requesting
+    invariance set VLLM_BATCH_INVARIANT. Server dev mode remains common to enabled rollouts.
+  paths:
+  - vllm_ascend/ascend_config.py
+  head_sha: a62eb38b66bb4d8a1074158fea51da2b8e78babb
+- id: ut-64db841210
+  pr_number: 924705
+  title: '[Refactor][RL] Name the extra sleep cleanup policy'
+  body: ''
+  commit_subject: 'chore: Name the extra sleep cleanup policy'
+  signed: true
+  kind: compliant
+  rationale: sleep_mode_extra_cleanup remains subordinate to rl_config.enabled, so neither omitted settings nor
+    an orphan cleanup flag changes the ordinary worker's sleep path.
+  paths:
+  - vllm_ascend/worker/worker.py
+  head_sha: b8d61c49268d44f2760431d2291cc7a46f8ca920

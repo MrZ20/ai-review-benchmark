@@ -1,0 +1,64 @@
+rule: L1#no-cpu-transfer-hot-path
+cases:
+- id: ut-6ed58f7092
+  pr_number: 634377
+  title: '[Refactor] Gather the computed token counts for the scheduled batch'
+  body: ''
+  commit_subject: 'chore: Gather the computed token counts for the scheduled batch'
+  signed: true
+  kind: violation
+  rationale: idx_mapping was just copied from idx_mapping_np to self.device by async_copy_to_gpu. Copying it back
+    blocks input preparation for every batch even though the host array is still in scope. Index with idx_mapping_np.
+  paths:
+  - vllm_ascend/worker/v2/model_runner.py
+  severity: SHOULD-FIX
+  head_sha: 1d9f90465548b2c41b5f3bfccc1a68a544dd08c1
+- id: ut-9df52c09f5
+  pr_number: 748095
+  title: '[Refactor] Gather the computed token counts for the scheduled batch'
+  body: ''
+  commit_subject: 'chore: Gather the computed token counts for the scheduled batch'
+  signed: true
+  kind: compliant
+  rationale: Both the source counts and indices are host arrays. np.take preserves request order without accessing
+    the freshly uploaded tensor.
+  paths:
+  - vllm_ascend/worker/v2/model_runner.py
+  head_sha: dd8b36cbc1231180ea3b44fca1361be6121e391f
+- id: ut-b0422b091e
+  pr_number: 222545
+  title: '[Refactor] Populate the padding validity mask in a single assignment'
+  body: ''
+  commit_subject: 'chore: Populate the padding validity mask in a single assignment'
+  signed: true
+  kind: violation
+  rationale: prepare_padding_mask writes the NPU input buffer on every padded step. The CPU arange and copy_ now
+    transfer a full mask per step. Fill the destination slices in place or construct the mask on the same device.
+  paths:
+  - vllm_ascend/worker/v2/model_runner.py
+  severity: SHOULD-FIX
+  head_sha: 6e097db398a7924282bb0a9bcb7bb2003d5d0001
+- id: ut-31595dd300
+  pr_number: 944912
+  title: '[Refactor] Populate the padding validity mask in a single assignment'
+  body: ''
+  commit_subject: 'chore: Populate the padding validity mask in a single assignment'
+  signed: true
+  kind: compliant
+  rationale: Both writes target the existing mask view. Live rows become false and padding stays true without any
+    cross-device transfer, including when the entire batch is live.
+  paths:
+  - vllm_ascend/worker/v2/model_runner.py
+  head_sha: f6cda0bca0861ea2366a98a8c676e7880d75fbc5
+- id: ut-dcc93dc3c4
+  pr_number: 117084
+  title: '[Refactor] Make the host sequence buffer alias explicit'
+  body: ''
+  commit_subject: 'chore: Make the host sequence buffer alias explicit'
+  signed: true
+  kind: exception
+  rationale: AscendInputBuffers creates seq_lens_cpu with device='cpu'. Its NumPy view shares CPU storage. The explicit
+    cpu() is an identity here, and initialization is outside the token loop.
+  paths:
+  - vllm_ascend/worker/v2/input_batch.py
+  head_sha: ca5a565434c5ed3ffc0ca9b83e081f48824c0b33

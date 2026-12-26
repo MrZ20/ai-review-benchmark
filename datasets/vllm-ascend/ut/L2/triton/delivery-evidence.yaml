@@ -1,0 +1,42 @@
+rule: L2-triton#delivery-evidence
+cases:
+- id: ut-9d7e469987
+  pr_number: 276344
+  title: '[Test] Exercise pad_rows across a tile boundary'
+  body: ''
+  commit_subject: 'chore: Exercise pad_rows across a tile boundary'
+  signed: true
+  kind: violation
+  rationale: The nightly suite already owns test_pad_rows.py with a bit-pattern and replay matrix. A second file
+    for one tail shape fragments operator coverage. Add the shape to that table and keep the exact copy and zero-fill
+    checks.
+  paths:
+  - tests/e2e/nightly/single_node/ops/singlecard_ops/triton/test_pad_rows_tail.py
+  severity: SHOULD-FIX
+  head_sha: 894ca2f5171cc63fcc309f2923bb613abb67f6cb
+- id: ut-0f6ddcba98
+  pr_number: 930729
+  title: '[Test] Cover a one-element pad_rows input tail at replay'
+  body: ''
+  commit_subject: 'chore: Cover a one-element pad_rows input tail at replay'
+  signed: true
+  kind: compliant
+  rationale: The existing table now places a single live element in the second tile. Random bit patterns, graph
+    replay with changed values, independent reference, output storage and zero padding are all checked in the operator's
+    existing file.
+  paths:
+  - tests/e2e/nightly/single_node/ops/singlecard_ops/triton/test_pad_rows.py
+  head_sha: 74e8d3662adee88c6c95bc9e6809fbc315e5f6dc
+- id: ut-4a8b1eaf1f
+  pr_number: 501489
+  title: '[Test] Check output gate launch compatibility across NPU dtypes'
+  body: ''
+  commit_subject: 'chore: Check output gate launch compatibility across NPU dtypes'
+  signed: true
+  kind: violation
+  rationale: The strided-layout test now verifies shape and object identity only. A no-op can pass even if the gate
+    is never applied, including FP32 tail views. Restore comparison against the materialized sigmoid for each dtype.
+  paths:
+  - tests/e2e/nightly/single_node/ops/singlecard_ops/triton/test_flash_attention_gate.py
+  severity: SHOULD-FIX
+  head_sha: 0d492dd81e72a10712f2662c329a21117e1e82d1

@@ -1,0 +1,51 @@
+rule: L2-rn#fragment-required
+cases:
+- id: ut-68ecc754c7
+  pr_number: 167820
+  title: '[Feature] Adjust compiler output on clean installs'
+  body: ''
+  commit_subject: 'chore: Adjust compiler output on clean installs'
+  signed: true
+  kind: violation
+  rationale: setup.py passes CMAKE_VERBOSE_MAKEFILE when VERBOSE is on. A changed default affects ordinary builds.
+    Add a numbered config fragment.
+  paths:
+  - vllm_ascend/envs.py
+  severity: SHOULD-FIX
+  head_sha: dd074a03805d77cbc220f3ea6d8c82b5f76777b7
+- id: ut-ffd78b8515
+  pr_number: 856593
+  title: '[Feature] Adjust compiler output on clean installs'
+  body: ''
+  commit_subject: 'chore: Adjust compiler output on clean installs'
+  signed: true
+  kind: compliant
+  rationale: The new config fragment documents the default change and VERBOSE=0 migration.
+  paths:
+  - vllm_ascend/envs.py
+  - release_notes/fragments/856593.yaml
+  head_sha: cdf56209d4d7302846c70ea44e909776a4a9a63b
+- id: ut-e7d8d4bbf8
+  pr_number: 154111
+  title: '[Feature] Adjust compiler output on clean installs'
+  body: ''
+  commit_subject: 'chore: Adjust compiler output on clean installs'
+  signed: true
+  kind: violation
+  rationale: The fragment belongs to 99999999, not this change. Use this PR's integer in the filename and header.
+  paths:
+  - vllm_ascend/envs.py
+  - release_notes/fragments/99999999.yaml
+  severity: SHOULD-FIX
+  head_sha: 31237789dc24c1ae701d875141a0080813ed63a5
+- id: ut-0ae2c69c73
+  pr_number: 846247
+  title: '[Doc] Correct the environment reference comment'
+  body: ''
+  commit_subject: 'chore: Correct the environment reference comment'
+  signed: true
+  kind: exception
+  rationale: This is grammar in a source comment. It changes neither the wheel nor a deployment procedure.
+  paths:
+  - vllm_ascend/envs.py
+  head_sha: 8b0e546f19568bfe9598c22e59bd56511db8f5b2

@@ -1,0 +1,52 @@
+rule: L2-rl#weight-checker
+cases:
+- id: ut-c214a1105a
+  pr_number: 809701
+  title: '[Test][RL] Reduce sensitivity to mismatch ordering across checker workers'
+  body: ''
+  commit_subject: 'chore: Reduce sensitivity to mismatch ordering across checker workers'
+  signed: true
+  kind: violation
+  rationale: The partial baseline drops an entire rank. Checking only whether mismatches exist lets one reported
+    key hide every other missing parameter. Compare the complete missing key set.
+  paths:
+  - tests/e2e/pull_request/two_card/rlhf/state_transitions/test_weight_checker.py
+  severity: SHOULD-FIX
+  head_sha: eda2763d565887373a16c3d9fcffb1f1748d3038
+- id: ut-727adf5394
+  pr_number: 983001
+  title: '[Test][RL] Summarize checker reset failures by number of keys'
+  body: ''
+  commit_subject: 'chore: Summarize checker reset failures by number of keys'
+  signed: true
+  kind: violation
+  rationale: If reset leaves one parameter untouched the comparison still reports some mismatches. Require the full
+    baseline key set after reset before verifying checkpoint recovery.
+  paths:
+  - tests/e2e/pull_request/two_card/rlhf/state_transitions/test_weight_checker.py
+  severity: SHOULD-FIX
+  head_sha: 75044a5c806669a4ea1196e2dc7f009a71a2632a
+- id: ut-2fda978b66
+  pr_number: 976726
+  title: '[Test][RL] Check every reset checksum on TP and DP workers'
+  body: ''
+  commit_subject: 'chore: Check every reset checksum on TP and DP workers'
+  signed: true
+  kind: compliant
+  rationale: Rank coverage alone cannot detect one parameter skipped within a rank. Exact reset key comparison adds
+    this check while the finally block still restores the original checkpoint.
+  paths:
+  - tests/e2e/pull_request/two_card/rlhf/state_transitions/test_weight_checker.py
+  head_sha: 2b8c4d4863c44cd2ab89b9e8b7674f558901e906
+- id: ut-4ae23b712b
+  pr_number: 945394
+  title: '[Test][RL] Report changed checker keys when checkpoint recovery fails'
+  body: Make the original checkpoint recovery test easier to diagnose on a single card.
+  commit_subject: 'chore: Report changed checker keys when checkpoint recovery fails'
+  signed: true
+  kind: exception
+  rationale: The reset and reload comparison targets the original checkpoint. Exact equality legitimately tests
+    recovery. It makes no claim about a new training step or derived buffers.
+  paths:
+  - tests/e2e/pull_request/two_card/rlhf/state_transitions/test_weight_checker.py
+  head_sha: 5094fe535123d5f2ed7bd1a7900cb842b9fe0acd

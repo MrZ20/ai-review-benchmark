@@ -1,0 +1,53 @@
+rule: L2-triton#numerics
+cases:
+- id: ut-33fdeadadf
+  pr_number: 259949
+  title: '[Performance] Keep gate sigmoid in FP32 through the multiply'
+  body: ''
+  commit_subject: 'chore: Keep gate sigmoid in FP32 through the multiply'
+  signed: true
+  kind: violation
+  rationale: BF16 SFA gating must match projected * torch.sigmoid(gate), which rounds the sigmoid before multiplying.
+    Removing that cast changes output bits for the non-unit projection in test_all_bf16_gate_patterns_preserve_intermediate_rounding.
+    Restore the intermediate rounding.
+  paths:
+  - vllm_ascend/ops/triton/flash_attention_output.py
+  severity: MUST-FIX
+  head_sha: 863a1cb57bd70fd3477b685b1306296d51bcc18f
+- id: ut-51361ced79
+  pr_number: 313527
+  title: '[Refactor] Convert previous chunk scores to absolute LSE before centering'
+  body: ''
+  commit_subject: 'chore: Convert previous chunk scores to absolute LSE before centering'
+  signed: true
+  kind: violation
+  rationale: On a second merge with previous=anchor=2**24 and relative score 0.5, the proposed FP32 addition rounds
+    to 2**24 and subtraction returns zero. Compute the anchor difference first to preserve small relative masses.
+  paths:
+  - vllm_ascend/ops/triton/attention_update.py
+  severity: MUST-FIX
+  head_sha: 7f3f74edd3ea467bdf11545e94d9656f12f09b00
+- id: ut-55bb122d51
+  pr_number: 271925
+  title: '[Refactor] Name the normalization shift for prior attention chunks'
+  body: ''
+  commit_subject: 'chore: Name the normalization shift for prior attention chunks'
+  signed: true
+  kind: compliant
+  rationale: The subtraction still happens before adding the small relative score. Equal large anchors yield a zero
+    shift, retaining the previous mass even when it is below one FP32 ULP of the anchor.
+  paths:
+  - vllm_ascend/ops/triton/attention_update.py
+  head_sha: 778f4bfeb04e3bd27509c0d5be6d6be1e10cd6ef
+- id: ut-6721298d58
+  pr_number: 625173
+  title: '[Test] Compare replayed output gates with an eager in-place reference'
+  body: ''
+  commit_subject: 'chore: Compare replayed output gates with an eager in-place reference'
+  signed: true
+  kind: compliant
+  rationale: The oracle clones the input and multiplies by a separately materialized PyTorch sigmoid at BF16 precision.
+    It remains independent of the Triton kernel under test and checks the actual replay output exactly.
+  paths:
+  - tests/e2e/nightly/single_node/ops/singlecard_ops/triton/test_flash_attention_gate.py
+  head_sha: 7789d30bf02e4555a62ffb7553aa8c81b5e8faa8

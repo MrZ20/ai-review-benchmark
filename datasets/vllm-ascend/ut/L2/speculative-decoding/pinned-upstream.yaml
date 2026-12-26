@@ -1,0 +1,57 @@
+rule: L2-speculative-decoding#pinned-upstream
+cases:
+- id: ut-be4851a468
+  pr_number: 968518
+  title: '[Refactor] Pass the DFlash context callback to capture by name'
+  body: Align the NPU manager with the context KV preparation entry point used in DFlash.
+  commit_subject: 'chore: Pass the DFlash context callback to capture by name'
+  signed: true
+  kind: violation
+  rationale: At the pinned vLLM cd32c411e0, DFlashSpeculator.capture supplies prepare_forward and DFlashCudaGraphManager.capture
+    requires it with two arguments. Sending precompute_context_kv instead raises TypeError before capture. Forward
+    the supplied prepare_forward unchanged.
+  paths:
+  - vllm_ascend/worker/v2/spec_decode/dflash/aclgraph.py
+  severity: SHOULD-FIX
+  head_sha: e3268094b7373ab06168740f774ab07695a07f2b
+- id: ut-aeb5acdf82
+  pr_number: 269688
+  title: '[Refactor] Forward DFlash capture preparation directly'
+  body: Target the vLLM main revision in .github/vllm-main-verified.commit. Keep the public wrapper unchanged while
+    removing the temporary dictionary.
+  commit_subject: 'chore: Forward DFlash capture preparation directly'
+  signed: true
+  kind: compliant
+  rationale: At cd32c411e0 the capture caller passes prepare_forward by keyword and the parent invokes it with the
+    request count and metadata. The direct keyword preserves both arguments and the public wrapper signature. This
+    does not establish support for a legacy parent.
+  paths:
+  - vllm_ascend/worker/v2/spec_decode/dflash/aclgraph.py
+  head_sha: ba402bd95b94d762c1d815abcff2dfc9b12fba5a
+- id: ut-e16b5f3b76
+  pr_number: 965303
+  title: '[Refactor] Use the configured depth for draft AR decode'
+  body: ''
+  commit_subject: 'chore: Use the configured depth for draft AR decode'
+  signed: true
+  kind: violation
+  rationale: On cd32c411e0 the inherited autoregressive.speculator._multi_step_decode requires num_speculative_steps.
+    PIECEWISE and eager proposals now omit a required argument, failing before position or slot preparation. Pass
+    the current proposal depth.
+  paths:
+  - vllm_ascend/worker/v2/spec_decode/target_dependent_ar/speculator.py
+  severity: SHOULD-FIX
+  head_sha: 05f3043bda5b881d55022991f5d3f1eff50ff60c
+- id: ut-a233daa7dc
+  pr_number: 816861
+  title: '[Refactor] Label the dynamic AR decode depth at the parent call'
+  body: This targets the pinned main autoregressive hook. No separate runtime result for release builds is claimed.
+  commit_subject: 'chore: Label the dynamic AR decode depth at the parent call'
+  signed: true
+  kind: compliant
+  rationale: The inherited vLLM cd32c411e0 autoregressive hook exposes num_speculative_steps as a regular named
+    parameter and uses it for the loop bound. The Ascend call passes the proposal value, leaving the separate FULL
+    path intact.
+  paths:
+  - vllm_ascend/worker/v2/spec_decode/target_dependent_ar/speculator.py
+  head_sha: 74311bd23a1a0a416d4a7bd6f15a14525c5d1024

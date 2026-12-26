@@ -1,0 +1,65 @@
+rule: L2-rl#packed-lifetime
+cases:
+- id: ut-5510a17389
+  pr_number: 652280
+  title: '[Refactor][RL] Clone a typed IPC tensor after restoring its logical shape'
+  body: ''
+  commit_subject: 'chore: Clone a typed IPC tensor after restoring its logical shape'
+  signed: true
+  kind: violation
+  rationale: Three BF16 values occupy six bytes. The next INT64 slice begins at byte six, so view(int64) raises
+    before the clone. Clone raw bytes first to obtain aligned storage.
+  paths:
+  - vllm_ascend/distributed/weight_transfer/packed_tensor.py
+  severity: MUST-FIX
+  head_sha: e3cca306fc4d554c036b46d000e82a4eb3aad7f4
+- id: ut-428b6bedb5
+  pr_number: 734235
+  title: '[Refactor][RL] Keep the IPC import local to the receive call'
+  body: ''
+  commit_subject: 'chore: Keep the IPC import local to the receive call'
+  signed: true
+  kind: violation
+  rationale: One export backs multiple chunks. Omitting the engine importer creates a new importer for each chunk,
+    repeatedly rebuilding and releasing the same mapping. Retain it through finish_weight_update.
+  paths:
+  - vllm_ascend/distributed/weight_transfer/npu_ipc_engine.py
+  severity: MUST-FIX
+  head_sha: 8af100f309a3673e4c815e0b67dafa58ff8b4ecc
+- id: ut-6359796a91
+  pr_number: 230729
+  title: '[Refactor][RL] Stop draining packed streams on the first cleanup failure'
+  body: ''
+  commit_subject: 'chore: Stop draining packed streams on the first cleanup failure'
+  signed: true
+  kind: violation
+  rationale: If slot zero fails to synchronize, break skips slot one entirely. Its pending HCCL storage can be reclaimed
+    without synchronization or retention. Record the error and visit every remaining slot.
+  paths:
+  - vllm_ascend/distributed/weight_transfer/packed_tensor.py
+  severity: MUST-FIX
+  head_sha: d6cc2b21dc46ec3963109ddc0baf7c81101deb57
+- id: ut-57fd06472e
+  pr_number: 600114
+  title: '[Refactor][RL] Use explicit byte ranges when unpacking the final IPC chunk'
+  body: ''
+  commit_subject: 'chore: Use explicit byte ranges when unpacking the final IPC chunk'
+  signed: true
+  kind: compliant
+  rationale: narrow uses byte offsets on uint8 storage. Each slice is cloned before reinterpretation, so unaligned
+    INT64 and a retained final tensor are independent of the reusable export.
+  paths:
+  - vllm_ascend/distributed/weight_transfer/packed_tensor.py
+  head_sha: d9b1c12d5e1eb26f7d50b82f2ecdf24713336b04
+- id: ut-0359f0cc1f
+  pr_number: 615937
+  title: '[Refactor][RL] Name the cached IPC mapping and its export key'
+  body: ''
+  commit_subject: 'chore: Name the cached IPC mapping and its export key'
+  signed: true
+  kind: compliant
+  rationale: The cache still compares the complete rebuild argument tuple, including the receiver device, and returns
+    the live mapping on each hit until close().
+  paths:
+  - vllm_ascend/distributed/weight_transfer/packed_tensor.py
+  head_sha: 44b7d4e2bc73b8be968a1ffbcaf0a5539e7f3db0

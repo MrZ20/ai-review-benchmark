@@ -1,0 +1,52 @@
+rule: L1#simplify-conditions
+cases:
+- id: ut-7e941396d2
+  pr_number: 536941
+  title: '[Refactor] Keep sparse indexer selection in one predicate'
+  body: ''
+  commit_subject: 'chore: Keep sparse indexer selection in one predicate'
+  signed: true
+  kind: violation
+  rationale: The combined predicate silently mixes kpool opt-in, the top-k marker and two distinct compression checks.
+    Explain why kpool is gated and why either the text or wrapper compression field disqualifies the layout.
+  paths:
+  - vllm_ascend/utils.py
+  severity: SHOULD-FIX
+  head_sha: cec7bef20157b5f3e1b7012c57a25beb506c361c
+- id: ut-840edaa29e
+  pr_number: 855785
+  title: '[Refactor] Keep sparse indexer selection in one predicate'
+  body: ''
+  commit_subject: 'chore: Keep sparse indexer selection in one predicate'
+  signed: true
+  kind: compliant
+  rationale: The compound expression still has five terms. The new comments separately explain the kpool override,
+    the sparse marker and both locations of the compression metadata. Further simplification is optional.
+  paths:
+  - vllm_ascend/utils.py
+  head_sha: e86efcd5c6de314661c6ede2bdc7e4b23c016036
+- id: ut-dd5de0e57b
+  pr_number: 274519
+  title: '[Refactor] Separate the Memcache backend checks during connector traversal'
+  body: ''
+  commit_subject: 'chore: Separate the Memcache backend checks during connector traversal'
+  signed: true
+  kind: violation
+  rationale: This adds an undocumented nesting level for connector identity, backend type and case folding in shared
+    connector traversal. Explain ownership of the backend field and why the string comparison must be guarded.
+  paths:
+  - vllm_ascend/utils.py
+  severity: SHOULD-FIX
+  head_sha: 1b8d2122298d55d98cca03bb8add13b8a7dc9a37
+- id: ut-815205d245
+  pr_number: 380900
+  title: '[Refactor] Separate the Memcache backend checks during connector traversal'
+  body: ''
+  commit_subject: 'chore: Separate the Memcache backend checks during connector traversal'
+  signed: true
+  kind: compliant
+  rationale: The comments cover the connector scope, the type requirement and the case-insensitive backend vocabulary.
+    The nested structure itself is permitted.
+  paths:
+  - vllm_ascend/utils.py
+  head_sha: 022d5be152e33c0679ff723558e38b4ebc686507

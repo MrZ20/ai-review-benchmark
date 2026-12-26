@@ -1,0 +1,68 @@
+rule: L2-speculative-decoding#target-kv-reuse
+cases:
+- id: ut-98d9a57596
+  pr_number: 408025
+  title: '[Performance] Rebind DFly index snapshots after target reload'
+  body: ''
+  commit_subject: 'chore: Rebind DFly index snapshots after target reload'
+  signed: true
+  kind: violation
+  rationale: After a target reload the new Top-K tensor can have a different address. Rebinding without copying
+    discards the selections that the target just wrote. The builder reads the old slab and indexes stale history.
+    Copy the new values before restoring the alias.
+  paths:
+  - vllm_ascend/worker/v2/spec_decode/dfly/target_reuse.py
+  severity: MUST-FIX
+  head_sha: 2152613d0c701e172c0339285b24958ac7996266
+- id: ut-1534dd67dc
+  pr_number: 177405
+  title: '[Refactor] Synchronize target and DFly page mappings on replay'
+  body: ''
+  commit_subject: 'chore: Synchronize target and DFly page mappings on replay'
+  signed: true
+  kind: violation
+  rationale: The target owns the authoritative live page table. This reversed copy overwrites it with a persistent
+    draft table that may hold previous request mappings, corrupting history after page reuse. Refresh the draft
+    prefix from the target and clear only draft padding.
+  paths:
+  - vllm_ascend/worker/v2/spec_decode/dfly/attention_metadata.py
+  severity: MUST-FIX
+  head_sha: e1448ba527f837e1e9ff7e46db55f67ffa8859ea
+- id: ut-9b7b1aa61e
+  pr_number: 979681
+  title: '[Refactor] Index DFly snapshots by layer order'
+  body: ''
+  commit_subject: 'chore: Index DFly snapshots by layer order'
+  signed: true
+  kind: violation
+  rationale: The slab has one slot per unique target index layer, while several draft layers can share the same
+    source. An ordinal for every draft layer can exceed the slab extent or read the wrong Top-K. Keep the source-to-unique-slot
+    map.
+  paths:
+  - vllm_ascend/worker/v2/spec_decode/dfly/target_reuse.py
+  severity: MUST-FIX
+  head_sha: 35e1942a4a89d0c5e211f0ccd47d49642c32b6f8
+- id: ut-8cab6dd8aa
+  pr_number: 420266
+  title: '[Refactor] Separate live and padded DFly page table views'
+  body: ''
+  commit_subject: 'chore: Separate live and padded DFly page table views'
+  signed: true
+  kind: compliant
+  rationale: The builder refreshes the live prefix in place on every proposal, even after a request remap. The tail
+    is zeroed solely in draft storage. Captured addresses and the target table remain unchanged.
+  paths:
+  - vllm_ascend/worker/v2/spec_decode/dfly/attention_metadata.py
+  head_sha: c267cfe498da41d139a8e5a6c91d314e5b06de47
+- id: ut-dcd7774524
+  pr_number: 632690
+  title: '[Refactor] Isolate Top-K rebinding inside the DFly reuse adapter'
+  body: ''
+  commit_subject: 'chore: Isolate Top-K rebinding inside the DFly reuse adapter'
+  signed: true
+  kind: compliant
+  rationale: The adapter still owns the slab, source aliases, missing-snapshot error and copy on reload. The speculator
+    supplies logical query inputs only. Each builder call sees current Top-K data and retains the same tensor address.
+  paths:
+  - vllm_ascend/worker/v2/spec_decode/dfly/target_reuse.py
+  head_sha: 46b4664e8969b0a6efc088aff3aff8dd71e43669

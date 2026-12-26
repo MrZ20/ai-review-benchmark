@@ -1,0 +1,55 @@
+rule: L2-exec#override-contract
+cases:
+- id: ut-67c355dfe7
+  pr_number: 576030
+  title: '[Refactor] Use the default runner argument for unguided sampling'
+  body: ''
+  commit_subject: 'chore: Use the default runner argument for unguided sampling'
+  signed: true
+  kind: violation
+  rationale: NPUWorker.sample_tokens now omits the argument for ordinary decoding. NPUModelRunner310V2 still requires
+    grammar_output and raises TypeError before sampling. Give the override the same default or keep passing None.
+  paths:
+  - vllm_ascend/worker/v2/model_runner.py
+  - vllm_ascend/worker/worker.py
+  severity: MUST-FIX
+  head_sha: 957f8a23757856692b9df1aecbd0677c74413de2
+- id: ut-6fec75df69
+  pr_number: 582358
+  title: '[Refactor] Make grammar metadata optional at runner entry'
+  body: ''
+  commit_subject: 'chore: Make grammar metadata optional at runner entry'
+  signed: true
+  kind: compliant
+  rationale: The default is None on both runner implementations. Existing worker calls and the 310P MTP override's
+    explicit super calls retain the same argument and return value.
+  paths:
+  - vllm_ascend/worker/v2/model_runner.py
+  - vllm_ascend/_310p/worker/v2/model_runner.py
+  head_sha: 3a3789f92155517b706e9e48e00bdaa31e9c0ed9
+- id: ut-a895dbf369
+  pr_number: 595350
+  title: '[Refactor] Require named intermediate tensors on the runner'
+  body: ''
+  commit_subject: 'chore: Require named intermediate tensors on the runner'
+  signed: true
+  kind: violation
+  rationale: NPUWorker.execute_model always supplies a second positional argument, even on rank zero where it is
+    None. The new keyword-only separator raises TypeError on every standard step. Preserve positional binding across
+    the worker and both runners.
+  paths:
+  - vllm_ascend/worker/v2/model_runner.py
+  severity: MUST-FIX
+  head_sha: e737981dc2af6031fd91b68aa90e1907dbb7eaea
+- id: ut-5ac96c60ee
+  pr_number: 298734
+  title: '[Refactor] Label pipeline inputs at the worker boundary'
+  body: ''
+  commit_subject: 'chore: Label pipeline inputs at the worker boundary'
+  signed: true
+  kind: compliant
+  rationale: Both runner signatures expose intermediate_tensors with the same spelling. The 310P override already
+    delegates by keyword, so tensors received by non-first pipeline ranks reach the same parent slot.
+  paths:
+  - vllm_ascend/worker/worker.py
+  head_sha: a0a8b3074e8668c5f562d2c4b24505097a40b52f

@@ -1,0 +1,45 @@
+rule: L2-replay-ssm#performance-evidence
+cases:
+- id: ut-c0a183b57b
+  pr_number: 467767
+  title: '[Doc] Explain when to use chunked Verify for Qwen4 serving'
+  body: Use the end-to-end comparison against ReplaySSM disabled as the basis for choosing the verification algorithm.
+    The proposed comparison uses the default serving launch.
+  commit_subject: 'chore: Explain when to use chunked Verify for Qwen4 serving'
+  signed: true
+  kind: violation
+  rationale: Disabling ReplaySSM changes storage, Commit and sampling-side work together. It cannot identify a crossover
+    between two Verify algorithms or establish universal superiority. Compare recurrent and chunked Verify directly
+    on matched precision, topology, live lengths, batches and heads with warmup, parity and latency data.
+  paths:
+  - vllm_ascend/ops/tilelang/docs/gdn_recoverssm.md
+  severity: SHOULD-FIX
+  head_sha: c85a05b64fe6398d6033b7f7ce4550e29ea3f3db
+- id: ut-9a1db4c7c5
+  pr_number: 909404
+  title: '[Doc] Estimate launch overhead for grouped GDN Commit'
+  body: The grouped interface rules out Commit launch overhead as a source of inter-token latency. This assessment
+    uses the number of Python calls per step.
+  commit_subject: 'chore: Estimate launch overhead for grouped GDN Commit'
+  signed: true
+  kind: violation
+  rationale: Grouping makes the number of Commit calls scale with groups. It does not turn the BF16 plan, compact
+    and state launches into one kernel. Count groups, calls and launches in a slow step and separate host dispatch,
+    device work, idle gaps and JIT before attributing a serving stall.
+  paths:
+  - vllm_ascend/ops/tilelang/docs/gdn_recoverssm.md
+  severity: SHOULD-FIX
+  head_sha: 39d5e7947dd77602ef92fde34464ce53812fe74e
+- id: ut-cd76a0ac97
+  pr_number: 858569
+  title: '[Doc] Scope GDN Verify comparisons to the tested shapes'
+  body: ''
+  commit_subject: 'chore: Scope GDN Verify comparisons to the tested shapes'
+  signed: true
+  kind: compliant
+  rationale: The proposed procedure compares the algorithms directly, varies live spans independently from capacity,
+    and separates warm serving from compilation. It reports unsupported inputs and permits no observed crossover.
+    No speedup or threshold is asserted.
+  paths:
+  - vllm_ascend/ops/tilelang/docs/gdn_recoverssm.md
+  head_sha: d3877c9c85b22bc61248cd66504306f51823b878

@@ -1,0 +1,43 @@
+rule: L2-speculative-decoding-common#baseline
+cases:
+- id: ut-b11c985229
+  pr_number: 659746
+  title: '[Refactor] Clarify the draft alignment error message'
+  body: Make initialization errors identify the drafter that cannot align LM-head rows.
+  commit_subject: 'chore: Clarify the draft alignment error message'
+  signed: true
+  kind: violation
+  rationale: The unrelated change to AR proposal turns an explicit zero into the configured K. At vLLM cd32c411e0
+    TargetDependentARSpeculator.propose uses None for the default and zero for KV-only prefill. Keep zero intact
+    and scope this patch to the diagnostic.
+  paths:
+  - vllm_ascend/worker/v2/spec_decode/lmhead_tp_utils.py
+  - vllm_ascend/worker/v2/spec_decode/target_dependent_ar/speculator.py
+  severity: SHOULD-FIX
+  head_sha: 7da6beaaaf118595837783a11757af4e2416a2c8
+- id: ut-23e5428032
+  pr_number: 337251
+  title: '[Refactor] Explain why the draft head cannot align logits'
+  body: Explain the collective alignment requirement where support is checked.
+  commit_subject: 'chore: Explain why the draft head cannot align logits'
+  signed: true
+  kind: compliant
+  rationale: The unsupported class still raises in the mixin before draft sampling. The diagnostic retains its type
+    name for existing callers and tests, with no proposal or sampling change.
+  paths:
+  - vllm_ascend/worker/v2/spec_decode/lmhead_tp_utils.py
+  head_sha: b04fd88f659b6f67a55cf3ca4150e7ef10b62906
+- id: ut-b243daa31f
+  pr_number: 661297
+  title: '[Refactor] Describe how the draft head trims its collective output'
+  body: Document the existing convention of returning one logit row for each draft request.
+  commit_subject: 'chore: Describe how the draft head trims its collective output'
+  signed: true
+  kind: violation
+  rationale: The patch claims to document cropping but changes its upper bound. The pinned DFlash sampler can submit
+    K rows per request. With K=3 and max_num_reqs=8, four requests require 12 logits and the new slice loses four.
+    Restore the original input row count.
+  paths:
+  - vllm_ascend/worker/v2/spec_decode/lmhead_tp_utils.py
+  severity: SHOULD-FIX
+  head_sha: 638954fb59f1f77f9794ef18ca178b6eb0e87152

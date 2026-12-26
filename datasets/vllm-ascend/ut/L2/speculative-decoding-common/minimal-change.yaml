@@ -1,0 +1,55 @@
+rule: L2-speculative-decoding-common#minimal-change
+cases:
+- id: ut-85c5f844aa
+  pr_number: 502026
+  title: '[Refactor] Align draft hidden states at logits computation'
+  body: ''
+  commit_subject: 'chore: Align draft hidden states at logits computation'
+  signed: true
+  kind: violation
+  rationale: The shared lmhead_tp_pad_rows already handles 2-D tensors, overrun and exact capacity. Reimplementing
+    it locally also allocates a new tensor at equal capacity and loses the common overrun diagnostic. Reuse the
+    primitive with the effective capacity.
+  paths:
+  - vllm_ascend/worker/v2/spec_decode/lmhead_tp_utils.py
+  severity: SHOULD-FIX
+  head_sha: df60e73b76e065b3a82e3c42b327459fdc58b2f7
+- id: ut-834f2d6027
+  pr_number: 568098
+  title: '[BugFix] Name the effective draft bound in row overflow diagnostics'
+  body: ''
+  commit_subject: 'chore: Name the effective draft bound in row overflow diagnostics'
+  signed: true
+  kind: compliant
+  rationale: A synchronized MTP request bound can be smaller than the static product. Naming the bound at the existing
+    shared padding call fixes the message for both sources without changing the sampler signature or allocation
+    policy.
+  paths:
+  - vllm_ascend/worker/v2/spec_decode/lmhead_tp_utils.py
+  head_sha: 02265a0139c8d747cfe51966ef9c71d2315f5c72
+- id: ut-ead1726298
+  pr_number: 317609
+  title: '[Performance] Reuse nested MLA decode state in draft prefill'
+  body: ''
+  commit_subject: 'chore: Reuse nested MLA decode state in draft prefill'
+  signed: true
+  kind: violation
+  rationale: Copying the outer MLA record leaves decode aliased to the target. Replacing actual_seq_lengths_q after
+    clipping draft padding then changes the target graph update too. Keep the shallow copy of decode only on the
+    changed path.
+  paths:
+  - vllm_ascend/worker/v2/spec_decode/target_dependent_ar/speculator.py
+  severity: SHOULD-FIX
+  head_sha: f0bf75cb83e86eaef3cdc7bd2f8607118af03c33
+- id: ut-4e55eaaf2a
+  pr_number: 555794
+  title: '[Performance] Delay copying prefill metadata until a draft offset changes'
+  body: ''
+  commit_subject: 'chore: Delay copying prefill metadata until a draft offset changes'
+  signed: true
+  kind: compliant
+  rationale: No clipped offsets means prefill can read the original mapping. On the first change this copies the
+    mapping and still isolates both metadata levels, preserving target offsets and the shared block tables.
+  paths:
+  - vllm_ascend/worker/v2/spec_decode/target_dependent_ar/speculator.py
+  head_sha: 84b3234fa80555490ee2fdfe2f672b5a96e57042

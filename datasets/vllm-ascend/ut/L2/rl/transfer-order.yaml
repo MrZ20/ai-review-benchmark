@@ -1,0 +1,54 @@
+rule: L2-rl#transfer-order
+cases:
+- id: ut-7f27b82169
+  pr_number: 551574
+  title: '[Refactor][RL] Group the worker''s weight loads by parameter name'
+  body: ''
+  commit_subject: 'chore: Group the worker''s weight loads by parameter name'
+  signed: true
+  kind: violation
+  rationale: The sender still consumes _checked_iter in source order. A source emitting v_proj then k_proj of equal
+    size meets sorted k_proj then v_proj receives. Both broadcasts succeed with the weights swapped. Consume the
+    original metadata order.
+  paths:
+  - vllm_ascend/distributed/weight_transfer/hccl_engine.py
+  severity: MUST-FIX
+  head_sha: 09daa5533a222f07c875f57eabe65f6773005a31
+- id: ut-eed0c27e85
+  pr_number: 538984
+  title: '[Refactor][RL] Delegate packed callback errors to the consumer loop'
+  body: ''
+  commit_subject: 'chore: Delegate packed callback errors to the consumer loop'
+  signed: true
+  kind: violation
+  rationale: With an exactly full chunk the loader can raise StopIteration inside upstream's iterator loop. The
+    helper treats it as metadata exhaustion and may receive the same chunk again after the sender has stopped. Translate
+    the callback exception before it escapes owning().
+  paths:
+  - vllm_ascend/distributed/weight_transfer/packed_tensor.py
+  severity: MUST-FIX
+  head_sha: 694c83f37b62c10906cb33a797c67ab15f178f05
+- id: ut-8a679e25bf
+  pr_number: 844027
+  title: '[Refactor][RL] Identify a failed packed load in the callback error'
+  body: ''
+  commit_subject: 'chore: Identify a failed packed load in the callback error'
+  signed: true
+  kind: compliant
+  rationale: The richer error still translates StopIteration into RuntimeError inside owning() before the upstream
+    iterator sees it. Neither a full chunk nor the final short chunk triggers another receive.
+  paths:
+  - vllm_ascend/distributed/weight_transfer/packed_tensor.py
+  head_sha: 276bea98e5b22f5b979c929cdc9f9e4db3409a43
+- id: ut-dc57270658
+  pr_number: 186277
+  title: '[Refactor][RL] Make the receive metadata iterator explicit'
+  body: ''
+  commit_subject: 'chore: Make the receive metadata iterator explicit'
+  signed: true
+  kind: compliant
+  rationale: The generator preserves each (name, shape, dtype) triple in wire order across packed and unpacked paths.
+    It neither sorts equal-size tensors nor consumes metadata ahead of a receive.
+  paths:
+  - vllm_ascend/distributed/weight_transfer/hccl_engine.py
+  head_sha: c25fd1382fea1ca9fd45ecfbd83b4431503b4846

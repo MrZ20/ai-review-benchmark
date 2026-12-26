@@ -1,0 +1,86 @@
+rule: L2-external-interface#config-documentation
+cases:
+- id: ut-d752d6b65f
+  pr_number: 785733
+  title: '[Feature] Configure the initial decode estimate for offline jobs'
+  body: Operators know the typical output length of their offline jobs before the first request finishes. The existing
+    threshold classifies predictions but does not specify the initial estimate.
+  commit_subject: 'chore: Configure the initial decode estimate for offline jobs'
+  signed: true
+  kind: violation
+  rationale: The estimator now reads a new public nested key. The dataclass example and release fragment do not
+    replace the additional_config.md table. Add cold_start_tokens under scheduler_config.batch_job_sched_config
+    with its type, default, positive range and first-sample behavior.
+  paths:
+  - vllm_ascend/ascend_config.py
+  - vllm_ascend/core/batch_job_aware_scheduler.py
+  - tests/ut/core/test_batch_job_aware_scheduler.py
+  - release_notes/fragments/785733.yaml
+  severity: MUST-FIX
+  head_sha: b30caba11d7f432d4c972c77c4b57631078c3bb7
+- id: ut-a4474a118d
+  pr_number: 967064
+  title: '[Feature] Configure the initial decode estimate for offline jobs'
+  body: Operators know the typical output length of their offline jobs before the first request finishes. The existing
+    threshold classifies predictions but does not specify the initial estimate.
+  commit_subject: 'chore: Configure the initial decode estimate for offline jobs'
+  signed: true
+  kind: violation
+  rationale: The row names the integer and default but omits the positive range enforced by Field(gt=0) and when
+    the estimate stops applying. Document the enabled batch scheduler and first recorded sample boundary.
+  paths:
+  - vllm_ascend/ascend_config.py
+  - vllm_ascend/core/batch_job_aware_scheduler.py
+  - tests/ut/core/test_batch_job_aware_scheduler.py
+  - release_notes/fragments/967064.yaml
+  - docs/source/user_guide/configuration/additional_config.md
+  severity: MUST-FIX
+  head_sha: c18f4b917ff5bfec2ac9b0f27152fea88b2f099e
+- id: ut-80e3026b1a
+  pr_number: 975025
+  title: '[Feature] Configure the initial decode estimate for offline jobs'
+  body: Operators know the typical output length of their offline jobs before the first request finishes. The existing
+    threshold classifies predictions but does not specify the initial estimate.
+  commit_subject: 'chore: Configure the initial decode estimate for offline jobs'
+  signed: true
+  kind: compliant
+  rationale: The row sits under the correct nested heading, matches the integer's positive range and default, and
+    explains first-sample behavior and how to retain the old estimate. The release entry agrees.
+  paths:
+  - vllm_ascend/ascend_config.py
+  - vllm_ascend/core/batch_job_aware_scheduler.py
+  - tests/ut/core/test_batch_job_aware_scheduler.py
+  - release_notes/fragments/975025.yaml
+  - docs/source/user_guide/configuration/additional_config.md
+  head_sha: 8815b05ad7e514cddb2a3fa25fb7af044bf169d1
+- id: ut-af5aa3a9d9
+  pr_number: 447005
+  title: '[Feature] Tune the initial offline decode estimate'
+  body: Operators know the typical output length of their offline jobs before the first request finishes. The existing
+    threshold classifies predictions but does not specify the initial estimate.
+  commit_subject: 'chore: Tune the initial offline decode estimate'
+  signed: true
+  kind: violation
+  rationale: Unconfigured jobs previously started at 128, but the new typed default is 96. The table lists the new
+    value without a migration note. Explain the old and new defaults and how to restore 128 in additional_config.md
+    as well as in the release entry.
+  paths:
+  - vllm_ascend/ascend_config.py
+  - vllm_ascend/core/batch_job_aware_scheduler.py
+  - tests/ut/core/test_batch_job_aware_scheduler.py
+  - release_notes/fragments/447005.yaml
+  - docs/source/user_guide/configuration/additional_config.md
+  severity: MUST-FIX
+  head_sha: a6341027d140be972e2b627dddb695fbf6b6794e
+- id: ut-2c65bb78a8
+  pr_number: 134122
+  title: '[Refactor] Name the shared expert topology constraint'
+  body: ''
+  commit_subject: 'chore: Name the shared expert topology constraint'
+  signed: true
+  kind: exception
+  rationale: The local variable exists only while deriving the config. Neither a dataclass field nor a new key enters
+    the public schema, so there is no documentation obligation.
+  paths:
+  - vllm_ascend/ascend_config.py
+  head_sha: d0256261eee5f0df0b4728e8622dbfb71a1ac3da

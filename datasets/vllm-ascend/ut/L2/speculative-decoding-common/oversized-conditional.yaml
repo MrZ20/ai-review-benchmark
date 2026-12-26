@@ -1,0 +1,69 @@
+rule: L2-speculative-decoding-common#oversized-conditional
+cases:
+- id: ut-503f5d9855
+  pr_number: 780133
+  title: '[Performance] Select compact draft padding for grouped requests'
+  body: ''
+  commit_subject: 'chore: Select compact draft padding for grouped requests'
+  signed: true
+  kind: violation
+  rationale: The context combines scope ownership, LM-head support, speculative width, request parity and current
+    occupancy. One-step MTP and odd capacities still need the same DP agreement, while idle ranks already have a
+    one-row floor. Drop width, parity and occupancy predicates and retain the independent DCP capacity choice.
+  paths:
+  - vllm_ascend/worker/v2/spec_decode/lmhead_tp_utils.py
+  severity: MUST-FIX
+  head_sha: 5ffcc629fbb5e64c9e646c096fd359a65b7fbcbc
+- id: ut-fbc62c47cd
+  pr_number: 598876
+  title: '[Refactor] Move compact MTP row selection into a predicate'
+  body: ''
+  commit_subject: 'chore: Move compact MTP row selection into a predicate'
+  signed: true
+  kind: violation
+  rationale: Expanding the helper exposes one bundled decision across two sites. The number of draft steps, even
+    request capacity and truthiness of a shared count do not establish whether one row per request is valid. Remove
+    all three restrictions and let the DCP branch decide the bound.
+  paths:
+  - vllm_ascend/worker/v2/spec_decode/lmhead_tp_utils.py
+  severity: MUST-FIX
+  head_sha: 12a8b0690294d3641cbff6e866523cf692588c25
+- id: ut-d868fce102
+  pr_number: 846192
+  title: '[Refactor] Limit draft offset updates to selected MLA batches'
+  body: ''
+  commit_subject: 'chore: Limit draft offset updates to selected MLA batches'
+  signed: true
+  kind: violation
+  rationale: Both new filters need correction. The outer condition couples MLA type and decode presence to request
+    parity and block-table availability. The inner one couples overflow to minimum batch size and final offset parity.
+    A single real decode with padded offsets still needs clipping. Keep the original type, decode, nonempty and
+    overflow checks.
+  paths:
+  - vllm_ascend/worker/v2/spec_decode/target_dependent_ar/speculator.py
+  severity: MUST-FIX
+  head_sha: 74cf993d3240305b9745cc955a007f5aad79ca0d
+- id: ut-35cd34776d
+  pr_number: 952150
+  title: '[Refactor] Make the MLA decode guard explicit before clipping'
+  body: ''
+  commit_subject: 'chore: Make the MLA decode guard explicit before clipping'
+  signed: true
+  kind: exception
+  rationale: The independent guards protect distinct accesses. Non-MLA metadata need not expose decode, prefill-only
+    MLA has no decode object and an empty offset list has no last item. Clipping remains conditional on actual overflow.
+  paths:
+  - vllm_ascend/worker/v2/spec_decode/target_dependent_ar/speculator.py
+  head_sha: 03ab51c44de4b9a111401c6ecfbcba0a156e6b8a
+- id: ut-b2c3f9b328
+  pr_number: 906258
+  title: '[Refactor] Normalize synchronized MTP capacity to the valid interval'
+  body: ''
+  commit_subject: 'chore: Normalize synchronized MTP capacity to the valid interval'
+  signed: true
+  kind: compliant
+  rationale: Both bounds constrain one quantity at its owner. Idle collectives require a positive row count and
+    the scheduler limits the largest legal bucket. The expression is valid for any step width and positive maximum.
+  paths:
+  - vllm_ascend/worker/v2/spec_decode/lmhead_tp_utils.py
+  head_sha: 1b7bc4322ff7c4a243970f7e6ed41eb16f841eee

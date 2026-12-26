@@ -1,0 +1,55 @@
+rule: L2-tilelang#dispatch-contract
+cases:
+- id: ut-55026a94a1
+  pr_number: 147466
+  title: '[Refactor] Reuse the resolved GDN kernel set for Verify'
+  body: ''
+  commit_subject: 'chore: Reuse the resolved GDN kernel set for Verify'
+  signed: true
+  kind: violation
+  rationale: A5 MTP3 with FP32 checkpoints has a valid TileLang Commit set but requires Triton Verify. Testing only
+    that the set exists sends it to verify(), which rejects the layout. Restore the check on the actual Q/K and
+    checkpoint views before choosing either implementation.
+  paths:
+  - vllm_ascend/ops/tilelang/gdn_recoverssm_adapter.py
+  severity: MUST-FIX
+  head_sha: c7cd01e0c2f98dcafefeaca507e1d5fc6d8b6283
+- id: ut-38a4a02a28
+  pr_number: 508034
+  title: '[Refactor] Share GDN plan handling after the backend call'
+  body: ''
+  commit_subject: 'chore: Share GDN plan handling after the backend call'
+  signed: true
+  kind: violation
+  rationale: When commit_layout is bound, kernels.commit writes the accepted records and potentially convolution
+    history. Falling through to prepare_commit_plan and _triton_commit applies the same transition again. Exit after
+    successful TileLang Commit so only an unbound layout uses Triton.
+  paths:
+  - vllm_ascend/ops/tilelang/gdn_recoverssm_adapter.py
+  severity: MUST-FIX
+  head_sha: a68257efcdd53d5e062e738d53933ea75e9c4697
+- id: ut-aed36900b8
+  pr_number: 848971
+  title: '[Refactor] Separate GDN layout eligibility from backend selection'
+  body: ''
+  commit_subject: 'chore: Separate GDN layout eligibility from backend selection'
+  signed: true
+  kind: compliant
+  rationale: An eligible aligned BF16 view still launches Chunked Verify once. A misaligned view or FP32 checkpoint
+    selects the dense-head Triton adapter before any write, retaining the output-buffer policy.
+  paths:
+  - vllm_ascend/ops/tilelang/gdn_recoverssm_adapter.py
+  head_sha: 0cbf784bd1d3d445c547f8c571b2b57d996e8cde
+- id: ut-9de61a218a
+  pr_number: 246104
+  title: '[Refactor] Reuse the caller''s Verify destination on success'
+  body: ''
+  commit_subject: 'chore: Reuse the caller''s Verify destination on success'
+  signed: true
+  kind: compliant
+  rationale: KDAParallelVerify only accepts the supplied output and returns it after a completed launch. Returning
+    that same object on success preserves aliasing. A declined launch still falls through to exactly one Triton
+    call before any state was changed.
+  paths:
+  - vllm_ascend/ops/tilelang/kimi/kda_recoverssm.py
+  head_sha: 5ea620dabc94ffbf879eb88c8cde24049d6553a8

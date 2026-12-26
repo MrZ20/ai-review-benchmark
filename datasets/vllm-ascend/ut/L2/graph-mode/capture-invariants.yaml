@@ -1,0 +1,55 @@
+rule: L2-graph-mode#capture-invariants
+cases:
+- id: ut-e6d7349339
+  pr_number: 914067
+  title: '[Refactor] Allocate query boundaries from the scheduled batch'
+  body: ''
+  commit_subject: 'chore: Allocate query boundaries from the scheduled batch'
+  signed: true
+  kind: violation
+  rationale: On a non-adaptive FULL step, the captured consumers retain the original input_buffers.query_start_loc
+    address. Returning a new H2D tensor changes only Python's local binding and leaves graph-visible boundaries
+    stale. Copy into the persistent destination.
+  paths:
+  - vllm_ascend/worker/v2/model_runner.py
+  severity: MUST-FIX
+  head_sha: 598eff579a3037259a5dc521435f866356f87e7f
+- id: ut-17cdd00556
+  pr_number: 825621
+  title: '[Performance] Elide the causal template for short FIA queries'
+  body: ''
+  commit_subject: 'chore: Elide the causal template for short FIA queries'
+  signed: true
+  kind: violation
+  rationale: A FULL capture dummy can have max_query_len=1 while a later multi-token verification needs a causal
+    mask. The new branch captures None and sparse_mode 0. The runtime provider only overrides those arguments for
+    single-token decode, so a longer replay can attend to future tokens. Keep the general template at capture.
+  paths:
+  - vllm_ascend/attention/attention_v1.py
+  severity: MUST-FIX
+  head_sha: c8d9dfb3b956e4f8ca33a5b56b5b95dbea216e1d
+- id: ut-2a89f1156e
+  pr_number: 731542
+  title: '[Refactor] Submit query offsets directly into runner storage'
+  body: ''
+  commit_subject: 'chore: Submit query offsets directly into runner storage'
+  signed: true
+  kind: compliant
+  rationale: The copy still targets the same persistent tensor before the local view is taken. Even if the CPU array
+    and the number of requests change, the captured device address and dtype are preserved.
+  paths:
+  - vllm_ascend/worker/v2/model_runner.py
+  head_sha: 1cecea1b35333db33782b4a96f8b5742f70b796f
+- id: ut-a11db2f023
+  pr_number: 750050
+  title: '[Refactor] Name the selected diffusion attention result'
+  body: ''
+  commit_subject: 'chore: Name the selected diffusion attention result'
+  signed: true
+  kind: exception
+  rationale: Both fixed-mask FIA launches remain in the graph. Device-side torch.where reads the live per-token
+    mask on replay and copy_ publishes to the original destination. Naming the temporary does not freeze a Python
+    branch.
+  paths:
+  - vllm_ascend/attention/attention_v1.py
+  head_sha: 54b3b23379c57d78bbd08fba93dea13924860b88

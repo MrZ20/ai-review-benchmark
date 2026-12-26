@@ -1,0 +1,56 @@
+rule: L2-replay-ssm#reuse-operator-interface
+cases:
+- id: ut-f96f5e8ffc
+  pr_number: 907807
+  title: '[Refactor] Prepare RecoverSSM commit state separately for each layer'
+  body: ''
+  commit_subject: 'chore: Prepare RecoverSSM commit state separately for each layer'
+  signed: true
+  kind: violation
+  rationale: The pinned runner schedules one callback per group. GDNRecoverSSMCommitContext.create already builds
+    one table covering all its layers. Building singleton contexts repeats address-table construction and plan launches
+    on every step, and drops each prepared TileLang layout. Cache one group and submit it once.
+  paths:
+  - vllm_ascend/attention/gdn_recoverssm_metadata.py
+  severity: SHOULD-FIX
+  head_sha: 634504d024d06dc6c0649e069a3e6ece9fca543f
+- id: ut-23ec0fdfd0
+  pr_number: 269917
+  title: '[Refactor] Use the Triton entry point directly for recurrent Verify'
+  body: ''
+  commit_subject: 'chore: Use the Triton entry point directly for recurrent Verify'
+  signed: true
+  kind: violation
+  rationale: The adapter accepts strided packed inputs. The existing recurrent wrapper preserves packed token pitch
+    while making non-dense head views and gates legal for the Triton implementation. Calling the raw launcher bypasses
+    those conversions on fallback. Retain the common wrapper.
+  paths:
+  - vllm_ascend/ops/tilelang/gdn_recoverssm_adapter.py
+  severity: SHOULD-FIX
+  head_sha: 958c822c17a9289ecf82f33efe9de0aea4de0b78
+- id: ut-afafcb0add
+  pr_number: 637261
+  title: '[Refactor] Name grouped GDN Commit inputs at the operator boundary'
+  body: ''
+  commit_subject: 'chore: Name grouped GDN Commit inputs at the operator boundary'
+  signed: true
+  kind: compliant
+  rationale: Both prepared TileLang descriptors and the fallback Triton plan use the same adapter signature. Naming
+    the three tensors preserves their order, request mapping, convolution policy and a single call per scheduled
+    group.
+  paths:
+  - vllm_ascend/attention/recoverssm_gdn.py
+  head_sha: cbb476620511e073d8f214b8923f3df10676345d
+- id: ut-8fcf1ac61b
+  pr_number: 735105
+  title: '[Refactor] Prepare mixed-batch GDN gates from the selected non-draft rows'
+  body: ''
+  commit_subject: 'chore: Prepare mixed-batch GDN gates from the selected non-draft rows'
+  signed: true
+  kind: compliant
+  rationale: In the mixed RecoverSSM branch a_non_spec and b_non_spec already contain the same index_select results.
+    Reuse them for fused_gdn_gating while keeping raw projections for the shared Verify entry, which computes its
+    own gates.
+  paths:
+  - vllm_ascend/attention/gdn.py
+  head_sha: 928789c3efb73f80b6f8faf08f45b0aa34948806

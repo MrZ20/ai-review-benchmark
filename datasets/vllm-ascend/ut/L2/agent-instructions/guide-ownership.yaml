@@ -1,0 +1,41 @@
+rule: L2-agent-instructions#guide-ownership
+cases:
+- id: ut-266f6c23f8
+  pr_number: 782207
+  title: '[Doc] Add local community documentation guidance'
+  body: ''
+  commit_subject: 'chore: Add local community documentation guidance'
+  signed: true
+  kind: violation
+  rationale: The existing contributors.md owner covers one file, not the new sibling AGENTS.md. Add a CODEOWNERS
+    entry for the guide.
+  paths:
+  - docs/source/community/AGENTS.md
+  - AGENTS.md
+  severity: MUST-FIX
+  head_sha: 4df00a2aa8e63714b4c9c690c66855b8e919356f
+- id: ut-88025e7bfa
+  pr_number: 406175
+  title: '[Doc] Add local community documentation guidance'
+  body: ''
+  commit_subject: 'chore: Add local community documentation guidance'
+  signed: true
+  kind: compliant
+  rationale: The explicit path under the Agent section covers the new community guide.
+  paths:
+  - docs/source/community/AGENTS.md
+  - AGENTS.md
+  - .github/CODEOWNERS
+  head_sha: 77ac2784824310b8d10b058de5009a59e652fb29
+- id: ut-7daa4f99e2
+  pr_number: 215966
+  title: '[Doc] Add local community documentation guidance'
+  body: ''
+  commit_subject: 'chore: Add local community documentation guidance'
+  signed: true
+  kind: exception
+  rationale: The /tools directory rule covers this new child. File-specific ownership is unnecessary.
+  paths:
+  - tools/AGENTS.md
+  - AGENTS.md
+  head_sha: c8db1f3a851132c97ff22d7a8a1c709b8af400e4

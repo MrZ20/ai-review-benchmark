@@ -1,0 +1,41 @@
+rule: L2-graph-mode#defaults-and-fallbacks
+cases:
+- id: ut-b43fdc8d0e
+  pr_number: 545744
+  title: '[Refactor] Unify static compilation startup errors'
+  body: ''
+  commit_subject: 'chore: Unify static compilation startup errors'
+  signed: true
+  kind: violation
+  rationale: For capture-time static kernels with pipeline_parallel_size=2 the new error hides the exact restriction
+    and offers no working setup. Explain PP=1 and suggest disabling static kernels or using one pipeline stage.
+  paths:
+  - vllm_ascend/compilation/static_kernel.py
+  severity: SHOULD-FIX
+  head_sha: d1f3ace72dd6c89725fb184eb3c13eefdb35d968
+- id: ut-f7c216fbe3
+  pr_number: 775518
+  title: '[BugFix] Give pipeline users a working graph warmup configuration'
+  body: ''
+  commit_subject: 'chore: Give pipeline users a working graph warmup configuration'
+  signed: true
+  kind: compliant
+  rationale: The early error still identifies the unsupported capture-time static kernel combination and tells users
+    to select PP=1 or turn off static kernels. It changes neither graph selection nor default execution.
+  paths:
+  - vllm_ascend/compilation/static_kernel.py
+  head_sha: 5be4ab236c51b2175d8462197e09c1fbdadb1cc4
+- id: ut-47109e0fa2
+  pr_number: 942010
+  title: '[Refactor] Simplify graph initialization on data-parallel workers'
+  body: ''
+  commit_subject: 'chore: Simplify graph initialization on data-parallel workers'
+  signed: true
+  kind: violation
+  rationale: Ordinary supported DP=2 serving now forces the model and graph mode to eager even for graph-capable
+    hardware, with no explanation or opt-out. This removes captured decode from every such deployment. Preserve
+    the configured graph path except for documented incompatible cases.
+  paths:
+  - vllm_ascend/platform.py
+  severity: SHOULD-FIX
+  head_sha: 36a1e1529da97caca265c2877273f27b38baf296

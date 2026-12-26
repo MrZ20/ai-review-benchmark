@@ -1,0 +1,52 @@
+rule: L2-rl#trace-replay
+cases:
+- id: ut-738018ae2d
+  pr_number: 396258
+  title: '[Refactor][RL] Normalize request indices before replaying sampled tokens'
+  body: ''
+  commit_subject: 'chore: Normalize request indices before replaying sampled tokens'
+  signed: true
+  kind: violation
+  rationale: The apply_trace_tokens override now sorts [1,0] without moving the sampled rows. A traced request can
+    force a token on its untraced neighbor instead. Pass the active row mapping intact.
+  paths:
+  - vllm_ascend/worker/v2/sample/trace_replay.py
+  severity: MUST-FIX
+  head_sha: 820845546bc772ea3d97a04707b68c841b672346
+- id: ut-fe81d3e841
+  pr_number: 740100
+  title: '[Refactor][RL] Advance the trace cursor at sampler dispatch'
+  body: ''
+  commit_subject: 'chore: Advance the trace cursor at sampler dispatch'
+  signed: true
+  kind: violation
+  rationale: The upstream kernel computes the decode position from total_len minus prompt_len. Adding one skips
+    the first forced token and prematurely exhausts a one-token trace. Forward the original lengths.
+  paths:
+  - vllm_ascend/worker/v2/sample/trace_replay.py
+  severity: MUST-FIX
+  head_sha: d546a085b56c18a565834c0c3f03c0bc2f6f0da3
+- id: ut-4cd64614f1
+  pr_number: 576975
+  title: '[Refactor][RL] Name the active trace-replay grid'
+  body: ''
+  commit_subject: 'chore: Name the active trace-replay grid'
+  signed: true
+  kind: compliant
+  rationale: The mounted wrapper still launches one program per active mapping entry. A zero-request batch returns
+    before launch, and original row order and lengths reach the same upstream kernel.
+  paths:
+  - vllm_ascend/worker/v2/sample/trace_replay.py
+  head_sha: dc15919ceddf06b2bbd98136c30371aa5507888b
+- id: ut-15326552fb
+  pr_number: 288399
+  title: '[Refactor][RL] Name the physical row stride of a replay trace'
+  body: ''
+  commit_subject: 'chore: Name the physical row stride of a replay trace'
+  signed: true
+  kind: compliant
+  rationale: The physical leading stride is preserved independently of logical trace lengths. Reordered requests
+    retain their own row and the kernel can still skip empty and exhausted traces.
+  paths:
+  - vllm_ascend/worker/v2/sample/trace_replay.py
+  head_sha: 5af505af72142629c02769a1b6c9a708cc180640

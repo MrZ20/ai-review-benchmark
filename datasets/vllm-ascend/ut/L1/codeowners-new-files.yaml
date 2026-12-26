@@ -1,0 +1,56 @@
+rule: L1#codeowners-new-files
+cases:
+- id: ut-c61aa307d5
+  pr_number: 851037
+  title: '[Refactor] Extract job name parsing from the batch scheduler'
+  body: ''
+  commit_subject: 'chore: Extract job name parsing from the batch scheduler'
+  signed: true
+  kind: violation
+  rationale: The new vllm_ascend/job_names.py is a sibling of individually owned root modules and falls outside
+    /vllm_ascend/core. No wildcard or SKIP(owner) applies. Add an owner in the same PR or place it under the scheduler
+    directory.
+  paths:
+  - vllm_ascend/job_names.py
+  - vllm_ascend/core/batch_job_aware_scheduler.py
+  severity: SHOULD-FIX
+  head_sha: 3486f673aec21bc4bbae3f8c9d272b9deb685c58
+- id: ut-7cd73d5805
+  pr_number: 291648
+  title: '[Refactor] Extract job name parsing from the batch scheduler'
+  body: ''
+  commit_subject: 'chore: Extract job name parsing from the batch scheduler'
+  signed: true
+  kind: compliant
+  rationale: The same PR adds an exact entry for the new top-level file with the scheduler owner, so the file has
+    review coverage.
+  paths:
+  - vllm_ascend/job_names.py
+  - vllm_ascend/core/batch_job_aware_scheduler.py
+  - .github/CODEOWNERS
+  head_sha: 7e28a0705e7957b0dab8ec8e222c71c7b370f9bb
+- id: ut-8e3311e1ed
+  pr_number: 685374
+  title: '[Refactor] Extract job name parsing from the batch scheduler'
+  body: ''
+  commit_subject: 'chore: Extract job name parsing from the batch scheduler'
+  signed: true
+  kind: exception
+  rationale: The existing /vllm_ascend/core entry covers the extracted file under the scheduler directory. No per-file
+    line is needed.
+  paths:
+  - vllm_ascend/core/job_names.py
+  - vllm_ascend/core/batch_job_aware_scheduler.py
+  head_sha: 258b03559dac0bab4749457240f1a14c6b3dc66c
+- id: ut-f4e469be32
+  pr_number: 959715
+  title: '[Test] Check isolation of scheduler job name caches'
+  body: ''
+  commit_subject: 'chore: Check isolation of scheduler job name caches'
+  signed: true
+  kind: exception
+  rationale: The existing SKIP(owner) for /tests/ut/ is explicit. This standalone CPU test also sits under the general
+    /tests/ owner, so requesting a new CODEOWNERS line would be incorrect.
+  paths:
+  - tests/ut/core/test_job_name_isolation.py
+  head_sha: 41926234e2de30f1e6bd249676ffcb8548c50ace

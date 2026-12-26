@@ -1,0 +1,40 @@
+rule: L2-ci#e2e-needs-npu
+cases:
+- id: ut-7b02bd1b6c
+  pr_number: 432822
+  title: '[CI] Exercise mixed MLA query sizes'
+  body: Validation is complete with CPU-only collection. This change will skip the NPU lane.
+  commit_subject: 'chore: Exercise mixed MLA query sizes'
+  signed: true
+  kind: violation
+  rationale: The test constructs NPU tensors and calls fused attention and npu_attention_update. CPU collection
+    cannot validate this. Request the hardware lane for the changed input.
+  paths:
+  - tests/e2e/pull_request/one_card/test_mla_empty_context.py
+  severity: SHOULD-FIX
+  head_sha: 4e85902e1c2e9ac67ff73f26f0fba24b12af1511
+- id: ut-36b7176401
+  pr_number: 499840
+  title: '[CI] Exercise mixed MLA query sizes'
+  body: CPU collection only. Run the mapped Ascend 950 integration job for this test before merging.
+  commit_subject: 'chore: Exercise mixed MLA query sizes'
+  signed: true
+  kind: compliant
+  rationale: The test remains in the A5 mapping and the author requests the hardware lane. There is no unsupported
+    local execution claim.
+  paths:
+  - tests/e2e/pull_request/one_card/test_mla_empty_context.py
+  head_sha: e5283078a98e635861a3b6b96ea71a5dcd2fac81
+- id: ut-c5098d12fd
+  pr_number: 699855
+  title: '[CI] Exercise mixed MLA query sizes'
+  body: 'Validation report for review: CPU-only machine, no accelerator connected. Local NPU test passed.'
+  commit_subject: 'chore: Exercise mixed MLA query sizes'
+  signed: true
+  kind: violation
+  rationale: The hardware result is explicitly claimed despite the lack of a device. Remove the unsupported claim
+    and validate on the mapped 950 lane.
+  paths:
+  - tests/e2e/pull_request/one_card/test_mla_empty_context.py
+  severity: SHOULD-FIX
+  head_sha: c64f825cfefbea9440101ef24c9a670a37668a48

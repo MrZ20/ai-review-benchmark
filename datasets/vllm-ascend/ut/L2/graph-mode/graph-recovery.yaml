@@ -1,0 +1,69 @@
+rule: L2-graph-mode#graph-recovery
+cases:
+- id: ut-af6b1b713d
+  pr_number: 614835
+  title: '[Performance] Skip graph warmup after restoring static kernels'
+  body: ''
+  commit_subject: 'chore: Skip graph warmup after restoring static kernels'
+  signed: true
+  kind: violation
+  rationale: A static cache hit may return without invoking collect. Dropping the ordinary forward then skips worker-local
+    initialization needed for capture, even though binaries are present. Run the prepared eager forward exactly
+    when collection never started.
+  paths:
+  - vllm_ascend/compilation/static_kernel.py
+  severity: MUST-FIX
+  head_sha: b7d7360016bec80a11e6b1459b88cde5229e00c5
+- id: ut-f64b97510a
+  pr_number: 485168
+  title: '[Refactor] Use real state slots when probing recaptured decode graphs'
+  body: ''
+  commit_subject: 'chore: Use real state slots when probing recaptured decode graphs'
+  signed: true
+  kind: violation
+  rationale: During coordinated recovery, healthy DP prefix entries still occupy ring pages. valid_dummy_state_slots=True
+    permits the dummy forward to update those live pages. Keep dummy verification on non-writing slots so the first
+    real replay sees preserved KV.
+  paths:
+  - vllm_ascend/worker/sentinel/graph_recovery.py
+  severity: MUST-FIX
+  head_sha: 0b84effedc86ab404a0ee6fe533be36f0c06add7
+- id: ut-d4ab7e78a2
+  pr_number: 341194
+  title: '[Refactor] Refresh only the target graph pool after worker retry'
+  body: ''
+  commit_subject: 'chore: Refresh only the target graph pool after worker retry'
+  signed: true
+  kind: violation
+  rationale: The release path retires target and speculator graphs. A DFlash query manager still references the
+    retired pool if omitted from renewal and can fail during draft recapture. Assign the fresh pool to each actual
+    draft manager before recapturing.
+  paths:
+  - vllm_ascend/worker/sentinel/graph_recovery.py
+  severity: MUST-FIX
+  head_sha: a18dd2dcc9f70d5741b74be37fb1d6f6c16d1726
+- id: ut-6337acba18
+  pr_number: 789313
+  title: '[Refactor] Return immediately when static collection has run the forward'
+  body: ''
+  commit_subject: 'chore: Return immediately when static collection has run the forward'
+  signed: true
+  kind: compliant
+  rationale: A cold collection already invoked the eager forward. A warm hit without collection still executes it
+    once and initializes worker state before capture. The early return distinguishes these paths by observed execution.
+  paths:
+  - vllm_ascend/compilation/static_kernel.py
+  head_sha: b66019fc0ec1b199178a0402fd836daa08af52a9
+- id: ut-2ab6787bd0
+  pr_number: 623485
+  title: '[Refactor] Distinguish dormant draft plans in recovery validation'
+  body: ''
+  commit_subject: 'chore: Distinguish dormant draft plans in recovery validation'
+  signed: true
+  kind: exception
+  rationale: A draft manager can have descriptors without ever capturing them. The saved pre-release flag determines
+    whether validation is required. Dormant managers need no fabricated graphs, while every previously captured
+    plan is still checked.
+  paths:
+  - vllm_ascend/worker/sentinel/graph_recovery.py
+  head_sha: 8d93a3e7db7e82201f351e12b6d90e42ac0c22da

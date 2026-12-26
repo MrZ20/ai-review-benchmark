@@ -1,0 +1,65 @@
+rule: L2-rl#training-consistency
+cases:
+- id: ut-248840e21e
+  pr_number: 248513
+  title: '[Refactor][RL] Group the training attention backend with deterministic execution'
+  body: ''
+  commit_subject: 'chore: Group the training attention backend with deterministic execution'
+  signed: true
+  kind: violation
+  rationale: An enabled training-consistency rollout with batch invariance off is supported. The additional condition
+    sends it to another backend despite requesting FA3. Keep the options independent.
+  paths:
+  - vllm_ascend/attention/backend_selector.py
+  severity: MUST-FIX
+  head_sha: 372c29471b4a690ad2d7f73de0e9cdae8fc81c6a
+- id: ut-78b37f03df
+  pr_number: 570077
+  title: '[Refactor][RL] Index FA3 prefill rows after decoding requests'
+  body: ''
+  commit_subject: 'chore: Index FA3 prefill rows after decoding requests'
+  signed: true
+  kind: violation
+  rationale: For one two-token decode followed by a prefill, the sliced query begins after two tokens. Subtracting
+    one request leaves cu_seqlens_q starting at one. Rebase by num_decode_tokens.
+  paths:
+  - vllm_ascend/attention/fa3_v1.py
+  severity: MUST-FIX
+  head_sha: dcd36c83d3187f004e0a7e62dddeba2c5a2ff854
+- id: ut-69e204ebad
+  pr_number: 821210
+  title: '[Refactor][RL] Set the mixed-batch FA3 causal flag per attention phase'
+  body: ''
+  commit_subject: 'chore: Set the mixed-batch FA3 causal flag per attention phase'
+  signed: true
+  kind: violation
+  rationale: When decode and prefill coexist the prefill call now disables causality. The first prefill token can
+    read later tokens of its own prompt. Keep causal=True on every prefill call.
+  paths:
+  - vllm_ascend/attention/fa3_v1.py
+  severity: MUST-FIX
+  head_sha: fec11d8cc1ddab1cad3975bca6ddd58416548a93
+- id: ut-333778d7ab
+  pr_number: 974906
+  title: '[Refactor][RL] Make the FA3 prefill offset relative to the sliced query'
+  body: ''
+  commit_subject: 'chore: Make the FA3 prefill offset relative to the sliced query'
+  signed: true
+  kind: compliant
+  rationale: The slice starts at the first prefill request, then subtracts the number of preceding decode tokens.
+    A multi-token decode therefore still yields a zero-based cumulative prefill vector.
+  paths:
+  - vllm_ascend/attention/fa3_v1.py
+  head_sha: 08f1f99a4b934b064286978362f075dfcf86b072
+- id: ut-a835d1da7f
+  pr_number: 690695
+  title: '[Refactor][RL] Name the training consistency request in the FA3 selector'
+  body: ''
+  commit_subject: 'chore: Name the training consistency request in the FA3 selector'
+  signed: true
+  kind: compliant
+  rationale: The selector still requires enabled RL and training consistency, independently of batch invariance.
+    PCP, MLA, SFA and missing backend checks continue to run in their original order.
+  paths:
+  - vllm_ascend/attention/backend_selector.py
+  head_sha: 9c68236e97cce93b1d682b7b4a8ab481e80935eb

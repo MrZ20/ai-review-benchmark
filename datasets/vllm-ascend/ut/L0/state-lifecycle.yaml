@@ -1,0 +1,54 @@
+rule: general#state-lifecycle
+cases:
+- id: ut-c47ae04697
+  pr_number: 494281
+  title: '[Refactor] Consolidate teardown of layerwise KV sessions'
+  body: ''
+  commit_subject: 'chore: Consolidate teardown of layerwise KV sessions'
+  signed: true
+  kind: violation
+  rationale: release_for_retry deliberately retains request load entries. Using it alone during terminal cleanup
+    leaks each completed request's block map and lets a reused request ID pick up old keys in prepare_load_entries.
+    Pop every terminal request's map under the lock.
+  paths:
+  - vllm_ascend/distributed/kv_transfer/kv_pool/ascend_store/backend/session_tracker.py
+  severity: MUST-FIX
+  head_sha: c18178c93598fb2e82cd3a07c6808bb26ef1bd2c
+- id: ut-3d5e9d62b4
+  pr_number: 273611
+  title: '[Refactor] Consolidate teardown of layerwise KV sessions'
+  body: ''
+  commit_subject: 'chore: Consolidate teardown of layerwise KV sessions'
+  signed: true
+  kind: compliant
+  rationale: The nested helper acquires the same RLock, releases active owners, and leaves the map available for
+    retries. Only terminal cleanup then drops entries and pending ownership.
+  paths:
+  - vllm_ascend/distributed/kv_transfer/kv_pool/ascend_store/backend/session_tracker.py
+  head_sha: b1b9f1fb7ca1c448daf4d9790a5aeec6a6e492c2
+- id: ut-e316101fa5
+  pr_number: 183226
+  title: '[Refactor] Reclaim consumed runtime guard sample stamps'
+  body: ''
+  commit_subject: 'chore: Reclaim consumed runtime guard sample stamps'
+  signed: true
+  kind: violation
+  rationale: When asynchronous step N+1 records the same request before output N is copied, the deque contains two
+    stamps. Popping the dictionary entry retires N+1 with N. Remove only the oldest stamp and delete the entry once
+    the queue is empty.
+  paths:
+  - vllm_ascend/observability/runtime_guard/state.py
+  severity: MUST-FIX
+  head_sha: 7486dac896f3ad545528b88d08bce7e952a7431e
+- id: ut-8e87e98c55
+  pr_number: 549125
+  title: '[Refactor] Reclaim consumed runtime guard sample stamps'
+  body: ''
+  commit_subject: 'chore: Reclaim consumed runtime guard sample stamps'
+  signed: true
+  kind: compliant
+  rationale: The lock covers the size check and pop. The local deque stays alive after dictionary deletion, and
+    a second pending wave keeps the request registered for the next take.
+  paths:
+  - vllm_ascend/observability/runtime_guard/state.py
+  head_sha: 3f021d6a1ae3821dec2496b350f97d6952352a8b

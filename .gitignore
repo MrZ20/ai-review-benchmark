@@ -9,3 +9,6 @@ reports/
 *.log
 .env
 .env.*
+
+*.egg-info/
+.ruff_cache/

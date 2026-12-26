@@ -1,0 +1,54 @@
+rule: L2-rl#e2e-model-registration
+cases:
+- id: ut-92fa56e88d
+  pr_number: 876552
+  title: '[Test][RL] Exercise science prompts in the Qwen DFlash IPC lane'
+  body: ''
+  commit_subject: 'chore: Exercise science prompts in the Qwen DFlash IPC lane'
+  signed: true
+  kind: violation
+  rationale: The IPC test branches on DFlash and overrides target prompts inside the entry point. This splits case
+    data between lanes. Put the prompt tuple on the DFlash target in case.py.
+  paths:
+  - tests/e2e/pull_request/two_card/rlhf/weight_transfer/ipc/draft/test_qwen_ipc.py
+  severity: SHOULD-FIX
+  head_sha: f4f92432366126e46d8cf5a50d251233ea5987df
+- id: ut-840f73d64e
+  pr_number: 583300
+  title: '[Test][RL] Handle the draft output projection during payload assembly'
+  body: ''
+  commit_subject: 'chore: Handle the draft output projection during payload assembly'
+  signed: true
+  kind: violation
+  rationale: The Qwen draft fc.weight schema is now hardcoded in the shared FixedRandomWeightSource by case ID.
+    Both draft variants already use qwen3_draft_parameters. Keep the layout there so variants and new cases inherit
+    it automatically.
+  paths:
+  - tests/e2e/common/rlhf/weight_transfer/checkpoint_adapters.py
+  - tests/e2e/common/rlhf/weight_transfer/weight_source.py
+  severity: SHOULD-FIX
+  head_sha: 3a9f7fd3615aaaab439481c447d8b743948ee779
+- id: ut-180679eee5
+  pr_number: 841838
+  title: '[Test][RL] Use a science prompt set for the DFlash rollout pair'
+  body: ''
+  commit_subject: 'chore: Use a science prompt set for the DFlash rollout pair'
+  signed: true
+  kind: compliant
+  rationale: The DFlash target declares its prompts through WeightUpdateModelCase. Both the cold and live observations
+    consume case.prompts via collect_draft_observation, in both supported backends.
+  paths:
+  - tests/e2e/common/rlhf/weight_transfer/case.py
+  head_sha: d57255243e8495b1ed498e429e0b479ce8029483
+- id: ut-16f19d4dc1
+  pr_number: 331164
+  title: '[Test][RL] Name the Qwen draft input width when expanding attention projections'
+  body: ''
+  commit_subject: 'chore: Name the Qwen draft input width when expanding attention projections'
+  signed: true
+  kind: compliant
+  rationale: The checkpoint adapter still doubles only EAGLE3 layer-zero Q, K and V input widths. FixedRandomWeightSource
+    invokes it through the case hook. DFlash and the runners stay generic.
+  paths:
+  - tests/e2e/common/rlhf/weight_transfer/checkpoint_adapters.py
+  head_sha: f3798c87e374a1ba8c9087e41369e0612a037fd5

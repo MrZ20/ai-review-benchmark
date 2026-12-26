@@ -1,0 +1,53 @@
+rule: L2-triton#indexing
+cases:
+- id: ut-127c9dc78c
+  pr_number: 907896
+  title: '[Performance] Derive padding launch size from complete tiles'
+  body: ''
+  commit_subject: 'chore: Derive padding launch size from complete tiles'
+  signed: true
+  kind: violation
+  rationale: A [3, 1303] FP16 input padded to seven rows needs 9121 writes. Floor division launches two 4096-element
+    tiles, leaving 929 elements uninitialized. Round up the grid and retain the masked last store.
+  paths:
+  - vllm_ascend/ops/triton/pad_rows.py
+  severity: MUST-FIX
+  head_sha: f6d20978e497de47855517c0454a1b8b9e8aaad0
+- id: ut-27dc150d89
+  pr_number: 655736
+  title: '[Refactor] Compute the padding tile count with integer arithmetic'
+  body: ''
+  commit_subject: 'chore: Compute the padding tile count with integer arithmetic'
+  signed: true
+  kind: compliant
+  rationale: For every nonempty output the integer formula includes the last partial tile and adds no tile at exact
+    multiples. The existing distinct input and output masks also preserve crop and zero-fill semantics.
+  paths:
+  - vllm_ascend/ops/triton/pad_rows.py
+  head_sha: 417cc4532ec64ce8f1aa90a4822a83c13ed1d93f
+- id: ut-f8cfc29e17
+  pr_number: 945473
+  title: '[Refactor] Pass slot map row pitch from the tensor descriptor'
+  body: ''
+  commit_subject: 'chore: Pass slot map row pitch from the tensor descriptor'
+  signed: true
+  kind: violation
+  rationale: Triton pointer offsets count elements. An int64 slot view with stride two now passes sixteen, so token
+    one reads element sixteen and later tokens can go out of bounds. Use the original element stride, including
+    for deferred single jobs.
+  paths:
+  - vllm_ascend/ops/triton/packed_cache_slot_mapping.py
+  severity: MUST-FIX
+  head_sha: b2905ce53fbd0466f9c9ccf4722bc8fbdd4fb0f4
+- id: ut-5597eac661
+  pr_number: 310374
+  title: '[BugFix] Widen padding tile offsets before multiplication'
+  body: ''
+  commit_subject: 'chore: Widen padding tile offsets before multiplication'
+  signed: true
+  kind: compliant
+  rationale: The program ID is widened before multiplying by 4096. Pointer addition stays in element units on matrices
+    above the int32 range, while input validity and output tail masks remain independent.
+  paths:
+  - vllm_ascend/ops/triton/pad_rows.py
+  head_sha: 16b348f503561e413322ebbd5a1e35e61fb8788e

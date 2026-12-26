@@ -1,0 +1,53 @@
+rule: L2-rl#sampling-mask
+cases:
+- id: ut-83b8dc3ae2
+  pr_number: 684782
+  title: '[Refactor][RL] Derive source logits from the request-major output grid'
+  body: ''
+  commit_subject: 'chore: Derive source logits from the request-major output grid'
+  signed: true
+  kind: violation
+  rationale: SamplingMaskTensors.from_logits mounts this override. With two output slots per request but only one
+    logits row for the first request, the second starts at one, not two. Use cu_num_logits to avoid shifting the
+    support to another step or reading past the logits.
+  paths:
+  - vllm_ascend/ops/triton/sample/sampling_mask.py
+  severity: MUST-FIX
+  head_sha: bd81120fb88d73925c439b5fd5d604295f6c0def
+- id: ut-15c2d2d722
+  pr_number: 531922
+  title: '[Refactor][RL] Use high-bit-first packing for token support masks'
+  body: ''
+  commit_subject: 'chore: Use high-bit-first packing for token support masks'
+  signed: true
+  kind: violation
+  rationale: The registered wrapper leaves compact IDs empty, so upstream decodes the packed bytes. Token 0 now
+    sets bit 7 and decodes as 7. Preserve the little-endian bit position for each token.
+  paths:
+  - vllm_ascend/ops/triton/sample/sampling_mask.py
+  severity: MUST-FIX
+  head_sha: fb0413c06fbc14365df72807a5dfd3477ce7e08d
+- id: ut-2bba710b69
+  pr_number: 522774
+  title: '[Refactor][RL] Round vocabulary width for the mask output allocation'
+  body: ''
+  commit_subject: 'chore: Round vocabulary width for the mask output allocation'
+  signed: true
+  kind: compliant
+  rationale: Ceiling division still reserves a final byte for vocabulary size nine. The kernel masks the seven unused
+    bits and keeps token eight representable for the exact packed fallback.
+  paths:
+  - vllm_ascend/ops/triton/sample/sampling_mask.py
+  head_sha: 28deff799fd1078a8a691fee5e40dd85fd0983cc
+- id: ut-ba1f2df89c
+  pr_number: 988969
+  title: '[Refactor][RL] Separate committed-token count from the sampling mask predicate'
+  body: ''
+  commit_subject: 'chore: Separate committed-token count from the sampling mask predicate'
+  signed: true
+  kind: compliant
+  rationale: A slot beyond num_sampled_tokens stays inactive, so it never dereferences the adjacent request's logits.
+    Its zero count and zero bits survive the upstream exact-mask path.
+  paths:
+  - vllm_ascend/ops/triton/sample/sampling_mask.py
+  head_sha: fc0d3f1b1a5fe8b54bc12f15027b7e6c4e03cf48

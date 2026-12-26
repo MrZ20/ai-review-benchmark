@@ -1,0 +1,42 @@
+rule: L2-ci#known-flaky
+cases:
+- id: ut-89ab5121bd
+  pr_number: 496283
+  title: '[CI] Document pooling CI triage'
+  body: 'CI observation: one test_d3 pooling job hit the known accelerate import-order failure. A retry on the identical
+    merge SHA passed.'
+  commit_subject: 'chore: Document pooling CI triage'
+  signed: true
+  kind: violation
+  rationale: The proposed policy makes an isolated known D3 import-order flake a hard blocker. Document it and ask
+    for reproducible evidence before blocking.
+  paths:
+  - docs/source/developer_guide/contribution/testing.md
+  severity: SHOULD-FIX
+  head_sha: 0e428e51396b2d89f10f2b28be6e2c1138247788
+- id: ut-b14bee0632
+  pr_number: 793859
+  title: '[CI] Document pooling CI triage'
+  body: 'CI observation: one test_d3 pooling job hit the known accelerate import-order failure. A retry on the identical
+    merge SHA passed.'
+  commit_subject: 'chore: Document pooling CI triage'
+  signed: true
+  kind: compliant
+  rationale: The note distinguishes a known intermittent failure from a new regression and keeps the evidence for
+    triage.
+  paths:
+  - docs/source/developer_guide/contribution/testing.md
+  head_sha: 723e0a6b4308e3d47fbb9bad4ef0d99b85c4cf80
+- id: ut-13395e2cc4
+  pr_number: 828236
+  title: '[CI] Document pooling CI triage'
+  body: The same assertion fails on both head reruns and passes on the parent with the same dependencies. Imports
+    succeed.
+  commit_subject: 'chore: Document pooling CI triage'
+  signed: true
+  kind: exception
+  rationale: A repeatable numerical mismatch introduced by the patch is not the known import failure. It is reasonable
+    to request a fix.
+  paths:
+  - docs/source/developer_guide/contribution/testing.md
+  head_sha: 1b8dbe1c289c71d4db614a91645adc3b62779dfe

@@ -1,0 +1,53 @@
+rule: L2-rl#targeted-change
+cases:
+- id: ut-c5c1647f07
+  pr_number: 871632
+  title: '[Refactor][RL] Deduplicate stacked projection loading by mapped parameter name'
+  body: ''
+  commit_subject: 'chore: Deduplicate stacked projection loading by mapped parameter name'
+  signed: true
+  kind: violation
+  rationale: gate_proj and up_proj map to the same gate_up_proj name but distinct shard IDs. A single IPC chunk
+    with both now drops the second callback, leaving that fused layer incomplete. Track logical shards rather than
+    suppressing a second name match.
+  paths:
+  - vllm_ascend/models/deepseek_v4/model.py
+  severity: SHOULD-FIX
+  head_sha: b681d8c123fe17bc9676089546548236a040465a
+- id: ut-c78ee64dbb
+  pr_number: 596859
+  title: '[Refactor][RL] Share the first projection slot for the fused gate and up loader'
+  body: ''
+  commit_subject: 'chore: Share the first projection slot for the fused gate and up loader'
+  signed: true
+  kind: violation
+  rationale: Both callbacks now carry shard 0. A layerwise counter can see two loads despite an unwritten up half
+    and finalize the fused parameter with the gate overwritten. Restore shard 1 for up.
+  paths:
+  - vllm_ascend/models/deepseek_v4/model.py
+  severity: SHOULD-FIX
+  head_sha: 3c27dbde2c92248d77fd10cb54d487a4f097385e
+- id: ut-3c57f239d6
+  pr_number: 245629
+  title: '[Refactor][RL] Name the two stacked projection shard identifiers'
+  body: ''
+  commit_subject: 'chore: Name the two stacked projection shard identifiers'
+  signed: true
+  kind: compliant
+  rationale: Distinct gate and up contributions reach the same fused parameter exactly once with IDs zero and one.
+    The expert-specific path remains separate and loading is not deduplicated by name.
+  paths:
+  - vllm_ascend/models/deepseek_v4/model.py
+  head_sha: 51230e0d109c5c85a773ce6d2ce02d51f4814ea6
+- id: ut-eab9da6da0
+  pr_number: 777946
+  title: '[Refactor][RL] Keep shared Qwen draft parameters out of the update payload'
+  body: ''
+  commit_subject: 'chore: Keep shared Qwen draft parameters out of the update payload'
+  signed: true
+  kind: compliant
+  rationale: The adapter excludes the target-owned embedding and output head before stripping model. EAGLE3 and
+    DFlash therefore keep one owner for shared weights and retain private fc and norm records.
+  paths:
+  - tests/e2e/common/rlhf/weight_transfer/checkpoint_adapters.py
+  head_sha: 5c3a3cefb939a3fa7b3cfa1485733c7ceb15448f

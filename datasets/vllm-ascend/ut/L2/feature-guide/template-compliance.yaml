@@ -1,0 +1,1180 @@
+rule: L2-feature-guide#template-compliance
+cases:
+- id: ut-6e21ef159b
+  pr_number: 382457
+  title: '[Doc] Shorten the opening description of Ascend Store'
+  body: ''
+  commit_subject: 'chore: Shorten the opening description of Ascend Store'
+  signed: true
+  kind: violation
+  rationale: The replacement names the feature but removes what is cached and how instances share it. Identify AscendStoreConnector
+    and the external store in the introduction.
+  paths:
+  - docs/source/user_guide/feature_guide/kv_cache_pool_ascend_store.md
+  severity: SHOULD-FIX
+  clause: '1.1'
+  head_sha: 9ff36595b5ae8bec68274f87c6c2158dd0924bba
+- id: ut-ed19ecf901
+  pr_number: 288112
+  title: '[Doc] Introduce cross-instance KV reuse through Ascend Store'
+  body: ''
+  commit_subject: 'chore: Introduce cross-instance KV reuse through Ascend Store'
+  signed: true
+  kind: compliant
+  rationale: The new introduction identifies the connector, storage backends and cross-instance reuse mechanism.
+  paths:
+  - docs/source/user_guide/feature_guide/kv_cache_pool_ascend_store.md
+  clause: '1.1'
+  head_sha: 14ff36f161c9b098e310e6330a7b3128ece2143f
+- id: ut-6ca5abf5bd
+  pr_number: 348635
+  title: '[Doc] Condense the introduction to follow-up turn routing'
+  body: ''
+  commit_subject: 'chore: Condense the introduction to follow-up turn routing'
+  signed: true
+  kind: violation
+  rationale: The new introduction no longer states the benefit to users. Describe reduced Prefiller queueing or
+    shorter time to first token for warm follow-ups.
+  paths:
+  - docs/source/user_guide/feature_guide/decoder_append_prefill.md
+  severity: SHOULD-FIX
+  clause: '1.2'
+  head_sha: 7a945a95ee640afa1922ce68f738928d2630bb25
+- id: ut-51e14bceb9
+  pr_number: 712043
+  title: '[Doc] Explain when Decoder-local routing improves response time'
+  body: ''
+  commit_subject: 'chore: Explain when Decoder-local routing improves response time'
+  signed: true
+  kind: compliant
+  rationale: A concrete qualitative latency benefit and its tradeoff are enough. No benchmark is necessary.
+  paths:
+  - docs/source/user_guide/feature_guide/decoder_append_prefill.md
+  clause: '1.2'
+  head_sha: 489c6b82a9c78a500547e29fefa257e3f5915907
+- id: ut-9ad09d1c80
+  pr_number: 407560
+  title: '[Doc] Refresh the Ascend Store release recommendation'
+  body: ''
+  commit_subject: 'chore: Refresh the Ascend Store release recommendation'
+  signed: true
+  kind: violation
+  rationale: Removing v0.23.0 loses the feature's introduction boundary. A rolling recommendation cannot tell a
+    user whether their deployed release includes the feature.
+  paths:
+  - docs/source/user_guide/feature_guide/kv_cache_pool_ascend_store.md
+  severity: SHOULD-FIX
+  clause: '1.3'
+  head_sha: bd82c02575f0e40e1ba38defda46a13817b177aa
+- id: ut-78d046b479
+  pr_number: 148135
+  title: '[Doc] Clarify the first Ascend Store release'
+  body: ''
+  commit_subject: 'chore: Clarify the first Ascend Store release'
+  signed: true
+  kind: compliant
+  rationale: The historical version remains explicit and distinct from the recommendation to upgrade.
+  paths:
+  - docs/source/user_guide/feature_guide/kv_cache_pool_ascend_store.md
+  clause: '1.3'
+  head_sha: b5664cc8d9c374de5e983b11f0e2f30b05c67375
+- id: ut-2018e3bd72
+  pr_number: 433239
+  title: '[Doc] Simplify the device prerequisite for Mooncake sparse offload'
+  body: ''
+  commit_subject: 'chore: Simplify the device prerequisite for Mooncake sparse offload'
+  signed: true
+  kind: violation
+  rationale: The new hardware row drops the Atlas A3 boundary and the specific 950 exclusion. A device supporting
+    sparse attention alone may still reject this offload configuration.
+  paths:
+  - docs/source/user_guide/feature_guide/mooncake_sfa_v2.md
+  severity: SHOULD-FIX
+  clause: '2.1'
+  head_sha: 95d68ad69ed7488af20abcf7c452c809a7c74dec
+- id: ut-4b903e2956
+  pr_number: 708757
+  title: '[Doc] Clarify which Ascend devices support sparse Decode offload'
+  body: ''
+  commit_subject: 'chore: Clarify which Ascend devices support sparse Decode offload'
+  signed: true
+  kind: compliant
+  rationale: The supported hardware and excluded products are identified by product family.
+  paths:
+  - docs/source/user_guide/feature_guide/mooncake_sfa_v2.md
+  clause: '2.1'
+  head_sha: 5e306aeecc75f93cc195010e221d30c73151f963
+- id: ut-be3ac50c3e
+  pr_number: 261155
+  title: '[Doc] Describe the LMCache server connection as a deployment requirement'
+  body: ''
+  commit_subject: 'chore: Describe the LMCache server connection as a deployment requirement'
+  signed: true
+  kind: violation
+  rationale: Reachability no longer conveys the supported single-host deployment. State that the cache server and
+    the vLLM process run on the same node.
+  paths:
+  - docs/source/user_guide/feature_guide/lmcache_deployment.md
+  severity: SHOULD-FIX
+  clause: '2.2'
+  head_sha: 784df2346409519f70b627f4fa5dbc5db13dbd23
+- id: ut-e72020a960
+  pr_number: 878550
+  title: '[Doc] Specify the single-host LMCache topology'
+  body: ''
+  commit_subject: 'chore: Specify the single-host LMCache topology'
+  signed: true
+  kind: compliant
+  rationale: The topology is explicit, including placement of the standalone server relative to every client.
+  paths:
+  - docs/source/user_guide/feature_guide/lmcache_deployment.md
+  clause: '2.2'
+  head_sha: 5b9e722c69f55a5820f409a4d703f2803192ec62
+- id: ut-0e9fa71fe8
+  pr_number: 704510
+  title: '[Doc] Identify the model runner for shared Qwen PLE'
+  body: ''
+  commit_subject: 'chore: Identify the model runner for shared Qwen PLE'
+  signed: true
+  kind: compliant
+  rationale: The row records the relevant vLLM-Ascend runner requirement. No alternate-engine comparison is required
+    for this product.
+  paths:
+  - docs/source/user_guide/feature_guide/qwen_shared_ple.md
+  clause: '2.3'
+  head_sha: cf0d7d820c25f60dd0969905f49de1bd9a25bfd8
+- id: ut-f05bbc083c
+  pr_number: 700035
+  title: '[Doc] Move the PLE runner prerequisite into the model row'
+  body: ''
+  commit_subject: 'chore: Move the PLE runner prerequisite into the model row'
+  signed: true
+  kind: exception
+  rationale: Only MindIE guides require a comparison of supported engines. The V2 requirement is retained next to
+    the Qwen model restriction, so dropping a standalone Engine row is acceptable.
+  paths:
+  - docs/source/user_guide/feature_guide/qwen_shared_ple.md
+  clause: '2.3'
+  head_sha: b49d20159c234e9080176e57b4ddce9960dba605
+- id: ut-4c4d229144
+  pr_number: 776596
+  title: '[Doc] Summarize the model requirement for sparse offload'
+  body: ''
+  commit_subject: 'chore: Summarize the model requirement for sparse offload'
+  signed: true
+  kind: violation
+  rationale: This loses the index_topk requirement and the compress_ratios exclusion that distinguish supported
+    models. State the actual layout boundary or identify a validated model.
+  paths:
+  - docs/source/user_guide/feature_guide/mooncake_sfa_v2.md
+  severity: SHOULD-FIX
+  clause: '2.4'
+  head_sha: 74d7deb198760593497ceb19ac15739ffc7d1858
+- id: ut-e875a1b2cc
+  pr_number: 771500
+  title: '[Doc] Identify the sparse model layout that Mooncake V2 accepts'
+  body: ''
+  commit_subject: 'chore: Identify the sparse model layout that Mooncake V2 accepts'
+  signed: true
+  kind: compliant
+  rationale: Both the architecture constraint and a validated model remain explicit.
+  paths:
+  - docs/source/user_guide/feature_guide/mooncake_sfa_v2.md
+  clause: '2.4'
+  head_sha: fbace4870c5063d5f9bc3dea2df8ccd5b05e5b91
+- id: ut-d66d05d079
+  pr_number: 106183
+  title: '[Doc] Streamline the scheduler compatibility note for Decoder-local prefill'
+  body: ''
+  commit_subject: 'chore: Streamline the scheduler compatibility note for Decoder-local prefill'
+  signed: true
+  kind: violation
+  rationale: The text still asserts incompatibilities but omits balance scheduling, short-request-first and the
+    batch job scheduler. Name the conflicting switches and the affected node role.
+  paths:
+  - docs/source/user_guide/feature_guide/decoder_append_prefill.md
+  severity: SHOULD-FIX
+  clause: '2.5'
+  head_sha: bc88a1c8d74299af2c5955072452fe45bc341de1
+- id: ut-7223240c35
+  pr_number: 789795
+  title: '[Doc] Separate Prefill and Decode scheduling restrictions'
+  body: ''
+  commit_subject: 'chore: Separate Prefill and Decode scheduling restrictions'
+  signed: true
+  kind: compliant
+  rationale: The incompatibilities and the independent Prefill exception are stated at their actual scope.
+  paths:
+  - docs/source/user_guide/feature_guide/decoder_append_prefill.md
+  clause: '2.5'
+  head_sha: f8dde4cd265ddd7ef0b18872270cbc88c8682705
+- id: ut-ab91bf264e
+  pr_number: 589444
+  title: '[Doc] Describe LMCache package discovery in the worker environment'
+  body: ''
+  commit_subject: 'chore: Describe LMCache package discovery in the worker environment'
+  signed: true
+  kind: exception
+  rationale: This revision describes a connector import requirement. It introduces no explicit conflict with another
+    feature, so the absence of a mutual-exclusion row is not itself a defect.
+  paths:
+  - docs/source/user_guide/feature_guide/lmcache_deployment.md
+  clause: '2.5'
+  head_sha: b6c586b6dc55ad2e769e930e22007122793310bb
+- id: ut-c5ee47f7c6
+  pr_number: 240700
+  title: '[Doc] Shorten the Mooncake backend prerequisites'
+  body: ''
+  commit_subject: 'chore: Shorten the Mooncake backend prerequisites'
+  signed: true
+  kind: violation
+  rationale: This removes both minimum versions from the backend-specific constraint. Restore the Mooncake and glibc
+    version floors so the reader can evaluate the installed wheel.
+  paths:
+  - docs/source/user_guide/feature_guide/kv_cache_pool_ascend_store.md
+  severity: SHOULD-FIX
+  clause: '2.6'
+  head_sha: 67a882a474e75d71aa4b72e3788bc6b218143d8e
+- id: ut-f9d0ad47bb
+  pr_number: 342107
+  title: '[Doc] List both Mooncake wheel version requirements'
+  body: ''
+  commit_subject: 'chore: List both Mooncake wheel version requirements'
+  signed: true
+  kind: compliant
+  rationale: The software packages and both version thresholds match the original backend requirements.
+  paths:
+  - docs/source/user_guide/feature_guide/kv_cache_pool_ascend_store.md
+  clause: '2.6'
+  head_sha: 4aa2785c34e91fbda636be2db0b0872ed4b9ac79
+- id: ut-8dfa799849
+  pr_number: 741348
+  title: '[Doc] Summarize the shared PLE network requirement'
+  body: ''
+  commit_subject: 'chore: Summarize the shared PLE network requirement'
+  signed: true
+  kind: violation
+  rationale: The network constraint no longer identifies the participants, required trust boundary or reason. Specify
+    reachability between the owner and all consumers on a trusted fabric.
+  paths:
+  - docs/source/user_guide/feature_guide/qwen_shared_ple.md
+  severity: SHOULD-FIX
+  clause: '2.7'
+  head_sha: 0fe408321f21e85f5ea430af54b7e0ae14d18214
+- id: ut-bae6755742
+  pr_number: 247924
+  title: '[Doc] Clarify reachability for the shared PLE owner'
+  body: ''
+  commit_subject: 'chore: Clarify reachability for the shared PLE owner'
+  signed: true
+  kind: compliant
+  rationale: The operational constraint identifies the endpoints, trust boundary and its reason.
+  paths:
+  - docs/source/user_guide/feature_guide/qwen_shared_ple.md
+  clause: '2.7'
+  head_sha: 1c034cc3231cc437b6100a49181ed4884949dabc
+- id: ut-69621c2b66
+  pr_number: 798710
+  title: '[Doc] Condense the guidance for partial DCP prefix hits'
+  body: ''
+  commit_subject: 'chore: Condense the guidance for partial DCP prefix hits'
+  signed: true
+  kind: violation
+  rationale: The text explicitly relies on a design restriction but drops the RFC number and link. Restore the reference
+    for the unsupported partial final block.
+  paths:
+  - docs/source/user_guide/feature_guide/kv_cache_pool_ascend_store.md
+  severity: SHOULD-FIX
+  clause: '2.8'
+  head_sha: d334717328aa530f590138d88b2be1273bee76b4
+- id: ut-d2b1742925
+  pr_number: 719506
+  title: '[Doc] Connect the DCP prefix workaround to its design discussion'
+  body: ''
+  commit_subject: 'chore: Connect the DCP prefix workaround to its design discussion'
+  signed: true
+  kind: compliant
+  rationale: The design constraint is specific, and the numbered link takes readers to the relevant proposal.
+  paths:
+  - docs/source/user_guide/feature_guide/kv_cache_pool_ascend_store.md
+  clause: '2.8'
+  head_sha: 0471c6a9318dd6f3d0c8c47f0ab1547b9ec55d7d
+- id: ut-62d0d99869
+  pr_number: 969766
+  title: '[Doc] Clarify how the standalone LMCache server shares a host'
+  body: ''
+  commit_subject: 'chore: Clarify how the standalone LMCache server shares a host'
+  signed: true
+  kind: exception
+  rationale: This operational placement note introduces no RFC-dependent design constraint. A separate solution-constraints
+    row is unnecessary.
+  paths:
+  - docs/source/user_guide/feature_guide/lmcache_deployment.md
+  clause: '2.8'
+  head_sha: 55300cbd5a405914520445def1e93f9dc49d7a30
+- id: ut-f3e69c0ade
+  pr_number: 327437
+  title: '[Doc] Summarize the available shared-table transports'
+  body: ''
+  commit_subject: 'chore: Summarize the available shared-table transports'
+  signed: true
+  kind: violation
+  rationale: Listing choices loses the hardware and fabric criteria for selecting a backend. Map each scenario to
+    the corresponding transport in Usage Scenarios.
+  paths:
+  - docs/source/user_guide/feature_guide/qwen_shared_ple.md
+  severity: SHOULD-FIX
+  clause: '3.1'
+  head_sha: da97f29e05a00f3868384616ec3e9d277d3fc0cc
+- id: ut-c3abb761ed
+  pr_number: 171550
+  title: '[Doc] Organize PLE deployment choices by network fabric'
+  body: ''
+  commit_subject: 'chore: Organize PLE deployment choices by network fabric'
+  signed: true
+  kind: compliant
+  rationale: Each hardware and fabric combination has one clearly identified backend and transport.
+  paths:
+  - docs/source/user_guide/feature_guide/qwen_shared_ple.md
+  clause: '3.1'
+  head_sha: 6b1e962de7f6db6a18a83e6d2ea8c3ce479d2e92
+- id: ut-16615e774f
+  pr_number: 278836
+  title: '[Doc] Shorten the Decoder-local routing workload guidance'
+  body: ''
+  commit_subject: 'chore: Shorten the Decoder-local routing workload guidance'
+  signed: true
+  kind: violation
+  rationale: This removes the stated boundary for stateless, single-turn and Decode-bound traffic. List workloads
+    where the expected reuse or latency benefit is absent.
+  paths:
+  - docs/source/user_guide/feature_guide/decoder_append_prefill.md
+  severity: SHOULD-FIX
+  clause: '3.2'
+  head_sha: 748aa4d4febb094705ffb33b85b34791ffcbe842
+- id: ut-e6d7a6ac68
+  pr_number: 481414
+  title: '[Doc] Explain when to keep append-prefill disabled'
+  body: ''
+  commit_subject: 'chore: Explain when to keep append-prefill disabled'
+  signed: true
+  kind: compliant
+  rationale: The preceding positive workload description is now paired with explicit negative selection criteria.
+  paths:
+  - docs/source/user_guide/feature_guide/decoder_append_prefill.md
+  clause: '3.2'
+  head_sha: 3336136825f1592a443453e571351e43472cddae
+- id: ut-2577990b48
+  pr_number: 119284
+  title: '[Doc] Condense the first step of LMCache deployment'
+  body: ''
+  commit_subject: 'chore: Condense the first step of LMCache deployment'
+  signed: true
+  kind: violation
+  rationale: The first numbered step has lost its launch command. Restore the fenced lmcache server invocation before
+    the second step starts the vLLM instance.
+  paths:
+  - docs/source/user_guide/feature_guide/lmcache_deployment.md
+  severity: SHOULD-FIX
+  clause: '4.1'
+  head_sha: a48f7a668cf4617d6f2b8f0101c3a834419c118b
+- id: ut-c118d11a35
+  pr_number: 465315
+  title: '[Doc] Make the first LMCache launch step easier to follow'
+  body: ''
+  commit_subject: 'chore: Make the first LMCache launch step easier to follow'
+  signed: true
+  kind: compliant
+  rationale: Each numbered step still includes its own command, and the service order remains explicit.
+  paths:
+  - docs/source/user_guide/feature_guide/lmcache_deployment.md
+  clause: '4.1'
+  head_sha: 14a593665b564b8b2c169b004c1b370b212526dd
+- id: ut-cd433b85b9
+  pr_number: 966875
+  title: '[Doc] Simplify the append-prefill proxy launch sequence'
+  body: ''
+  commit_subject: 'chore: Simplify the append-prefill proxy launch sequence'
+  signed: true
+  kind: violation
+  rationale: The script path is relative to the repository root. Removing both the cd step and working directory
+    instruction leaves the relative launch unresolved in a fresh shell.
+  paths:
+  - docs/source/user_guide/feature_guide/decoder_append_prefill.md
+  severity: SHOULD-FIX
+  clause: '4.2'
+  head_sha: a4e1277b6a51febb049fe84e601c033ecb21a6a4
+- id: ut-6c76a13be9
+  pr_number: 521630
+  title: '[Doc] Specify the starting directory for the append-prefill proxy'
+  body: ''
+  commit_subject: 'chore: Specify the starting directory for the append-prefill proxy'
+  signed: true
+  kind: compliant
+  rationale: The command and the explanation establish the working directory before using the relative script path.
+  paths:
+  - docs/source/user_guide/feature_guide/decoder_append_prefill.md
+  clause: '4.2'
+  head_sha: 39a07abc1625b407a409e508f7fa782f36577470
+- id: ut-77000311ca
+  pr_number: 231836
+  title: '[Doc] Summarize server options in the expert offload example'
+  body: ''
+  commit_subject: 'chore: Summarize server options in the expert offload example'
+  signed: true
+  kind: violation
+  rationale: The replacement lists settings but removes their effects. Explain the graph slot bound, the per-request
+    context budget and the reason for enabling prefix reuse below the command.
+  paths:
+  - docs/source/user_guide/feature_guide/moe_expert_offload.md
+  severity: SHOULD-FIX
+  clause: '4.3'
+  head_sha: fe8a10e20c6e62f1f1cd5d90060115dfbfd8b651
+- id: ut-a5745cdfe1
+  pr_number: 765470
+  title: '[Doc] Explain the main limits in the expert offload launch example'
+  body: ''
+  commit_subject: 'chore: Explain the main limits in the expert offload launch example'
+  signed: true
+  kind: compliant
+  rationale: Readers can connect command arguments to graph feasibility, context size and cache behavior.
+  paths:
+  - docs/source/user_guide/feature_guide/moe_expert_offload.md
+  clause: '4.3'
+  head_sha: 02304d162294c14d1e73bbac53a041775d257f9b
+- id: ut-cd0f75179a
+  pr_number: 676729
+  title: '[Doc] Shorten the append-prefill proxy startup check'
+  body: ''
+  commit_subject: 'chore: Shorten the append-prefill proxy startup check'
+  signed: true
+  kind: violation
+  rationale: The guide removes the only concrete startup indicator for this step. Quote the expected one-Prefill,
+    one-Decode initialization message so users can distinguish readiness from a stall.
+  paths:
+  - docs/source/user_guide/feature_guide/decoder_append_prefill.md
+  severity: SHOULD-FIX
+  clause: '4.4'
+  head_sha: e2430c774be54a4c02d0a6522259fa36b2bef0b9
+- id: ut-88fd3454be
+  pr_number: 626091
+  title: '[Doc] Show the startup message for a one-Prefill, one-Decode proxy'
+  body: ''
+  commit_subject: 'chore: Show the startup message for a one-Prefill, one-Decode proxy'
+  signed: true
+  kind: compliant
+  rationale: An exact message with a variable worker PID gives users an observable deployment milestone.
+  paths:
+  - docs/source/user_guide/feature_guide/decoder_append_prefill.md
+  clause: '4.4'
+  head_sha: 0b8c7457c523fa3aad2f31df61e496e00439c4c6
+- id: ut-988aec5181
+  pr_number: 660760
+  title: '[Doc] Group HIXL deployment commands in the PLE guide'
+  body: ''
+  commit_subject: 'chore: Group HIXL deployment commands in the PLE guide'
+  signed: true
+  kind: violation
+  rationale: A2 RoCE and A5 UB require different owner and consumer options. Combining them under one subheading
+    makes it hard to tell which command pair applies. Give each its own subsection.
+  paths:
+  - docs/source/user_guide/feature_guide/qwen_shared_ple.md
+  severity: SHOULD-FIX
+  clause: '4.5'
+  head_sha: c757f80e2751e27c47b2848e42156ee3950d403b
+- id: ut-489d0eb53e
+  pr_number: 839507
+  title: '[Doc] Name the HIXL transport in each PLE deployment heading'
+  body: ''
+  commit_subject: 'chore: Name the HIXL transport in each PLE deployment heading'
+  signed: true
+  kind: compliant
+  rationale: A2 and A5 retain independent subsections, each identifying the device and the corresponding transport.
+  paths:
+  - docs/source/user_guide/feature_guide/qwen_shared_ple.md
+  clause: '4.5'
+  head_sha: 06c8795e86756d6416d22577ef134b48e8791656
+- id: ut-bc3f1385fd
+  pr_number: 705983
+  title: '[Doc] Describe the two terminals in the LMCache example'
+  body: ''
+  commit_subject: 'chore: Describe the two terminals in the LMCache example'
+  signed: true
+  kind: exception
+  rationale: Two terminals implement one single-host scenario. They are sequential steps, so they do not require
+    separate scenario subheadings.
+  paths:
+  - docs/source/user_guide/feature_guide/lmcache_deployment.md
+  clause: '4.5'
+  head_sha: 190f3aad95c56d503d16ba84eef4684fcc62cd57
+- id: ut-15ecf611ba
+  pr_number: 616411
+  title: '[Doc] Shorten the Mooncake JSON example for operators'
+  body: ''
+  commit_subject: 'chore: Shorten the Mooncake JSON example for operators'
+  signed: true
+  kind: violation
+  rationale: The named mooncake.json file now has only individual field hints. Provide a complete minimal JSON block
+    that can be saved after substituting the deployment address.
+  paths:
+  - docs/source/user_guide/feature_guide/kv_cache_pool_ascend_store.md
+  severity: SHOULD-FIX
+  clause: '4.6'
+  head_sha: 79599a1b44f21684c8bcfb8a1c3caea376fbb95f
+- id: ut-809005e056
+  pr_number: 357381
+  title: '[Doc] Group connection settings in the Mooncake JSON example'
+  body: ''
+  commit_subject: 'chore: Group connection settings in the Mooncake JSON example'
+  signed: true
+  kind: compliant
+  rationale: The fenced example remains a complete JSON object. Moving the master address next to the connection
+    settings preserves every required field and valid JSON syntax.
+  paths:
+  - docs/source/user_guide/feature_guide/kv_cache_pool_ascend_store.md
+  clause: '4.6'
+  head_sha: 7c67ed4ffa1b7174d61fea04d6bb8b3963d3abd2
+- id: ut-497f0be4bf
+  pr_number: 206155
+  title: '[Doc] Clarify the standalone cache server command'
+  body: ''
+  commit_subject: 'chore: Clarify the standalone cache server command'
+  signed: true
+  kind: exception
+  rationale: This server step configures its cache entirely through CLI options. No separate JSON file is needed
+    for the server, and the vLLM connector example elsewhere is unchanged.
+  paths:
+  - docs/source/user_guide/feature_guide/lmcache_deployment.md
+  clause: '4.6'
+  head_sha: e515cc9c876423840b4572ee24cbab64a6e2c246
+- id: ut-7d9e732333
+  pr_number: 378611
+  title: '[Doc] Describe where to look for sparse KV transfer status'
+  body: ''
+  commit_subject: 'chore: Describe where to look for sparse KV transfer status'
+  signed: true
+  kind: violation
+  rationale: Removing the grep command leaves no executable check or precise log search phrase. Provide a command
+    against the Decode log that locates the transfer timing record.
+  paths:
+  - docs/source/user_guide/feature_guide/mooncake_sfa_v2.md
+  severity: SHOULD-FIX
+  clause: '5.1'
+  head_sha: 79877d76fd34c5983347ae82b0c0c619a8d27a5f
+- id: ut-939b818f17
+  pr_number: 671985
+  title: '[Doc] Show how to locate recent Mooncake receive records'
+  body: ''
+  commit_subject: 'chore: Show how to locate recent Mooncake receive records'
+  signed: true
+  kind: compliant
+  rationale: The literal search command identifies the relevant event, and the next paragraph describes its fields.
+  paths:
+  - docs/source/user_guide/feature_guide/mooncake_sfa_v2.md
+  clause: '5.1'
+  head_sha: dcca07afd6bcfe3da212fdec6b8e06124ebba182
+- id: ut-bcc74a6e03
+  pr_number: 437216
+  title: '[Doc] Simplify the LMCache verification procedure'
+  body: ''
+  commit_subject: 'chore: Simplify the LMCache verification procedure'
+  signed: true
+  kind: violation
+  rationale: No observable condition remains to distinguish a real external cache hit. Give the statistic and its
+    expected nonzero value after the repeated prompt.
+  paths:
+  - docs/source/user_guide/feature_guide/lmcache_deployment.md
+  severity: SHOULD-FIX
+  clause: '5.2'
+  head_sha: a6d01fc23b4d36cbb75b65dcaee19624b1f62e02
+- id: ut-fdf4f07978
+  pr_number: 607895
+  title: '[Doc] Identify a successful external prefix-cache hit'
+  body: ''
+  commit_subject: 'chore: Identify a successful external prefix-cache hit'
+  signed: true
+  kind: compliant
+  rationale: The exact log field and threshold are sufficient. A particular example percentage is optional.
+  paths:
+  - docs/source/user_guide/feature_guide/lmcache_deployment.md
+  clause: '5.2'
+  head_sha: 95102e60973c7480de4aa89ba84605f08d5ce621
+- id: ut-7935c3cea0
+  pr_number: 366730
+  title: '[Doc] Streamline the expert offload parameter table'
+  body: ''
+  commit_subject: 'chore: Streamline the expert offload parameter table'
+  signed: true
+  kind: violation
+  rationale: The reduced table drops the Required column, so readers cannot tell which settings are conditional.
+    Restore the requiredness of each parameter alongside type, default, range and description.
+  paths:
+  - docs/source/user_guide/feature_guide/moe_expert_offload.md
+  severity: SHOULD-FIX
+  clause: '6.1'
+  head_sha: bc7a533c5007739854bec66fc2e6363050326d4d
+- id: ut-da76eb9964
+  pr_number: 626390
+  title: '[Doc] Clarify the required settings for expert offload'
+  body: ''
+  commit_subject: 'chore: Clarify the required settings for expert offload'
+  signed: true
+  kind: compliant
+  rationale: All six columns remain aligned, and the requiredness of the resident expert count is explicit.
+  paths:
+  - docs/source/user_guide/feature_guide/moe_expert_offload.md
+  clause: '6.1'
+  head_sha: 30df116c72f6bd2faac552f61c72671d08e4f046
+- id: ut-f20e48066a
+  pr_number: 955430
+  title: '[Doc] Summarize native and pooled DSpark routing defaults'
+  body: ''
+  commit_subject: 'chore: Summarize native and pooled DSpark routing defaults'
+  signed: true
+  kind: violation
+  rationale: The two Pool only rows no longer say that protected_positions and suffix_experts must be provided together.
+    Restore the dependency, including the valid zero value.
+  paths:
+  - docs/source/user_guide/feature_guide/moe_expert_offload.md
+  severity: SHOULD-FIX
+  clause: '6.2'
+  head_sha: 6569f0ce9572a18a8e4d7cb68e94240df8d7cbdc
+- id: ut-a0b572c6ea
+  pr_number: 335342
+  title: '[Doc] Explain how the two DSpark pool settings work together'
+  body: ''
+  commit_subject: 'chore: Explain how the two DSpark pool settings work together'
+  signed: true
+  kind: compliant
+  rationale: The activation rule distinguishes zero from absence and identifies the exact coupled fields.
+  paths:
+  - docs/source/user_guide/feature_guide/moe_expert_offload.md
+  clause: '6.2'
+  head_sha: b6dd8e5ad94df0ef4413e823f6228b4464c1f6a2
+- id: ut-1179c7745b
+  pr_number: 397413
+  title: '[Doc] Clarify the LMCache chunk-size unit'
+  body: ''
+  commit_subject: 'chore: Clarify the LMCache chunk-size unit'
+  signed: true
+  kind: exception
+  rationale: The edited chunk size is an independent server option. Its row requires no new dependency note. The
+    existing L1 size and eviction policy dependency remains documented.
+  paths:
+  - docs/source/user_guide/feature_guide/lmcache_deployment.md
+  clause: '6.2'
+  head_sha: 7004f1662295406bf6097b6a8b4ad8c8475235e0
+- id: ut-d557ce03ff
+  pr_number: 122079
+  title: '[Doc] Simplify the resident expert option name in the reference'
+  body: ''
+  commit_subject: 'chore: Simplify the resident expert option name in the reference'
+  signed: true
+  kind: violation
+  rationale: The renamed table key device_experts does not match num_device_experts in the launch JSON or the typed
+    config. Use the literal option name so readers can copy it.
+  paths:
+  - docs/source/user_guide/feature_guide/moe_expert_offload.md
+  severity: SHOULD-FIX
+  clause: '6.3'
+  head_sha: fc077f648dd616da471ed3b6789b973803d749ac
+- id: ut-e7adda99d6
+  pr_number: 989373
+  title: '[Doc] Clarify what num_device_experts controls'
+  body: ''
+  commit_subject: 'chore: Clarify what num_device_experts controls'
+  signed: true
+  kind: compliant
+  rationale: The table and the sample still name num_device_experts consistently. Only its explanation changes.
+  paths:
+  - docs/source/user_guide/feature_guide/moe_expert_offload.md
+  clause: '6.3'
+  head_sha: 8c4e4667b86ab0377e11d7f39f017e81e108697b
+- id: ut-a0e731aa77
+  pr_number: 297447
+  title: '[Doc] Keep LMCache settings next to the deployment steps'
+  body: ''
+  commit_subject: 'chore: Keep LMCache settings next to the deployment steps'
+  signed: true
+  kind: violation
+  rationale: A bold label leaves the parameter table inside the verification subsection. Restore a separate Configuration
+    Parameters H2. The presence of the table alone is insufficient.
+  paths:
+  - docs/source/user_guide/feature_guide/lmcache_deployment.md
+  severity: MUST-FIX
+  clause: S.1
+  head_sha: e4d4514fb928af466560d0300114314b4c59582a
+- id: ut-29271d8145
+  pr_number: 369012
+  title: '[Doc] Introduce the LMCache settings table by configuration owner'
+  body: ''
+  commit_subject: 'chore: Introduce the LMCache settings table by configuration owner'
+  signed: true
+  kind: compliant
+  rationale: The three required second-level sections remain separate. The added text explains how to read the table.
+  paths:
+  - docs/source/user_guide/feature_guide/lmcache_deployment.md
+  clause: S.1
+  head_sha: 343d792d002a2983dddbd4a959bb23f4d7cd3b07
+- id: ut-4efb829936
+  pr_number: 493075
+  title: '[Doc] Continue from the LMCache launch directly into cache checks'
+  body: ''
+  commit_subject: 'chore: Continue from the LMCache launch directly into cache checks'
+  signed: true
+  kind: violation
+  rationale: The validation commands remain, but a bold line merges them into the launch example. Restore a distinct
+    verification H3 under Feature Usage.
+  paths:
+  - docs/source/user_guide/feature_guide/lmcache_deployment.md
+  severity: MUST-FIX
+  clause: S.2
+  head_sha: 8dc76e8aedb06180ec32bc1d875ec8e2704d50cd
+- id: ut-23f4e66c62
+  pr_number: 537318
+  title: '[Doc] Introduce the LMCache verification sequence'
+  body: ''
+  commit_subject: 'chore: Introduce the LMCache verification sequence'
+  signed: true
+  kind: compliant
+  rationale: Usage Scenarios, Constraints and Limitations, Usage Example and Verifying the Feature remain navigable
+    H3 sections. The added lead-in changes no section boundaries.
+  paths:
+  - docs/source/user_guide/feature_guide/lmcache_deployment.md
+  clause: S.2
+  head_sha: c2221251eda162330c868d79ca641e8efd6f346f
+- id: ut-7690206cde
+  pr_number: 811565
+  title: '[Doc] Promote expert offload constraints in the guide outline'
+  body: ''
+  commit_subject: 'chore: Promote expert offload constraints in the guide outline'
+  signed: true
+  kind: violation
+  rationale: The constraints are now a sibling of Feature Introduction rather than its H3 child. Keep this heading
+    at level three in a required container.
+  paths:
+  - docs/source/user_guide/feature_guide/moe_expert_offload.md
+  severity: SHOULD-FIX
+  clause: S.3
+  head_sha: 030d085a4115e0bc988b603f375f3991e4f31617
+- id: ut-07398ed12b
+  pr_number: 902002
+  title: '[Doc] Introduce the expert offload deployment constraints'
+  body: ''
+  commit_subject: 'chore: Introduce the expert offload deployment constraints'
+  signed: true
+  kind: compliant
+  rationale: One H1 and the standard H2 hierarchy remain intact. The constraints are still nested under Feature
+    Introduction.
+  paths:
+  - docs/source/user_guide/feature_guide/moe_expert_offload.md
+  clause: S.3
+  head_sha: 0126393f820d24f12c56f3c55f13b08a68699356
+- id: ut-c4921baa43
+  pr_number: 554788
+  title: '[Doc] Place LMCache workload guidance next to deployment'
+  body: ''
+  commit_subject: 'chore: Place LMCache workload guidance next to deployment'
+  signed: true
+  kind: exception
+  rationale: Usage Scenarios can live under Feature Usage. The same H3 and workload table remain present between
+    the usage heading and the preparation steps. Constraints stay under Feature Introduction.
+  paths:
+  - docs/source/user_guide/feature_guide/lmcache_deployment.md
+  clause: S.3
+  head_sha: 8b131be36d341724cf9e62a99b77f0e181a96933
+- id: ut-4305bb9cf3
+  pr_number: 286895
+  title: '[Doc] Condense the shared PLE execution overview'
+  body: ''
+  commit_subject: 'chore: Condense the shared PLE execution overview'
+  signed: true
+  kind: violation
+  rationale: The edited Working Principle retains numbered steps but loses the end-to-end diagram. Restore the owner,
+    transport and consumer flow for the complete optional explanation.
+  paths:
+  - docs/source/user_guide/feature_guide/qwen_shared_ple.md
+  severity: SHOULD-FIX
+  clause: '8.1'
+  head_sha: 0ba48c983236365f90e0251a0a4d40f2cad16c60
+- id: ut-0a4017498d
+  pr_number: 358808
+  title: '[Doc] Simplify the shared PLE data-flow diagram'
+  body: ''
+  commit_subject: 'chore: Simplify the shared PLE data-flow diagram'
+  signed: true
+  kind: compliant
+  rationale: The simpler text diagram still covers the checkpoint, owner, transport split and consumer lookup. The
+    numbered explanation immediately below remains in place.
+  paths:
+  - docs/source/user_guide/feature_guide/qwen_shared_ple.md
+  clause: '8.1'
+  head_sha: 790b05b046a9bc6d4db8dfaa8087418e6a7b2a5b
+- id: ut-7af8d9f4f4
+  pr_number: 865231
+  title: '[Doc] Present PLE row lookup as a narrative below the diagram'
+  body: ''
+  commit_subject: 'chore: Present PLE row lookup as a narrative below the diagram'
+  signed: true
+  kind: violation
+  rationale: The revised paragraph removes the step numbering below an existing multi-component diagram. Retain
+    an ordered explanation of publication, attachment, fetch and lookup.
+  paths:
+  - docs/source/user_guide/feature_guide/qwen_shared_ple.md
+  severity: SHOULD-FIX
+  clause: '8.2'
+  head_sha: 9cc43862623b70001f7551664bf898602956cf72
+- id: ut-3c7ec865ce
+  pr_number: 468764
+  title: '[Doc] Clarify the four stages of shared PLE lookup'
+  body: ''
+  commit_subject: 'chore: Clarify the four stages of shared PLE lookup'
+  signed: true
+  kind: compliant
+  rationale: Each phase of the diagram is explained in execution order with a numbered step.
+  paths:
+  - docs/source/user_guide/feature_guide/qwen_shared_ple.md
+  clause: '8.2'
+  head_sha: e01fd6b6b72f306d915c731b3a2b8cf9a6c821c3
+- id: ut-a7ffe3fb5b
+  pr_number: 841845
+  title: '[Doc] Describe route metadata in the append-prefill execution flow'
+  body: ''
+  commit_subject: 'chore: Describe route metadata in the append-prefill execution flow'
+  signed: true
+  kind: violation
+  rationale: The new interface description introduces two route decisions but omits the field mapping. Add a small
+    field table identifying initial_route and final_route so operators can distinguish a retry.
+  paths:
+  - docs/source/user_guide/feature_guide/decoder_append_prefill.md
+  severity: SHOULD-FIX
+  clause: '8.3'
+  head_sha: 9a194530435bf358dc5a047e5cbd0c6d7424c555
+- id: ut-8124ff378a
+  pr_number: 867928
+  title: '[Doc] Map the proxy response fields to the routing sequence'
+  body: ''
+  commit_subject: 'chore: Map the proxy response fields to the routing sequence'
+  signed: true
+  kind: compliant
+  rationale: The added metadata explanation maps both field names to their meanings, including the effect of fallback.
+  paths:
+  - docs/source/user_guide/feature_guide/decoder_append_prefill.md
+  clause: '8.3'
+  head_sha: ca7c4eebe3fba10e4fe4b9fbdfde67d3c85459be
+- id: ut-b7e007964c
+  pr_number: 900548
+  title: '[Doc] Explain expert cache misses during decode'
+  body: ''
+  commit_subject: 'chore: Explain expert cache misses during decode'
+  signed: true
+  kind: exception
+  rationale: This description covers data movement between CPU and NPU without introducing a response schema or
+    internal metadata fields, so no interface table is needed.
+  paths:
+  - docs/source/user_guide/feature_guide/moe_expert_offload.md
+  clause: '8.3'
+  head_sha: 21cccf7d20bf32e2589b795417d99b7d34cd34a4
+- id: ut-adba740d15
+  pr_number: 544369
+  title: '[Doc] Condense environment setup for the LMCache sample'
+  body: ''
+  commit_subject: 'chore: Condense environment setup for the LMCache sample'
+  signed: true
+  kind: violation
+  rationale: Starting the container alone omits installation of LMCache in the same Python environment. Restore
+    that prerequisite before the example invokes lmcache server.
+  paths:
+  - docs/source/user_guide/feature_guide/lmcache_deployment.md
+  severity: SHOULD-FIX
+  clause: '9.1'
+  head_sha: 89cc24a9a71f4be6b9a12a564e249ce40791be95
+- id: ut-78401e58ee
+  pr_number: 187886
+  title: '[Doc] Separate container setup and connector installation for LMCache'
+  body: ''
+  commit_subject: 'chore: Separate container setup and connector installation for LMCache'
+  signed: true
+  kind: compliant
+  rationale: Both required preparation steps are present in order and the installation cross-reference is retained.
+  paths:
+  - docs/source/user_guide/feature_guide/lmcache_deployment.md
+  clause: '9.1'
+  head_sha: e1994dd09e4ce3d053472e4e37ca4b342bb3bf19
+- id: ut-ba852df8ec
+  pr_number: 843726
+  title: '[Doc] Shorten the Mooncake preparation reference'
+  body: ''
+  commit_subject: 'chore: Shorten the Mooncake preparation reference'
+  signed: true
+  kind: violation
+  rationale: This edited prerequisite names a separate deployment guide but removes its working link. Link the named
+    resource so readers can reach the network and dependency setup.
+  paths:
+  - docs/source/user_guide/feature_guide/mooncake_sfa_v2.md
+  severity: SHOULD-FIX
+  clause: '9.2'
+  head_sha: 4c9dd7920193014780a5f8b64691d7dee2c49e22
+- id: ut-f4890187d9
+  pr_number: 512445
+  title: '[Doc] Link the Mooncake network setup from sparse offload prerequisites'
+  body: ''
+  commit_subject: 'chore: Link the Mooncake network setup from sparse offload prerequisites'
+  signed: true
+  kind: compliant
+  rationale: The cross-reference resolves to the existing single-node P/D tutorial and identifies the preparation
+    steps relevant to sparse offload.
+  paths:
+  - docs/source/user_guide/feature_guide/mooncake_sfa_v2.md
+  clause: '9.2'
+  head_sha: 51a7fbad0860c3543e915fd46f2b9c10bde7062d
+- id: ut-a9b9cbc179
+  pr_number: 713207
+  title: '[Doc] Summarize expert offload slot tuning'
+  body: ''
+  commit_subject: 'chore: Summarize expert offload slot tuning'
+  signed: true
+  kind: violation
+  rationale: The revised tuning section removes separate actions for KV pressure and higher concurrency. Give concrete
+    recommendations for each workload goal instead of asking readers to experiment blindly.
+  paths:
+  - docs/source/user_guide/feature_guide/moe_expert_offload.md
+  severity: NIT
+  clause: '10.1'
+  head_sha: 261be4a7759d1efe6477af304555acb3f6e044bc
+- id: ut-b953218de0
+  pr_number: 328606
+  title: '[Doc] Organize expert slot tuning by workload goal'
+  body: ''
+  commit_subject: 'chore: Organize expert slot tuning by workload goal'
+  signed: true
+  kind: compliant
+  rationale: The table ties each operational goal to a distinct intervention and keeps the host-memory caveat.
+  paths:
+  - docs/source/user_guide/feature_guide/moe_expert_offload.md
+  clause: '10.1'
+  head_sha: 123806a9b76bfae5ee8c5487bfb69624e42132b1
+- id: ut-9006457c1a
+  pr_number: 981729
+  title: '[Doc] Shorten the HIXL capacity tuning example'
+  body: ''
+  commit_subject: 'chore: Shorten the HIXL capacity tuning example'
+  signed: true
+  kind: violation
+  rationale: The new text no longer relates capacity to token count and local PLE heads, or explains the host-memory
+    cost. Restore those relationships so the example is adaptable.
+  paths:
+  - docs/source/user_guide/feature_guide/qwen_shared_ple.md
+  severity: NIT
+  clause: '10.2'
+  head_sha: 661b6a6154d1b9d1e1e6b06e65ade46a5c994cb2
+- id: ut-0aa840952a
+  pr_number: 679858
+  title: '[Doc] Explain how HIXL capacity changes with the lookup batch'
+  body: ''
+  commit_subject: 'chore: Explain how HIXL capacity changes with the lookup batch'
+  signed: true
+  kind: compliant
+  rationale: The reader can derive a row limit from batch size and head count and account for the staging-memory
+    tradeoff.
+  paths:
+  - docs/source/user_guide/feature_guide/qwen_shared_ple.md
+  clause: '10.2'
+  head_sha: 30b824429bd2ec45608e0f24581f29bba94836a7
+- id: ut-1d508889bf
+  pr_number: 473563
+  title: '[Doc] Condense the setup for fine-grained TP measurements'
+  body: ''
+  commit_subject: 'chore: Condense the setup for fine-grained TP measurements'
+  signed: true
+  kind: violation
+  rationale: The following table still reports TPOT and per-card memory measurements but the revised setup loses
+    the Atlas A2 hardware model. Keep the product family with the results.
+  paths:
+  - docs/source/user_guide/feature_guide/Fine_grained_TP.md
+  severity: SHOULD-FIX
+  clause: '10.3'
+  head_sha: 54bfa3453dc08878760c712fb09a2d979f11f8d0
+- id: ut-126ba8da8c
+  pr_number: 227464
+  title: '[Doc] Identify the hardware and topology used for fine-grained TP results'
+  body: ''
+  commit_subject: 'chore: Identify the hardware and topology used for fine-grained TP results'
+  signed: true
+  kind: compliant
+  rationale: The measured results remain tied to a named accelerator, per-card memory, model and parallel topology.
+  paths:
+  - docs/source/user_guide/feature_guide/Fine_grained_TP.md
+  clause: '10.3'
+  head_sha: f294d7f6003d2bd3b1bc89479d65d59c5b6da8fb
+- id: ut-bef4bf28fe
+  pr_number: 872175
+  title: '[Doc] Show the memory arithmetic behind expert slot sizing'
+  body: ''
+  commit_subject: 'chore: Show the memory arithmetic behind expert slot sizing'
+  signed: true
+  kind: exception
+  rationale: The example is explicitly hypothetical capacity arithmetic. It reports no measured performance, so
+    it needs no benchmark hardware attribution.
+  paths:
+  - docs/source/user_guide/feature_guide/moe_expert_offload.md
+  clause: '10.3'
+  head_sha: a9e2a674f75e3fd6cd984a02627bf6c9c7f868a5
+- id: ut-46fad0ab83
+  pr_number: 580632
+  title: '[Doc] Focus the cache pool FAQ on backend diagnostics'
+  body: ''
+  commit_subject: 'chore: Focus the cache pool FAQ on backend diagnostics'
+  signed: true
+  kind: violation
+  rationale: This edit removes the opening link to the project's general FAQ. The backend diagnostics guide and
+    external vendor FAQs do not replace the shared installation and environment reference.
+  paths:
+  - docs/source/user_guide/feature_guide/kv_cache_pool_ascend_store.md
+  severity: SHOULD-FIX
+  clause: '11.1'
+  head_sha: 5125d20deee68fb5e1bf279776d8e27d89ac0a46
+- id: ut-dbe76ee441
+  pr_number: 940132
+  title: '[Doc] Route general installation questions to the project FAQ'
+  body: ''
+  commit_subject: 'chore: Route general installation questions to the project FAQ'
+  signed: true
+  kind: compliant
+  rationale: The shared FAQ is linked at the start, followed by the more specialized backend diagnostic reference.
+  paths:
+  - docs/source/user_guide/feature_guide/kv_cache_pool_ascend_store.md
+  clause: '11.1'
+  head_sha: c4b94a6735604927487d0b0068dabc2a338537a3
+- id: ut-da2a89927c
+  pr_number: 633095
+  title: '[Doc] Condense the explanation for missing TP options at startup'
+  body: ''
+  commit_subject: 'chore: Condense the explanation for missing TP options at startup'
+  signed: true
+  kind: violation
+  rationale: The edited FAQ repeats the symptom and drops the cause. Explain that an insufficient graph-capture
+    bound disables these knobs so the following resolution makes sense.
+  paths:
+  - docs/source/user_guide/feature_guide/Fine_grained_TP.md
+  severity: SHOULD-FIX
+  clause: '11.2'
+  head_sha: 5733dbb8a9bb2032b980f5936b72aa886611ffd8
+- id: ut-37d8991716
+  pr_number: 769553
+  title: '[Doc] Explain why the startup summary can omit projection TP'
+  body: ''
+  commit_subject: 'chore: Explain why the startup summary can omit projection TP'
+  signed: true
+  kind: compliant
+  rationale: The entry preserves the observable symptom, its specific cause and the existing corrective steps. Separate
+    bold labels for all three are unnecessary.
+  paths:
+  - docs/source/user_guide/feature_guide/Fine_grained_TP.md
+  clause: '11.2'
+  head_sha: ebd505d84c87f971c022274296d64013cd223ec6
+- id: ut-c42ce4a32c
+  pr_number: 623218
+  title: '[Doc] Simplify the restart instructions for layerwise graph capture'
+  body: ''
+  commit_subject: 'chore: Simplify the restart instructions for layerwise graph capture'
+  signed: true
+  kind: violation
+  rationale: The resolution now describes an action but removes the executable export and value. Provide the exact
+    shell command for each instance before the restart check.
+  paths:
+  - docs/source/user_guide/feature_guide/kv_cache_pool_ascend_store.md
+  severity: SHOULD-FIX
+  clause: '11.3'
+  head_sha: 35505c7951cc1fc668c713c9a98f42d33bd24b02
+- id: ut-2a940b4302
+  pr_number: 524528
+  title: '[Doc] Show where to set the breakable graph option for the next launch'
+  body: ''
+  commit_subject: 'chore: Show where to set the breakable graph option for the next launch'
+  signed: true
+  kind: compliant
+  rationale: The resolution gives the runnable command with its value and timing, and the subsequent step still
+    explains how to confirm recovery.
+  paths:
+  - docs/source/user_guide/feature_guide/kv_cache_pool_ascend_store.md
+  clause: '11.3'
+  head_sha: 910a31aa39fd2935204a4ad7ad089ec774e92605
+- id: ut-97ea26729b
+  pr_number: 378121
+  title: '[Doc] Link the LMCache deployment guide from the feature index'
+  body: ''
+  commit_subject: 'chore: Link the LMCache deployment guide from the feature index'
+  signed: true
+  kind: exception
+  rationale: This index only adds a navigation link. It is outside the feature-guide content template even though
+    its file lives in the same directory.
+  paths:
+  - docs/source/user_guide/feature_guide/index.md
+  clause: navigation
+  head_sha: cbbc010f262094c98ef6e6ce501b5faaa4240ce5
+- id: ut-964a1f25fc
+  pr_number: 640607
+  title: '[Doc] Describe cache ownership in the LMCache introduction'
+  body: ''
+  commit_subject: 'chore: Describe cache ownership in the LMCache introduction'
+  signed: true
+  kind: exception
+  rationale: The guide describes a simple host-memory handoff in its introduction. No separate Working Principle
+    subsection has been introduced, so the optional diagram requirement is inactive.
+  paths:
+  - docs/source/user_guide/feature_guide/lmcache_deployment.md
+  clause: '8.1'
+  head_sha: b3b2d863add1a9665f5ac1db51d16617e0f3bf8c
+- id: ut-1624966cc5
+  pr_number: 444908
+  title: '[Doc] Describe how to apply embedding TP to a standalone deployment'
+  body: ''
+  commit_subject: 'chore: Describe how to apply embedding TP to a standalone deployment'
+  signed: true
+  kind: exception
+  rationale: For an existing TP and EP deployment the example uses a direct launch option. It does not introduce
+    external services, installation steps or an environment preparation requirement.
+  paths:
+  - docs/source/user_guide/feature_guide/Fine_grained_TP.md
+  clause: '9.1'
+  head_sha: 582fa9a59b42bf3579f64c95e55276583e2685fe
+- id: ut-67ae0203ee
+  pr_number: 712446
+  title: '[Doc] Clarify how to request structured output on Ascend'
+  body: ''
+  commit_subject: 'chore: Clarify how to request structured output on Ascend'
+  signed: true
+  kind: exception
+  rationale: A client can pass the structured output option on a request to an existing server. No environment preparation
+    step or link to such a step is needed.
+  paths:
+  - docs/source/user_guide/feature_guide/structured_output.md
+  clause: '9.2'
+  head_sha: 6ec5ab9d2acb5d272cf80c8fffdfaacb6ad7ae80
+- id: ut-75cfd07928
+  pr_number: 757490
+  title: '[Doc] Explain how schema choices affect structured output'
+  body: ''
+  commit_subject: 'chore: Explain how schema choices affect structured output'
+  signed: true
+  kind: exception
+  rationale: The example describes a format requirement determined by the client. It adds no tunable server settings
+    or performance claims that call for a scenario-specific tuning section.
+  paths:
+  - docs/source/user_guide/feature_guide/structured_output.md
+  clause: '10.1'
+  head_sha: 1ca03c32d50ef0640bb25c3f83de51dbfafbd779
+- id: ut-38c7a09d2e
+  pr_number: 310034
+  title: '[Doc] Direct LMCache users to the full command reference'
+  body: ''
+  commit_subject: 'chore: Direct LMCache users to the full command reference'
+  signed: true
+  kind: exception
+  rationale: A link to local command help at the end of the parameter table is still reference material. It introduces
+    no FAQ section and does not require a link to the project's public FAQ.
+  paths:
+  - docs/source/user_guide/feature_guide/lmcache_deployment.md
+  clause: '11.1'
+  head_sha: 46169581c6b6664612b286a5c5ff1b21053b4d69

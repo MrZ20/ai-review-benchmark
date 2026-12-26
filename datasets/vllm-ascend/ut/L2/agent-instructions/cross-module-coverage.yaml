@@ -1,0 +1,37 @@
+rule: L2-agent-instructions#cross-module-coverage
+cases:
+- id: ut-419e1b8f0d
+  pr_number: 292528
+  title: '[Doc] Clarify Triton task selection'
+  body: ''
+  commit_subject: 'chore: Clarify Triton task selection'
+  signed: true
+  kind: violation
+  rationale: worker/worker.py calls supports_v2_triton_warmup before registration. A worker-only warmup change will
+    miss the Triton guide under this directory restriction. Include warmup callers.
+  paths:
+  - AGENTS.md
+  severity: SHOULD-FIX
+  head_sha: 752a31de71c81f9e502520670a19de5f50c34dac
+- id: ut-5514850f5b
+  pr_number: 230293
+  title: '[Doc] Clarify Triton task selection'
+  body: ''
+  commit_subject: 'chore: Clarify Triton task selection'
+  signed: true
+  kind: compliant
+  rationale: The row explicitly includes external callers and startup registration, including the worker-only path.
+  paths:
+  - AGENTS.md
+  head_sha: 4b3aad08f1bbffd60059910d7f73bdf4aeca2974
+- id: ut-ef2abc6b6f
+  pr_number: 385942
+  title: '[Doc] Clarify Triton task selection'
+  body: ''
+  commit_subject: 'chore: Clarify Triton task selection'
+  signed: true
+  kind: exception
+  rationale: The guide can cover all callers by task. It does not have to enumerate the exact worker modules.
+  paths:
+  - AGENTS.md
+  head_sha: e088380983f48af610ea5826cc7ce331a804572f

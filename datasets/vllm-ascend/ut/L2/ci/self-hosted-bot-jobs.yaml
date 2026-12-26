@@ -1,0 +1,37 @@
+rule: L2-ci#self-hosted-bot-jobs
+cases:
+- id: ut-fe0ce7b897
+  pr_number: 537865
+  title: '[CI] Select a runner for the approval signal'
+  body: ''
+  commit_subject: 'chore: Select a runner for the approval signal'
+  signed: true
+  kind: violation
+  rationale: review-signal only sends an event. ubuntu-latest is GitHub-hosted. Keep a self-hosted CPU runner.
+  paths:
+  - .github/workflows/pr_refresh_ci_gate.yaml
+  severity: SHOULD-FIX
+  head_sha: 887e0c419a4a03bf3c205719752a5f0dff0088a8
+- id: ut-e5cb47bdde
+  pr_number: 774205
+  title: '[CI] Select a runner for the approval signal'
+  body: ''
+  commit_subject: 'chore: Select a runner for the approval signal'
+  signed: true
+  kind: violation
+  rationale: A single echo step reserves the Ascend runner used for NPU suites. Move it to the CPU label.
+  paths:
+  - .github/workflows/pr_refresh_ci_gate.yaml
+  severity: SHOULD-FIX
+  head_sha: 0f62019133eacac5067f44084db321cbc09a1128
+- id: ut-458f0961dd
+  pr_number: 731261
+  title: '[CI] Select a runner for the approval signal'
+  body: ''
+  commit_subject: 'chore: Select a runner for the approval signal'
+  signed: true
+  kind: compliant
+  rationale: linux-cpu-2 is a self-hosted CPU pool and matches the lightweight signal workload.
+  paths:
+  - .github/workflows/pr_refresh_ci_gate.yaml
+  head_sha: f011c6eb1d70b0b7672bfefc4e555dd8966ee05b

@@ -1,0 +1,61 @@
+rule: L1#release-note
+cases:
+- id: ut-d09ef159f1
+  pr_number: 638431
+  title: '[Feature] Increase the default job limit for offline scheduling'
+  body: ''
+  commit_subject: 'chore: Increase the default job limit for offline scheduling'
+  signed: true
+  kind: violation
+  rationale: Without an override, deployments now accept 32 jobs instead of 20. Updating two guides does not ship
+    a wheel release note. Add a config fragment stating the default change and the full key to restore 20.
+  paths:
+  - vllm_ascend/ascend_config.py
+  - docs/source/user_guide/configuration/additional_config.md
+  - docs/source/user_guide/feature_guide/batch_job_aware_scheduler.md
+  severity: SHOULD-FIX
+  head_sha: 1da9edf61c005fdf489a9f3379c0fde74d97285a
+- id: ut-2ddcdeed26
+  pr_number: 195346
+  title: '[Feature] Increase the default job limit for offline scheduling'
+  body: ''
+  commit_subject: 'chore: Increase the default job limit for offline scheduling'
+  signed: true
+  kind: violation
+  rationale: The fragment announces a limit increase but does not say what users previously got, the new value or
+    how to keep the old bound. Name scheduler_config.batch_job_sched_config.max_jobs, 20 to 32, and the migration
+    step.
+  paths:
+  - vllm_ascend/ascend_config.py
+  - docs/source/user_guide/configuration/additional_config.md
+  - docs/source/user_guide/feature_guide/batch_job_aware_scheduler.md
+  - release_notes/fragments/195346.yaml
+  severity: SHOULD-FIX
+  head_sha: 38d4a6e5561b58b77604c51ccc399d37d7397d65
+- id: ut-8526647268
+  pr_number: 572966
+  title: '[Feature] Increase the default job limit for offline scheduling'
+  body: ''
+  commit_subject: 'chore: Increase the default job limit for offline scheduling'
+  signed: true
+  kind: compliant
+  rationale: The fragment number matches the simulated PR. Its config entry gives the old and new defaults, effect
+    of omission and the exact path and value for restoring the earlier bound.
+  paths:
+  - vllm_ascend/ascend_config.py
+  - docs/source/user_guide/configuration/additional_config.md
+  - docs/source/user_guide/feature_guide/batch_job_aware_scheduler.md
+  - release_notes/fragments/572966.yaml
+  head_sha: 4ba7075771f214fcb35b38726de76c399d513a5f
+- id: ut-3c7e512d1f
+  pr_number: 880433
+  title: '[Refactor] Name the regular admission budget comparison'
+  body: No user-facing change. This only names the configured threshold at the comparison.
+  commit_subject: 'chore: Name the regular admission budget comparison'
+  signed: true
+  kind: exception
+  rationale: The local variable is a rename inside _sort_jobs. Job priorities, defaults and user options all remain
+    unchanged, so there is no user-facing release entry to publish.
+  paths:
+  - vllm_ascend/core/batch_job_aware_scheduler.py
+  head_sha: 1ece9c701daa9ea34f0db4f3668913afa6a2ed09

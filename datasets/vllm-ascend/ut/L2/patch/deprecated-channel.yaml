@@ -1,0 +1,55 @@
+rule: L2-patch#deprecated-channel
+cases:
+- id: ut-e791001942
+  pr_number: 434260
+  title: '[Refactor][Patch] Honor legacy balance settings during engine initialization'
+  body: ''
+  commit_subject: 'chore: Honor legacy balance settings during engine initialization'
+  signed: true
+  kind: violation
+  rationale: The new environment check runs before the typed scheduler setting and overrides explicit false. Keep
+    scheduler_config.enable_balance_scheduling authoritative and the retired variable out of the activation path.
+  paths:
+  - vllm_ascend/patch/platform/patch_balance_schedule.py
+  - vllm_ascend/patch/__init__.py
+  severity: SHOULD-FIX
+  head_sha: 352aa88ec0102ee4583b5ed85e9d3a1fd96e8636
+- id: ut-0e0dddb10a
+  pr_number: 835920
+  title: '[Refactor][Patch] Refresh the balance scheduler activation instructions'
+  body: ''
+  commit_subject: 'chore: Refresh the balance scheduler activation instructions'
+  signed: true
+  kind: violation
+  rationale: The catalog now presents the retired environment variable as the primary supported switch. The actual
+    platform predicate reads scheduler_config. Point operators to additional_config and identify the old variable
+    as deprecated.
+  paths:
+  - vllm_ascend/patch/__init__.py
+  severity: SHOULD-FIX
+  head_sha: 4662762febf645db9b5f1ef3be7f0a2cf50425a8
+- id: ut-8d98eadfc1
+  pr_number: 144892
+  title: '[Refactor][Patch] Show the nested balance scheduler option in the patch catalog'
+  body: ''
+  commit_subject: 'chore: Show the nested balance scheduler option in the patch catalog'
+  signed: true
+  kind: compliant
+  rationale: The documented nested additional_config value matches the normal AscendConfig consumer. The historical
+    environment spelling is explicitly retired, not an alternative source of truth.
+  paths:
+  - vllm_ascend/patch/__init__.py
+  head_sha: 53f2558c33920c85d0bf3aa4c6dcd8f684e058d7
+- id: ut-af0944170c
+  pr_number: 620880
+  title: '[Refactor][Patch] Clarify scheduler selection during the engine startup window'
+  body: ''
+  commit_subject: 'chore: Clarify scheduler selection during the engine startup window'
+  signed: true
+  kind: compliant
+  rationale: The initialized typed scheduler value retains priority. The existing startup path still checks the
+    nested config before the old top-level key and never reads an environment switch.
+  paths:
+  - vllm_ascend/patch/platform/patch_balance_schedule.py
+  - vllm_ascend/patch/__init__.py
+  head_sha: fdaad5d7026ce4d3aedf15db935cf9cb3ff4d975

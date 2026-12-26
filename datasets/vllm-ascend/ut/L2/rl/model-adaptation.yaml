@@ -1,0 +1,55 @@
+rule: L2-rl#model-adaptation
+cases:
+- id: ut-78d50b1f5e
+  pr_number: 646965
+  title: '[Refactor][RL] Normalize IPC names for Qwen draft checkpoints'
+  body: Use the same naming convention for the Qwen speculative checkpoint and IPC payload.
+  commit_subject: 'chore: Normalize IPC names for Qwen draft checkpoints'
+  signed: true
+  kind: violation
+  rationale: The Qwen EAGLE3 checkpoint adapter strips model. because its loader adds the prefix. The transport
+    now restores it for that architecture, so live names can resolve to model.model.* while cold loading succeeds.
+    Leave checkpoint namespaces to the model adapter.
+  paths:
+  - vllm_ascend/distributed/weight_transfer/npu_ipc_engine.py
+  severity: SHOULD-FIX
+  head_sha: efbe56c95418d62eb89ba9d04dcc29784b9e6224
+- id: ut-1ca7d036d4
+  pr_number: 857805
+  title: '[Refactor][RL] Normalize the DFlash context projection on HCCL receive'
+  body: ''
+  commit_subject: 'chore: Normalize the DFlash context projection on HCCL receive'
+  signed: true
+  kind: violation
+  rationale: qwen3_draft_parameters already emits fc.weight as [hidden, 3*hidden]. The unpacked DFlash HCCL receiver
+    transposes it by model name, diverging from the adapter, IPC and cold checkpoint. Forward the adapter's matrix
+    unchanged.
+  paths:
+  - vllm_ascend/distributed/weight_transfer/hccl_engine.py
+  severity: SHOULD-FIX
+  head_sha: dcea185b632b9bd60ee75403d687eb05900e002f
+- id: ut-50376659f2
+  pr_number: 527391
+  title: '[Refactor][RL] Resolve IPC device affinity before rebuilding a tensor'
+  body: ''
+  commit_subject: 'chore: Resolve IPC device affinity before rebuilding a tensor'
+  signed: true
+  kind: compliant
+  rationale: Device remapping belongs to the transport. Both packed and unpacked paths still resolve the worker's
+    physical UUID and use its local device index, leaving the model-specific checkpoint name and shape decisions
+    untouched.
+  paths:
+  - vllm_ascend/distributed/weight_transfer/npu_ipc_engine.py
+  head_sha: 571447e10f1710c1bca5534af1b9e4895c464818
+- id: ut-178823e900
+  pr_number: 668912
+  title: '[Refactor][RL] Stage HCCL weights in wire order with the negotiated dtype'
+  body: ''
+  commit_subject: 'chore: Stage HCCL weights in wire order with the negotiated dtype'
+  signed: true
+  kind: exception
+  rationale: The receiver can allocate an NPU staging tensor using the agreed wire dtype. It does not reinterpret
+    any draft checkpoint alias, layout, or offload decision based on model identity.
+  paths:
+  - vllm_ascend/distributed/weight_transfer/hccl_engine.py
+  head_sha: 534b7fee3c3b4f4d9779ee656179f03f53356b39

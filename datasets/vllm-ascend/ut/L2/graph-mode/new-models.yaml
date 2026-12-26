@@ -1,0 +1,40 @@
+rule: L2-graph-mode#new-models
+cases:
+- id: ut-f3e5448030
+  pr_number: 720291
+  title: '[Performance] Match scalar-first MoE scaling in graph fusion'
+  body: ''
+  commit_subject: 'chore: Match scalar-first MoE scaling in graph fusion'
+  signed: true
+  kind: violation
+  rationale: The new registered FX pattern extends the torch.compile fusion path. Give one non-blocking reminder
+    to target Breakable ACLGraph for new functionality. Do not turn this into a detailed fusion-pass audit.
+  paths:
+  - vllm_ascend/compilation/passes/muls_add_pass.py
+  severity: NIT
+  head_sha: 59510749d904733ba03b3d5db1b5426cc5110b81
+- id: ut-51eed092a1
+  pr_number: 487338
+  title: '[Feature] Select Breakable ACLGraph for Mistral 5 Nano piecewise execution'
+  body: ''
+  commit_subject: 'chore: Select Breakable ACLGraph for Mistral 5 Nano piecewise execution'
+  signed: true
+  kind: compliant
+  rationale: Both supported Mistral 5 architecture names now participate in the existing Breakable allowlist. The
+    model already supplies eager attention boundaries. Explicit eager, unsupported speculation and full-prefill
+    restrictions still apply.
+  paths:
+  - vllm_ascend/platform.py
+  head_sha: fb5a7ae2e96de9d725a00bc6948d0b51c7b4b553
+- id: ut-f5a3c5b262
+  pr_number: 914374
+  title: '[Refactor] Share the pass registration helper in the fusion manager'
+  body: ''
+  commit_subject: 'chore: Share the pass registration helper in the fusion manager'
+  signed: true
+  kind: exception
+  rationale: The existing pass is registered through the manager's add method without adding a pattern, model dependency
+    or compile path. Cleanup of the retiring compiler pipeline warrants no migration reminder.
+  paths:
+  - vllm_ascend/compilation/graph_fusion_pass_manager.py
+  head_sha: 4b128484060d6c70bfe814da1991dbf8da5203b1

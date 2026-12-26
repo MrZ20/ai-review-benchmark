@@ -1,0 +1,83 @@
+rule: L2-replay-ssm#state-contract
+cases:
+- id: ut-7156f7e95b
+  pr_number: 899509
+  title: '[Refactor] Derive the final state column from the completed length'
+  body: ''
+  commit_subject: 'chore: Derive the final state column from the completed length'
+  signed: true
+  kind: violation
+  rationale: At 62 computed tokens plus two accepted and block size 64, the last accepted token belongs to column
+    zero. Dividing 64 directly selects column one while the upstream running column remains zero. Index the last
+    accepted token with the minus-one adjustment.
+  paths:
+  - vllm_ascend/ops/triton/mamba/prepare_commit_plan.py
+  severity: MUST-FIX
+  head_sha: afcf8f1024b2f6128a21444c0d4a9964fc0781aa
+- id: ut-626d3acf8d
+  pr_number: 910360
+  title: '[Refactor] Normalize the minimum accepted count for Mamba state'
+  body: ''
+  commit_subject: 'chore: Normalize the minimum accepted count for Mamba state'
+  signed: true
+  kind: violation
+  rationale: The neutral next-step bias of one is separate from the current Commit count. For zero accepted tokens
+    in a nonempty span the change replays one rejected record and compacts its history. Keep zero valid and let
+    the plan suppress writes.
+  paths:
+  - vllm_ascend/ops/triton/mamba/prepare_commit_plan.py
+  severity: MUST-FIX
+  head_sha: dc6c6d44a2100b20b769576fe2f8ac6553a2f00b
+- id: ut-6f3109ebd5
+  pr_number: 256477
+  title: '[Performance] Load sampler counts in speculative row order'
+  body: ''
+  commit_subject: 'chore: Load sampler counts in speculative row order'
+  signed: true
+  kind: violation
+  rationale: For original rows [prefill, decode, decode], compact spec rows [0,1] map to sampler rows [1,2]. Using
+    spec_idx reads the prefill count for the first decode and shifts the next prefix. Use request_idx for sampler
+    data and spec_idx for compact offsets.
+  paths:
+  - vllm_ascend/ops/triton/mamba/prepare_commit_plan.py
+  severity: MUST-FIX
+  head_sha: 867b2dc4afca5fb46b92d7ba05db19d75d3d96ae
+- id: ut-4aba85e4d2
+  pr_number: 707309
+  title: '[Refactor] Use the complete GDN page layout for Mooncake transfers'
+  body: ''
+  commit_subject: 'chore: Use the complete GDN page layout for Mooncake transfers'
+  signed: true
+  kind: violation
+  rationale: The third FP32 replay page holds per-decode Verify scratch. Including it in the wire descriptor exports
+    transient records with persistent convolution and checkpoint data and can overwrite local replay state. Exclude
+    the third shape and dtype together.
+  paths:
+  - vllm_ascend/distributed/kv_transfer/kv_p2p/mooncake/base_worker.py
+  severity: MUST-FIX
+  head_sha: 91466d8d22bb0d6e17a99b1f9cbf544181dc0e7a
+- id: ut-f2e96d6b2c
+  pr_number: 346738
+  title: '[Refactor] Name the persistent GDN transfer states explicitly'
+  body: ''
+  commit_subject: 'chore: Name the persistent GDN transfer states explicitly'
+  signed: true
+  kind: compliant
+  rationale: After the GDN and three-state checks, the first two entries are convolution and checkpoint. Both shapes
+    and dtypes keep the same prefix, retaining local FP32 replay storage and leaving other Mamba types alone.
+  paths:
+  - vllm_ascend/distributed/kv_transfer/kv_p2p/mooncake/base_worker.py
+  head_sha: d555e99dcc8302834f5de96bf5b6a728cfd12933
+- id: ut-4454e81f35
+  pr_number: 742163
+  title: '[Refactor] Skip sampler row transfer for identity prefixes'
+  body: ''
+  commit_subject: 'chore: Skip sampler row transfer for identity prefixes'
+  signed: true
+  kind: exception
+  rationale: The producer uses nonzero on a one-dimensional mask, yielding sorted unique nonnegative rows. With
+    the count checked, a last row equal to count minus one proves the identity prefix. A gap still materializes
+    the real int32 map. Empty input avoids indexing.
+  paths:
+  - vllm_ascend/attention/recoverssm_metadata.py
+  head_sha: e33a6e76c7794049ed6ec3cf458ae46fbb985e5f

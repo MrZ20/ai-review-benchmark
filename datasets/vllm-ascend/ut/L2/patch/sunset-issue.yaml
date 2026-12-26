@@ -1,0 +1,61 @@
+rule: L2-patch#sunset-issue
+cases:
+- id: ut-c46bb8858d
+  pr_number: 802808
+  title: '[Refactor][Patch] Separate the DeepSeek draft installer from mapping argument handling'
+  body: ''
+  commit_subject: 'chore: Separate the DeepSeek draft installer from mapping argument handling'
+  signed: true
+  kind: violation
+  rationale: 'The installer now owns the override, but its Future Plan links only the umbrella tracker #26187. Preserve
+    the dedicated removal issue #28170, which explicitly links back to that tracker.'
+  paths:
+  - vllm_ascend/patch/worker/patch_deepseek_mtp.py
+  - vllm_ascend/patch/worker/patch_mtp_install.py
+  - vllm_ascend/patch/worker/__init__.py
+  - vllm_ascend/patch/__init__.py
+  severity: MUST-FIX
+  head_sha: 9dd058980333ba9c625d1a6d33723adccd869e20
+- id: ut-bfddd1c82f
+  pr_number: 466658
+  title: '[Refactor][Patch] Align block table constructors for late worker imports'
+  body: ''
+  commit_subject: 'chore: Align block table constructors for late worker imports'
+  signed: true
+  kind: violation
+  rationale: 'The existing worker file gains another monkey patch on the defining module. Its textual int64 migration
+    plan lacks a dedicated sunset issue for that new binding. Track it in Future Plan with a backlink from the issue
+    to #26187.'
+  paths:
+  - vllm_ascend/patch/worker/patch_block_table.py
+  - vllm_ascend/patch/__init__.py
+  severity: MUST-FIX
+  head_sha: 46aa4958983a2c78d5703b25999df92ccd230d61
+- id: ut-dcdf4d6a4e
+  pr_number: 749860
+  title: '[Refactor][Patch] Split the draft expert mapping installer from its argument adapter'
+  body: ''
+  commit_subject: 'chore: Split the draft expert mapping installer from its argument adapter'
+  signed: true
+  kind: compliant
+  rationale: 'The new installer owns the same MTP binding tracked in #28170. The Future Plan retains that dedicated
+    URL and the issue itself refers back to #26187. The upstream PR is separate.'
+  paths:
+  - vllm_ascend/patch/worker/patch_deepseek_mtp.py
+  - vllm_ascend/patch/worker/patch_mtp_loader.py
+  - vllm_ascend/patch/worker/__init__.py
+  - vllm_ascend/patch/__init__.py
+  head_sha: 27f67cc3465f9628fb7ee57368866d93b39b2dca
+- id: ut-9e8e3557fb
+  pr_number: 118335
+  title: '[Refactor][Patch] Identify which MTP expert count comes from the checkpoint loader'
+  body: ''
+  commit_subject: 'chore: Identify which MTP expert count comes from the checkpoint loader'
+  signed: true
+  kind: exception
+  rationale: 'A local variable rename inside the existing wrapper adds no override. Its linked #28170 still tracks
+    the same upstream binding. No additional sunset issue is required.'
+  paths:
+  - vllm_ascend/patch/worker/patch_deepseek_mtp.py
+  - vllm_ascend/patch/__init__.py
+  head_sha: 413a88db4ce3cd1ffd4f7c1f0723a2a57361e9fc

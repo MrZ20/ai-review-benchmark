@@ -1,0 +1,54 @@
+rule: L2-graph-mode#runtime-mode
+cases:
+- id: ut-551493a23e
+  pr_number: 289987
+  title: '[Performance] Limit allocation of the V2 graph update stream'
+  body: ''
+  commit_subject: 'chore: Limit allocation of the V2 graph update stream'
+  signed: true
+  kind: violation
+  rationale: FULL_AND_PIECEWISE dispatches uniform decode to FULL. Restricting the stream to FULL_DECODE_ONLY leaves
+    it None for that batch, failing the first assertion in ModelAclGraphManager.run_fullgraph. Allocate for every
+    mode containing FULL.
+  paths:
+  - vllm_ascend/worker/v2/model_runner.py
+  severity: MUST-FIX
+  head_sha: 02e6eb42efce00537229e0b18e153645bb46cb42
+- id: ut-4f681fe398
+  pr_number: 983545
+  title: '[Refactor] Share graph entry lookup for non-eager batches'
+  body: ''
+  commit_subject: 'chore: Share graph entry lookup for non-eager batches'
+  signed: true
+  kind: violation
+  rationale: A nested FULL wrapper can see PIECEWISE on mixed batches under FULL_AND_PIECEWISE. Checking only NONE
+    lets it create or replay a FULL entry around eager attention. Preserve the runtime-mode mismatch bypass before
+    graph lookup.
+  paths:
+  - vllm_ascend/compilation/acl_graph.py
+  severity: MUST-FIX
+  head_sha: 7ab5b697fc1bd0b6eeee99ee5ad08ef4fa6b4375
+- id: ut-975e923376
+  pr_number: 718839
+  title: '[Refactor] Express graph dispatch as a single mode comparison'
+  body: ''
+  commit_subject: 'chore: Express graph dispatch as a single mode comparison'
+  signed: true
+  kind: compliant
+  rationale: ACLGraphWrapper rejects NONE at construction. A mismatch alone therefore sends out-of-range eager batches
+    and differently nested wrappers to the runnable. Only an exact FULL or PIECEWISE match reaches capture and replay.
+  paths:
+  - vllm_ascend/compilation/acl_graph.py
+  head_sha: 1ad2933f526b05d06a358c414e42e1a99ec0dcfd
+- id: ut-62a7b6e48f
+  pr_number: 136008
+  title: '[Refactor] Read the dispatched mode before marking full capture'
+  body: ''
+  commit_subject: 'chore: Read the dispatched mode before marking full capture'
+  signed: true
+  kind: compliant
+  rationale: The resolved forward context contains the per-batch runtime mode. A mixed PIECEWISE capture leaves
+    attention outside the FULL task path, while a uniform FULL capture still sets capturing before the parent call.
+  paths:
+  - vllm_ascend/compilation/breakable_aclgraph.py
+  head_sha: 5b7fa0c16270f84774a565b2828afe51953d5bae

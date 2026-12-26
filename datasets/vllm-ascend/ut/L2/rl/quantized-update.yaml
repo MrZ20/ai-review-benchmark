@@ -1,0 +1,54 @@
+rule: L2-rl#quantized-update
+cases:
+- id: ut-71b5e40a4f
+  pr_number: 532836
+  title: '[Refactor][RL] Reuse the first scale tile when requantizing stacked experts'
+  body: ''
+  commit_subject: 'chore: Reuse the first scale tile when requantizing stacked experts'
+  signed: true
+  kind: violation
+  rationale: On a multi-expert reload with distinct scale blocks, expert one now resolves with expert zero's scale.
+    The newly generated MXFP8 codes and exponents describe the wrong weights. Select scale_inv[expert] alongside
+    weight[expert].
+  paths:
+  - vllm_ascend/quantization/methods/w8a8/fp8_block.py
+  severity: MUST-FIX
+  head_sha: ed44fbee16a98a913163e4d97f8dde4273a0626e
+- id: ut-b7aa2db40b
+  pr_number: 233568
+  title: '[Refactor][RL] Flatten MXFP8 scale pairs in channel order'
+  body: ''
+  commit_subject: 'chore: Flatten MXFP8 scale pairs in channel order'
+  signed: true
+  kind: violation
+  rationale: npu_dynamic_mx_quant packs consecutive group pairs in [out, in/64, 2]. With four groups, transposing
+    the last axes emits 0,2,1,3 while weight groups stay 0,1,2,3. Flatten the native pair axes in order before handing
+    the result to the MXFP8 method.
+  paths:
+  - vllm_ascend/quantization/methods/w8a8/fp8_block.py
+  severity: MUST-FIX
+  head_sha: 1a5272e8075053862e2bd1c4d7519fa7c4043910
+- id: ut-a1785a4ceb
+  pr_number: 407406
+  title: '[Refactor][RL] Align the MXFP8 scale destination with the current expert band'
+  body: ''
+  commit_subject: 'chore: Align the MXFP8 scale destination with the current expert band'
+  signed: true
+  kind: compliant
+  rationale: The weight and exponent destination use the same row interval and expert index. Reshaping the native
+    pair bytes to that destination's shape preserves their original order, including the last short band.
+  paths:
+  - vllm_ascend/quantization/methods/w8a8/fp8_block.py
+  head_sha: a4638a762eb51f88ad63bb8f55dfb54030d742cb
+- id: ut-cfde57b463
+  pr_number: 282502
+  title: '[Refactor][RL] Express the Engram FP8 row update as a byte copy'
+  body: ''
+  commit_subject: 'chore: Express the Engram FP8 row update as a byte copy'
+  signed: true
+  kind: compliant
+  rationale: The full-table TP slice is selected before the byte views. The copy preserves native FP8 codes and
+    existing parameter storage without re-quantizing an already quantized payload.
+  paths:
+  - vllm_ascend/models/deepseek_v41/engram/embedding.py
+  head_sha: 8e8600ffa03a469c00942b09b0dd68e5b3aaf009

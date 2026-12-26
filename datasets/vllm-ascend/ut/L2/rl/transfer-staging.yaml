@@ -1,0 +1,53 @@
+rule: L2-rl#transfer-staging
+cases:
+- id: ut-295d77bbc5
+  pr_number: 661692
+  title: '[Refactor][RL] Finish native HCCL broadcasts on their posting stream'
+  body: ''
+  commit_subject: 'chore: Finish native HCCL broadcasts on their posting stream'
+  signed: true
+  kind: violation
+  rationale: The producer now host-waits immediately after every broadcast. With two buffers it cannot pack slot
+    one while slot zero is in flight. Keep the producer wait at the next broadcast boundary.
+  paths:
+  - vllm_ascend/distributed/weight_transfer/packed_tensor.py
+  severity: SHOULD-FIX
+  head_sha: a0947df9eb7b799004c4546c152da1cf6474058c
+- id: ut-f6e8245ebf
+  pr_number: 840779
+  title: '[Refactor][RL] Normalize the payload handed to the packed HCCL producer'
+  body: ''
+  commit_subject: 'chore: Normalize the payload handed to the packed HCCL producer'
+  signed: true
+  kind: violation
+  rationale: For an already contiguous NPU source the extra clone materializes a full-size transient before the
+    producer copies to its own packed buffer. No mutation or independent consumer needs it. Return the contiguous
+    staging tensor directly.
+  paths:
+  - vllm_ascend/distributed/weight_transfer/hccl_engine.py
+  severity: SHOULD-FIX
+  head_sha: 4f45f203389caf0759df781f4f588d94cd735dc2
+- id: ut-1323e73477
+  pr_number: 820839
+  title: '[Refactor][RL] Separate receive completion from the producer''s stream bookkeeping'
+  body: ''
+  commit_subject: 'chore: Separate receive completion from the producer''s stream bookkeeping'
+  signed: true
+  kind: exception
+  rationale: The wait after posting is confined to the consumer, where native HCCL must finish before torch unpacks
+    the bytes. Producers still defer their wait and can fill the other slot.
+  paths:
+  - vllm_ascend/distributed/weight_transfer/packed_tensor.py
+  head_sha: 01b2a5746353fe35848bc345b552783b8206186c
+- id: ut-8aea7a7f51
+  pr_number: 361461
+  title: '[Refactor][RL] Request contiguous format when staging unpacked HCCL payloads'
+  body: ''
+  commit_subject: 'chore: Request contiguous format when staging unpacked HCCL payloads'
+  signed: true
+  kind: compliant
+  rationale: The to() call can reuse an already contiguous device tensor, and requests contiguous format for strided
+    or host inputs. The unpacked sender still waits for native reads before reuse.
+  paths:
+  - vllm_ascend/distributed/weight_transfer/hccl_engine.py
+  head_sha: 2d881c4e70857e8dd54f17f7c038150157a0756a

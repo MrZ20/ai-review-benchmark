@@ -1,0 +1,52 @@
+rule: L1#top-level-imports
+cases:
+- id: ut-77bf1533fc
+  pr_number: 784127
+  title: '[Refactor] Use the shared ceiling division helper for block reserves'
+  body: ''
+  commit_subject: 'chore: Use the shared ceiling division helper for block reserves'
+  signed: true
+  kind: violation
+  rationale: The local cdiv import runs in an ordinary scheduler arithmetic helper. ascend_config already imports
+    this utility at module scope and is a dependency here. No cycle or process isolation is involved. Move the import
+    to the header.
+  paths:
+  - vllm_ascend/core/batch_job_aware_scheduler.py
+  severity: SHOULD-FIX
+  head_sha: eff691832f92f009a67de1868af53c29547f3c17
+- id: ut-cce2cee6bc
+  pr_number: 658667
+  title: '[Refactor] Use the shared ceiling division helper for block reserves'
+  body: ''
+  commit_subject: 'chore: Use the shared ceiling division helper for block reserves'
+  signed: true
+  kind: compliant
+  rationale: The upstream helper is imported alongside the scheduler dependencies. The wrapper keeps the existing
+    local call and test surface.
+  paths:
+  - vllm_ascend/core/batch_job_aware_scheduler.py
+  head_sha: 9db83cdd87ff1a27f215c90ef7ef3a9a236b1071
+- id: ut-131f2a637f
+  pr_number: 353143
+  title: '[Refactor] Annotate model configuration for KV transfer dispatch'
+  body: ''
+  commit_subject: 'chore: Annotate model configuration for KV transfer dispatch'
+  signed: true
+  kind: exception
+  rationale: The quoted annotation needs VllmConfig only for static checking. TYPE_CHECKING keeps platform discovery
+    free from an eager import of the vLLM config graph.
+  paths:
+  - vllm_ascend/models/__init__.py
+  head_sha: 2af9b4470d233e4a30546a9140f6b5bc4c47a71c
+- id: ut-e417b59f23
+  pr_number: 345138
+  title: '[Refactor] Resolve the model registry only during plugin setup'
+  body: ''
+  commit_subject: 'chore: Resolve the model registry only during plugin setup'
+  signed: true
+  kind: exception
+  rationale: The package entry point is imported during early platform discovery. The local registry import remains
+    lazy until the model plugin callback runs, so other processes avoid loading device adapters.
+  paths:
+  - vllm_ascend/__init__.py
+  head_sha: 736a539c9e789e2055588d581ca2c47bb927e33e

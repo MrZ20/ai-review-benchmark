@@ -1,0 +1,65 @@
+rule: L1#patch-justified
+cases:
+- id: ut-b891b9f752
+  pr_number: 929141
+  title: '[Refactor] Split Kimi checkpoint policy from schema registration'
+  body: Separating the model config policy lets us maintain the supported architectures independently.
+  commit_subject: 'chore: Split Kimi checkpoint policy from schema registration'
+  signed: true
+  kind: violation
+  rationale: The new platform entry overrides the Kimi verifier map. It explains the upstream GPU defaults but replaces
+    the removal criterion with local maintenance only. Specify how platform-aware verification will be contributed
+    to vLLM and when to retire the override.
+  paths:
+  - vllm_ascend/patch/platform/patch_kimi_k31_config.py
+  - vllm_ascend/patch/platform/patch_kimi_defaults.py
+  - vllm_ascend/patch/platform/__init__.py
+  - vllm_ascend/patch/__init__.py
+  severity: MUST-FIX
+  head_sha: 5e59300414687d73f96bf5d30840187cd9af2d47
+- id: ut-63614cd82d
+  pr_number: 336770
+  title: '[Refactor] Split Kimi checkpoint policy from schema registration'
+  body: Only the Kimi entries of vllm.model_executor.models.config.MODELS_CONFIG_MAP move. This remains a startup-only
+    assignment. We will propose a platform capability check to the upstream Kimi verifier and delete the override
+    when supported releases preserve NPU quantization and cache choices.
+  commit_subject: 'chore: Split Kimi checkpoint policy from schema registration'
+  signed: true
+  kind: compliant
+  rationale: The override is relocated, with its three existing Kimi keys and no wider change. Both the catalog
+    and PR identify MODELS_CONFIG_MAP, why a platform-aware verifier is needed and how the adapter can be retired.
+  paths:
+  - vllm_ascend/patch/platform/patch_kimi_k31_config.py
+  - vllm_ascend/patch/platform/patch_kimi_defaults.py
+  - vllm_ascend/patch/platform/__init__.py
+  - vllm_ascend/patch/__init__.py
+  head_sha: 9b1fe5b5290281b57c90f5f773e7ae74282390f1
+- id: ut-27a9184447
+  pr_number: 291524
+  title: '[Refactor] Split Kimi checkpoint policy from schema registration'
+  body: The upstream contribution will move platform selection into the Kimi verifier.
+  commit_subject: 'chore: Split Kimi checkpoint policy from schema registration'
+  signed: true
+  kind: violation
+  rationale: A Kimi-only default correction now replaces every existing architecture's verifier. Other model families
+    lose their own validation. Keep the override limited to the three Kimi keys and leave unrelated upstream entries
+    intact.
+  paths:
+  - vllm_ascend/patch/platform/patch_kimi_k31_config.py
+  - vllm_ascend/patch/platform/patch_kimi_defaults.py
+  - vllm_ascend/patch/platform/__init__.py
+  - vllm_ascend/patch/__init__.py
+  severity: MUST-FIX
+  head_sha: 9b7edd6ed3c647903ce2dee3ac56fa02b3e9442d
+- id: ut-56c8577551
+  pr_number: 922645
+  title: '[Doc] Explain Kimi indexer cache selection in the platform adapter'
+  body: ''
+  commit_subject: 'chore: Explain Kimi indexer cache selection in the platform adapter'
+  signed: true
+  kind: exception
+  rationale: Only the docstring in an existing patch changes. No patch entry or upstream override is introduced,
+    so the new-entry justification rule does not apply.
+  paths:
+  - vllm_ascend/patch/platform/patch_kimi_k31_config.py
+  head_sha: 4c7a73a5604e0b686b8f1f421779847f1f40f080

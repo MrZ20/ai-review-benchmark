@@ -1,0 +1,41 @@
+rule: L2-graph-mode#replay-tests
+cases:
+- id: ut-1d3ae3de36
+  pr_number: 278979
+  title: '[Test] Cover an eager dummy run after recovering a worker'
+  body: ''
+  commit_subject: 'chore: Cover an eager dummy run after recovering a worker'
+  signed: true
+  kind: violation
+  rationale: The neighboring test already disables the dummy replay callback and expects the same did-not-replay
+    error, plus cleanup. A second request label changes no production behavior. Drop the duplicate test.
+  paths:
+  - tests/ut/worker/test_hbm_recapture_port.py
+  severity: SHOULD-FIX
+  head_sha: a332fe6dd5973f58e53e728a19aa7a39c42a8d8a
+- id: ut-af6de69a2d
+  pr_number: 844130
+  title: '[Test] Detect one missing graph in an otherwise successful retry'
+  body: ''
+  commit_subject: 'chore: Detect one missing graph in an otherwise successful retry'
+  signed: true
+  kind: compliant
+  rationale: The existing test models no replays. A new partial case records only one of the two descriptors, detecting
+    an erroneous any-success check that leaves an unverified bucket available for the next real request. Both failures
+    must clear the recovery tracker.
+  paths:
+  - tests/ut/worker/test_hbm_recapture_port.py
+  head_sha: f044d1d25fc146027a65b3900e4703e684a48246
+- id: ut-25619d2e01
+  pr_number: 467552
+  title: '[Test] Check Breakable pool renewal alongside draft graph recovery'
+  body: ''
+  commit_subject: 'chore: Check Breakable pool renewal alongside draft graph recovery'
+  signed: true
+  kind: compliant
+  rationale: The existing test covers the target and draft managers but supplies an empty Breakable registry. A
+    wrapper left on the retired pool can fail its first recapture even when both managers are correct. Supply a
+    wrapper and verify its actual pool identity in the same test.
+  paths:
+  - tests/ut/worker/test_hbm_recapture_port.py
+  head_sha: 3c2faef3597de1ba2e9da7e251589847fb71968d

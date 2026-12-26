@@ -1,0 +1,65 @@
+rule: L2-rl#sleep-ownership
+cases:
+- id: ut-bba2f6f5d8
+  pr_number: 811133
+  title: '[Refactor][RL] Route worker discards through the common allocation cleanup path'
+  body: ''
+  commit_subject: 'chore: Route worker discards through the common allocation cleanup path'
+  signed: true
+  kind: violation
+  rationale: A KV-only discard with live weights now forwards a weights tag too. Those bytes can be lost even though
+    the matching wake restores only KV. Forward exactly the requested pool tags.
+  paths:
+  - vllm_ascend/worker/worker.py
+  severity: MUST-FIX
+  head_sha: 086d42d1a387ab9d659171ab4bc3dce6d19f6f3a
+- id: ut-f3ffe9f443
+  pr_number: 760964
+  title: '[Refactor][RL] Use a common CaMem sleep policy across rollout levels'
+  body: ''
+  commit_subject: 'chore: Use a common CaMem sleep policy across rollout levels'
+  signed: true
+  kind: violation
+  rationale: Passing an empty offload set discards level-1 weights that should have a CPU backup. A weights wake
+    can remap storage but cannot restore those bytes. Forward the caller's offload_tags.
+  paths:
+  - vllm_ascend/device_allocator/camem.py
+  severity: MUST-FIX
+  head_sha: 0b5ba70d0016cc0998d6a521e5b816335a490a2b
+- id: ut-fc99535116
+  pr_number: 608305
+  title: '[Refactor][RL] Register static MXFP cache components on their owning layer'
+  body: ''
+  commit_subject: 'chore: Register static MXFP cache components on their owning layer'
+  signed: true
+  kind: violation
+  rationale: KV-sharing aliases bind the same scale pages. Restricting the static component marker to the owner
+    lets block zeroing through an alias overwrite live calibration. Mark every bound alias.
+  paths:
+  - vllm_ascend/attention/mxfp_v_scale.py
+  severity: MUST-FIX
+  head_sha: 1472b758ce9460e89fdf81d13100eed269d84432
+- id: ut-c16017c358
+  pr_number: 503637
+  title: '[Refactor][RL] Name the weight-bearing pool check before a discard'
+  body: ''
+  commit_subject: 'chore: Name the weight-bearing pool check before a discard'
+  signed: true
+  kind: compliant
+  rationale: Discard still validates NZ before changing weight allocations and synchronizes KV releases. The exact
+    tag tuple reaches the parent, so a KV-only discard preserves the live weights.
+  paths:
+  - vllm_ascend/worker/worker.py
+  head_sha: 1aacc54b3a2723d8730ed2c153cc54a4ee304fe1
+- id: ut-0563ffe73d
+  pr_number: 834483
+  title: '[Refactor][RL] Separate shared page metadata from MXFP backup ownership'
+  body: ''
+  commit_subject: 'chore: Separate shared page metadata from MXFP backup ownership'
+  signed: true
+  kind: exception
+  rationale: Only the owner snapshots shared scales, while every bound layer retains the static-component marker.
+    One backup is sufficient because aliases share the same storage.
+  paths:
+  - vllm_ascend/attention/mxfp_v_scale.py
+  head_sha: 27a03eb4f12eb4b983bc49fd2ebae592f3c65890

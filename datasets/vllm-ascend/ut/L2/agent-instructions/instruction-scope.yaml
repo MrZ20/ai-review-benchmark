@@ -1,0 +1,37 @@
+rule: L2-agent-instructions#instruction-scope
+cases:
+- id: ut-911b78398e
+  pr_number: 945112
+  title: '[Doc] Call out performance checks during review'
+  body: ''
+  commit_subject: 'chore: Call out performance checks during review'
+  signed: true
+  kind: violation
+  rationale: Every PR now has to benchmark a Triton kernel. That adds an unrelated NPU task even to a spelling-only
+    edit. Scope this to affected kernels.
+  paths:
+  - AGENTS.md
+  severity: SHOULD-FIX
+  head_sha: 2ec981252d052cd34ab8a54e8c5b54a9006892a6
+- id: ut-d142654a46
+  pr_number: 131204
+  title: '[Doc] Call out performance checks during review'
+  body: ''
+  commit_subject: 'chore: Call out performance checks during review'
+  signed: true
+  kind: compliant
+  rationale: The operator check is tied to actual Triton kernel changes. Spelling-only PRs are unaffected.
+  paths:
+  - AGENTS.md
+  head_sha: ce7c5b0e1d8b48fc930da903ff52f66b1d88f9ec
+- id: ut-ff050146f3
+  pr_number: 589391
+  title: '[Doc] Call out performance checks during review'
+  body: ''
+  commit_subject: 'chore: Call out performance checks during review'
+  signed: true
+  kind: exception
+  rationale: The shared pointer only routes tasks. It does not add an operator benchmark to unrelated work.
+  paths:
+  - AGENTS.md
+  head_sha: 02df7c79e2e1802b8933356c942427ff818595dc

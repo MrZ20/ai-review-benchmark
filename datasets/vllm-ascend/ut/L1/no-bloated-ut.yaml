@@ -1,0 +1,79 @@
+rule: L1#no-bloated-ut
+cases:
+- id: ut-e45b10d8c0
+  pr_number: 773388
+  title: '[Test] Cover the decode estimator''s sample limit'
+  body: ''
+  commit_subject: 'chore: Cover the decode estimator''s sample limit'
+  signed: true
+  kind: violation
+  rationale: The new test merely repeats the literal assigned to _MAX_SAMPLES_PER_JOB. It would pass if observe
+    ignored that field. The adjacent max-samples test already checks behavior after an extra observation. Drop the
+    constant assertion.
+  paths:
+  - tests/ut/core/test_batch_job_aware_scheduler.py
+  severity: SHOULD-FIX
+  head_sha: 9874d5cdcbcf042ec206ab63976256e402ca4bc1
+- id: ut-4b82346339
+  pr_number: 388659
+  title: '[Test] Check default job selection for untagged requests'
+  body: ''
+  commit_subject: 'chore: Check default job selection for untagged requests'
+  signed: true
+  kind: violation
+  rationale: The existing parser table contains without_job_name_returns_default for this exact request. A second
+    method duplicates the input, path and expected result. Extend the table only for a distinct parsing boundary.
+  paths:
+  - tests/ut/core/test_batch_job_aware_scheduler.py
+  severity: SHOULD-FIX
+  head_sha: b5fc671947c867b7e5be1c6e41b91066d387b5bb
+- id: ut-a37f732a79
+  pr_number: 220199
+  title: '[Test] Cover partial TP groups at eight ranks'
+  body: ''
+  commit_subject: 'chore: Cover partial TP groups at eight ranks'
+  signed: true
+  kind: violation
+  rationale: Both new methods repeat the patch, namespace and assertion, changing only the input count. Use one
+    subTest loop under a shared setup to retain both boundaries.
+  paths:
+  - tests/ut/core/test_utils.py
+  severity: SHOULD-FIX
+  head_sha: a85fb2d0df2ec34bd13c793aaeafa4701f8e7dd2
+- id: ut-70c7e96be9
+  pr_number: 293790
+  title: '[Test] Cover partial TP groups at eight ranks'
+  body: ''
+  commit_subject: 'chore: Cover partial TP groups at eight ranks'
+  signed: true
+  kind: compliant
+  rationale: The patch and topology are shared. Distinct inputs probe the first and last partial rows of a group
+    and the transition to a second group, with output checks per case.
+  paths:
+  - tests/ut/core/test_utils.py
+  head_sha: fe958b7be0b0f3f9ece95ea1a0d58fd2032af625
+- id: ut-109e7025d1
+  pr_number: 801661
+  title: '[Test] Cover sequence parallel padding policy'
+  body: ''
+  commit_subject: 'chore: Cover sequence parallel padding policy'
+  signed: true
+  kind: violation
+  rationale: Only enable_sp.assert_called_once_with is asserted. A broken pad_num_tokens that queries the flag and
+    returns an unaligned result would pass. Assert the padded token count or extend the existing alignment table.
+  paths:
+  - tests/ut/core/test_utils.py
+  severity: SHOULD-FIX
+  head_sha: 2ee3b88baa11aa43f91b6ec79e81ed8ac5f7ff71
+- id: ut-1c9f32d8a6
+  pr_number: 824618
+  title: '[Test] Preserve insertion order when equal-length requests share a bucket'
+  body: ''
+  commit_subject: 'chore: Preserve insertion order when equal-length requests share a bucket'
+  signed: true
+  kind: compliant
+  rationale: This extends the existing equal-length setup with observable FIFO checks before and after removal.
+    A last-in-first-out regression would fail despite unchanged queue length and membership.
+  paths:
+  - tests/ut/core/test_batch_job_aware_scheduler.py
+  head_sha: b0248ea30e59565da42b3c48c5bd2cd933bc6cc5

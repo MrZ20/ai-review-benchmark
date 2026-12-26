@@ -1,0 +1,41 @@
+rule: L2-speculative-decoding-common#test-reuse
+cases:
+- id: ut-432987ab30
+  pr_number: 922867
+  title: '[Test] Expand synchronized MTP capture bucket coverage'
+  body: ''
+  commit_subject: 'chore: Expand synchronized MTP capture bucket coverage'
+  signed: true
+  kind: violation
+  rationale: The extra interior requests all execute the same clamp and assert the same identity mapping already
+    covered by two and five. Count each parameter individually and retain only distinct boundaries such as zero,
+    overflow and missing state.
+  paths:
+  - tests/ut/worker/v2/test_lmhead_tp_utils.py
+  severity: SHOULD-FIX
+  head_sha: 2e88b7be7c125697ac4c5ab33dac8889c22ea18a
+- id: ut-ddda3506e8
+  pr_number: 142542
+  title: '[Test] Check the outer draft bound after an explicit override fails'
+  body: ''
+  commit_subject: 'chore: Check the outer draft bound after an explicit override fails'
+  signed: true
+  kind: compliant
+  rationale: Extending the existing context test exercises a distinct write and rollback. Unlike a normal nested
+    capture, pad_size explicitly overwrites six. The outer bound must return after the inner exception.
+  paths:
+  - tests/ut/worker/v2/test_lmhead_tp_utils.py
+  head_sha: 4f1c6aee413a7670feabfac398447d923eeab367
+- id: ut-228ad39271
+  pr_number: 675591
+  title: '[Test] Exercise larger request counts in the existing draft buckets'
+  body: ''
+  commit_subject: 'chore: Exercise larger request counts in the existing draft buckets'
+  signed: true
+  kind: violation
+  rationale: The new high count just repeats a clamp already covered by 64, while removing None and zero loses the
+    distinct conservative fallback and nonempty dummy behavior. Restore both and avoid the second overflow.
+  paths:
+  - tests/ut/worker/v2/test_lmhead_tp_utils.py
+  severity: SHOULD-FIX
+  head_sha: 07111af829704e3c7a430187646d0b55e994352c

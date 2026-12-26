@@ -1,0 +1,41 @@
+rule: L2-speculative-decoding-common#ownership
+cases:
+- id: ut-d51ae41c77
+  pr_number: 149447
+  title: '[Refactor] Resolve draft replay rows next to step initialization'
+  body: ''
+  commit_subject: 'chore: Resolve draft replay rows next to step initialization'
+  signed: true
+  kind: violation
+  rationale: The AR caller now reads a private publication field and recreates the fallback to the target input
+    batch. active_draft_request_count already owns presence, zero and fallback semantics. Use it consistently with
+    the other replay consumers.
+  paths:
+  - vllm_ascend/worker/v2/spec_decode/target_dependent_ar/speculator.py
+  severity: MUST-FIX
+  head_sha: 6a78bc542f84478ed21fa7c0eb001f458b27c34e
+- id: ut-be854f77ee
+  pr_number: 122750
+  title: '[Refactor] Validate DFlash vocabulary reduction during setup'
+  body: ''
+  commit_subject: 'chore: Validate DFlash vocabulary reduction during setup'
+  signed: true
+  kind: violation
+  rationale: The sampling mixin owns support and local argmax eligibility. This caller rejects local reduction even
+    when LM-head TP is off and bypasses the owner's enable check. Only exclude context-only workers here, then delegate.
+  paths:
+  - vllm_ascend/worker/v2/spec_decode/dflash/speculator.py
+  severity: MUST-FIX
+  head_sha: 6c930d6813753159cc4bfcf813f8415e7a1c1d72
+- id: ut-1940d75968
+  pr_number: 177334
+  title: '[Refactor] Keep draft replay fallback lazy'
+  body: ''
+  commit_subject: 'chore: Keep draft replay fallback lazy'
+  signed: true
+  kind: compliant
+  rationale: The prepared count still wins when it is zero or smaller than the target dummy batch. Only the common
+    accessor reads private state and only a missing publication consults input_batch.
+  paths:
+  - vllm_ascend/worker/v2/spec_decode/draft_metadata.py
+  head_sha: ac6d5b10ce0b8095fe63a61e4904c8ea8e6bfecf

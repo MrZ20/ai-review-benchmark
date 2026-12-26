@@ -1,0 +1,68 @@
+rule: L2-graph-mode#replay-inputs
+cases:
+- id: ut-bba70da705
+  pr_number: 598384
+  title: '[Performance] Reduce the metadata passed to each FIA task'
+  body: ''
+  commit_subject: 'chore: Reduce the metadata passed to each FIA task'
+  signed: true
+  kind: violation
+  rationale: Two FULL batches with equal query widths can have KV lengths [4, 32] then [33, 5] after reordering.
+    GraphUpdateTask.bind falls back to the captured actual_seq_lengths_kv when the provider omits it. FIA reads
+    the wrong history extent. Supply the current list on every update.
+  paths:
+  - vllm_ascend/attention/attention_v1.py
+  severity: MUST-FIX
+  head_sha: 941ee2ded2c0e2ad0618b28205f482e2fb4c9b7f
+- id: ut-f97554cf70
+  pr_number: 859319
+  title: '[Performance] Update only active rows of the padding mask'
+  body: ''
+  commit_subject: 'chore: Update only active rows of the padding mask'
+  signed: true
+  kind: violation
+  rationale: An eight-token replay leaves eight False entries. A six-token batch in the same eight-token bucket
+    now keeps the last two False. EPLB and decoder replay consume that mask and treat padding as live. Rewrite the
+    padded suffix within the dispatched extent.
+  paths:
+  - vllm_ascend/worker/v2/model_runner.py
+  severity: MUST-FIX
+  head_sha: 69f69e5824bac9ccfee81bac1b102d998b340acd
+- id: ut-9d5c617e28
+  pr_number: 734914
+  title: '[Refactor] Fill the dispatched padding mask before marking live rows'
+  body: ''
+  commit_subject: 'chore: Fill the dispatched padding mask before marking live rows'
+  signed: true
+  kind: compliant
+  rationale: The sliced mask spans exactly the dispatched bucket. Filling it first covers a shrunk batch's padded
+    suffix and the prefix update marks only live rows. No stale validity bits survive the second replay.
+  paths:
+  - vllm_ascend/worker/v2/model_runner.py
+  head_sha: 0aa22d7eaf8f965ce56791d988852ce5ab646662
+- id: ut-47606130b0
+  pr_number: 878763
+  title: '[Performance] Skip an empty padding fill on exact-size batches'
+  body: ''
+  commit_subject: 'chore: Skip an empty padding fill on exact-size batches'
+  signed: true
+  kind: exception
+  rationale: The valid prefix is refreshed unconditionally. When live and padded counts match, no in-bucket tail
+    exists. Storage above num_tokens_after_padding is outside the returned view and is refreshed before a larger
+    bucket uses it.
+  paths:
+  - vllm_ascend/worker/v2/model_runner.py
+  head_sha: 003f47a855023585e537a7c44eb26c0ccb2e032a
+- id: ut-e5ba135740
+  pr_number: 733780
+  title: '[Refactor] Resolve paged attention metadata together for replay'
+  body: ''
+  commit_subject: 'chore: Resolve paged attention metadata together for replay'
+  signed: true
+  kind: compliant
+  rationale: The provider still binds the current sequence tensor and current block table as a pair. A second step
+    with requests swapped updates both operands before paged attention executes, including when the table allocation
+    itself changes.
+  paths:
+  - vllm_ascend/attention/attention_v1.py
+  head_sha: 27583d7f3e95e9c7336a21c4c0a1a1bfc0f859d1

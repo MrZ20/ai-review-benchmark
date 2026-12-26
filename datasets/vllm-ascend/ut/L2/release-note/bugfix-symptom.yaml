@@ -1,0 +1,39 @@
+rule: L2-rn#bugfix-symptom
+cases:
+- id: ut-5278c13774
+  pr_number: 227927
+  title: '[Doc] Edit the sliding window release note'
+  body: ''
+  commit_subject: 'chore: Edit the sliding window release note'
+  signed: true
+  kind: violation
+  rationale: Users learn nothing about wrong attention output or the causal sliding-window trigger. State both instead
+    of describing pre_tokens arithmetic.
+  paths:
+  - release_notes/fragments/27245.yaml
+  severity: SHOULD-FIX
+  head_sha: 3f26df2732c32f97812a85370d4de26ab60b2d02
+- id: ut-4f6f4d69c5
+  pr_number: 410044
+  title: '[Doc] Edit the sliding window release note'
+  body: ''
+  commit_subject: 'chore: Edit the sliding window release note'
+  signed: true
+  kind: violation
+  rationale: The new wording could apply to every attention backend. Name causal sliding-window FIA and the affected
+    phases.
+  paths:
+  - release_notes/fragments/27245.yaml
+  severity: SHOULD-FIX
+  head_sha: 151d986813a52270824ed50a773b6595ae447441
+- id: ut-da2192825f
+  pr_number: 232517
+  title: '[Doc] Edit the sliding window release note'
+  body: ''
+  commit_subject: 'chore: Edit the sliding window release note'
+  signed: true
+  kind: compliant
+  rationale: The entry preserves the symptom, backend, sliding-window condition and affected stages.
+  paths:
+  - release_notes/fragments/27245.yaml
+  head_sha: 4317a9c14240c44537bd72f9eb396f91192904af

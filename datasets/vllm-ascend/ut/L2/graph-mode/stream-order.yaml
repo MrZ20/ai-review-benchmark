@@ -1,0 +1,68 @@
+rule: L2-graph-mode#stream-order
+cases:
+- id: ut-237f835e29
+  pr_number: 748194
+  title: '[Refactor] Order full-graph replay against asynchronous metadata updates'
+  body: ''
+  commit_subject: 'chore: Order full-graph replay against asynchronous metadata updates'
+  signed: true
+  kind: violation
+  rationale: Reversing the dependency only waits for earlier update work. The update stream can now patch the same
+    handles while the previous graph is still using them on the execution stream. Queue the update-stream wait on
+    the execution stream before submitting the next replay.
+  paths:
+  - vllm_ascend/worker/v2/aclgraph_utils.py
+  severity: MUST-FIX
+  head_sha: 4885586b4a01e2a5eb76618857897f644b8bcc15
+- id: ut-8cbe29592e
+  pr_number: 262642
+  title: '[Performance] Overlap draft warmup with target capture completion'
+  body: ''
+  commit_subject: 'chore: Overlap draft warmup with target capture completion'
+  signed: true
+  kind: violation
+  rationale: For target-dependent AR with PCP, the draft warmup reuses global and local target length buffers. Reversing
+    the wait lets the draft overwrite them while the capture stream is reading them. Restore the current-stream
+    dependency on capture completion.
+  paths:
+  - vllm_ascend/worker/v2/aclgraph_utils.py
+  severity: MUST-FIX
+  head_sha: 81f3aa526e5ba454fb8aafd39c19848cd234c290
+- id: ut-4698c23f2c
+  pr_number: 361106
+  title: '[Refactor] Name the execution stream before the graph update handoff'
+  body: ''
+  commit_subject: 'chore: Name the execution stream before the graph update handoff'
+  signed: true
+  kind: compliant
+  rationale: The update stream still waits for work already submitted to the execution stream, then the replay waits
+    on its recorded task events. Naming the stream does not insert a host barrier or reverse the dependency.
+  paths:
+  - vllm_ascend/worker/v2/aclgraph_utils.py
+  head_sha: c110b502f46976e4407c37e348107b314de5df80
+- id: ut-6b14c08585
+  pr_number: 253880
+  title: '[Performance] Signal replay as soon as attention update starts'
+  body: ''
+  commit_subject: 'chore: Signal replay as soon as attention update starts'
+  signed: true
+  kind: violation
+  rationale: Each graph task waits for its own external event. Recording it before graph_task_update_end can release
+    the consumer before the handle's new arguments are committed. Record on the update stream after the matching
+    end.
+  paths:
+  - vllm_ascend/compilation/updatable_graph.py
+  severity: MUST-FIX
+  head_sha: 14b342f44b5ee1ad7c54f4acfcc72aa757b57ab6
+- id: ut-31cea9be80
+  pr_number: 639272
+  title: '[Refactor] Clarify when draft prefill needs the target stream'
+  body: ''
+  commit_subject: 'chore: Clarify when draft prefill needs the target stream'
+  signed: true
+  kind: exception
+  rationale: A DFlash speculator or an inactive prefill manager cannot start the target-dependent PCP warmup. The
+    wait remains conditional on both PCP and actual buffer reuse, so these disjoint paths need no extra synchronization.
+  paths:
+  - vllm_ascend/worker/v2/aclgraph_utils.py
+  head_sha: 78e1431233c80b759229f346ba4d5f9b82b4568b

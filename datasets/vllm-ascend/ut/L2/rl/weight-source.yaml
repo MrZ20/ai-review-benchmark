@@ -1,0 +1,53 @@
+rule: L2-rl#weight-source
+cases:
+- id: ut-1e25774552
+  pr_number: 549525
+  title: '[Test][RL] Reduce memory while writing the reference checkpoint'
+  body: ''
+  commit_subject: 'chore: Reduce memory while writing the reference checkpoint'
+  signed: true
+  kind: violation
+  rationale: The live Qwen BF16 source remains unchanged while the single-file writer casts every tensor to float16.
+    The cold server can see rounded or overflowed values. Persist the original dtype.
+  paths:
+  - tests/e2e/common/rlhf/weight_transfer/weight_source.py
+  severity: SHOULD-FIX
+  head_sha: 375d0d01773b8becf594a4806e286dbe8a2df845
+- id: ut-174c352374
+  pr_number: 824919
+  title: '[Test][RL] Regenerate the local checkpoint from the model description'
+  body: ''
+  commit_subject: 'chore: Regenerate the local checkpoint from the model description'
+  signed: true
+  kind: violation
+  rationale: A new source with its default seed discards the live draft_seed override. D0 and D1 can produce the
+    same cold weights even though the trainer iterators differ. Write from self.
+  paths:
+  - tests/e2e/common/rlhf/weight_transfer/weight_source.py
+  severity: SHOULD-FIX
+  head_sha: 612cb86d9f74bc3cccf5ff0b4a15806479720bbd
+- id: ut-662bcc09ad
+  pr_number: 741018
+  title: '[Test][RL] Use the trainer iterator for single-file checkpoint export'
+  body: ''
+  commit_subject: 'chore: Use the trainer iterator for single-file checkpoint export'
+  signed: true
+  kind: compliant
+  rationale: The writer consumes exactly the live iter_full stream, retaining the draft seed, logical shape and
+    dtype for each name. Only device placement and contiguity change for safetensors.
+  paths:
+  - tests/e2e/common/rlhf/weight_transfer/weight_source.py
+  head_sha: e5ea541cd3c2e5a5b3721dedaf121c9b17b0cad9
+- id: ut-d5e123ebaa
+  pr_number: 128858
+  title: '[Test][RL] Exercise the sharded reference writer for Qwen draft rollouts'
+  body: ''
+  commit_subject: 'chore: Exercise the sharded reference writer for Qwen draft rollouts'
+  signed: true
+  kind: compliant
+  rationale: The existing Qwen target and derived EAGLE3 and DFlash cases now use the common shard writer. Its input
+    is iter_full(), preserving the same names and dtypes as live IPC. The final flush and index include the tail
+    shard, while unrelated cases retain the single-file default.
+  paths:
+  - tests/e2e/common/rlhf/weight_transfer/case.py
+  head_sha: 8131f59fdb5409102add6040a60c9dc27968c6e3

@@ -1,0 +1,57 @@
+rule: L2-speculative-decoding#cross-layer-ownership
+cases:
+- id: ut-c25cc36819
+  pr_number: 847841
+  title: '[Performance] Route greedy drafts through the target sampler'
+  body: ''
+  commit_subject: 'chore: Route greedy drafts through the target sampler'
+  signed: true
+  kind: violation
+  rationale: An absent draft-logit cache is normal for greedy proposals. Those rows still require verifier token
+    comparison and per-request rejection counts. Sending them to the ordinary sampler drops that contract. Use the
+    existing draft-token and verifier dispatch.
+  paths:
+  - vllm_ascend/worker/v2/model_runner.py
+  severity: MUST-FIX
+  head_sha: 41aab2b41b9b8df2605bb46a8e57b16fe34f6452
+- id: ut-b03c2df271
+  pr_number: 243015
+  title: '[Refactor] Route grammar-constrained logits through standard sampling'
+  body: ''
+  commit_subject: 'chore: Route grammar-constrained logits through standard sampling'
+  signed: true
+  kind: violation
+  rationale: The bitmask is applied before dispatch. A structured request can still carry proposed tokens needing
+    verification. Treating grammar presence as sampler eligibility bypasses the rejection sampler and leaves token
+    counts uncorrected. Preserve the existing verifier call for draft rows.
+  paths:
+  - vllm_ascend/worker/v2/model_runner.py
+  severity: MUST-FIX
+  head_sha: 5a414f71e9335d413e186b7f5de01d838f53860c
+- id: ut-d15d5611da
+  pr_number: 480413
+  title: '[Refactor] Name the verifier decision in the LM-head TP sampler'
+  body: ''
+  commit_subject: 'chore: Name the verifier decision in the LM-head TP sampler'
+  signed: true
+  kind: compliant
+  rationale: This is the existing runner contract in positive form. It dispatches on the actual number of draft
+    tokens and installed verifier, and the verifier still receives its optional logits cache. No per-request policy
+    moves into the runner.
+  paths:
+  - vllm_ascend/worker/v2/model_runner.py
+  head_sha: 860a4b7617daf4a716aba5fea1fea96613918a23
+- id: ut-dc8ba19f19
+  pr_number: 314385
+  title: '[Performance] Select DFly greedy tokens from projected logits'
+  body: ''
+  commit_subject: 'chore: Select DFly greedy tokens from projected logits'
+  signed: true
+  kind: violation
+  rationale: On pinned main DFly can supply projected logits. Inferring a complete greedy fast path from logits_as_input
+    and a missing cache skips DraftModelSpeculator.sample_draft's acceptance prediction after token selection. Keep
+    the parent call with logits_as_input so the sampler owns the decision.
+  paths:
+  - vllm_ascend/worker/v2/spec_decode/dfly/speculator.py
+  severity: MUST-FIX
+  head_sha: cce8d048a7870b8e94116f276f7cb001ed058301

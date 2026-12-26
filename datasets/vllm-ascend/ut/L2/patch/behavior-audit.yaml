@@ -1,0 +1,61 @@
+rule: L2-patch#behavior-audit
+cases:
+- id: ut-5fc285ea57
+  pr_number: 540581
+  title: '[Refactor][Patch] Consolidate DP core selection for standard scheduling'
+  body: ''
+  commit_subject: 'chore: Consolidate DP core selection for standard scheduling'
+  signed: true
+  kind: violation
+  rationale: The else now replaces DPEngineCoreProc for every deployment without DyntraLB, including balance-disabled
+    configurations. No deployment-wide justification is supplied. Retain the balance predicate before selecting
+    this engine class.
+  paths:
+  - vllm_ascend/patch/platform/patch_engine_core.py
+  - vllm_ascend/patch/__init__.py
+  severity: SHOULD-FIX
+  head_sha: 494e71943e366f3be283200be2de1b02733b464c
+- id: ut-ffe37179d2
+  pr_number: 732829
+  title: '[Refactor][Patch] Make the DP engine selection branches independent'
+  body: ''
+  commit_subject: 'chore: Make the DP engine selection branches independent'
+  signed: true
+  kind: compliant
+  rationale: Early return preserves DyntraLB priority and only the explicit balance flag selects its alternative
+    core. Default deployments keep the upstream class.
+  paths:
+  - vllm_ascend/patch/platform/patch_engine_core.py
+  - vllm_ascend/patch/__init__.py
+  head_sha: 5e6f275493edb9661ec7618ca418b73bf18aa3da
+- id: ut-c693c9252f
+  pr_number: 984850
+  title: '[Refactor][Patch] Make dummy FP8 simulation use per-parameter random streams'
+  body: ''
+  commit_subject: 'chore: Make dummy FP8 simulation use per-parameter random streams'
+  signed: true
+  kind: violation
+  rationale: Changing the generator seed for every NPU FP8 dummy parameter alters reproducibility across all users
+    of the loader. This PR supplies neither an opt-in nor a rationale for the new global semantics. Preserve the
+    supplied seed or justify the change.
+  paths:
+  - vllm_ascend/patch/worker/patch_dummy_weight.py
+  - vllm_ascend/patch/__init__.py
+  severity: SHOULD-FIX
+  head_sha: 8904a983ddd1e02d8f0a76f0fa44cad7e0e6e018
+- id: ut-1e619d9f7d
+  pr_number: 621175
+  title: '[Refactor][Patch] Preserve the requested collective root for 310P broadcast'
+  body: All 310P NPU callers of the broadcast adapter must receive the requested group source. For group_src=1,
+    selecting the default src=0 copies the wrong rank. This restores the collective API contract for every caller,
+    so a feature switch would leave some participants using different roots.
+  commit_subject: 'chore: Preserve the requested collective root for 310P broadcast'
+  signed: true
+  kind: exception
+  rationale: The hardware-specific adapter is unconditional on eligible devices, but its purpose is explicit. For
+    group_src the all-gather result uses group indices. The PR explains why honoring that argument is required for
+    every caller, including users with no optional feature enabled.
+  paths:
+  - vllm_ascend/patch/platform/patch_distributed.py
+  - vllm_ascend/patch/__init__.py
+  head_sha: 75f659a182fde46bd45f41be8ca1a820b1e4721c

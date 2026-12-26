@@ -1,0 +1,39 @@
+rule: L2-ci#untrusted-code-isolation
+cases:
+- id: ut-69211d7140
+  pr_number: 146484
+  title: '[CI] Resolve the authorization script version for fork updates'
+  body: ''
+  commit_subject: 'chore: Resolve the authorization script version for fork updates'
+  signed: true
+  kind: violation
+  rationale: The synchronize handler now selects the PR head as the source of the authorization program in a write-enabled
+    job. Pin the program to the trusted workflow SHA.
+  paths:
+  - .github/workflows/ai_review.yml
+  severity: MUST-FIX
+  head_sha: 2bfb790fe16a540b06f39c959991f2325d6ff565
+- id: ut-6d0834ec93
+  pr_number: 170089
+  title: '[CI] Resolve the authorization script version for fork updates'
+  body: ''
+  commit_subject: 'chore: Resolve the authorization script version for fork updates'
+  signed: true
+  kind: compliant
+  rationale: Both input types read authorization code from the base repository at the trusted workflow commit. No
+    fork code is selected.
+  paths:
+  - .github/workflows/ai_review.yml
+  head_sha: b54184caa3064abfa40a80c4f2fc72944ec7e29b
+- id: ut-7bc2e412bb
+  pr_number: 319019
+  title: '[CI] Resolve the authorization script version for fork updates'
+  body: ''
+  commit_subject: 'chore: Resolve the authorization script version for fork updates'
+  signed: true
+  kind: exception
+  rationale: Passing the proposed commit ID as data does not change the trusted checkout ref or introduce PR-supplied
+    executable code.
+  paths:
+  - .github/workflows/ai_review.yml
+  head_sha: 774cbf9ea83069916da953ebfe89fdc7485cb1fd

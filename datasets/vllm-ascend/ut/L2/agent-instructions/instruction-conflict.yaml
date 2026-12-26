@@ -1,0 +1,37 @@
+rule: L2-agent-instructions#instruction-conflict
+cases:
+- id: ut-99d93a198e
+  pr_number: 203736
+  title: '[Doc] Document runner import placement'
+  body: ''
+  commit_subject: 'chore: Document runner import placement'
+  signed: true
+  kind: violation
+  rationale: A regular standard-library helper in the runner cannot obey both mandatory inline placement and the
+    root top-level import rule. Limit the local instruction to the permitted cases.
+  paths:
+  - vllm_ascend/worker/AGENTS.md
+  severity: MUST-FIX
+  head_sha: 4f0e26e848cc2d58f16edc199512090e41884c84
+- id: ut-558e71e510
+  pr_number: 278065
+  title: '[Doc] Document runner import placement'
+  body: ''
+  commit_subject: 'chore: Document runner import placement'
+  signed: true
+  kind: compliant
+  rationale: Both guides place ordinary imports at module scope. The worker rule preserves the root exceptions.
+  paths:
+  - vllm_ascend/worker/AGENTS.md
+  head_sha: 69c488b21f905248d47f0397a6fd90c224de894d
+- id: ut-498b236a39
+  pr_number: 285411
+  title: '[Doc] Document runner import placement'
+  body: ''
+  commit_subject: 'chore: Document runner import placement'
+  signed: true
+  kind: exception
+  rationale: Lazy imports needed to isolate the worker process are an explicit exception in the root guide.
+  paths:
+  - vllm_ascend/worker/AGENTS.md
+  head_sha: 829e028f83715555070e3eed1b89663d1e298bc9

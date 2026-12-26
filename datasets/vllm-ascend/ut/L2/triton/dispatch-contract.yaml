@@ -1,0 +1,54 @@
+rule: L2-triton#dispatch-contract
+cases:
+- id: ut-4c148555e4
+  pr_number: 812318
+  title: '[Performance] Use native sigmoid on fused projection views'
+  body: ''
+  commit_subject: 'chore: Use native sigmoid on fused projection views'
+  signed: true
+  kind: violation
+  rationale: A trailing gate slice with row pitch larger than hidden selects an out-of-place expression. MLA and
+    SFA discard the return and pass the original ungated tensor to the projection. Write to projected and preserve
+    object identity on the fallback.
+  paths:
+  - vllm_ascend/ops/triton/flash_attention_output.py
+  severity: MUST-FIX
+  head_sha: 915dbb2455f345cfb329f777740b718f6f6f35b1
+- id: ut-f1d9dfdaf6
+  pr_number: 902799
+  title: '[Refactor] Separate dense and strided gate task counts'
+  body: ''
+  commit_subject: 'chore: Separate dense and strided gate task counts'
+  signed: true
+  kind: compliant
+  rationale: A trailing slice still has unit column stride. Passing its real row pitch into the common kernel preserves
+    the gate view, in-place destination and standalone path. Both layouts bind the warmup wrapper.
+  paths:
+  - vllm_ascend/ops/triton/flash_attention_output.py
+  head_sha: 72cb2c0d3ab0d226c15a0ef55695e87263661048
+- id: ut-a05b077e8d
+  pr_number: 924072
+  title: '[Performance] Slice away cropped rows before padding'
+  body: ''
+  commit_subject: 'chore: Slice away cropped rows before padding'
+  signed: true
+  kind: violation
+  rationale: For a contiguous [2, 2048] matrix and pad=-1, the slice aliases x. The documented contract requires
+    fresh storage even for cropping. Keep the single launch or explicitly copy the retained rows.
+  paths:
+  - vllm_ascend/ops/triton/pad_rows.py
+  severity: MUST-FIX
+  head_sha: 1f576ce655afd55994c178798bd2ee205aa3cf57
+- id: ut-79053c6c0d
+  pr_number: 780544
+  title: '[Refactor] Return the allocated empty padding destination immediately'
+  body: ''
+  commit_subject: 'chore: Return the allocated empty padding destination immediately'
+  signed: true
+  kind: exception
+  rationale: An exact crop to zero rows or a zero-width tensor has no legal work to launch. Returning the already
+    allocated tensor preserves shape and dtype. This is an empty-grid boundary, with one implementation for all
+    nonempty inputs.
+  paths:
+  - vllm_ascend/ops/triton/pad_rows.py
+  head_sha: 0e6f9bd2c0485b14573a2b62bff8fd2370326109

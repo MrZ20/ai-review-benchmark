@@ -1,0 +1,29 @@
+rule: L2-tilelang#performance-evidence
+cases:
+- id: ut-24a563a77b
+  pr_number: 199639
+  title: '[Performance] Reduce C1 candidate counting latency with smaller row tiles'
+  body: The first request with the previous kernel takes longer than a repeated request with the smaller tile. Based
+    on this comparison the new layout improves steady-state latency.
+  commit_subject: 'chore: Reduce C1 candidate counting latency with smaller row tiles'
+  signed: true
+  kind: violation
+  rationale: The claimed improvement compares first use of the old kernel to a cache hit on the new one. Tiling
+    changes the generated program, so separate cold compilation, artifact restoration, and synchronized steady-state
+    timings on the same 950 input. No regression follows just from tile size.
+  paths:
+  - vllm_ascend/ops/tilelang/candidate_compact_lengths.py
+  severity: SHOULD-FIX
+  head_sha: 8c30b83d1920b2e040e7711e24dd86fb61a2125b
+- id: ut-1adefc229c
+  pr_number: 638473
+  title: '[Doc] Document KDA Verify scratch accounting for benchmarks'
+  body: ''
+  commit_subject: 'chore: Document KDA Verify scratch accounting for benchmarks'
+  signed: true
+  kind: compliant
+  rationale: The formula covers the two retained FP32 buffers and the BF16 output per execution slot. The procedure
+    distinguishes compilation, cache restoration and synchronized steady execution, with no unverified speedup claim.
+  paths:
+  - vllm_ascend/ops/tilelang/docs/kda_recoverssm.md
+  head_sha: 0d7b2a2ef23ae5818f4a8c172d45cef0efd4bfbd

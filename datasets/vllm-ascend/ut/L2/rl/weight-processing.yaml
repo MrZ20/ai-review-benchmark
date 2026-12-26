@@ -1,0 +1,56 @@
+rule: L2-rl#weight-processing
+cases:
+- id: ut-37afdc6e53
+  pr_number: 353765
+  title: '[Refactor][RL] Let linear layers choose whether to run layout processing'
+  body: ''
+  commit_subject: 'chore: Let linear layers choose whether to run layout processing'
+  signed: true
+  kind: violation
+  rationale: A layer with skip_weight_nz_conversion=True still needs its parent post-load hook. The new branch bypasses
+    that hook on both startup and reload even though the flag governs only the optional NZ conversion. Delegate
+    once unconditionally.
+  paths:
+  - vllm_ascend/ops/linear.py
+  severity: SHOULD-FIX
+  head_sha: 14cbf0591c6241e42c00d2f3f5d7106aceebdd51
+- id: ut-7d63fe9ecd
+  pr_number: 283948
+  title: '[Refactor][RL] Isolate the source of each resolved expert during conversion'
+  body: ''
+  commit_subject: 'chore: Isolate the source of each resolved expert during conversion'
+  signed: true
+  kind: violation
+  rationale: For E stacked experts, weight.clone()[expert] allocates E matrices for every single expert. The resolver
+    reads a slice into independent output storage. Pass weight[expert] directly or clone only that slice if ownership
+    is required.
+  paths:
+  - vllm_ascend/quantization/methods/w8a8/fp8_block.py
+  severity: SHOULD-FIX
+  head_sha: 31b9f707e6d8d0a14e0e6f58f013a3693f8dbfe7
+- id: ut-f6a5a3e7a4
+  pr_number: 408570
+  title: '[Refactor][RL] Reuse the expanded W8A8 activation scale when preparing its reciprocal'
+  body: ''
+  commit_subject: 'chore: Reuse the expanded W8A8 activation scale when preparing its reciprocal'
+  signed: true
+  kind: compliant
+  rationale: The first repeat already supplies the full activation scale. Reading its data for the reciprocal eliminates
+    a second repeat. The parameter still uses replace_parameter and the independent reciprocal still uses refill_derived
+    for stable reload storage.
+  paths:
+  - vllm_ascend/quantization/methods/w8a8/w8a8_static.py
+  head_sha: 0915a6adb82d35c44d5aa4fa50ce487a6119e661
+- id: ut-53aa0d9b5b
+  pr_number: 856501
+  title: '[Refactor][RL] Make recurrent bias storage initialization explicit'
+  body: ''
+  commit_subject: 'chore: Make recurrent bias storage initialization explicit'
+  signed: true
+  kind: exception
+  rationale: The FP32 bias is a registered nonpersistent buffer consumed by recurrentGDN. Explicit in-place copy
+    is appropriate here. refill_derived is for independent plain attributes, and the existing shape/device check
+    still permits replacement only when the old buffer cannot be reused.
+  paths:
+  - vllm_ascend/attention/gdn.py
+  head_sha: ffae08a62c64c112a7e0ccda097a4fbefdcfc35c

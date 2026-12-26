@@ -1,0 +1,40 @@
+rule: L2-ci#skip-by-default-and-gate-triggers
+cases:
+- id: ut-fdcc22a27c
+  pr_number: 121735
+  title: '[CI] Reconcile review state on push'
+  body: ''
+  commit_subject: 'chore: Reconcile review state on push'
+  signed: true
+  kind: violation
+  rationale: Removing the authorize job filter starts a runner on every synchronize event, even with no pass label.
+    Restore the pre-allocation filter.
+  paths:
+  - .github/workflows/ai_review.yml
+  severity: MUST-FIX
+  head_sha: d2595d905fca066ef218d634b9d3bee61b939c98
+- id: ut-9a3da522aa
+  pr_number: 199754
+  title: '[CI] Reconcile review state on push'
+  body: ''
+  commit_subject: 'chore: Reconcile review state on push'
+  signed: true
+  kind: compliant
+  rationale: Both the review command and synchronize cleanup still have explicit job-level conditions. An unlabeled
+    push allocates nothing.
+  paths:
+  - .github/workflows/ai_review.yml
+  head_sha: a088c237fd26f2e80aa8cb4d64d8051457ae5156
+- id: ut-a70bfde943
+  pr_number: 695508
+  title: '[CI] Reconcile review state on push'
+  body: ''
+  commit_subject: 'chore: Reconcile review state on push'
+  signed: true
+  kind: violation
+  rationale: The only guard is on the first checkout step. Bot review updates now allocate the review-signal job
+    even if every step is skipped. Keep the filter at the job.
+  paths:
+  - .github/workflows/pr_refresh_ci_gate.yaml
+  severity: MUST-FIX
+  head_sha: 4facc7836edb8835859df97e1afe6a3b470753cd

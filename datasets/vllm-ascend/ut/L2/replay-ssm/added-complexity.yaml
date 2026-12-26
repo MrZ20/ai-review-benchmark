@@ -1,0 +1,56 @@
+rule: L2-replay-ssm#added-complexity
+cases:
+- id: ut-ec6d705b19
+  pr_number: 322609
+  title: '[Performance] Double the Commit plan allocation for consecutive steps'
+  body: ''
+  commit_subject: 'chore: Double the Commit plan allocation for consecutive steps'
+  signed: true
+  kind: violation
+  rationale: The grouped operator only receives the first plan and overwrites its live prefix each step. The unreferenced
+    half pins an additional 6 × max_num_reqs × 4 bytes per group with no overlap or reduced dispatch. Restore one
+    allocation and measure any proposed overlap separately.
+  paths:
+  - vllm_ascend/attention/recoverssm_gdn.py
+  severity: MUST-FIX
+  head_sha: c44787d6961d29c6d2af9711a6eac3b6198f739c
+- id: ut-1cb8f78578
+  pr_number: 844599
+  title: '[Performance] Prime Qwen4 GDN operators before KV cache setup'
+  body: ''
+  commit_subject: 'chore: Prime Qwen4 GDN operators before KV cache setup'
+  signed: true
+  kind: violation
+  rationale: The added full registry traversal runs before the parent finalizes cache strides. It can skip unbound
+    caches or register obsolete layout keys, then the existing traversal still registers final layouts. No serving
+    miss is tied to the extra pass. Retain only the post-initialization registration.
+  paths:
+  - vllm_ascend/models/qwen4_exp/model_state.py
+  severity: MUST-FIX
+  head_sha: e1daebd1b38f84fdc0f4958aeafca424a9d821df
+- id: ut-dec0eefb76
+  pr_number: 876695
+  title: '[Refactor] Group GDN warmup layouts by tensor pitch'
+  body: ''
+  commit_subject: 'chore: Group GDN warmup layouts by tensor pitch'
+  signed: true
+  kind: violation
+  rationale: Equal strides do not imply equal BF16 alignment. The registration lookup now tests the first layer's
+    offset for every layout, so a misaligned first checkpoint can suppress warmup for an eligible later layer. Preserve
+    the real per-layer offset or its proven alignment class and check for serving JIT misses.
+  paths:
+  - vllm_ascend/ops/tilelang/gdn_recoverssm_adapter.py
+  severity: MUST-FIX
+  head_sha: 15dbb42d308cf2ece70215563fc56dad330820c6
+- id: ut-ddb850b9ed
+  pr_number: 604414
+  title: '[Refactor] Unpack the six reusable GDN Commit plan views'
+  body: ''
+  commit_subject: 'chore: Unpack the six reusable GDN Commit plan views'
+  signed: true
+  kind: compliant
+  rationale: Unbinding the existing contiguous int32 allocation creates the same six views in kernel field order.
+    It adds no second backing store, group, registration or per-step copy.
+  paths:
+  - vllm_ascend/attention/recoverssm_gdn.py
+  head_sha: 57d707f2b97425bd445cb8f231ebc41cfbbf9f17

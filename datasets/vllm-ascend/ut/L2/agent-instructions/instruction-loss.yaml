@@ -1,0 +1,37 @@
+rule: L2-agent-instructions#instruction-loss
+cases:
+- id: ut-1e33a2de70
+  pr_number: 108167
+  title: '[Doc] Consolidate runner review notes'
+  body: ''
+  commit_subject: 'chore: Consolidate runner review notes'
+  signed: true
+  kind: violation
+  rationale: The list no longer requires a description of NPU performance impact. Compatibility alone cannot tell
+    a reviewer whether a runner change introduces host waits. Keep both obligations.
+  paths:
+  - vllm_ascend/worker/AGENTS.md
+  severity: MUST-FIX
+  head_sha: 02c4cffed967673d4cab9d79a6cae878eea2e21a
+- id: ut-7d93feed6a
+  pr_number: 216854
+  title: '[Doc] Consolidate runner review notes'
+  body: ''
+  commit_subject: 'chore: Consolidate runner review notes'
+  signed: true
+  kind: compliant
+  rationale: The consolidated bullet still requires both device performance and compatibility analysis.
+  paths:
+  - vllm_ascend/worker/AGENTS.md
+  head_sha: 25718c672438f6188e7be4469782a94719c89c8c
+- id: ut-e3c5000249
+  pr_number: 918020
+  title: '[Doc] Consolidate runner review notes'
+  body: ''
+  commit_subject: 'chore: Consolidate runner review notes'
+  signed: true
+  kind: compliant
+  rationale: The revised instruction has the same hardware and performance scope, including prefill and decode.
+  paths:
+  - vllm_ascend/worker/AGENTS.md
+  head_sha: 30bda574bf436f59c08bfb14ef5dc39136c0a87c

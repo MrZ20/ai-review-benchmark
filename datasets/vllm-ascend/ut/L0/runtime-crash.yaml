@@ -1,0 +1,53 @@
+rule: general#runtime-crash
+cases:
+- id: ut-bfefe847eb
+  pr_number: 533182
+  title: '[Refactor] Normalize boolean build flags before parsing'
+  body: ''
+  commit_subject: 'chore: Normalize boolean build flags before parsing'
+  signed: true
+  kind: violation
+  rationale: An ordinary build leaves VERBOSE unset. Its env_variables handler calls _bool_env, where os.getenv
+    returns None and strip raises AttributeError before the default can apply. Supply a string default before stripping.
+  paths:
+  - vllm_ascend/envs.py
+  severity: MUST-FIX
+  head_sha: 2a86b74ba2d10b356f20128f591e328114de8ff8
+- id: ut-5308975bf3
+  pr_number: 751423
+  title: '[Refactor] Normalize boolean build flags before parsing'
+  body: ''
+  commit_subject: 'chore: Normalize boolean build flags before parsing'
+  signed: true
+  kind: compliant
+  rationale: Unset flags supply an empty string to strip, so both absence and whitespace reach the configured default.
+    The explicit 0 and 1 cases and invalid-value error remain intact.
+  paths:
+  - vllm_ascend/envs.py
+  head_sha: 1df064db6492d1521db62360fe55f07d58c126cd
+- id: ut-bb6ddf4fb4
+  pr_number: 939739
+  title: '[Refactor] Simplify lookup of per-layer compression ratios'
+  body: ''
+  commit_subject: 'chore: Simplify lookup of per-layer compression ratios'
+  signed: true
+  kind: violation
+  rationale: The first MTP layer follows the backbone. For a config listing only N backbone ratios, extract_dsv4_layer_index
+    maps mtp.0 to N. Index N falls through to compress_ratios[N] and raises IndexError during cache layout selection.
+    Keep the dense default at equality.
+  paths:
+  - vllm_ascend/utils.py
+  severity: MUST-FIX
+  head_sha: 21707b1b276a00a64c0372c072503b6cb8f02b49
+- id: ut-00c59afc15
+  pr_number: 304289
+  title: '[Refactor] Simplify lookup of per-layer compression ratios'
+  body: ''
+  commit_subject: 'chore: Simplify lookup of per-layer compression ratios'
+  signed: true
+  kind: compliant
+  rationale: None and an empty sequence both mean dense. With N backbone entries the first MTP index N also returns
+    zero, and the last actual entry N-1 remains readable.
+  paths:
+  - vllm_ascend/utils.py
+  head_sha: 7a0899a71691a5c6b7f77435709d0fdfbfe7ebb1

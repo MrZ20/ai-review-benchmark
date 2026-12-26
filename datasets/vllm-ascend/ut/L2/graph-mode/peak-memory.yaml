@@ -1,0 +1,42 @@
+rule: L2-graph-mode#peak-memory
+cases:
+- id: ut-78468482c7
+  pr_number: 597804
+  title: '[Refactor] Retain projected history chunks for MLA diagnostics'
+  body: ''
+  commit_subject: 'chore: Retain projected history chunks for MLA diagnostics'
+  signed: true
+  kind: violation
+  rationale: The debugging list keeps every projected history tensor alive until prefill exits. At 4096 rows, 32
+    heads, 256 BF16 channels this retains 64 MiB per chunk across the next projections and FP32 attention outputs.
+    Accumulate the byte count without retaining the tensors.
+  paths:
+  - vllm_ascend/attention/mla_v1.py
+  severity: SHOULD-FIX
+  head_sha: 803937798cd037b35b177869baa55d6e447896ce
+- id: ut-46f0fb1bd1
+  pr_number: 168701
+  title: '[Performance] Release chunk projection views before MLA output expansion'
+  body: ''
+  commit_subject: 'chore: Release chunk projection views before MLA output expansion'
+  signed: true
+  kind: compliant
+  rationale: After the FIA call the projection and its split views are no longer consumed. Dropping kv_nope, k_nope,
+    key and v together removes the local storage aliases before chunk_out is cast to FP32 or the next projection
+    is allocated. Subsequent merges retain their own outputs.
+  paths:
+  - vllm_ascend/attention/mla_v1.py
+  head_sha: c0eb46b936f6b2ba6dad5eabd05371fe0b632eda
+- id: ut-c55681c463
+  pr_number: 393894
+  title: '[Refactor] Name contiguous MLA inputs at the attention boundary'
+  body: ''
+  commit_subject: 'chore: Name contiguous MLA inputs at the attention boundary'
+  signed: true
+  kind: exception
+  rationale: The contiguous K/V copies are already required by the existing call. Their new local references are
+    released immediately afterward, before the FP32 output materialization. The explicit names do not extend the
+    peak-live interval into another large allocation.
+  paths:
+  - vllm_ascend/attention/mla_v1.py
+  head_sha: 9debe9196a3efb8011b2e8842f18a80ad2ec4f79

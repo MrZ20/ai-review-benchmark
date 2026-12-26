@@ -1,0 +1,52 @@
+rule: L2-rl#regression-signal
+cases:
+- id: ut-4615d2ec40
+  pr_number: 765956
+  title: '[Test][RL] Compare captured graph inventory after draft updates'
+  body: ''
+  commit_subject: 'chore: Compare captured graph inventory after draft updates'
+  signed: true
+  kind: violation
+  rationale: Matching counts allow the same number of replacement graphs with different identities. Keep the per-manager
+    capture identities as well as capture and replay counts for D0→D1→D0.
+  paths:
+  - tests/e2e/common/rlhf/weight_transfer/reference_check.py
+  severity: SHOULD-FIX
+  head_sha: ad3d9767d123ae2bad015faf85556aa7fff07e46
+- id: ut-54d4486071
+  pr_number: 372871
+  title: '[Test][RL] Allow equal graph execution totals between snapshots'
+  body: ''
+  commit_subject: 'chore: Allow equal graph execution totals between snapshots'
+  signed: true
+  kind: violation
+  rationale: A fully eager fallthrough leaves a role's replay count unchanged, so >= passes even when no graph executed
+    after the update. Require a strict increase for each role and rank.
+  paths:
+  - tests/e2e/common/rlhf/weight_transfer/reference_check.py
+  severity: SHOULD-FIX
+  head_sha: 0939636604856ef435222bc13f15bcf552c39d06
+- id: ut-9e742c8c3b
+  pr_number: 719331
+  title: '[Test][RL] Report the worker whose draft projection storage changed'
+  body: ''
+  commit_subject: 'chore: Report the worker whose draft projection storage changed'
+  signed: true
+  kind: compliant
+  rationale: Strict paired traversal compares every worker's projection addresses and rejects missing records. The
+    separate proposal, digest and graph execution assertions remain in place.
+  paths:
+  - tests/e2e/common/rlhf/weight_transfer/draft.py
+  head_sha: da691d2597bb88a3c8fbf049c49a2b49b5c2004f
+- id: ut-e53258e45a
+  pr_number: 612325
+  title: '[Test][RL] Show capture counter deltas when testing graph reuse'
+  body: ''
+  commit_subject: 'chore: Show capture counter deltas when testing graph reuse'
+  signed: true
+  kind: compliant
+  rationale: Changing only failure reporting preserves graph identity, exact capture counts and strictly increasing
+    per-role replay counts. A recapture with matching output still fails.
+  paths:
+  - tests/e2e/common/rlhf/weight_transfer/reference_check.py
+  head_sha: fbb8cfa95b2f922e6fd6d6461911a5b0b3d82765

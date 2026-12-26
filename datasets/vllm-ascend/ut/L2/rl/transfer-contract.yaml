@@ -1,0 +1,66 @@
+rule: L2-rl#transfer-contract
+cases:
+- id: ut-cd6ceedddb
+  pr_number: 593085
+  title: '[Refactor][RL] Derive the trainer group rank from the worker mesh'
+  body: ''
+  commit_subject: 'chore: Derive the trainer group rank from the worker mesh'
+  signed: true
+  kind: violation
+  rationale: TP ranks repeat across DP replicas. With TP=2, DP=2 and rank_offset=1 both rank-zero workers join HCCL
+    as rank 1. Include the DP index times the per-replica world size.
+  paths:
+  - vllm_ascend/distributed/weight_transfer/hccl_engine.py
+  severity: MUST-FIX
+  head_sha: 81afeaae6205ec30f1709681df37020b2f77b76f
+- id: ut-547f7137c0
+  pr_number: 511196
+  title: '[Refactor][RL] Resolve the legacy HCCL update parameters from the handshake'
+  body: ''
+  commit_subject: 'chore: Resolve the legacy HCCL update parameters from the handshake'
+  signed: true
+  kind: violation
+  rationale: When packed was omitted at init and the legacy trainer requests packed=True for this update, the receiver
+    now uses False and posts per-weight receives against packed bytes. Fall back to the requested value when the
+    handshake has no fixed parameter.
+  paths:
+  - vllm_ascend/distributed/weight_transfer/hccl_engine.py
+  severity: MUST-FIX
+  head_sha: c3f28b63353bb7014027e35856f3f9f1d699819a
+- id: ut-5b5eb8aa70
+  pr_number: 249031
+  title: '[Refactor][RL] Use the process NPU identifier for IPC handle lookup'
+  body: ''
+  commit_subject: 'chore: Use the process NPU identifier for IPC handle lookup'
+  signed: true
+  kind: violation
+  rationale: The current NPU can differ from self.device. A worker assigned logical 1 with ambient 0 selects another
+    chip's handle, then rebuilds it on logical 1. Use the assigned index for UUID lookup too.
+  paths:
+  - vllm_ascend/distributed/weight_transfer/npu_ipc_engine.py
+  severity: MUST-FIX
+  head_sha: 90034e43192780e60c5169815d144d40be867d65
+- id: ut-83df853006
+  pr_number: 722720
+  title: '[Refactor][RL] Separate data-parallel worker numbering from the trainer offset'
+  body: ''
+  commit_subject: 'chore: Separate data-parallel worker numbering from the trainer offset'
+  signed: true
+  kind: compliant
+  rationale: The replica stride remains parallel.world_size, and the trainer offset is added exactly once. TP=2,
+    DP=2 with one trainer still assigns unique worker ranks 1 through 4.
+  paths:
+  - vllm_ascend/distributed/weight_transfer/hccl_engine.py
+  head_sha: 1ef35e439384e9325a3de8c13ce1436fd11c4340
+- id: ut-f713f29007
+  pr_number: 874112
+  title: '[Refactor][RL] Resolve unset update fields within the wire parameter loop'
+  body: ''
+  commit_subject: 'chore: Resolve unset update fields within the wire parameter loop'
+  signed: true
+  kind: compliant
+  rationale: The conflict check remains before assignment. Explicit False survives because only None selects a default.
+    An omitted init value still accepts the legacy per-update buffer capacity.
+  paths:
+  - vllm_ascend/distributed/weight_transfer/hccl_engine.py
+  head_sha: cb4deb67ca3ebba3a0f6915a40d42031895874a6

@@ -1,0 +1,65 @@
+rule: L2-rl#staged-wake
+cases:
+- id: ut-b6eae9cc05
+  pr_number: 377408
+  title: '[Refactor][RL] Complete extra cleanup after the first successful wake'
+  body: ''
+  commit_subject: 'chore: Complete extra cleanup after the first successful wake'
+  signed: true
+  kind: violation
+  rationale: A weights-only wake restores HCCL while ACL graph recapture waits for KV. Clearing pending then skips
+    the second manager call, leaving the graphs released. Clear it only after KV wake.
+  paths:
+  - vllm_ascend/worker/worker.py
+  severity: MUST-FIX
+  head_sha: da5bbb4f5d078683695a77bda8d3c593ae8b7bbe
+- id: ut-2108d35713
+  pr_number: 924305
+  title: '[Refactor][RL] Dispatch graph wake from the restored worker pools'
+  body: ''
+  commit_subject: 'chore: Dispatch graph wake from the restored worker pools'
+  signed: true
+  kind: violation
+  rationale: Dropping tags converts a weights-only wake into a full graph wake. capture_model runs with KV still
+    unmapped before the trainer has loaded new weights. Forward the partial tags.
+  paths:
+  - vllm_ascend/device_allocator/sleep_mem_optimized.py
+  severity: MUST-FIX
+  head_sha: f711733a6683c8a8972885fa31df4e9bed3df706
+- id: ut-cf0740b7f3
+  pr_number: 644511
+  title: '[Refactor][RL] Restore the ACL graph manager before distributed state'
+  body: ''
+  commit_subject: 'chore: Restore the ACL graph manager before distributed state'
+  signed: true
+  kind: violation
+  rationale: Graph capture can invoke tensor-parallel collectives after sleep destroyed process groups. Restoring
+    HCCL after capture is too late. Wake the communicator before calling the graph manager.
+  paths:
+  - vllm_ascend/device_allocator/sleep_mem_optimized.py
+  severity: MUST-FIX
+  head_sha: 6b28740a57856f737397d5b2a819e9db7d42dd74
+- id: ut-9d669bcacc
+  pr_number: 659468
+  title: '[Refactor][RL] Give graph recapture an explicit KV readiness condition'
+  body: ''
+  commit_subject: 'chore: Give graph recapture an explicit KV readiness condition'
+  signed: true
+  kind: compliant
+  rationale: A full wake or KV-bearing wake can recapture after the parent maps the pools. The supported weights-first
+    sequence still returns early from the graph manager and leaves the anchor alive.
+  paths:
+  - vllm_ascend/device_allocator/sleep_mem_optimized.py
+  head_sha: 382e734acec5cc622b781a5667e4ddf97fdd7d2f
+- id: ut-a990b19eeb
+  pr_number: 814542
+  title: '[Refactor][RL] Keep HCCL teardown independent of graph availability'
+  body: ''
+  commit_subject: 'chore: Keep HCCL teardown independent of graph availability'
+  signed: true
+  kind: compliant
+  rationale: Workers with no captured graphs still execute the same HCCL teardown as graph-bearing peers. The graph-specific
+    cleanup remains conditional on use_aclgraph.
+  paths:
+  - vllm_ascend/device_allocator/sleep_mem_optimized.py
+  head_sha: 1eb396e06a3a972bbdce1f94cd55e020c19fe42c

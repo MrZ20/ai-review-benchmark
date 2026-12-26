@@ -1,0 +1,53 @@
+rule: L2-speculative-decoding-common#redundant-validation
+cases:
+- id: ut-7cd4467416
+  pr_number: 783233
+  title: '[BugFix] Check draft logits against the synchronized request budget'
+  body: ''
+  commit_subject: 'chore: Check draft logits against the synchronized request budget'
+  signed: true
+  kind: violation
+  rationale: lmhead_tp_pad_rows checks the same row count against the same bound before allocation. No mutation
+    intervenes. Remove the preflight and let the shared primitive retain the canonical error.
+  paths:
+  - vllm_ascend/worker/v2/spec_decode/lmhead_tp_utils.py
+  severity: MUST-FIX
+  head_sha: 7b48bbccedd3bca93bd107e3aeb1a85281611559
+- id: ut-0de991ad4a
+  pr_number: 575828
+  title: '[Refactor] Preserve an existing host length entry on insertion'
+  body: ''
+  commit_subject: 'chore: Preserve an existing host length entry on insertion'
+  signed: true
+  kind: violation
+  rationale: The per-proposal cache returns immediately on a hit, and this straight-line preparation never publishes
+    an intervening entry. Rechecking membership here cannot protect an existing value. Keep only the no-cache check.
+  paths:
+  - vllm_ascend/worker/v2/spec_decode/draft_metadata.py
+  severity: MUST-FIX
+  head_sha: 0307ef0db81db463787cb3b130a85da6a217b89a
+- id: ut-1591d73194
+  pr_number: 469529
+  title: '[Refactor] Make uncached draft length preparation explicit'
+  body: ''
+  commit_subject: 'chore: Make uncached draft length preparation explicit'
+  signed: true
+  kind: exception
+  rationale: Preparation outside a proposal scope may have no host-length dictionary. A populated dictionary can
+    miss a new window step. The no-cache and cache-hit checks protect different reachable states and the miss result
+    must still be saved.
+  paths:
+  - vllm_ascend/worker/v2/spec_decode/draft_metadata.py
+  head_sha: 6c5a5fe62f189aee4a3d90b1e3365711d52ea1ea
+- id: ut-bd67a181e2
+  pr_number: 266046
+  title: '[Refactor] Restore draft request state at the end of each scope'
+  body: ''
+  commit_subject: 'chore: Restore draft request state at the end of each scope'
+  signed: true
+  kind: compliant
+  rationale: Each scope owns a count, but only a scope that reset FIA lengths owns the cache. Restoring in reverse
+    order inside finally preserves the outer state even on replay failure and avoids touching the cache on AR.
+  paths:
+  - vllm_ascend/worker/v2/spec_decode/draft_metadata.py
+  head_sha: 551527b0b07c23a52fa18680a7f3ab2b48fe062d

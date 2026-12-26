@@ -1,0 +1,75 @@
+rule: L1#english
+cases:
+- id: ut-3dc22a9d52
+  pr_number: 261109
+  title: '[Doc] Explain the missing build flag fallback'
+  body: ''
+  commit_subject: 'chore: Explain the missing build flag fallback'
+  signed: true
+  kind: violation
+  rationale: A Chinese source comment was introduced in envs.py. Translate the explanation of blank exports into
+    English. This is executable source outside the localization tree.
+  paths:
+  - vllm_ascend/envs.py
+  severity: SHOULD-FIX
+  head_sha: b43ee5212a8b3a002d0ccb1f429530a5e1f2521a
+- id: ut-85d10d4012
+  pr_number: 422305
+  title: '[Doc] Explain the missing build flag fallback'
+  body: ''
+  commit_subject: 'chore: Explain the missing build flag fallback'
+  signed: true
+  kind: compliant
+  rationale: The new source comment explains the blank-export case in English.
+  paths:
+  - vllm_ascend/envs.py
+  head_sha: c40f447249a45b89786879f5452f1cc83aace940
+- id: ut-ab4cca6dae
+  pr_number: 283898
+  title: '[Test] Describe cached job name behavior'
+  body: ''
+  commit_subject: 'chore: Describe cached job name behavior'
+  signed: true
+  kind: violation
+  rationale: The new method docstring is Chinese text in tests/ut. Test prose has the same language requirement
+    as code comments. Translate the cache expectation into English.
+  paths:
+  - tests/ut/core/test_batch_job_aware_scheduler.py
+  severity: SHOULD-FIX
+  head_sha: d51cb06dc2d6a478e99b8cf4f53fab3c86762f89
+- id: ut-dad478b762
+  pr_number: 621974
+  title: '[Doc] Explain whitespace in build flags'
+  body: ''
+  commit_subject: 'chore: Explain whitespace in build flags'
+  signed: true
+  kind: violation
+  rationale: The default env_vars.md is an English page. Translate the newly inserted Chinese explanation of whitespace
+    around numeric flags or place a translation in the locale tree.
+  paths:
+  - docs/source/user_guide/configuration/env_vars.md
+  severity: SHOULD-FIX
+  head_sha: 2410cf2bbcd2c02ffe144cc8016d34cf1508fb36
+- id: ut-6981e953db
+  pr_number: 844893
+  title: '[Doc] Clarify the Chinese getting started heading'
+  body: ''
+  commit_subject: 'chore: Clarify the Chinese getting started heading'
+  signed: true
+  kind: exception
+  rationale: README.zh.md is the official localized README. Chinese headings in this file are explicitly allowed.
+  paths:
+  - README.zh.md
+  head_sha: fe06643bbb4ae3bbda2938b6399d228980263af6
+- id: ut-86f178e8e9
+  pr_number: 453166
+  title: '[Doc] Clarify navigation guidance for Chinese tutorial authors'
+  body: ''
+  commit_subject: 'chore: Clarify navigation guidance for Chinese tutorial authors'
+  signed: true
+  kind: exception
+  rationale: template-supplement.zh.md has an English sibling and is in the designated _templates directory. This
+    is an official Chinese template.
+  paths:
+  - docs/source/_templates/template-supplement.zh.md
+  head_sha: dc313f2e9546c306cc7f85096aaa0c0ffbf8f0b2

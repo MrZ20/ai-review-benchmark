@@ -1,0 +1,54 @@
+rule: L1#model-registry-pattern
+cases:
+- id: ut-98ea124f53
+  pr_number: 531093
+  title: '[Refactor] Register the Gemma4 multimodal adapter at plugin startup'
+  body: ''
+  commit_subject: 'chore: Register the Gemma4 multimodal adapter at plugin startup'
+  signed: true
+  kind: violation
+  rationale: The top-level plugin callback now owns Gemma4 registration outside models/__init__.py. Direct model
+    registry setup no longer installs the adapter. Restore the lazy mapping in models.register_model and delegate
+    to that single registry from the plugin.
+  paths:
+  - vllm_ascend/models/__init__.py
+  - vllm_ascend/__init__.py
+  severity: MUST-FIX
+  head_sha: b89b8fcd7fe735819bde212e9e54e7c60de5f3cd
+- id: ut-4fb518f084
+  pr_number: 695432
+  title: '[Refactor] Keep Gemma4 registration alongside other vision adapters'
+  body: ''
+  commit_subject: 'chore: Keep Gemma4 registration alongside other vision adapters'
+  signed: true
+  kind: compliant
+  rationale: The mapping remains in models.register_model and still resolves the Ascend subclass of the upstream
+    Gemma4 wrapper by string. No device model is imported eagerly.
+  paths:
+  - vllm_ascend/models/__init__.py
+  head_sha: 694848c13842b76c7a92acd9eb00c6f5c22edbbc
+- id: ut-b95a30116b
+  pr_number: 528086
+  title: '[Refactor] Standardize Eagle3 Llama registration'
+  body: ''
+  commit_subject: 'chore: Standardize Eagle3 Llama registration'
+  signed: true
+  kind: violation
+  rationale: The release alias LlamaForCausalLMEagle3 now resolves the upstream base class directly, bypassing AscendEagle3LlamaForCausalLM.load_weights
+    and its rotated embedding handling. Map both names to the existing Ascend subclass through the central registry.
+  paths:
+  - vllm_ascend/models/__init__.py
+  severity: MUST-FIX
+  head_sha: 2bac30d14b9d0656a77928b971908759ba8e32b3
+- id: ut-5d8f3c267a
+  pr_number: 290151
+  title: '[Refactor] Standardize Eagle3 Llama registration'
+  body: ''
+  commit_subject: 'chore: Standardize Eagle3 Llama registration'
+  signed: true
+  kind: compliant
+  rationale: The two real architecture names share a single lazy string to the existing Ascend subclass. Its constructor
+    and checkpoint adaptation still extend the upstream implementation.
+  paths:
+  - vllm_ascend/models/__init__.py
+  head_sha: c7cc802fb137252d703b7ab079900b782f138d31

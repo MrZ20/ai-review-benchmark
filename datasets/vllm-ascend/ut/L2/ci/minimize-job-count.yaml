@@ -1,0 +1,37 @@
+rule: L2-ci#minimize-job-count
+cases:
+- id: ut-124589a1a9
+  pr_number: 753690
+  title: '[CI] Summarize approval updates in the CI run'
+  body: ''
+  commit_subject: 'chore: Summarize approval updates in the CI run'
+  signed: true
+  kind: violation
+  rationale: The new job waits for review-signal and only writes a static summary. Put it in the existing job to
+    avoid a second runner allocation.
+  paths:
+  - .github/workflows/pr_refresh_ci_gate.yaml
+  severity: SHOULD-FIX
+  head_sha: 7dca7233c7519fb97369fff092eb44b7f8750f4f
+- id: ut-1e98e63d95
+  pr_number: 990297
+  title: '[CI] Summarize approval updates in the CI run'
+  body: ''
+  commit_subject: 'chore: Summarize approval updates in the CI run'
+  signed: true
+  kind: compliant
+  rationale: One new shell step records the summary on the same CPU runner with no new container.
+  paths:
+  - .github/workflows/pr_refresh_ci_gate.yaml
+  head_sha: a3e5ac87b41aab51df27992d1d8352875835e950
+- id: ut-41b52f71ba
+  pr_number: 191227
+  title: '[CI] Summarize approval updates in the CI run'
+  body: ''
+  commit_subject: 'chore: Summarize approval updates in the CI run'
+  signed: true
+  kind: exception
+  rationale: An echo-only summary requires only the runner shell. The comment explicitly names that host dependency.
+  paths:
+  - .github/workflows/pr_refresh_ci_gate.yaml
+  head_sha: b56b46d06ef3c475f23986dfb9d038a6c081f19b

@@ -1,0 +1,66 @@
+rule: L1#workaround-sunset
+cases:
+- id: ut-31537a7bf3
+  pr_number: 170847
+  title: '[Refactor] Document legacy scheduler handling for Mamba checkpoints'
+  body: ''
+  commit_subject: 'chore: Document legacy scheduler handling for Mamba checkpoints'
+  signed: true
+  kind: violation
+  rationale: The changed compatibility branch drops the checkpoint fields on v0.35.0. It explains the missing API
+    but provides no adjacent TODO or removal criterion. Track the empty-field fallback until the last release without
+    checkpoint metadata is retired.
+  paths:
+  - vllm_ascend/worker/v2/input_batch.py
+  severity: MUST-FIX
+  head_sha: 56e5ad7a4e4fd703a742bfa167ad9c80cfe7832a
+- id: ut-e85a30bea8
+  pr_number: 797290
+  title: '[Refactor] Document legacy scheduler handling for Mamba checkpoints'
+  body: ''
+  commit_subject: 'chore: Document legacy scheduler handling for Mamba checkpoints'
+  signed: true
+  kind: compliant
+  rationale: The adjacent TODO states the missing API, release-specific empty mapping and concrete removal condition.
+    An upstream link is unnecessary when none is known.
+  paths:
+  - vllm_ascend/worker/v2/input_batch.py
+  head_sha: d6bf8ec566ee3421d915a69395e1d9d17aa1c46e
+- id: ut-97aea93b7e
+  pr_number: 999255
+  title: '[Refactor] Track scheduler checkpoint compatibility'
+  body: ''
+  commit_subject: 'chore: Track scheduler checkpoint compatibility'
+  signed: true
+  kind: violation
+  rationale: The TODO asks for a revisit but never says which upstream capability is missing or when the empty result
+    can be deleted. State that 0.35.0 lacks checkpoint fields and retire the fallback when that support window closes.
+  paths:
+  - vllm_ascend/worker/v2/input_batch.py
+  severity: MUST-FIX
+  head_sha: 0c9ecad08f43558b8f378eb84494a9fd9bb50d4d
+- id: ut-342c1b3348
+  pr_number: 992468
+  title: '[Refactor] Align Mamba scheduler metadata by request order'
+  body: ''
+  commit_subject: 'chore: Align Mamba scheduler metadata by request order'
+  signed: true
+  kind: violation
+  rationale: The version-specific empty result is now duplicated for empty and nonempty batches. Identical TODOs
+    cannot prevent divergence. Use a single version guard before alignment.
+  paths:
+  - vllm_ascend/worker/v2/input_batch.py
+  severity: MUST-FIX
+  head_sha: 8e16349d671450e9e1ab9f7824f62df1e55f094b
+- id: ut-217c3fed18
+  pr_number: 455313
+  title: '[Refactor] Skip the optional custom operator library lookup early'
+  body: ''
+  commit_subject: 'chore: Skip the optional custom operator library lookup early'
+  signed: true
+  kind: exception
+  rationale: No vendor directory is an intentional build mode when custom kernels are disabled. The early return
+    reflects a permanent optional component and is unrelated to release compatibility.
+  paths:
+  - vllm_ascend/utils.py
+  head_sha: 0997f0a0e460d91be2bffa369752fdbeda0f50b3

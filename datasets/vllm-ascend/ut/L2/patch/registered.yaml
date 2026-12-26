@@ -1,0 +1,68 @@
+rule: L2-patch#registered
+cases:
+- id: ut-51139789e9
+  pr_number: 115582
+  title: '[Refactor][Patch] Group the draft mapping adapter with the expert patches'
+  body: ''
+  commit_subject: 'chore: Group the draft mapping adapter with the expert patches'
+  signed: true
+  kind: violation
+  rationale: The file and catalog move together, but the worker package drops the old import without importing the
+    renamed module. DeepSeekMTP now uses the original mapping and can miss replicas. Import the replacement in worker/__init__.py.
+  paths:
+  - vllm_ascend/patch/worker/patch_deepseek_mtp.py
+  - vllm_ascend/patch/worker/patch_mtp_expert_mapping.py
+  - vllm_ascend/patch/__init__.py
+  - vllm_ascend/patch/worker/__init__.py
+  severity: MUST-FIX
+  head_sha: 52eb4edfaaa46e9e31fb2bfd4488295ca5421b87
+- id: ut-1e7b97e777
+  pr_number: 860727
+  title: '[Refactor][Patch] Install the MTP replica mapping during platform registration'
+  body: ''
+  commit_subject: 'chore: Install the MTP replica mapping during platform registration'
+  signed: true
+  kind: violation
+  rationale: The MTP helper belongs to per-worker model loading. This move imports model code during global platform
+    setup and removes the direct worker registration while the catalog still places it under Worker Patch. Register
+    it in the worker package only.
+  paths:
+  - vllm_ascend/patch/worker/patch_deepseek_mtp.py
+  - vllm_ascend/patch/platform/patch_mtp_replicas.py
+  - vllm_ascend/patch/__init__.py
+  - vllm_ascend/patch/worker/__init__.py
+  - vllm_ascend/patch/platform/__init__.py
+  severity: MUST-FIX
+  head_sha: 90a544f7ac7db8bd5f5090840636e810483cccd1
+- id: ut-f54aee5151
+  pr_number: 457493
+  title: '[Refactor][Patch] Name the DeepSeek MTP patch after the replica mapping it adapts'
+  body: ''
+  commit_subject: 'chore: Name the DeepSeek MTP patch after the replica mapping it adapts'
+  signed: true
+  kind: compliant
+  rationale: The model helper is still imported exactly once in the worker package before model construction. Its
+    renamed catalog entry stays under Worker Patch with the original issue.
+  paths:
+  - vllm_ascend/patch/worker/patch_deepseek_mtp.py
+  - vllm_ascend/patch/worker/patch_deepseek_mtp_mapping.py
+  - vllm_ascend/patch/__init__.py
+  - vllm_ascend/patch/worker/__init__.py
+  head_sha: 3f1f35f89ae7fcfb1617cf5ee9e29a66309c7916
+- id: ut-5dbc47ed55
+  pr_number: 724309
+  title: '[Refactor][Patch] Name the platform tensor-view backport after host storage'
+  body: ''
+  commit_subject: 'chore: Name the platform tensor-view backport after host storage'
+  signed: true
+  kind: compliant
+  rationale: The platform package imports the renamed module before model code can capture the UVA helper. The platform
+    catalog and the existing unit-test import are updated together. This is the same v0.35.0 override, with no new
+    target.
+  paths:
+  - vllm_ascend/patch/platform/patch_torch_utils.py
+  - vllm_ascend/patch/platform/patch_host_tensor_view.py
+  - vllm_ascend/patch/platform/__init__.py
+  - vllm_ascend/patch/__init__.py
+  - tests/ut/patch/platform/test_patch_torch_utils.py
+  head_sha: 640098ca9d794d7ab67fd3ad0794754a58e510b8

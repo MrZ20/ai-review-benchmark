@@ -1,0 +1,54 @@
+rule: L2-graph-mode#async-scheduling
+cases:
+- id: ut-6a0079ac37
+  pr_number: 356707
+  title: '[Refactor] Finalize the speculative length snapshot at submission'
+  body: ''
+  commit_subject: 'chore: Finalize the speculative length snapshot at submission'
+  signed: true
+  kind: violation
+  rationale: In async speculative decode the copy is deliberately nonblocking. Synchronizing its event at the producer
+    stalls submission even when the next request does not consume the snapshot. Keep the existing wait in _update_seq_lens_cpu.
+  paths:
+  - vllm_ascend/worker/v2/model_runner.py
+  severity: SHOULD-FIX
+  head_sha: a4b9fbc84653170abf584400a69e954e739024a5
+- id: ut-f7229986ca
+  pr_number: 938060
+  title: '[Refactor] Use the uploaded row map for request counting'
+  body: ''
+  commit_subject: 'chore: Use the uploaded row map for request counting'
+  signed: true
+  kind: violation
+  rationale: idx_mapping is freshly uploaded to the NPU and contains live request indices. Counting entries on device
+    and calling item() blocks the host on every step, including graph decode. len(req_ids) or the CPU shape already
+    gives the count.
+  paths:
+  - vllm_ascend/worker/v2/model_runner.py
+  severity: SHOULD-FIX
+  head_sha: fa097dc202edb47591fffd467d8a923320076ea1
+- id: ut-5605c92f8a
+  pr_number: 316152
+  title: '[Refactor] Derive active batch size from the host index map'
+  body: ''
+  commit_subject: 'chore: Derive active batch size from the host index map'
+  signed: true
+  kind: compliant
+  rationale: idx_mapping_np is assembled in request order before its asynchronous upload. Reading its shape requires
+    no device result and leaves the outstanding transfer overlapped with CPU work.
+  paths:
+  - vllm_ascend/worker/v2/model_runner.py
+  head_sha: 18a1e2b27a0a826c43ba9240ce575c33fdfeb0b1
+- id: ut-09e19ec6b1
+  pr_number: 299051
+  title: '[Performance] Wait for speculative lengths only for cached requests'
+  body: ''
+  commit_subject: 'chore: Wait for speculative lengths only for cached requests'
+  signed: true
+  kind: exception
+  rationale: Only cached rows read the rejection-corrected snapshot. For a newly admitted batch there is no host
+    reader. For cached requests the existing event is still synchronized before numpy() and indexing, so this necessary
+    consumer wait is safe.
+  paths:
+  - vllm_ascend/worker/v2/model_runner.py
+  head_sha: c5bb2ab4ddb21fe1449ebb8a11291566d52fe7f2

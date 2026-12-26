@@ -1,0 +1,53 @@
+rule: L2-rl#batch-invariance
+cases:
+- id: ut-ca3a28f576
+  pr_number: 647287
+  title: '[Refactor][RL] Share a softmax denominator when processing multiple rows'
+  body: ''
+  commit_subject: 'chore: Share a softmax denominator when processing multiple rows'
+  signed: true
+  kind: violation
+  rationale: The registered batch-invariant softmax now sums exponentials over every request. Two identical rows
+    each get half the standalone probability. Reduce along the caller's dimension with keepdim.
+  paths:
+  - vllm_ascend/ops/triton/batch_invariant/softmax.py
+  severity: MUST-FIX
+  head_sha: 45aa9cac8ed0f15c66a553aab11ed032f2cf8c52
+- id: ut-4e3e44ffc0
+  pr_number: 959900
+  title: '[Refactor][RL] Adjust the persistent matrix kernel for short decode batches'
+  body: ''
+  commit_subject: 'chore: Adjust the persistent matrix kernel for short decode batches'
+  signed: true
+  kind: violation
+  rationale: The Triton mm path now groups K into different dot products at M=128. For K=128 with nonzero products
+    2**24, 1 and -2**24 at 0, 64 and 96, rounding can differ by grouping. Keep K tiling independent of co-batched
+    or padded rows.
+  paths:
+  - vllm_ascend/ops/triton/batch_invariant/matmul.py
+  severity: MUST-FIX
+  head_sha: f6be8c967a61e1c518a21e04cd77a78069444a58
+- id: ut-cdaba685bc
+  pr_number: 657051
+  title: '[Refactor][RL] Iterate over individual matrix pairs in invariant bmm'
+  body: ''
+  commit_subject: 'chore: Iterate over individual matrix pairs in invariant bmm'
+  signed: true
+  kind: compliant
+  rationale: The registered bmm implementation still pairs a[i] only with b[i], retaining their original batch order
+    and the same persistent reduction. Neither padding nor permutation alters a pair.
+  paths:
+  - vllm_ascend/ops/triton/batch_invariant/matmul.py
+  head_sha: 90e828c098d4be0b649ceb86b3b85a9ef3d7143b
+- id: ut-a411c4b7b6
+  pr_number: 646331
+  title: '[Refactor][RL] Reuse a named row maximum in the invariant softmax'
+  body: ''
+  commit_subject: 'chore: Reuse a named row maximum in the invariant softmax'
+  signed: true
+  kind: compliant
+  rationale: Both max and sum operate on the requested dimension with singleton axes retained. Reordering the other
+    rows cannot change one request's shift or denominator.
+  paths:
+  - vllm_ascend/ops/triton/batch_invariant/softmax.py
+  head_sha: deb2ef49ce13e8426f62b6e1a2944f92ac1377a2

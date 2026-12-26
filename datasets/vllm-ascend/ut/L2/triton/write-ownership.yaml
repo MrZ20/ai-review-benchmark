@@ -1,0 +1,54 @@
+rule: L2-triton#write-ownership
+cases:
+- id: ut-a4bff6d90c
+  pr_number: 603888
+  title: '[Performance] Simplify uncompressed slot address generation'
+  body: ''
+  commit_subject: 'chore: Simplify uncompressed slot address generation'
+  signed: true
+  kind: violation
+  rationale: For ratio one, a smaller replay can leave a positive slot in a padded row. Dropping valid_end publishes
+    a live address instead of -1, allowing SWA cache writes to overwrite another request. Keep both logical length
+    bounds on every plane.
+  paths:
+  - vllm_ascend/ops/triton/packed_cache_slot_mapping.py
+  severity: MUST-FIX
+  head_sha: 24356f4f97c2c14032f4126e4801ccc460520381
+- id: ut-f0586428b0
+  pr_number: 794379
+  title: '[Refactor] Rebase grouped output addresses on the first mapping'
+  body: ''
+  commit_subject: 'chore: Rebase grouped output addresses on the first mapping'
+  signed: true
+  kind: violation
+  rationale: With two eligible groups, both programs load flat_slots from the first pointer triple while reading
+    distinct slot arrays. They race on group zero and leave group one stale. Resolve the output from each program's
+    own group.
+  paths:
+  - vllm_ascend/ops/triton/packed_cache_slot_mapping.py
+  severity: MUST-FIX
+  head_sha: 35b29343319cba18f353a959bc51ade31ef19ae7
+- id: ut-82251d0dc5
+  pr_number: 325596
+  title: '[Refactor] Separate active slot bounds from compression policy'
+  body: ''
+  commit_subject: 'chore: Separate active slot bounds from compression policy'
+  signed: true
+  kind: compliant
+  rationale: Both batched and standalone launches share the helper. Limiting the active range by request_end, num_actual_tokens
+    and the carrier mask still writes -1 over stale padded destinations, including uncompressed slots.
+  paths:
+  - vllm_ascend/ops/triton/packed_cache_slot_mapping.py
+  head_sha: b8021a7455b8a6524397c24dd3d87b428a35383e
+- id: ut-e9f5daa03c
+  pr_number: 457859
+  title: '[Refactor] Spell out the packed slot overlap test'
+  body: ''
+  commit_subject: 'chore: Spell out the packed slot overlap test'
+  signed: true
+  kind: exception
+  rationale: Half-open intervals let neighboring contiguous output views share an allocation without sharing a written
+    byte. Equal endpoints are safe. Any positive overlap still takes ordered individual launches.
+  paths:
+  - vllm_ascend/ops/triton/packed_cache_slot_mapping.py
+  head_sha: 887a1cb55801883c0c4b462ab666c20315c62fa5

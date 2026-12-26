@@ -1,0 +1,39 @@
+rule: L2-rn#no-fragment-for-internal
+cases:
+- id: ut-40a0bccdf5
+  pr_number: 114687
+  title: '[Refactor] Annotate the optional build flag value'
+  body: ''
+  commit_subject: 'chore: Annotate the optional build flag value'
+  signed: true
+  kind: violation
+  rationale: The annotation leaves parsing and defaults intact. Remove the release entry for this private typing
+    change.
+  paths:
+  - vllm_ascend/envs.py
+  - release_notes/fragments/114687.yaml
+  severity: SHOULD-FIX
+  head_sha: b0f10ce296300ebfa7489741e088e5edf2aa07b1
+- id: ut-a487b66aa5
+  pr_number: 119722
+  title: '[Refactor] Annotate the optional build flag value'
+  body: ''
+  commit_subject: 'chore: Annotate the optional build flag value'
+  signed: true
+  kind: compliant
+  rationale: The type annotation leaves values unchanged. A fragment is unnecessary.
+  paths:
+  - vllm_ascend/envs.py
+  head_sha: b6ffaa72690624e7716fa6eb030fd195dad8cc9f
+- id: ut-b6771b00e2
+  pr_number: 444142
+  title: '[Refactor] Adjust the default build logging policy'
+  body: ''
+  commit_subject: 'chore: Adjust the default build logging policy'
+  signed: true
+  kind: exception
+  rationale: Despite the refactor title, unset VERBOSE now enables CMake logging. Keep the migration note.
+  paths:
+  - vllm_ascend/envs.py
+  - release_notes/fragments/444142.yaml
+  head_sha: 3dbaed1166935d498ef6ed8272273c0e353b4c5f

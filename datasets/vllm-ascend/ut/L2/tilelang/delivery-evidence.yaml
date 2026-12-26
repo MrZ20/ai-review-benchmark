@@ -1,0 +1,41 @@
+rule: L2-tilelang#delivery-evidence
+cases:
+- id: ut-b00b8cab42
+  pr_number: 550772
+  title: '[Test] Collect KDA replay cases wherever TileLang is installed'
+  body: ''
+  commit_subject: 'chore: Collect KDA replay cases wherever TileLang is installed'
+  signed: true
+  kind: violation
+  rationale: An A2 or A3 worker can have the package installed while lacking the 950 kernel target. Collection now
+    proceeds to an unsupported device launch. Restore the module-level package and device guards.
+  paths:
+  - tests/e2e/nightly/single_node/ops/tilelang/test_kda_recoverssm.py
+  severity: SHOULD-FIX
+  head_sha: 57358d5574de875053d670b32881459023be93f0
+- id: ut-f566e9b007
+  pr_number: 998656
+  title: '[Test] Simplify KDA capture miss verification'
+  body: ''
+  commit_subject: 'chore: Simplify KDA capture miss verification'
+  signed: true
+  kind: violation
+  rationale: The updated test checks replay numerics but never observes fallback dispatch. A silent TileLang launch
+    or duplicate fallback can produce the same result. Retain the wrapping spy, exact count and strided beta assertion.
+  paths:
+  - tests/e2e/nightly/single_node/ops/tilelang/test_kda_recoverssm.py
+  severity: SHOULD-FIX
+  head_sha: c5034595a3c60f218b313e785db35b772db2da0e
+- id: ut-6304c73b4f
+  pr_number: 520500
+  title: '[Test] Cover an odd-head BF16 KDA graph bucket'
+  body: ''
+  commit_subject: 'chore: Cover an odd-head BF16 KDA graph bucket'
+  signed: true
+  kind: compliant
+  rationale: The existing guarded NPU table gains an odd head count with BF16 records and a short window. Compile
+    and fallback are forbidden after warmup, executor keys are traced and the independent recurrence checks records
+    after changed replays.
+  paths:
+  - tests/e2e/nightly/single_node/ops/tilelang/test_kda_recoverssm.py
+  head_sha: 7f53f6104d24b22d50a1afdaabaaffe531b21d89

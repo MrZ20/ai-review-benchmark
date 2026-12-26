@@ -1,0 +1,69 @@
+rule: L2-speculative-decoding#dispatch-eligibility
+cases:
+- id: ut-8dc234c8fa
+  pr_number: 239247
+  title: '[Performance] Skip the DFly query pass on idle replicas'
+  body: ''
+  commit_subject: 'chore: Skip the DFly query pass on idle replicas'
+  signed: true
+  kind: violation
+  rationale: With shared vocabulary and an active peer, a local zero count still has to run the agreed query bucket.
+    The extra return skips embedding exchange or LM-head collectives that peers enter. Use the group's skip_drafts
+    decision, then mask local rows.
+  paths:
+  - vllm_ascend/worker/v2/spec_decode/dfly/speculator.py
+  severity: MUST-FIX
+  head_sha: 5cf3a82cd2bb428db8c0d8505559868f807cb40c
+- id: ut-d8af06ea4c
+  pr_number: 487620
+  title: '[Performance] Bound DFly query batches by the rank input'
+  body: ''
+  commit_subject: 'chore: Bound DFly query batches by the rank input'
+  signed: true
+  kind: violation
+  rationale: For two local requests and a synchronized five-request bucket, min produces different query counts
+    and collective shapes on the two replicas. The private padded batch exists for precisely this case. Preserve
+    the exchanged count and limit only target reads to local_reqs.
+  paths:
+  - vllm_ascend/worker/v2/spec_decode/dfly/speculator.py
+  severity: MUST-FIX
+  head_sha: b547ce9f45b1b887b014348af3d04f7cb91f639c
+- id: ut-6e9cf449bb
+  pr_number: 678619
+  title: '[Refactor] Use LM-head parallelism to choose DFly synchronization'
+  body: ''
+  commit_subject: 'chore: Use LM-head parallelism to choose DFly synchronization'
+  signed: true
+  kind: violation
+  rationale: An embedding token-exchange group can span replicas independently of a local head. With the new predicate
+    an idle rank can return before the embedding exchange while another enters it. Include both actual participants
+    as in the base.
+  paths:
+  - vllm_ascend/ops/vocab_parallel_embedding.py
+  severity: MUST-FIX
+  head_sha: 43cc58c87da69c92827040264b88172e96253688
+- id: ut-8c42ea3b6a
+  pr_number: 629270
+  title: '[Refactor] Name the vocabulary groups requiring aligned DFly rows'
+  body: ''
+  commit_subject: 'chore: Name the vocabulary groups requiring aligned DFly rows'
+  signed: true
+  kind: compliant
+  rationale: The embedding exchange and fine-grained LM head are independent reasons for agreement. The rule holds
+    for partial sharing in either direction, leaving the actual DP count exchange and group-wide skip untouched.
+  paths:
+  - vllm_ascend/ops/vocab_parallel_embedding.py
+  head_sha: f006b2e17535b755bf6a3e5204ea928e3f165c30
+- id: ut-a418f37312
+  pr_number: 977777
+  title: '[Refactor] Return the DFly padding sentinel after shared query execution'
+  body: ''
+  commit_subject: 'chore: Return the DFly padding sentinel after shared query execution'
+  signed: true
+  kind: exception
+  rationale: The zero-work return follows super().propose and context restoration on the shared path. A locally
+    idle peer has already participated in the negotiated bucket and now masks only its local result. No collective
+    is skipped.
+  paths:
+  - vllm_ascend/worker/v2/spec_decode/dfly/speculator.py
+  head_sha: 39e13bbacae4a362b2ff05763456a1c3377abb5e

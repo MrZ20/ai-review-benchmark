@@ -1,0 +1,55 @@
+rule: L2-replay-ssm#test-reuse
+cases:
+- id: ut-c5f3971b6c
+  pr_number: 407734
+  title: '[Test] Exercise request offsets with empty GDN page storage'
+  body: ''
+  commit_subject: 'chore: Exercise request offsets with empty GDN page storage'
+  signed: true
+  kind: violation
+  rationale: Both new rows still have zero checkpoint pages. Validation fails before examining the offset variation,
+    repeating the same observable failure. Keep one missing-page case and retain the independent request-span case.
+  paths:
+  - tests/ut/ops/tilelang/test_tilelang_gdn_dispatch.py
+  severity: MUST-FIX
+  head_sha: d2092b0de91c0a712d5516a68a7bffb754af1034
+- id: ut-6017c0bf7b
+  pr_number: 810519
+  title: '[Test] Pin the GDN provider cache implementation'
+  body: ''
+  commit_subject: 'chore: Pin the GDN provider cache implementation'
+  signed: true
+  kind: violation
+  rationale: The public Verify and Commit path already checks that a single kernel resolution serves the workload.
+    Asserting a private functools hit count also fixes the exact number of internal lookups, which can change while
+    reuse remains correct. Retain the observable resolution and output checks.
+  paths:
+  - tests/ut/models/test_qwen_gdn_recoverssm_backend.py
+  severity: MUST-FIX
+  head_sha: 68c1b358383a7d75afd32c0a3df775627987bc32
+- id: ut-1c528b83ef
+  pr_number: 547454
+  title: '[Test] Exercise an unaligned key view in chunked Verify dispatch'
+  body: ''
+  commit_subject: 'chore: Exercise an unaligned key view in chunked Verify dispatch'
+  signed: true
+  kind: compliant
+  rationale: The existing eligibility test covers only immutable checkpoint alignment. These live views have identical
+    shape and stride, but a one-element K offset violates the BF16 copy alignment. The paired positive and negative
+    calls isolate the runtime boundary without another launch.
+  paths:
+  - tests/ut/ops/tilelang/test_tilelang_gdn_dispatch.py
+  head_sha: ba4a8ef58a25f72df656e837db6e17cebc2e2aa0
+- id: ut-9726214ea6
+  pr_number: 936170
+  title: '[Test] Check replay records before the second padded Verify call'
+  body: ''
+  commit_subject: 'chore: Check replay records before the second padded Verify call'
+  signed: true
+  kind: compliant
+  rationale: The existing nightly test checks the combined replay buffer only after a second call. The first call
+    borrows a caller-owned output and could corrupt live records that the second invocation overwrites. Checking
+    immediately captures that failure without another kernel launch.
+  paths:
+  - tests/e2e/nightly/single_node/ops/tilelang/test_tilelang_gdn_recoverssm.py
+  head_sha: c795cac9895886d66fd2750774b19c550ffcd5a2

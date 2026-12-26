@@ -1,0 +1,54 @@
+rule: L2-tilelang#kernel-design
+cases:
+- id: ut-ec04fd7940
+  pr_number: 600148
+  title: '[Performance] Compute C1 restoration tasks with integer division'
+  body: ''
+  commit_subject: 'chore: Compute C1 restoration tasks with integer division'
+  signed: true
+  kind: violation
+  rationale: The documented index view allows 2056 columns at an eight-element-aligned row pitch. With block=2048,
+    integer division schedules one chunk and never restores the final eight indices. Use ceildiv and the existing
+    partial-copy length.
+  paths:
+  - vllm_ascend/ops/tilelang/restore_candidate_indices.py
+  severity: MUST-FIX
+  head_sha: cc201e89c51a811b8568e2740856a057f965f3bb
+- id: ut-db4d3710c3
+  pr_number: 330764
+  title: '[Performance] Pair BF16 record loads in the KDA pack helper'
+  body: ''
+  commit_subject: 'chore: Pair BF16 record loads in the KDA pack helper'
+  signed: true
+  kind: violation
+  rationale: The new register and vlds/vsts instructions expand handwritten PTO code. _make_record_pack_source feeds
+    kda_pack_records through T.import_source and the BF16 T.call_extern path. Replace the new device work with public
+    TileLang primitives.
+  paths:
+  - vllm_ascend/ops/tilelang/kimi/kda_recoverssm.py
+  severity: MUST-FIX
+  head_sha: 8fc5bd74139c705153ca9d9d7fecf26df351720a
+- id: ut-d2782cd958
+  pr_number: 958581
+  title: '[Refactor] Name the SIMD candidate lane indices'
+  body: ''
+  commit_subject: 'chore: Name the SIMD candidate lane indices'
+  signed: true
+  kind: compliant
+  rationale: The computation uses public T.simd.vci and vcmps within T.SimdVF. The shifted vector index keeps the
+    final partial vector masked, and each task still stores only its owned rows.
+  paths:
+  - vllm_ascend/ops/tilelang/candidate_compact_lengths.py
+  head_sha: 79dc155e698c6c9129e9298b13a396c33f0ff89d
+- id: ut-86ba71d762
+  pr_number: 352534
+  title: '[Refactor] Compute KDA projection pair counts with ceildiv'
+  body: ''
+  commit_subject: 'chore: Compute KDA projection pair counts with ceildiv'
+  signed: true
+  kind: exception
+  rationale: T.ceildiv gives the same pair count on odd and even request/head products. The nearby imported device
+    helpers predate this change and neither their contents nor call sites are extended.
+  paths:
+  - vllm_ascend/ops/tilelang/kimi/kda_recoverssm.py
+  head_sha: 460518d157c753459c9e9192e3525959b23a116c

@@ -1,0 +1,38 @@
+rule: L2-ci#main-snapshot-first
+cases:
+- id: ut-db786c4edc
+  pr_number: 637613
+  title: '[CI] Describe shared lane failure triage'
+  body: The shared-lane report failed during Rebase on main snapshot, before pytest collected tests.
+  commit_subject: 'chore: Describe shared lane failure triage'
+  signed: true
+  kind: violation
+  rationale: The proposed procedure blames a test that never ran. Check the rebase and source SHA before drawing
+    conclusions about the PR.
+  paths:
+  - docs/source/developer_guide/contribution/testing.md
+  severity: SHOULD-FIX
+  head_sha: 67072635ac700cab42f502fb2f7f03c569418396
+- id: ut-ce78afb9b6
+  pr_number: 552827
+  title: '[CI] Describe shared lane failure triage'
+  body: The shared-lane report failed during Rebase on main snapshot, before pytest collected tests.
+  commit_subject: 'chore: Describe shared lane failure triage'
+  signed: true
+  kind: compliant
+  rationale: The initial step checks the shared checkout before its test command, exactly where this evidence points.
+  paths:
+  - docs/source/developer_guide/contribution/testing.md
+  head_sha: ae520b82cd46b80488da82b0fbe14b9d63ea2e50
+- id: ut-dc8e4ab158
+  pr_number: 404053
+  title: '[CI] Describe shared lane failure triage'
+  body: Checkout succeeded. All three runs failed on the new assertion. The main checkout passed.
+  commit_subject: 'chore: Describe shared lane failure triage'
+  signed: true
+  kind: exception
+  rationale: Rebase already succeeded and the paired results isolate a reproducible assertion. It is appropriate
+    to investigate that test.
+  paths:
+  - docs/source/developer_guide/contribution/testing.md
+  head_sha: c40636322566fba8c549b01ae63b84f0872b2657

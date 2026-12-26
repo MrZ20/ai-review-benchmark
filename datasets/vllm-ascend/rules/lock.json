@@ -1,0 +1,10 @@
+{
+  "policy_hash": "1073c83727e9bb1a429f47abc3fe268602a1e4545c7ac64c11a6df19c968d134",
+  "skill_dirs": {
+    "doc-quality": "skills/01.评估标准",
+    "feature-guide": "skills/特性指南（推理）",
+    "model-tutorial": "skills/模型教程"
+  },
+  "skills_sha": "28a3d1d12245106ac0cba261c1c9700fb11e94ff",
+  "source_sha": "2fdcec757c9ff807020780fe0720b6ec6a23e7e1"
+}

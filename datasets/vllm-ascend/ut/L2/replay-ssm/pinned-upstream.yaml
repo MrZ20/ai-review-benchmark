@@ -1,0 +1,55 @@
+rule: L2-replay-ssm#pinned-upstream
+cases:
+- id: ut-abd98a5ac1
+  pr_number: 270668
+  title: '[Refactor] Treat FULL graph metadata as capture state'
+  body: ''
+  commit_subject: 'chore: Treat FULL graph metadata as capture state'
+  signed: true
+  kind: violation
+  rationale: At vLLM cd32c411e0 RecoverSSMState.record_step clears the recorded group list for capture. A real FULL
+    replay still needs its post-sampling Commit. Suppressing the list here leaves the checkpoint unchanged for the
+    next decode. Pass the actual capture flag.
+  paths:
+  - vllm_ascend/worker/v2/model_states/mamba_hybrid.py
+  severity: SHOULD-FIX
+  head_sha: faaba0d8c64e8918bac496bde515227ab954a7d8
+- id: ut-8d03a2a0a2
+  pr_number: 211146
+  title: '[Refactor] Identify the recorded RecoverSSM attention groups explicitly'
+  body: ''
+  commit_subject: 'chore: Identify the recorded RecoverSSM attention groups explicitly'
+  signed: true
+  kind: compliant
+  rationale: On cd32c411e0 record_step accepts attn_metadata, attn_groups and keyword-only for_capture. The same
+    group list reaches groups_with_metadata_builders once. The inherited postprocessor retains the current step
+    for live replays.
+  paths:
+  - vllm_ascend/worker/v2/model_states/mamba_hybrid.py
+  head_sha: 9dd9c7acf44cf35df12b2ccb90f14a0fc463e56e
+- id: ut-e2ea0c9c38
+  pr_number: 831491
+  title: '[Refactor] Finish GDN postprocessing at grouped Commit'
+  body: ''
+  commit_subject: 'chore: Finish GDN postprocessing at grouped Commit'
+  signed: true
+  kind: violation
+  rationale: At cd32c411e0 RecoverSSMState.commit_step skips _postprocess_recoverssm_align_kernel when the callback
+    returns None. Aligned caches need the running column and next-step acceptance bias reset even after the operator
+    wrote the checkpoint. Restore the metadata result for aligned groups.
+  paths:
+  - vllm_ascend/attention/gdn_recoverssm_metadata.py
+  severity: SHOULD-FIX
+  head_sha: 431d4379e4275f6e26c6f55dbf3fbe4e01069326
+- id: ut-bb3b47b1aa
+  pr_number: 989914
+  title: '[Refactor] Bind the aligned sampler mapping before GDN postprocessing'
+  body: ''
+  commit_subject: 'chore: Bind the aligned sampler mapping before GDN postprocessing'
+  signed: true
+  kind: compliant
+  rationale: The callback still returns the same original sampler rows to the pinned cd32c411e0 postprocessing kernel.
+    The no-table branch correctly returns None after Commit. No state is advanced a second time.
+  paths:
+  - vllm_ascend/attention/gdn_recoverssm_metadata.py
+  head_sha: 161fe4af44ef8d632954337b7e6b9dfbd91667b3

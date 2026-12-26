@@ -1,0 +1,54 @@
+rule: L2-tilelang#eligibility-ownership
+cases:
+- id: ut-9a2c845b45
+  pr_number: 239700
+  title: '[Refactor] Bind the index restoration kernel next to sparse TopK'
+  body: ''
+  commit_subject: 'chore: Bind the index restoration kernel next to sparse TopK'
+  signed: true
+  kind: violation
+  rationale: DeepSeek V4.1 _sparse_select now calls the TileLang JIT factory directly and supplies the specialization
+    tuple. Any new offset or tiling choice in the public operator can diverge. Restore the call through restore_candidate_indices_.
+  paths:
+  - vllm_ascend/models/deepseek_v41/indexer.py
+  severity: SHOULD-FIX
+  head_sha: 62306c0636ac3389c22d37eda48fb045fb32f45a
+- id: ut-9e0862ba64
+  pr_number: 195046
+  title: '[Refactor] Filter GDN recovery windows before packing QKV'
+  body: ''
+  commit_subject: 'chore: Filter GDN recovery windows before packing QKV'
+  signed: true
+  kind: violation
+  rationale: The attention backend now repeats the exact 2/3/4 window list already owned by _use_tilelang via uses_tilelang_gdn_recovery.
+    Extending the adapter's window set would warm a newly supported variant that this branch still excludes. Keep
+    only the shared selector at this stage.
+  paths:
+  - vllm_ascend/attention/gdn.py
+  severity: SHOULD-FIX
+  head_sha: f931490b552206ec20c18fcb703018b0366f76fa
+- id: ut-19fe3eb9c2
+  pr_number: 781628
+  title: '[Refactor] Name the GDN layout choice before splitting projections'
+  body: ''
+  commit_subject: 'chore: Name the GDN layout choice before splitting projections'
+  signed: true
+  kind: exception
+  rationale: Preparation needs the shared selector to decide whether strided QKV views are allowed. The adapter
+    later checks the actual storage offsets and checkpoint strides. Those facts do not exist at the earlier stage,
+    so both decisions belong here.
+  paths:
+  - vllm_ascend/attention/gdn.py
+  head_sha: eb053b320539fa1600558c6d2e3cc6b1fb58d0f4
+- id: ut-ae4b51d328
+  pr_number: 347698
+  title: '[Refactor] Bind the restore executable in its operator wrapper'
+  body: ''
+  commit_subject: 'chore: Bind the restore executable in its operator wrapper'
+  signed: true
+  kind: compliant
+  rationale: The JIT factory is now explicitly named inside the operator, where the static widths, offset mode and
+    block size already belong. The indexer continues to pass the same views through the public wrapper.
+  paths:
+  - vllm_ascend/ops/tilelang/restore_candidate_indices.py
+  head_sha: 782213a8d0c38f8bcea7580e9080e04623b6dcf5

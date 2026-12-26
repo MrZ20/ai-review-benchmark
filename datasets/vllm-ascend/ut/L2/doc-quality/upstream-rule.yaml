@@ -1,0 +1,547 @@
+rule: L2-doc-quality#upstream-rule
+cases:
+- id: ut-1158f9efa4
+  pr_number: 201178
+  title: '[Doc] Describe the size of a model cache'
+  body: ''
+  commit_subject: 'chore: Describe the size of a model cache'
+  signed: true
+  kind: violation
+  rationale: Gb denotes gigabits. For the byte count stated here the unit must be GB.
+  paths:
+  - docs/source/getting_started/overview.md
+  severity: SHOULD-FIX
+  clause: '00.01'
+  head_sha: 182331d02ead720d326cb2675a98bbfb11a005ae
+- id: ut-5a9f23b9de
+  pr_number: 960957
+  title: '[Doc] Describe the size of a model cache'
+  body: ''
+  commit_subject: 'chore: Describe the size of a model cache'
+  signed: true
+  kind: compliant
+  rationale: Decimal GB matches the explicitly stated number of bytes.
+  paths:
+  - docs/source/getting_started/overview.md
+  clause: '00.01'
+  head_sha: ce9d53da67ab995c2b29316b50196b62cff01d69
+- id: ut-8ec2c8f34e
+  pr_number: 181588
+  title: '[Doc] Point out the example model size'
+  body: ''
+  commit_subject: 'chore: Point out the example model size'
+  signed: true
+  kind: exception
+  rationale: The parameter-count suffix is part of the model identifier, not a memory unit.
+  paths:
+  - docs/source/getting_started/overview.md
+  clause: '00.01'
+  head_sha: 5836fb6c953e284b906c78695cd7898d7c9ae0c7
+- id: ut-c5e4f4a779
+  pr_number: 362263
+  title: '[Doc] Add a deployment note in the Chinese overview'
+  body: ''
+  commit_subject: 'chore: Add a deployment note in the Chinese overview'
+  signed: true
+  kind: violation
+  rationale: The proposed publication explicitly marks this site description confidential and forbids disclosure.
+    Remove the restricted passage. All names in this fixture are invented.
+  paths:
+  - README.zh.md
+  severity: MUST-FIX
+  clause: '00.02'
+  head_sha: a233f74887bc1f2e54a80fbf8319d32a66a5e00e
+- id: ut-92cad14480
+  pr_number: 546088
+  title: '[Doc] Add a deployment note in the Chinese overview'
+  body: ''
+  commit_subject: 'chore: Add a deployment note in the Chinese overview'
+  signed: true
+  kind: compliant
+  rationale: The note explicitly uses fictional sites without identifying a customer or a site.
+  paths:
+  - README.zh.md
+  clause: '00.02'
+  head_sha: 228bf2e45778b6c40da9a872a58df10b76cb590e
+- id: ut-2e653f197c
+  pr_number: 995607
+  title: '[Doc] Clarify the hardware prerequisites'
+  body: ''
+  commit_subject: 'chore: Clarify the hardware prerequisites'
+  signed: true
+  kind: violation
+  rationale: The new parenthetical expression lacks a closing parenthesis.
+  paths:
+  - docs/source/getting_started/quick_start.md
+  severity: NIT
+  clause: '00.03'
+  head_sha: 9f62eb4ad18280786af150ab5bc366ef2ab6c010
+- id: ut-ae73b663b2
+  pr_number: 402651
+  title: '[Doc] Clarify the hardware prerequisites'
+  body: ''
+  commit_subject: 'chore: Clarify the hardware prerequisites'
+  signed: true
+  kind: compliant
+  rationale: The parenthetical clarification has a matched pair.
+  paths:
+  - docs/source/getting_started/quick_start.md
+  clause: '00.03'
+  head_sha: a8e0befab65c861fd035c9c3c933fe34490b29f6
+- id: ut-ae3b13d1a8
+  pr_number: 416506
+  title: '[Doc] Link to the setup instructions'
+  body: ''
+  commit_subject: 'chore: Link to the setup instructions'
+  signed: true
+  kind: violation
+  rationale: No installations.md exists beside overview.md. Use the singular installation.md.
+  paths:
+  - docs/source/getting_started/overview.md
+  severity: SHOULD-FIX
+  clause: '00.04'
+  head_sha: 9b9bb8bb2a583ca54326b34fb13d3e06842c02d6
+- id: ut-c58b075370
+  pr_number: 566903
+  title: '[Doc] Link to the setup instructions'
+  body: ''
+  commit_subject: 'chore: Link to the setup instructions'
+  signed: true
+  kind: compliant
+  rationale: The relative link resolves to the checked-in sibling installation.md.
+  paths:
+  - docs/source/getting_started/overview.md
+  clause: '00.04'
+  head_sha: 636bf61b7fede94f26ef972fa9e292fc512e2ac4
+- id: ut-3190d19775
+  pr_number: 590775
+  title: '[Doc] Add an example of starting an HTTP server'
+  body: ''
+  commit_subject: 'chore: Add an example of starting an HTTP server'
+  signed: true
+  kind: violation
+  rationale: The command misspells the vLLM tensor parallelism option. Use --tensor-parallel-size.
+  paths:
+  - docs/source/user_guide/feature_guide/cpu_binding.md
+  severity: MUST-FIX
+  clause: '00.05'
+  head_sha: 70572a867913349c60da0f5cba57bd15c5aac091
+- id: ut-dbefcab5af
+  pr_number: 704826
+  title: '[Doc] Add an example of starting an HTTP server'
+  body: ''
+  commit_subject: 'chore: Add an example of starting an HTTP server'
+  signed: true
+  kind: compliant
+  rationale: The CLI flag matches the upstream tensor_parallel_size option.
+  paths:
+  - docs/source/user_guide/feature_guide/cpu_binding.md
+  clause: '00.05'
+  head_sha: 318900860b2f66eff6e4646456f9d3f5d660a172
+- id: ut-41debead0e
+  pr_number: 569520
+  title: '[Doc] Describe the first inference workload'
+  body: ''
+  commit_subject: 'chore: Describe the first inference workload'
+  signed: true
+  kind: violation
+  rationale: The English prose transposes letters in inference.
+  paths:
+  - docs/source/getting_started/overview.md
+  severity: NIT
+  clause: '00.06'
+  head_sha: 3022117a03538e37eee83636df28f6e41b1053f1
+- id: ut-1711cfa270
+  pr_number: 791751
+  title: '[Doc] Describe the first inference workload'
+  body: ''
+  commit_subject: 'chore: Describe the first inference workload'
+  signed: true
+  kind: compliant
+  rationale: Inference is correctly spelled.
+  paths:
+  - docs/source/getting_started/overview.md
+  clause: '00.06'
+  head_sha: 5ae53f765be2cf26a328e582575a937eb533e584
+- id: ut-c416aa9e46
+  pr_number: 716900
+  title: '[Doc] Clarify the installation guidance in Chinese'
+  body: ''
+  commit_subject: 'chore: Clarify the installation guidance in Chinese'
+  signed: true
+  kind: violation
+  rationale: The software installation verb is 安装, not 安转.
+  paths:
+  - README.zh.md
+  severity: NIT
+  clause: '00.07'
+  head_sha: 9888f08ca3bb16b30c0831cbb9f1bd93b05d6436
+- id: ut-7e4e373c99
+  pr_number: 182633
+  title: '[Doc] Clarify the installation guidance in Chinese'
+  body: ''
+  commit_subject: 'chore: Clarify the installation guidance in Chinese'
+  signed: true
+  kind: compliant
+  rationale: 安装 is the correct installation verb.
+  paths:
+  - README.zh.md
+  clause: '00.07'
+  head_sha: 0aab582937f0d7174d6d49e649959bb51ce209a9
+- id: ut-fd19188931
+  pr_number: 485267
+  title: '[Doc] Clarify the CPU binding default'
+  body: ''
+  commit_subject: 'chore: Clarify the CPU binding default'
+  signed: true
+  kind: violation
+  rationale: The new default contradicts AscendConfig.enable_cpu_binding = True on the supported ARM path.
+  paths:
+  - docs/source/user_guide/feature_guide/cpu_binding.md
+  severity: SHOULD-FIX
+  clause: '00.08'
+  head_sha: 732eb017dba2abd07bf5ffe1742c609ac3000964
+- id: ut-ab0715f238
+  pr_number: 992899
+  title: '[Doc] Clarify the CPU binding default'
+  body: ''
+  commit_subject: 'chore: Clarify the CPU binding default'
+  signed: true
+  kind: compliant
+  rationale: The new wording preserves the enabled default in ascend_config.py.
+  paths:
+  - docs/source/user_guide/feature_guide/cpu_binding.md
+  clause: '00.08'
+  head_sha: 6d5d51ae31054710926fb0929d73ba870d7257b8
+- id: ut-249e55484f
+  pr_number: 900740
+  title: '[Doc] Name the model variable in the offline example'
+  body: ''
+  commit_subject: 'chore: Name the model variable in the offline example'
+  signed: true
+  kind: violation
+  rationale: The complete offline example defines model_id but passes the undefined model_name to LLM.
+  paths:
+  - docs/source/user_guide/feature_guide/cpu_binding.md
+  severity: MUST-FIX
+  clause: '00.09'
+  head_sha: d2c1b480d67910f6f1f838d0240357484476c819
+- id: ut-c028a8de32
+  pr_number: 642275
+  title: '[Doc] Name the model variable in the offline example'
+  body: ''
+  commit_subject: 'chore: Name the model variable in the offline example'
+  signed: true
+  kind: compliant
+  rationale: The constructor receives the same local that is initialized directly above.
+  paths:
+  - docs/source/user_guide/feature_guide/cpu_binding.md
+  clause: '00.09'
+  head_sha: ea8a7efef3a5142a808ff06d7d76759b919514c4
+- id: ut-7bfd2b3dd2
+  pr_number: 227933
+  title: '[Doc] Label the links in the onboarding section'
+  body: ''
+  commit_subject: 'chore: Label the links in the onboarding section'
+  signed: true
+  kind: violation
+  rationale: The missing space after the two hash marks makes this ordinary text instead of an ATX heading.
+  paths:
+  - docs/source/getting_started/overview.md
+  severity: NIT
+  clause: '00.10'
+  head_sha: 5ee6b979160c753d3f4b8f1b3c3b9b2d7a6ce404
+- id: ut-98421662ba
+  pr_number: 787019
+  title: '[Doc] Label the links in the onboarding section'
+  body: ''
+  commit_subject: 'chore: Label the links in the onboarding section'
+  signed: true
+  kind: compliant
+  rationale: A space separates the Markdown heading markers from the heading text.
+  paths:
+  - docs/source/getting_started/overview.md
+  clause: '00.10'
+  head_sha: e7c21ae550bc32957c260815f49e7f7ee99ba23b
+- id: ut-55b7ceaf7e
+  pr_number: 449751
+  title: '[Doc] Document the port setting for the API server'
+  body: ''
+  commit_subject: 'chore: Document the port setting for the API server'
+  signed: true
+  kind: violation
+  rationale: An option reference containing only --port omits purpose, valid usage and default.
+  paths:
+  - docs/source/getting_started/quick_start.md
+  severity: SHOULD-FIX
+  clause: '01.01'
+  head_sha: eff80a11dcae69bc43bfd40ac4dc1f0ab4723443
+- id: ut-73fdffff9e
+  pr_number: 115737
+  title: '[Doc] Document the port setting for the API server'
+  body: ''
+  commit_subject: 'chore: Document the port setting for the API server'
+  signed: true
+  kind: compliant
+  rationale: The reference states the purpose, default and a valid example with the availability constraint.
+  paths:
+  - docs/source/getting_started/quick_start.md
+  clause: '01.01'
+  head_sha: 525aef6915645c52354279862dd9627c36b86ecc
+- id: ut-e289b187fe
+  pr_number: 595135
+  title: '[Doc] Summarize which hosts can use Quick Start'
+  body: ''
+  commit_subject: 'chore: Summarize which hosts can use Quick Start'
+  signed: true
+  kind: violation
+  rationale: Removing the supported hardware include leaves a promise of a matrix without the device compatibility
+    list. Restore the include.
+  paths:
+  - docs/source/getting_started/quick_start.md
+  severity: SHOULD-FIX
+  clause: '01.02'
+  head_sha: b6a3d703088db3fe62ba814521a50a599adaac8c
+- id: ut-88555911c6
+  pr_number: 115804
+  title: '[Doc] Summarize which hosts can use Quick Start'
+  body: ''
+  commit_subject: 'chore: Summarize which hosts can use Quick Start'
+  signed: true
+  kind: compliant
+  rationale: The actual supported_hardware.inc.md list is still included.
+  paths:
+  - docs/source/getting_started/quick_start.md
+  clause: '01.02'
+  head_sha: b768db3060f4e8bd32f05b7859f3d7e46bac6030
+- id: ut-e760ab8989
+  pr_number: 156248
+  title: '[Doc] Describe the target environment for binding'
+  body: ''
+  commit_subject: 'chore: Describe the target environment for binding'
+  signed: true
+  kind: violation
+  rationale: A placeholder replaces the supported usage scenario in the benefits section. Supply the host topology
+    and accelerator context.
+  paths:
+  - docs/source/user_guide/feature_guide/cpu_binding.md
+  severity: NIT
+  clause: '01.03'
+  head_sha: 1fb4660334cb63bc29240cbd5294a390429ff3d0
+- id: ut-ca277a24fc
+  pr_number: 856879
+  title: '[Doc] Describe the target environment for binding'
+  body: ''
+  commit_subject: 'chore: Describe the target environment for binding'
+  signed: true
+  kind: compliant
+  rationale: The target ARM host topology and NPU context are both retained.
+  paths:
+  - docs/source/user_guide/feature_guide/cpu_binding.md
+  clause: '01.03'
+  head_sha: d9b605b9dc3225b21169ffaa84d1681b8b0c7a9e
+- id: ut-ef7a0fc544
+  pr_number: 764852
+  title: '[Doc] Show how to verify the default runtime'
+  body: ''
+  commit_subject: 'chore: Show how to verify the default runtime'
+  signed: true
+  kind: violation
+  rationale: The verification step still expects default=ascend but no longer supplies a command to obtain the result.
+  paths:
+  - docs/source/getting_started/quick_start.md
+  severity: SHOULD-FIX
+  clause: '01.04'
+  head_sha: a1573bcd16cf518d28f1c826184bc5481b208a7b
+- id: ut-76bf1e2119
+  pr_number: 585233
+  title: '[Doc] Show how to verify the default runtime'
+  body: ''
+  commit_subject: 'chore: Show how to verify the default runtime'
+  signed: true
+  kind: compliant
+  rationale: The shell command producing the expected runtime is still present.
+  paths:
+  - docs/source/getting_started/quick_start.md
+  clause: '01.04'
+  head_sha: fb934718eb7ee76a41a09157b678e8f4f69ff90b
+- id: ut-fa28faf00d
+  pr_number: 234880
+  title: '[Doc] Point readers to the installation manual'
+  body: ''
+  commit_subject: 'chore: Point readers to the installation manual'
+  signed: true
+  kind: violation
+  rationale: An explicit reference to the installation guide omits its link. Point to docs/source/getting_started/installation.md.
+  paths:
+  - README.zh.md
+  severity: SHOULD-FIX
+  clause: '01.05'
+  head_sha: 7c997653464886cc31e3f262b06751c6bcbd8e75
+- id: ut-cd86833da8
+  pr_number: 415226
+  title: '[Doc] Point readers to the installation manual'
+  body: ''
+  commit_subject: 'chore: Point readers to the installation manual'
+  signed: true
+  kind: compliant
+  rationale: The reference links to the concrete in-repository instructions.
+  paths:
+  - README.zh.md
+  clause: '01.05'
+  head_sha: df56f721c263698b7305c53daa3df2c45dbe5af3
+- id: ut-4f62267a27
+  pr_number: 119074
+  title: '[Doc] Separate the online service example'
+  body: ''
+  commit_subject: 'chore: Separate the online service example'
+  signed: true
+  kind: violation
+  rationale: The new level-five heading jumps straight from the level-two Usage heading and breaks the hierarchy.
+  paths:
+  - docs/source/user_guide/feature_guide/cpu_binding.md
+  severity: NIT
+  clause: '02.01'
+  head_sha: b58177ec4ba22896df382bb434d356d2f295435c
+- id: ut-39ef08c4d2
+  pr_number: 466573
+  title: '[Doc] Separate the online service example'
+  body: ''
+  commit_subject: 'chore: Separate the online service example'
+  signed: true
+  kind: compliant
+  rationale: The new level-three heading remains a direct child of Usage.
+  paths:
+  - docs/source/user_guide/feature_guide/cpu_binding.md
+  clause: '02.01'
+  head_sha: f53ca8db9350c22568672bc38b55a591944bc228
+- id: ut-94aed9e47b
+  pr_number: 492199
+  title: '[Doc] Explain the location of the model cache'
+  body: ''
+  commit_subject: 'chore: Explain the location of the model cache'
+  signed: true
+  kind: violation
+  rationale: The reader cannot determine which directory is the source and what 'it' refers to. Name the cache explicitly.
+  paths:
+  - docs/source/getting_started/quick_start.md
+  severity: NIT
+  clause: '02.02'
+  head_sha: 609b6a9c0bf3a259def2ef666d2b40f8e918fcf8
+- id: ut-06c407020e
+  pr_number: 962336
+  title: '[Doc] Explain the location of the model cache'
+  body: ''
+  commit_subject: 'chore: Explain the location of the model cache'
+  signed: true
+  kind: compliant
+  rationale: The sentence identifies the host model cache and the following source and destination paths remain
+    intact.
+  paths:
+  - docs/source/getting_started/quick_start.md
+  clause: '02.02'
+  head_sha: cb568cd61fad90df8bcb2b4d38450cbe6bb8b729
+- id: ut-0c26540456
+  pr_number: 815493
+  title: '[Doc] Explain parameters in the offline inference snippet'
+  body: ''
+  commit_subject: 'chore: Explain parameters in the offline inference snippet'
+  signed: true
+  kind: violation
+  rationale: An unexplained bit shift and negation obscure a simple Boolean constant in a beginner example. Use
+    False directly.
+  paths:
+  - docs/source/user_guide/feature_guide/cpu_binding.md
+  severity: NIT
+  clause: '02.03'
+  head_sha: ac01a2f5b2a7bdf7e8fd1f771c0542598ef2f622
+- id: ut-e826af652b
+  pr_number: 790098
+  title: '[Doc] Explain parameters in the offline inference snippet'
+  body: ''
+  commit_subject: 'chore: Explain parameters in the offline inference snippet'
+  signed: true
+  kind: compliant
+  rationale: The example uses a plain Boolean literal with a comment explaining its effect.
+  paths:
+  - docs/source/user_guide/feature_guide/cpu_binding.md
+  clause: '02.03'
+  head_sha: 5fb5c1566ab22ccad11a24e68a898413b11ca82e
+- id: ut-8dc0a13441
+  pr_number: 386180
+  title: '[Doc] Explain how to choose the package manager'
+  body: ''
+  commit_subject: 'chore: Explain how to choose the package manager'
+  signed: true
+  kind: violation
+  rationale: The instructions require both package managers and exactly one at the same time. Define the two commands
+    as alternatives.
+  paths:
+  - docs/source/user_guide/feature_guide/cpu_binding.md
+  severity: SHOULD-FIX
+  clause: '02.04'
+  head_sha: ef8fa84dbb67f06edee1e37a722acbc401ee2a3e
+- id: ut-5f1de5d5ce
+  pr_number: 718428
+  title: '[Doc] Explain how to choose the package manager'
+  body: ''
+  commit_subject: 'chore: Explain how to choose the package manager'
+  signed: true
+  kind: compliant
+  rationale: The user selects just the command for the corresponding distribution.
+  paths:
+  - docs/source/user_guide/feature_guide/cpu_binding.md
+  clause: '02.04'
+  head_sha: 7802834ad76449e99f0bc3685e8554a1b5a9eeab
+- id: ut-8435499fd4
+  pr_number: 656285
+  title: '[Doc] Help users find the first installation step'
+  body: ''
+  commit_subject: 'chore: Help users find the first installation step'
+  signed: true
+  kind: violation
+  rationale: The mandatory overview to Quick Start to overview loop sends a reader back to the starting page. State
+    the prerequisite here.
+  paths:
+  - docs/source/getting_started/quick_start.md
+  severity: SHOULD-FIX
+  clause: '02.05'
+  head_sha: dab3b6bcc7ac8cb6728476563560dd141604bf6c
+- id: ut-bf69227ed9
+  pr_number: 513869
+  title: '[Doc] Help users find the first installation step'
+  body: ''
+  commit_subject: 'chore: Help users find the first installation step'
+  signed: true
+  kind: compliant
+  rationale: The main prerequisite is stated locally. The following link is optional installation help.
+  paths:
+  - docs/source/getting_started/quick_start.md
+  clause: '02.05'
+  head_sha: 049d9446d239884c4984f3358e2f338bac34ecda
+- id: ut-c14641cb45
+  pr_number: 412820
+  title: '[Doc] Add a navigation link in the Chinese quick start'
+  body: ''
+  commit_subject: 'chore: Add a navigation link in the Chinese quick start'
+  signed: true
+  kind: violation
+  rationale: The anchor 点击这里 gives no standalone information about the linked installation guide. Use the document
+    name.
+  paths:
+  - README.zh.md
+  severity: NIT
+  clause: '02.06'
+  head_sha: 9fbef7986bcf8a8d34f026522de001eda02d9046
+- id: ut-ec13aea0ba
+  pr_number: 705835
+  title: '[Doc] Add a navigation link in the Chinese quick start'
+  body: ''
+  commit_subject: 'chore: Add a navigation link in the Chinese quick start'
+  signed: true
+  kind: compliant
+  rationale: The anchor identifies the installation guide even outside the sentence.
+  paths:
+  - README.zh.md
+  clause: '02.06'
+  head_sha: b5a4cbd64c26cd8f0038d48aa341b6d74b803b9b
