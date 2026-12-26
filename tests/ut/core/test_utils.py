@@ -90,6 +90,13 @@ class TestUtils(TestBase):
         importlib.reload(platform)
         utils.enable_pcp_o_proj_weight_sharding.cache_clear()
 
+    @mock.patch("vllm_ascend.utils.enable_sp", return_value=True)
+    def test_pad_partial_tp_groups(self, _sp):
+        config = SimpleNamespace(parallel_config=SimpleNamespace(tensor_parallel_size=8))
+        for tokens, expected in ((1, 8), (7, 8), (9, 16)):
+            with self.subTest(tokens=tokens):
+                self.assertEqual(utils.pad_num_tokens(tokens, config), expected)
+
     def test_nd_to_nz_2d(self):
         # can be divided by 16
         input_tensor = torch.randn(32, 64)
