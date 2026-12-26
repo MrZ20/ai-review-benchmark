@@ -29,7 +29,7 @@ DFLASH_MODELS = ["z-lab/Qwen3-8B-DFlash-b16"]
 
 @pytest.mark.parametrize("model", DFLASH_MAIN_MODEL)
 @pytest.mark.parametrize("dflash_model", DFLASH_MODELS)
-@pytest.mark.parametrize("max_tokens", [32])
+@pytest.mark.parametrize("max_tokens", [64])
 @pytest.mark.parametrize("enforce_eager", [False])
 @pytest.mark.parametrize(
     "compilation_config",
