@@ -50,9 +50,9 @@ def _bool_env(name: str, default: bool) -> bool:
 
 env_variables: dict[str, Callable[[], Any]] = {
     # max compile thread number for package building. Usually, it is set to
-    # the number of CPU cores. If not set, the default value is None, which
-    # means all number of CPU cores will be used.
-    "MAX_JOBS": lambda: os.getenv("MAX_JOBS", None),
+    # the number of CPU cores. When unset, follow CMAKE_BUILD_PARALLEL_LEVEL
+    # before using all available CPU cores.
+    "MAX_JOBS": lambda: os.getenv("MAX_JOBS", os.getenv("CMAKE_BUILD_PARALLEL_LEVEL") or None),
     # The build type of the package. It can be one of the following values:
     # Release, Debug, RelWithDebugInfo. If not set, the default value is Release.
     "CMAKE_BUILD_TYPE": lambda: os.getenv("CMAKE_BUILD_TYPE"),
