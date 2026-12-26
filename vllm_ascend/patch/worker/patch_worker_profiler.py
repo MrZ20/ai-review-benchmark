@@ -24,5 +24,5 @@ def validate_worker_profiler_config(profiler_config: ProfilerConfig | None) -> N
         raise ValueError("Ascend supports only the torch NPU profiler.")
 
 
-profiler_wrapper.validate_worker_profiler_config = validate_worker_profiler_config
 gpu_worker.validate_worker_profiler_config = validate_worker_profiler_config
+profiler_wrapper.validate_worker_profiler_config = validate_worker_profiler_config
