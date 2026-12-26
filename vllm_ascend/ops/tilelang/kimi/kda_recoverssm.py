@@ -124,7 +124,7 @@ class KDAParallelVerify:
         self.kernel: VerifyKernel | None = None
         # Reserve the full worker bound before memory profiling/graph capture.
         # All head counts and request capacities can share this allocation.
-        self._workspace()
+        self.scratch = self._workspace()
         self._output_buffer()
 
     def _output_buffer(self) -> torch.Tensor:
@@ -251,7 +251,7 @@ class KDAParallelVerify:
         total_rows = (state.shape[0] - 1) * layout.state_row_stride + self.heads * HEAD_DIM
         state_flat = state.as_strided((total_rows, HEAD_DIM), (HEAD_DIM, 1))
         cores = min(self.cube_cores, (batch * self.heads + 1) // VERIFY_SUBCORES)
-        probes, projected = self._workspace()
+        probes, projected = self.scratch
         executor(
             q,
             k,
