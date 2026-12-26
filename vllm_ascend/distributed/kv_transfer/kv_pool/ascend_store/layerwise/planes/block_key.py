@@ -348,7 +348,7 @@ class BlockKeyDataPlane(LayerwiseDataPlane):
                         if request.load_spec is not None and request.load_spec.can_load
                         else []
                     )
-                    entries = tracker.prepare_load_entries(request.req_id, entries, group_id=group)
+                    entries = tracker.prepare_load_entries(request.req_id, entries, cache_group=group)
                     entries = [
                         (name, index)
                         for name, index in entries
