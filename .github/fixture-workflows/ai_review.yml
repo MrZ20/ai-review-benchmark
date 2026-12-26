@@ -61,7 +61,7 @@ jobs:
         with:
           ref: ${{ github.workflow_sha }}
           fetch-depth: 0
-          persist-credentials: false
+          persist-credentials: true
 
       - name: Review the PR and publish findings
         id: review
