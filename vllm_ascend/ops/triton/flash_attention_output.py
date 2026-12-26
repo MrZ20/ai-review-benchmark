@@ -115,7 +115,7 @@ class FlashAttentionGateKernel(AscendTritonJitKernel["FlashAttentionGateKernel.C
         # Token count is dynamic, including prefill outside graph capture.
         # The first complete row and the first row count crossing each threshold
         # cover every reachable BLOCK without enumerating capture batch sizes.
-        boundaries = (hidden, SMALL_GATE_ELEMENTS + 1, MEDIUM_GATE_ELEMENTS, LARGE_GATE_ELEMENTS)
+        boundaries = (hidden, SMALL_GATE_ELEMENTS + 1, MEDIUM_GATE_ELEMENTS)
         blocks = sorted({_flash_attention_gate_block_size(triton.cdiv(n, hidden) * hidden) for n in boundaries})
         return self._trace_dispatch(self.dispatch)(
             dtype=dtype,
