@@ -85,11 +85,7 @@ the hot-buffer capacity from the speculative-token count.
 
 ### Verifying the Feature
 
-Send a request through the PD proxy, then check D's log:
-
-```bash
-grep -F "Staged DSA PD mooncake receive timing:" /path/to/decode.log
-```
+Send a request through the proxy and inspect the Decode logs for transfer activity.
 
 After a Host-bound transfer completes, the log reports `mode`, `bank_workers`
 and `banks`. The internal staging policy uses `mode=pipeline` and `banks=4`.
