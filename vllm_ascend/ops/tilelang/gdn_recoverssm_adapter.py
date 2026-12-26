@@ -226,7 +226,7 @@ def gdn_recoverssm_verify(
     if kernels is not None and kernels.can_use_chunked_verify(q, k, checkpoint_state, spec_query_len):
         verify = kernels.verify
     else:
-        verify = _triton_recurrent_verify
+        verify = _triton_verify
         if out is None and kernels is not None:
             # Match the zero padding of a newly allocated Chunked output.
             out = torch.zeros_like(v, memory_format=torch.contiguous_format)
