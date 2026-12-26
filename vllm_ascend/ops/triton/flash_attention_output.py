@@ -116,7 +116,8 @@ class FlashAttentionGateKernel(AscendTritonJitKernel["FlashAttentionGateKernel.C
         # The first complete row and the first row count crossing each threshold
         # cover every reachable BLOCK without enumerating capture batch sizes.
         boundaries = (hidden, SMALL_GATE_ELEMENTS + 1, MEDIUM_GATE_ELEMENTS, LARGE_GATE_ELEMENTS)
-        blocks = sorted({_flash_attention_gate_block_size(triton.cdiv(n, hidden) * hidden) for n in boundaries})
+        rows = (triton.cdiv(n, hidden) for n in boundaries)
+        blocks = sorted({_flash_attention_gate_block_size(count * hidden) for count in rows})
         return self._trace_dispatch(self.dispatch)(
             dtype=dtype,
             hidden=hidden,
