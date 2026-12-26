@@ -96,7 +96,8 @@ class AclGraphSleepWakeupManager:
         self.reset_graph_manager(self._model_runner_getter())
 
     def wakeup(self, tags: list[str] | None = None) -> None:
-        if tags is not None and "kv_cache" not in tags:
+        kv_ready = tags is None or "kv_cache" in tags
+        if not kv_ready:
             # Level-2 wakeup restores weights before external weight loading;
             # recapture graphs only after KV cache is restored.
             return
