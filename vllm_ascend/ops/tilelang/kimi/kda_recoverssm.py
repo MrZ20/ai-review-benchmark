@@ -150,7 +150,7 @@ class KDAParallelVerify:
             or value.dtype != torch.bfloat16
         ):
             return None
-        return self._output_buffer()[:, : value.shape[1]]
+        return self._output_buffer().narrow(1, 0, value.shape[1])
 
     def _workspace(self) -> tuple[torch.Tensor, torch.Tensor]:
         shape = (self.cube_cores * VERIFY_SUBCORES, VERIFY_SLOTS, PROBE_ROWS, HEAD_DIM)
