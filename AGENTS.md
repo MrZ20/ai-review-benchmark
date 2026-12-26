@@ -46,7 +46,7 @@ Read the applicable `AGENTS.md` files in order from the repository root down to 
 | Adding or reviewing configuration options or environment variables | [Environment variable restrictions](vllm_ascend/AGENTS.md#no-new-environment-variables) and [configuration review](vllm_ascend/AGENTS.md#configuration-review-requirement) |
 | Choosing an integration approach or adapting a model | [Plugin architecture and model adaptation](vllm_ascend/AGENTS.md#vllm-ascend-plugin-architecture) |
 | NPU tensor reads, memory use or performance | [Synchronization](vllm_ascend/AGENTS.md#tensor-item-operations) and [memory and performance](vllm_ascend/AGENTS.md#memory-and-performance) |
-| Triton operators, callers, dispatch, tests or JIT warmup | [Triton](vllm_ascend/ops/AGENTS.md#triton-operators) |
+| Any Triton operator work including invocation, dispatch, testing and warmup in any module | [Triton](vllm_ascend/ops/AGENTS.md#triton-operators) |
 | TileLang operators, callers, dispatch, tests or JIT warmup | [TileLang](vllm_ascend/ops/AGENTS.md#tilelang-operators) |
 | Attention backends | [Plugin guidelines](vllm_ascend/AGENTS.md) and, where applicable, [context parallel attention](docs/source/developer_guide/Design_Documents/context_parallel.md#attention-execution) or [full graph replay](docs/source/developer_guide/Design_Documents/ACL_Graph.md#host-side-attention-parameter-update-for-full-graph-replay) |
 | Model runner and worker behavior | [Model runner](vllm_ascend/worker/AGENTS.md) |
