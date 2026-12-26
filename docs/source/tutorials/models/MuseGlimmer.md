@@ -13,17 +13,9 @@ The current validated hardware is Ascend 950DT. Validation on Ascend A2 and A3 i
 
 ## 2 Supported Features
 
-| Feature | Configuration used in this guide |
-| --- | --- |
-| Hardware and precision | Ascend 950DT, BF16 |
-| Input and output | Text, image or video input; text output |
-| Execution | Single node, tensor parallelism, eager mode |
-| Prefill | Chunked prefill enabled, prefix caching disabled |
-| Model context capacity | 1,048,576 tokens |
-| Context in the examples | Text: 131,072 tokens; multimodal: 8,192 tokens including completion |
-
-See [Supported Models](../../user_guide/support_matrix/supported_models.md) and the
-[Feature Guide](../../user_guide/feature_guide/index.md) for the wider support matrix and configuration options.
+| Model | Support | Hardware | Precision | Parallelism | Long prompts | Context capacity |
+| --- | --- | --- | --- | --- | --- | --- |
+| Muse Glimmer 1.5 30B | Experimental | Ascend 950DT | BF16, unquantized | Single-node TP | Chunked prefill | 1,048,576 tokens |
 
 ## 3 Prerequisites
 
