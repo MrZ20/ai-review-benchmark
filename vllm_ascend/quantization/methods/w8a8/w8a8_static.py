@@ -146,7 +146,7 @@ class AscendW8A8LinearMethod(AscendLinearScheme):
     def process_weights_after_loading(self, layer):
         expanding_factor = layer.weight.data.shape[1]
         replace_parameter(layer, "aclnn_input_scale", layer.input_scale.data.repeat(expanding_factor))
-        refill_derived(layer, "aclnn_input_scale_reciprocal", 1 / layer.input_scale.data.repeat(expanding_factor))
+        refill_derived(layer, "aclnn_input_scale_reciprocal", 1 / layer.aclnn_input_scale.data)
         refill_derived(
             layer,
             "aclnn_input_offset",
