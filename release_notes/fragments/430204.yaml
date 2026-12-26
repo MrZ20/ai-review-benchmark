@@ -1,0 +1,5 @@
+pr: 430204
+entries:
+  - category: config
+    text: >-
+      Quantized all-reduce can now verify is_a5 against the detected chip family. Omit is_a5 to keep automatic detection.
