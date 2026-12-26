@@ -163,9 +163,10 @@
 #       `set_metrics_level` to every EngineCore. That method sets the engine
 #       process level and collective-RPCs the same method on every worker.
 #    Related PR (if no, explain why):
-#       No upstream PR. The command is Ascend MS metric control.
+#       No upstream proposal covers cross-stage Ascend metric updates.
 #    Future Plan:
-#       Drop the monkeypatch if upstream grows a generic runtime-config RPC.
+#       Remove both overrides once the native runtime-config API can send
+#       a metric level to every EngineCore and worker across pipeline stages.
 #
 # ** 6. File: platform/patch_engram_config.py**
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
