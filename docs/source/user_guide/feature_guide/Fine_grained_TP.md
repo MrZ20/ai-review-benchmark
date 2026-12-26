@@ -367,7 +367,7 @@ To evaluate the effectiveness of fine-grained TP in large-scale serving, we depl
 
 **Problem Description**: The service starts normally, but the startup summary only lists embedding / LM head (or is empty) although `oproj_tensor_parallel_size` / `mlp_tensor_parallel_size` were configured.
 
-**Cause Analysis**: The largest cudagraph capture size does not cover the largest decode-shaped step, so both knobs were auto-disabled with a warning.
+The startup log may omit the affected options.
 
 **Solution Steps**: Raise `max_cudagraph_capture_size` (or lower `max_num_batched_tokens` / `max_num_seqs`) so the capture bound covers `min(max_num_batched_tokens, max_num_seqs * (1 + num_speculative_tokens))`, then restart.
 
