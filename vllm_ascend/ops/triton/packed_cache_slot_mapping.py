@@ -106,7 +106,7 @@ def build_packed_cache_slot_mapping(
             num_actual_reqs,
             num_actual_tokens,
             int(skip_update),
-            slots.stride(0),
+            slots.stride(0) * slots.element_size(),
             positions.stride(0),
             query_start_loc.stride(0),
             PAGE_SIZE=page_size,
