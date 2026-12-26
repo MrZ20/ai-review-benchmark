@@ -150,6 +150,7 @@ class HCCLWeightTransferEngine(NCCLWeightTransferEngine):
         # the cache model-specific, while resolving this round's wire params
         # above independently of the cached parameter metadata.
         if update_info.names:
+            self._last_hccl_update_info.clear()
             self._last_hccl_update_info[self.model] = update_info
         else:
             update_info = self._last_hccl_update_info.get(self.model, update_info)
