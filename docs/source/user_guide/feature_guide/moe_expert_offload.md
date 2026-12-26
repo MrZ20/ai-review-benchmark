@@ -129,12 +129,12 @@ Pass these fields under `expert_offload_config` in a single `--additional-config
 object. See [Additional Configuration](../configuration/additional_config.md#expert_offload_config)
 for DSpark router requirements and mixed-batch behavior.
 
-| Parameter | Type | Default | Required | Range | Description |
-| --- | --- | --- | --- | --- | --- |
-| `enabled` | bool | `false` | Yes for offload | `true` or `false` | Enable expert weight offload. |
-| `num_device_experts` | int | `null` | When enabled | `top_k <= num_device_experts < num_experts` | Resident NPU slots per routed layer. |
-| `protected_positions` | int | `null` | Pool only | `1` to `num_speculative_tokens + 1` | Leading positions that contribute their full TopK, including the anchor. |
-| `suffix_experts` | int | `null` | Pool only | `0` to `top_k` | Candidates contributed by each remaining position. |
+| Parameter | Type | Default | Range | Description |
+| --- | --- | --- | --- | --- |
+| `enabled` | bool | `false` | `true` or `false` | Enable expert weight offload. |
+| `num_device_experts` | int | `null` | `top_k <= num_device_experts < num_experts` | Resident NPU slots per routed layer. |
+| `protected_positions` | int | `null` | `1` to `num_speculative_tokens + 1` | Leading positions that contribute their full TopK, including the anchor. |
+| `suffix_experts` | int | `null` | `0` to `top_k` | Candidates contributed by each remaining position. |
 
 Set both pool parameters together. Omit both or set both to `null` to preserve
 native routing. Setting `suffix_experts` to zero still enables the pool when
