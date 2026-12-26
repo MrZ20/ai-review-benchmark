@@ -402,5 +402,5 @@ class AscendFlashDFlySpeculator(LmheadTPDraftSamplingMixin, HYV4DFlySpeculator):
                 num_speculative_tokens=num_speculative_tokens,
             )
         if not local_reqs:
-            result.fill_(-1)
+            return result.fill_(-1)
         return result
