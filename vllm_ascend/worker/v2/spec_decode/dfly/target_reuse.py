@@ -93,7 +93,6 @@ class AscendDFlyTargetReuse:
             if current is None:
                 raise RuntimeError("HY4 DFly target index layer has no topk_snapshot bound")
             if current.data_ptr() != snapshot.data_ptr():
-                snapshot.copy_(current)
                 source.topk_snapshot = snapshot
         self.metadata = self.builder.build(
             positions,
