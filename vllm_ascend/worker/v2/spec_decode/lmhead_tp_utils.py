@@ -86,11 +86,8 @@ class LmheadTPDraftSamplingMixin:
             return super().compute_draft_logits(hidden_states, spec_step_idx)  # type: ignore[misc]
 
         num_logits = hidden_states.shape[0]
-        padded = lmhead_tp_pad_rows(
-            hidden_states,
-            getattr(self, "_lmhead_pad_size", None) or self._lmhead_tp_max_num_logits(),
-            "max_num_reqs * (num_speculative_steps + 1)",
-        )
+        capacity = getattr(self, "_lmhead_pad_size", None) or self._lmhead_tp_max_num_logits()
+        padded = lmhead_tp_pad_rows(hidden_states, capacity, "draft LM-head row capacity")
         logits = super().compute_draft_logits(padded, spec_step_idx)  # type: ignore[misc]
         # Keep every original row (including DFlash's multiple rows per request),
         # but remove the extra LM-head TP rows before any sampler/cache access.
