@@ -161,7 +161,8 @@ class GDNRecoverSSMCommitPlan:
         #                                      ├───────────┼───────────┼───────────┼───────────┤
         # storage[5] boundary_recovery_lens    │           │           │           │           │
         #                                      └───────────┴───────────┴───────────┴───────────┘
-        storage = torch.empty((_COMMIT_PLAN_ROWS, max_num_reqs), dtype=torch.int32, device=device)
+        plans = torch.empty((2, _COMMIT_PLAN_ROWS, max_num_reqs), dtype=torch.int32, device=device)
+        storage = plans[0]
         return cls(
             storage=storage,
             commit_lens=storage[0],
