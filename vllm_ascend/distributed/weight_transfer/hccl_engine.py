@@ -290,9 +290,7 @@ class HCCLTrainerWeightTransferEngine(NCCLTrainerWeightTransferEngine):
         try:
             super().send_weights()
         except BaseException:
-            self._state = "failed"
-            with suppress(Exception):
-                self._release_group()
+            self._state = "ready"
             raise
 
     def _broadcast(self, meta: list[ParamMeta], src: int) -> None:  # type: ignore[misc]
