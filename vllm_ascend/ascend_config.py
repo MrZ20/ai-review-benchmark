@@ -30,7 +30,6 @@ from urllib.parse import urlparse
 from pydantic import ConfigDict, Field, TypeAdapter, field_validator, model_validator
 from pydantic_core import ArgsKwargs
 from vllm.logger import logger
-from vllm.utils.math_utils import cdiv
 
 from vllm_ascend.config_utils import config
 from vllm_ascend.device.device_config import get_ascend_device_type, is_950
@@ -65,6 +64,10 @@ class EngramOffloadConfig:
         if self.world_size <= 0 or self.timeout_seconds <= 0:
             raise ValueError("shared_engram world size and timeout must be positive")
         return self
+
+
+def cdiv(tokens: int, degree: int) -> int:
+    return (tokens + degree - 1) // degree
 
 
 def _get_requested_moe_backend(vllm_config: VllmConfig | None = None) -> str | None:
