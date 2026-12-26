@@ -13,8 +13,13 @@ from tests.e2e.common.rlhf.weight_transfer.npu_ipc import run_draft_npu_ipc_weig
     "speculative_case",
     [
         pytest.param(case, id=case.id, marks=pytest.mark.e2e_model(case.target.model))
-        for case in (QWEN3_EAGLE3_CASE, QWEN3_DFLASH_CASE)
+        for case in (QWEN3_EAGLE3_CASE,)
     ],
 )
 def test_npu_ipc_draft_weight_updates(tmp_path, monkeypatch, speculative_case):
     run_draft_npu_ipc_weight_transfer(tmp_path, monkeypatch, speculative_case)
+
+
+@pytest.mark.e2e_model(QWEN3_DFLASH_CASE.target.model)
+def test_dflash_ipc_updates(tmp_path, monkeypatch):
+    run_draft_npu_ipc_weight_transfer(tmp_path, monkeypatch, QWEN3_DFLASH_CASE)
