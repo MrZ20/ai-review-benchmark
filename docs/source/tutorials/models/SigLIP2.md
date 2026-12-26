@@ -4,7 +4,7 @@
 
 SigLIP2 is a family of vision-language embedding models from Google. Each checkpoint provides **separate** text and image encoders for contrastive embedding (not text generation). vLLM runs SigLIP2 as a **pooling** model via `llm.embed()` (offline) or `/v1/embeddings` (online).
 
-Supported use cases include image-text similarity, zero-shot ImageNet classification, and multimodal retrieval. **Text and image must be embedded in separate requests**; do not pass both in one call.
+For retrieval, image-text similarity or zero-shot ImageNet classification, issue **separate** embedding requests for text and images. Compare the resulting vectors on the client.
 
 This guide describes how to deploy and evaluate SigLIP2 with vLLM Ascend on **Atlas 300I Duo**.
 
