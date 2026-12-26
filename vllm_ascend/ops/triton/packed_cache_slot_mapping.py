@@ -49,7 +49,9 @@ def _build_packed_cache_slot_mapping_kernel(
     # Full graphs keep a fixed token carrier whose padded tail may still hold
     # slot IDs from an earlier replay.  Never let those rows write any packed cache
     # plane, including the uncompressed SWA/C1 planes.
-    valid = mask & (tokens < valid_end) & (slots >= 0)
+    valid = mask & (slots >= 0)
+    if COMPRESS_RATIO == 2:
+        valid &= tokens < valid_end
 
     if COMPRESS_RATIO == 2:
         valid &= ((slots + 1) % 2) == 0
