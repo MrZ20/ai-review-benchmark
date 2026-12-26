@@ -1192,7 +1192,9 @@
 #    Future Plan:
 #       Remove this registration/subclass when native kimi_k31 registration
 #       provides the required config identity and Ascend DSA validation.
-#   2. `vllm.model_executor.models.config.MODELS_CONFIG_MAP` Kimi entries
+#
+# ** File: platform/patch_kimi_defaults.py **
+#   1. `vllm.model_executor.models.config.MODELS_CONFIG_MAP` Kimi entries
 #    Why:
 #       #66037 defaults Kimi DSA and MLA drafts to GPU cache/backend formats.
 #       In DSpark reconstruction its fp8 draft default fails A2/A3 validation.
@@ -1205,8 +1207,7 @@
 #       https://github.com/vllm-project/vllm/pull/66037
 #       https://github.com/vllm-project/vllm-ascend/pull/22426
 #    Future Plan:
-#       Remove the override when upstream Kimi respects platform support
-#       for quantization, attention and cache defaults.
+#       Maintain the Kimi defaults in this platform module.
 #
 # ** File: worker/patch_dummy_weight.py **
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
