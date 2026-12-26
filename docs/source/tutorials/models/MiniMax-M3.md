@@ -2967,11 +2967,9 @@ Detailed results are written under `outputs/` (or the directory given by `--work
 
 ## 9 Performance Tuning
 
-> **Note**: The following configurations are validated in specific test environments and are for reference only. The optimal configuration depends on factors such as maximum input/output length, prefix cache hit rate, precision requirements, and deployment machine ratios. It is recommended to refer to Section 9.2 for tuning based on actual conditions.
-
 ### 9.1 Recommended Configurations
 
-The recommended configurations are the same as those specified in Chapter 5 [Online Service Deployment](#5-online-service-deployment).
+Start with the launch commands and parameter descriptions in [section 5](#5-online-service-deployment). These are starting points. The optimal settings depend on prompt length, prefix cache reuse and your hardware.
 
 ### 9.2 Tuning Guidelines
 
