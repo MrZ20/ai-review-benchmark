@@ -182,9 +182,7 @@ vllm serve /path/to/checkpoint \
 
 ## Tuning Suggestions
 
-For HIXL, set `capacity` from the maximum tokens in one lookup multiplied by the PLE heads handled by one rank, and keep it below 262144. The validated 4096-token A2 full-model configuration uses `131072`; the default `65536` fails the capacity check in that topology.
-
-The consumer registers one receive buffer per worker. A larger capacity increases host-pinned staging memory on the owner; size it for the real batch limit rather than the largest possible value.
+The validated A2 deployment uses `capacity=131072`. Keep the value below 262144.
 
 ## FAQs
 
