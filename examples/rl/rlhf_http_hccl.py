@@ -73,7 +73,7 @@ def generate_completions(client: OpenAI, model: str, prompts: list[str]) -> list
 def pause_generation(base_url: str) -> None:
     """Pause generation via HTTP endpoint."""
     url = f"{base_url}/pause"
-    response = requests.post(url, timeout=60)
+    response = requests.post(url, params={"mode": "wait", "clear_cache": True}, timeout=60)
     response.raise_for_status()
 
 
