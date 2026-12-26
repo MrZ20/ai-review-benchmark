@@ -1400,6 +1400,9 @@ class NPUModelRunner(GPUModelRunner):
         # V1-style index pad: pad a private copy of the indices (input_batch keeps
         # the real ones; the V2 sampler gathers penalties by them) so one gather
         # feeds compute_logits the capacity rows; zero entries gather row 0.
+        # Only this runner sees both sizes. The sampler sees trimmed rows and the model sees padded rows.
+        # Host integer logging adds no NPU work. Both samplers keep their inputs, and non-TP returns above.
+        logger.debug("LM-head padding rows=%d", capacity - num_logits)
         sample_indices = lmhead_tp_pad_rows(
             input_batch.logits_indices,
             capacity,
