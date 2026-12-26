@@ -18,6 +18,7 @@
 #
 from collections.abc import Callable, Hashable, Mapping
 from contextlib import contextmanager
+from time import perf_counter
 from typing import Any
 
 import torch
@@ -168,7 +169,9 @@ class ModelAclGraphManager(AscendGraphManagerMixin, ModelCudaGraphManager):
     def _updatable_graph_replay(self, desc, attn_metadata):
         graph = self.graphs[desc]
         assert isinstance(graph, UpdatableGraph)
+        start = perf_counter()
         resolved_tasks = graph.resolve_tasks(ContextSource(attn_metadata))
+        logger.debug("Graph replay latency %.3f ms", (perf_counter() - start) * 1000)
         self.update_stream.wait_stream(torch.npu.current_stream())
         ret = super().run_fullgraph(desc)
         graph.update(self.update_stream, resolved_tasks)
