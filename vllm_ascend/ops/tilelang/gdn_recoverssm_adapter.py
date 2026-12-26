@@ -155,7 +155,7 @@ def register_gdn_warmup(
             layer.A_log.dtype,
             layer.dt_bias.dtype,
             tuple(cache.checkpoint.stride()),
-            cache.checkpoint.storage_offset(),
+            first_cache.checkpoint.storage_offset(),
             tuple(cache.replay.stride()),
         )
         for layer, cache in zip(gdn_layers, caches)
