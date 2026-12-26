@@ -49,7 +49,7 @@ def _prepare_commit_plan_kernel(
     bos = tl.load(query_start_loc_ptr + spec_idx * stride_query_start_loc).to(tl.int64)
     eos = tl.load(query_start_loc_ptr + (spec_idx + 1) * stride_query_start_loc).to(tl.int64)
     query_len = (eos - bos).to(tl.int32)
-    commit_len = tl.minimum(tl.maximum(num_accepted, 0), query_len)
+    commit_len = tl.minimum(tl.maximum(num_accepted, 1), query_len)
     commit_len = tl.minimum(commit_len, SPEC_QUERY_LEN)
 
     final_state_idx = source_state_idx
