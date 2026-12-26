@@ -75,9 +75,9 @@ vllm serve "$MODEL" \
     --additional-config '{"expert_offload_config":{"enabled":true,"num_device_experts":84}}'
 ```
 
-- `--compilation-config '{"mode":"NONE","cudagraph_mode":"FULL_DECODE_ONLY"}'` disables compilation and enables full graph replay for decode. Expert offload skips graph capture if `padded_tokens × top_k` exceeds `num_device_experts` in any layer. With DSpark 5, two requests verify `2 × (5 + 1) = 12` tokens. At `top_k=6`, the graph requires `12 × 6 = 72` slots per layer, within the configured 84.
-- `--max-model-len 131072` sets a 128K context limit per request. For example, a 120K prompt leaves up to 8K tokens for output. To run two full-length requests, check the startup log for a `Maximum concurrency` estimate of at least `2.0x` at 131,072 tokens per request. If KV cache capacity is insufficient, lower the context limit or reduce the number of resident experts.
-- `--enable-prefix-caching` lets requests reuse cached KV blocks for identical prompt prefixes, reducing prefill work on a cache hit.
+- `--compilation-config` disables compilation and limits graph replay to decode. Two requests with five draft tokens each need 72 slots at `top_k=6`, within the 84 configured.
+- `--max-model-len 131072` caps the combined prompt and output length of each request.
+- `--enable-prefix-caching` reuses matching KV blocks to reduce repeated prefill work.
 
 ### Verifying the Feature
 
