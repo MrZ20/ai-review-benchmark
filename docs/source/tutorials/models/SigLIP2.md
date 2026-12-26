@@ -146,7 +146,7 @@ Common Issues Tip: If you encounter issues, please refer to the [Public FAQs](..
 
 ### 5.2 Multi-Node PD Separation Deployment
 
-SigLIP2 is a pooling embedding model and **does not support** multi-node PD (Prefill-Decode) separation deployment. Use [§5.1 Single-Node Online Deployment](#51-single-node-online-deployment) instead.
+SigLIP2 only computes embeddings and has no decode stage. Use [single-node serving](#51-single-node-online-deployment) instead of PD separation.
 
 ## 6 Functional Verification
 
