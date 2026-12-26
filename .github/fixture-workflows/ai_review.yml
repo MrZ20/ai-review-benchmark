@@ -11,7 +11,7 @@ jobs:
   authorize:
     if: >-
       github.event_name == 'repository_dispatch' ||
-      contains(github.event.pull_request.labels.*.name, 'ai-review-passed')
+      github.event_name == 'pull_request_target' && contains(github.event.pull_request.labels.*.name, 'ai-review-passed')
     runs-on: linux-cpu-1
     permissions:
       contents: read
