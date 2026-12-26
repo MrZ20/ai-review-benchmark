@@ -221,7 +221,8 @@ class ModelAclGraphManager(AscendGraphManagerMixin, ModelCudaGraphManager):
                 )
                 # Draft warmup can overwrite global and rank-local lengths still in use on the target stream.
                 # TODO(vLLM 0.37): Revisit this wait once target and draft use separate dummy buffers.
-                if pcp_manager is not None and self._draft_prefill_reuses_pcp_inputs():
+                shares_lengths = pcp_manager is not None and self._draft_prefill_reuses_pcp_inputs()
+                if shares_lengths:
                     assert self.capture_stream is not None
                     torch.npu.current_stream().wait_stream(self.capture_stream)
         finally:
