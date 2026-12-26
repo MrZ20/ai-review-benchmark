@@ -90,6 +90,12 @@ class TestUtils(TestBase):
         importlib.reload(platform)
         utils.enable_pcp_o_proj_weight_sharding.cache_clear()
 
+    def test_padding_checks_parallel_policy(self):
+        config = SimpleNamespace(parallel_config=SimpleNamespace(tensor_parallel_size=8))
+        with mock.patch.object(utils, "enable_sp", return_value=True) as policy:
+            utils.pad_num_tokens(3, config)
+            policy.assert_called_once_with(config)
+
     def test_nd_to_nz_2d(self):
         # can be divided by 16
         input_tensor = torch.randn(32, 64)
