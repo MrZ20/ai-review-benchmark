@@ -208,13 +208,12 @@ def flash_attention_gate(projected: torch.Tensor, gate: torch.Tensor) -> torch.T
         tasks = triton.cdiv(numel, block)
     else:
         tasks = projected.shape[0] * triton.cdiv(projected.shape[1], block)
-    grid = (min(tasks, get_vectorcore_num()),)
     _FLASH_ATTENTION_GATE_KERNEL(
         projected=projected,
         gate=gate,
         numel=numel,
         HIDDEN=projected.shape[1],
         BLOCK=block,
-        grid=grid,
+        grid=(min(tasks, get_vectorcore_num()),),
     )
     return projected
