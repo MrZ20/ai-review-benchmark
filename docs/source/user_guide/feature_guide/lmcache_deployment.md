@@ -55,6 +55,8 @@ The supported vLLM Ascend version, hardware, and software stack are listed in th
 
 ### Verifying the Feature
 
+Use the running instance to test reuse across two requests.
+
 To make the check unambiguous, add `--no-enable-prefix-caching` to the vLLM command, so that a reused prefix can only come from LMCache and not from vLLM's built-in prefix cache.
 
 1. Send the same long prompt, at least several hundred tokens, twice:
