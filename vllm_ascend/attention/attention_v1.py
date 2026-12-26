@@ -1420,7 +1420,8 @@ class AscendAttentionBackendImpl(AttentionImpl):
                 self.forward_fused_infer_attention(query, key, value, bidirectional, alternate, kv_cache)
                 num_tokens = attn_metadata.actual_seq_lengths_q[-1]
                 mask = diffusion_causal[:num_tokens].view(-1, 1, 1)
-                output[:num_tokens].copy_(torch.where(mask, output[:num_tokens], alternate[:num_tokens]))
+                selected = torch.where(mask, output[:num_tokens], alternate[:num_tokens])
+                output[:num_tokens].copy_(selected)
                 return output
 
             num_tokens = query.shape[0]
