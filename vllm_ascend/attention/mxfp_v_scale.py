@@ -116,8 +116,8 @@ class MXFPVScale:
             layer.mxfp_v_scale = state
 
         layer.kv_cache = kv_cache
-        # Aliases must also exclude the static component from block zeroing.
-        layer.static_kv_cache_components = (cls.cache_component,)
+        if not getattr(layer, "kv_sharing_target_layer_name", None):
+            layer.static_kv_cache_components = (cls.cache_component,)
 
     @property
     def is_bound(self) -> bool:
