@@ -465,7 +465,7 @@ vllm bench serve \
     --random-input-len 1024 \
     --random-output-len 128 \
     --random-range-ratio 1.0 \
-    --num-prompts 16 \
+    --num-prompts 32 \
     --max-concurrency 1 \
     --request-rate inf \
     --ignore-eos \
