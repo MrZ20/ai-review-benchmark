@@ -350,21 +350,11 @@ For troubleshooting, refer to [Section 10 FAQ](#10-faq) and the [Public FAQs](..
 
 After the service is started, the model can be invoked by sending a prompt.
 
-**Chat Completions API:**
+Set `PORT` to the server port from section 5.1.
 
 ```bash
-curl http://localhost:<port>/v1/chat/completions \
-    -H "Content-Type: application/json" \
-    -d '{
-        "model": "qwen3",
-        "messages": [
-            {"role": "user", "content": "Give me a short introduction to large language models."}
-        ],
-        "temperature": 0.6,
-        "top_p": 0.95,
-        "top_k": 20,
-        "max_completion_tokens": 4096
-    }'
+curl -i -X POST "http://localhost:$PORT/v1/chat/completions" \
+    -H "Content-Type: application/json"
 ```
 
 Expected result: HTTP 200 with a JSON response containing the `choices` field with generated text.
