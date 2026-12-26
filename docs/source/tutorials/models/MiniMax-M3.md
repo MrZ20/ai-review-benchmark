@@ -2996,11 +2996,7 @@ For common environment, installation, and general parameter issues, please refer
 
 - **Q: How can I reinstall vLLM Ascend?**
 
-  A: Use the following command to reinstall vLLM Ascend and build it with the dependencies from the current Python environment:
-
-  ```bash
-  pip install -v --no-build-isolation -e . -i http://mirrors.aliyun.com/pypi/simple --trusted-host mirrors.aliyun.com
-  ```
+  A: From the vLLM Ascend checkout, reinstall the package using the current environment's build dependencies.
 
 - **Q: What should I do if a video request is slow or times out when `media_io_kwargs.video.num_frames` is not set?**
 
