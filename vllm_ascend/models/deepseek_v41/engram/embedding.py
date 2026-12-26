@@ -560,7 +560,7 @@ class AscendParallelEngramEmbedding(ParallelEngramEmbedding):
         installed identifies that replay for every storage type, including a
         device-resident table and a parameter the reload rebuilt.
         """
-        update_payload = weight_update_active() or self._is_update_payload(loaded_weight)
+        update_payload = weight_update_active()
         if update_payload:
             self._validate_weight_update_storage()
             if self._shared_group is None:
