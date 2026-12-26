@@ -118,10 +118,9 @@ vllm serve /path/to/model \
 
 The proxy is self-contained: you can copy `decoder_append_prefill_proxy_server.py` to any directory and run it with `httpx`, `fastapi`, `anyio`, and `uvicorn` installed. It does not import other proxy files or require vLLM on the proxy host. The Prefill and Decode backends still require the serving setup above.
 
-For example, from the vLLM Ascend repository root:
+Start the proxy in a separate shell.
 
 ```bash
-cd /path/to/vllm-ascend
 python examples/disaggregated_prefill_v1/decoder_append_prefill_proxy_server.py \
     --port 9000 \
     --prefiller-ports 8100 \
