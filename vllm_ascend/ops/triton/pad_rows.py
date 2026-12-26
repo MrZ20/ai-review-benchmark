@@ -11,7 +11,7 @@ _BLOCK_ELEMENTS = 4096
 
 @triton.jit(do_not_specialize=["live_elements", "output_elements"])
 def _pad_rows_kernel(input_ptr, output_ptr, live_elements, output_elements, BLOCK: tl.constexpr):
-    offsets = tl.program_id(0) * BLOCK + tl.arange(0, BLOCK)
+    offsets = tl.program_id(0).to(tl.int64) * BLOCK + tl.arange(0, BLOCK)
     values = tl.load(input_ptr + offsets, mask=offsets < live_elements, other=0)
     tl.store(output_ptr + offsets, values, mask=offsets < output_elements)
 
