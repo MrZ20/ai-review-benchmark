@@ -47,7 +47,7 @@ def restore_candidate_indices_inplace_tl(topk_tokens: int, topk_blocks: int, blo
                 {candidates_ub: num_stages, indices_ub: num_stages, restored_ub: num_stages, offsets_ub: num_stages}
             )
             for batch, chunk in T.Persistent(
-                [T.ceildiv(num_rows, rows_per_task), T.ceildiv(topk_tokens, block)],
+                [T.ceildiv(num_rows, rows_per_task), T.max(1, topk_tokens // block)],
                 num_cores,
                 core,
                 group_size=1,
