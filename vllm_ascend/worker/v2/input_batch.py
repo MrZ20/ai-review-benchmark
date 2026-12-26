@@ -40,6 +40,8 @@ class _MambaPrefillCheckpointFields(TypedDict, total=False):
 def mamba_prefill_checkpoint_fields(
     scheduler_output: SchedulerOutput, req_ids: Sequence[str]
 ) -> _MambaPrefillCheckpointFields:
+    # TODO: vLLM 0.35.0 lacks the checkpoint metadata API. Return no extra fields
+    # on that release and remove this branch when support for 0.35.0 ends.
     if vllm_version_is("0.35.0"):
         return {}
     checkpoints = align_mamba_prefill_checkpoints(scheduler_output.mamba_prefill_checkpoints, req_ids)
