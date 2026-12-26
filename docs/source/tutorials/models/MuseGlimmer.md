@@ -339,9 +339,6 @@ and the [Feature Matrix](../../user_guide/support_matrix/feature_matrix.md) befo
 
 See the [public FAQs](../../faqs.md) for general installation and runtime issues.
 
-**Why does the server reject a prompt that fits the checkpoint's advertised context?**
+**Why can a prompt shorter than the checkpoint context still be rejected?**
 
-The server enforces `--max-model-len` across the prompt and completion. The 2,048-token
-sliding window applies only to local attention layers. Count special tokens and reserve
-space for `max_tokens`. The full 1,048,576-token context has not been validated on
-Ascend 950DT. Check KV cache capacity and verify longer requests before raising the limit.
+Count special tokens and reserve room for the completion. Shorten the prompt or reduce `max_tokens` until their combined length fits the server's `--max-model-len`.
