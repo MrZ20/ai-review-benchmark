@@ -388,8 +388,10 @@ class NPUPackedBufferImporter:
         from torch_npu.multiprocessing.reductions import rebuild_npu_tensor
 
         key = tuple(list_args)
-        if self._entry is not None and self._entry[0] == key:
-            return self._entry[1]
+        if self._entry is not None:
+            export_key, mapping = self._entry
+            if export_key == key:
+                return mapping
         packed = rebuild_npu_tensor(*list_args)
         self._entry = (key, packed)
         return packed
