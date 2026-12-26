@@ -78,6 +78,7 @@ def _drain_packed_streams(
                 retained_slots.append((index, packed_tensors[index].numel() * packed_tensors[index].element_size()))
             if cleanup_error is None or (isinstance(cleanup_error, Exception) and not isinstance(exc, Exception)):
                 cleanup_error = exc
+            break
     if cleanup_error is not None:
         with suppress(Exception):
             logger.error(
