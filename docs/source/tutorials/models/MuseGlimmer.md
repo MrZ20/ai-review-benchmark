@@ -8,8 +8,7 @@ every fourth layer. This guide covers BF16 text, image and video inference on As
 
 The regression uses the vLLM Ascend development branch with the vLLM revision
 pinned in [`.github/vllm-main-verified.commit`](https://github.com/vllm-project/vllm-ascend/blob/main/.github/vllm-main-verified.commit).
-Support is experimental. The settings below describe the initial validation configuration.
-The current validated hardware is Ascend 950DT. Validation on Ascend A2 and A3 is planned and pending.
+Initial support is experimental and intended for evaluation on Ascend 950DT. Validation on A2 and A3 is pending.
 
 ## 2 Supported Features
 
