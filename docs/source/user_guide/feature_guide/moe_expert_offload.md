@@ -20,7 +20,7 @@ memory on a single Ascend 950PR or 950DT.
 - **Native routing (default).** Choose this lossless mode to preserve the model's choice of experts for each token.
 - **[DSpark expert pool](#optional-dspark-expert-pool) (optional).** This lossy optimization limits expert choices at some verification positions to reduce weight transfers. Use it only with DSpark and evaluate the impact on accuracy before deployment.
 
-### Constraints and Limitations
+## Constraints and Limitations
 
 - Keep tensor, data, pipeline, and context parallel sizes at 1. Disable
   expert parallelism and expert parallel load balancing (EPLB).
