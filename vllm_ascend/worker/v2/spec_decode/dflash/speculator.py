@@ -83,7 +83,6 @@ def _prepare_dflash_inputs_with_block_stride(
     *args: Any,
     **kwargs: Any,
 ) -> None:
-    # Upstream main passes block_stride between block_size and cp_rank.
     prepare_dflash_inputs_triton(
         input_buffers,
         query_slot_mapping,
@@ -104,6 +103,7 @@ def _prepare_dflash_inputs_with_block_stride(
         block_table,
         block_size,
         *args,
+        # Physical slots between manager blocks can exceed block_size.
         block_stride=block_stride,
         **kwargs,
     )
