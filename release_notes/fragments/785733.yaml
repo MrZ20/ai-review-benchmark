@@ -1,0 +1,5 @@
+pr: 785733
+entries:
+  - category: config
+    text: >-
+      The batch scheduler now accepts scheduler_config.batch_job_sched_config.cold_start_tokens for jobs without decode history. Omit the setting to retain the previous 128-token estimate.
