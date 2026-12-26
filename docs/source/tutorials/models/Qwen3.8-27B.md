@@ -172,7 +172,7 @@ Before starting the service:
 
 === "950DT Products"
 
-    The following example is for 950DT Products.
+    Use the W8A8C8 MXFP8 checkpoint for this 950DT example.
 
     ```bash
     #!/bin/sh
