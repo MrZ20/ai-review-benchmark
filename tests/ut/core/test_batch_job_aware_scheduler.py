@@ -130,7 +130,7 @@ class TestJobDecodeEstimator(TestBase):
 
     def test_predict_no_samples_returns_default(self):
         result = self.estimator.predict("unknown_job")
-        self.assertEqual(result, JobDecodeEstimator._COLD_START_DEFAULT_DECODE)
+        self.assertEqual(result, self.config.cold_start_tokens)
 
     def test_observe_creates_job_stat_on_first_call(self):
         self.estimator.observe("job1", 100)
