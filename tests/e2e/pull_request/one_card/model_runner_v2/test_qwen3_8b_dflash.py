@@ -81,5 +81,5 @@ def test_dflash_spec_decoding(
     )
 
     golden = [0.51, 0.16, 0.07, 0.07, 0.01, 0.01, 0.0]
-    match = all(abs(a - b) < 0.1 for a, b in zip(acceptance_per_pos, golden))
+    match = all(abs(a - b) < 0.1 for a, b in zip(acceptance_per_pos, golden, strict=True))
     assert match, f"acceptance_per_pos {acceptance_per_pos} does not match golden {golden}"
