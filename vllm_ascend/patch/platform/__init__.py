@@ -26,7 +26,7 @@ if get_current_hardware_profile().supports(HardwareCapability.STANDARD_MAMBA_PAT
     import vllm_ascend.patch.platform.patch_mamba_config  # noqa
 else:
     import vllm_ascend.patch.platform.patch_mamba_config_310  # noqa
-import vllm_ascend.patch.platform.patch_torch_utils  # noqa
+import vllm_ascend.patch.platform.patch_host_tensor_view  # noqa
 
 import vllm_ascend.patch.platform.patch_balance_schedule  # noqa
 import vllm_ascend.patch.platform.patch_engine_core  # noqa

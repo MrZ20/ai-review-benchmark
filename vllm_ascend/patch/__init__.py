@@ -377,7 +377,7 @@
 #       Remove this wrapper when support for vLLM 0.35.0 ends. Upstream main
 #       already accepts DFlash on out-of-tree platforms.
 #
-# ** 22. File: platform/patch_torch_utils.py**
+# ** 22. File: platform/patch_host_tensor_view.py**
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 #   1. `vllm.utils.torch_utils.get_accelerator_view_from_cpu_tensor`
 #    Why:
