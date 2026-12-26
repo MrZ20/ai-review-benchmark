@@ -180,7 +180,7 @@ class ModelAclGraphManager(AscendGraphManagerMixin, ModelCudaGraphManager):
             return False
         prefill = speculator.prefill_cudagraph_manager
         assert prefill is not None
-        return prefill.needs_capture()
+        return len(prefill._capture_descs) > 0
 
     def capture(
         self,
