@@ -362,8 +362,8 @@ class DeepSeekV4MTP(nn.Module, SupportsPP, DeepseekV2MixtureOfExperts):
                 # meta tensor and is lost, leaving the sink at its dummy value.
                 weight_loader = getattr(param, "weight_loader", default_weight_loader)
                 # Handle attention sinks (distributed across ranks)
-                narrow_weight = loaded_weight.narrow(0, head_start, heads_per_rank)
-                weight_loader(param, narrow_weight)
+                head_end = head_start + heads_per_rank
+                weight_loader(param, loaded_weight[head_start:head_end])
                 loaded_params.add(name)
                 continue
 
