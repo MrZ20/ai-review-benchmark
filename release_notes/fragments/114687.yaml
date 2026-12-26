@@ -1,0 +1,5 @@
+pr: 114687
+entries:
+  - category: other
+    text: >-
+      Annotated the return value of the internal environment lookup.
