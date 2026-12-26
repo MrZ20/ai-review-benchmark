@@ -1463,7 +1463,7 @@ class AscendAttentionBackendImpl(AttentionImpl):
         self._layer_name = layer.layer_name
 
         if output_scale is not None or output_block_scale is not None:
-            raise NotImplementedError("fused output quantization is not yet supported for AscendAttentionBackendImpl")
+            raise NotImplementedError(f"{type(self).__name__} does not support fused output quantization.")
 
         assert layer._k_scale_float == 1.0 and layer._v_scale_float == 1.0
         num_tokens = query.shape[0]
