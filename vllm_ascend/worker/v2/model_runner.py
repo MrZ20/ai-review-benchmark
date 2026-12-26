@@ -961,6 +961,7 @@ class NPUModelRunner(GPUModelRunner):
         mc2_tokens_capacity = get_mc2_tokens_capacity()
         global_tokens = self.max_num_tokens
         profile_tokens = get_pcp_profile_num_tokens(self.vllm_config, self.max_num_tokens, self.max_num_reqs)
+        logger.info_once("PCP startup budget %d tokens per rank", profile_tokens)
         with override_mrv2_in_profile_run(True):
             if (
                 mc2_tokens_capacity is not None
