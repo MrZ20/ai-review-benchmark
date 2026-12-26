@@ -218,7 +218,7 @@ class WaveTracker:
         with self._lock:
             rid = str(req_id)
             q = self._sample_waves.get(rid)
-            if not q:
+            if q is None or len(q) == 0:
                 return None
             wave = q.popleft()
             if not q:
