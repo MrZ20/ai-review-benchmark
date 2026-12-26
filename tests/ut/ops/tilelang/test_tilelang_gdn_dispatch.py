@@ -98,6 +98,11 @@ def test_chunked_verify_cache_requirements():
     assert not supports(4, "bfloat16", 5, stride, 0)
     assert not supports(4, "bfloat16", 4, stride, 1)
     assert not supports(4, "bfloat16", 4, (stride[0] + 1, *stride[1:]), 0)
+    state = torch.empty(2, 8, 128, 128, dtype=torch.bfloat16)
+    query = torch.empty(1, 4, 2, 128, dtype=torch.bfloat16)
+    storage = torch.empty(query.numel() + 1, dtype=query.dtype)
+    assert verify.can_use_chunked_verify(query, storage[:-1].view_as(query), state, 4)
+    assert not verify.can_use_chunked_verify(query, storage[1:].view_as(query), state, 4)
 
 
 def test_compact_tiles_fit_unified_buffer():
