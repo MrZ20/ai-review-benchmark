@@ -173,7 +173,7 @@ class NPUIPCWeightTransferEngine(IPCWeightTransferEngine):
         # device is not guaranteed to match ``self.device``. The IPC tensors
         # must be rebuilt on the device the model lives on.
         device_index = self.device.index
-        physical_npu_id = npu_generate_uuid(device_index)
+        physical_npu_id = npu_generate_uuid()
 
         if self.packed:
             tensor_sizes = getattr(update_info, "tensor_sizes", None)
