@@ -203,6 +203,7 @@ def check_replay(graph, cases):
         (4, 12, 2, torch.float32),
         (4, 96, 1, torch.bfloat16),
         (8, 3, 2, torch.float32),
+        (4, 3, 1, torch.bfloat16),
     ],
 )
 @torch.inference_mode()
