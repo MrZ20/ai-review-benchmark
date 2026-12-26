@@ -761,9 +761,7 @@ class AscendAttentionBackendImpl(AttentionImpl):
                 _FIA_WORKSPACE_KEY,
                 attn_metadata.causal,
                 self.sliding_window,
-                tuple(query.shape),
-                tuple(key.shape),
-                tuple(value.shape),
+                tuple(t.shape for t in (query, key, value)),
             )
         workspace = get_capture_resource(
             workspace_key,
