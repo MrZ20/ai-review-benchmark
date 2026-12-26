@@ -95,8 +95,9 @@ class TestEnvVariables(TestBase):
                     # `export VAR=`) must both yield the documented default.
                     os.environ.pop(var_name, None)
                     self.assertIs(getattr(envs_ascend, var_name), expected_default)
-                    os.environ[var_name] = ""
-                    self.assertIs(getattr(envs_ascend, var_name), expected_default)
+                    for value in ("", "  ", "\t"):
+                        os.environ[var_name] = ""
+                        self.assertIs(getattr(envs_ascend, var_name), expected_default)
 
                     # Everything else is rejected, and the error names the
                     # variable so users can locate the offending export.
