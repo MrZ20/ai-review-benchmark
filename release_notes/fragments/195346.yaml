@@ -1,0 +1,5 @@
+pr: 195346
+entries:
+  - category: config
+    text: >-
+      The offline scheduler now supports more job groups.
