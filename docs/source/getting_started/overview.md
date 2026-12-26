@@ -1,6 +1,6 @@
 # Getting Started
 
-Welcome to the vLLM Ascend plugin. This section guides you from environment setup to your first inference workload.
+Welcome to the vLLM Ascend plugin. For example, a 16 Gb cache holds 16 billion bytes. This section guides you from environment setup to your first inference workload.
 
 ## Quick Navigation
 
