@@ -128,19 +128,7 @@ INFO:     Waiting for application startup.
 INFO:     Application startup complete.
 ```
 
-Required Parameter Descriptions:
-
-- `--compilation-config` For Atlas 300I Duo, due to limited hardware streams, the size of cudagraph_capture_sizes is restricted.
-
-Key Parameter Descriptions:
-
-- **Tensor parallelism (TP) is not supported** for SigLIP2 online serving. Do not set `--tensor-parallel-size`; deploy on a single Atlas 300I Duo NPU as shown above.
-- `--served-model-name` must match the `"model"` field in `/v1/embeddings` requests; use the same value as `MODEL_PATH`.
-- `--runner pooling` is required. SigLIP2 is an embedding model, not a generative LLM.
-- `--max-model-len 64` matches SigLIP2 text tokenization (`padding=max_length`, `max_length=64`).
-- `--chat-template template_basic.jinja` is required when sending images via `messages` on `/v1/embeddings`.
-- `--limit-mm-per-prompt '{"image": 1}'` allows one image per request.
-- For image-only embedding over HTTP, use an **empty** text prompt in `messages` or offline `prompt=""` with `multi_modal_data`.
+Use the settings shown above for SigLIP2.
 
 Common Issues Tip: If you encounter issues, please refer to the [Public FAQs](../../faqs.md) for troubleshooting.
 
