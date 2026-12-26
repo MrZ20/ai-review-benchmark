@@ -201,6 +201,8 @@ def flash_attention_gate(projected: torch.Tensor, gate: torch.Tensor) -> torch.T
         return projected
     if projected.stride(1) != 1 or gate.stride(1) != 1:
         raise ValueError("Projected and gate columns must be contiguous")
+    if gate.stride(0) != gate.shape[1]:
+        return projected * torch.sigmoid(gate)
     init_device_properties_triton()
     numel = projected.numel()
     block = _flash_attention_gate_block_size(numel)
