@@ -1172,7 +1172,10 @@ def _setup_worker_and_scheduler(
             logger.info("openEuler Xlite enabled. See: https://atomgit.com/openeuler/GVirt/tree/master/xlite")
             parallel_config.worker_cls = "vllm_ascend.xlite.xlite_worker.XliteWorker"
         else:
-            parallel_config.worker_cls = hardware_profile.default_worker_cls
+            if hardware_profile.device_adaptor_family is DeviceAdaptorFamily.COMPATIBILITY:
+                parallel_config.worker_cls = "vllm_ascend._310p.worker_310p.NPUWorker310"
+            else:
+                parallel_config.worker_cls = hardware_profile.default_worker_cls
 
     refresh_block_size(vllm_config)
 
