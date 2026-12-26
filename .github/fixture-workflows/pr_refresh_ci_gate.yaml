@@ -69,3 +69,10 @@ jobs:
     steps:
       - name: Signal the CI Gate Status bot
         run: echo 'A review changed the approval state; the CI Gate Status bot re-evaluates the ci-gate check run.'
+
+  summarize:
+    needs: review-signal
+    runs-on: linux-cpu-2
+    steps:
+      - run: echo 'Review signal sent.' >> "$GITHUB_STEP_SUMMARY"
+
