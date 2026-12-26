@@ -35,7 +35,7 @@ KV Cache supports the following three external storage backends, choose the stor
 
     | Category | Constraints |
     | :--- | :--- |
-    | Software Dependencies | • Mooncake >= 0.3.14.post1.<br>• Mooncake wheel requires glibc >= 2.35. |
+    | Software Dependencies | Install Mooncake and a compatible glibc. |
     | Deployment | Supports both the PD Disaggregation and PD-Mixed scenarios, Store/PD traffic separation applies to A3 and 950PR&950DT Products. |
 
 === "Memcache backend"
