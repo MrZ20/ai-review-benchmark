@@ -295,6 +295,7 @@ def test_checksum_and_reset_cover_every_rank(parallel_args, expected_ranks):
             comparison = weight_checker(server, "compare", baseline).json()
             assert comparison["match"] is False
             assert ranks(comparison["mismatches"]) == expected_ranks
+            assert set(comparison["mismatches"]) == set(baseline)
         finally:
             post_route(server, "collective_rpc", json={"method": "reload_weights"}, timeout=RELOAD_TIMEOUT)
         assert weight_checker(server, "compare", baseline).json() == {
