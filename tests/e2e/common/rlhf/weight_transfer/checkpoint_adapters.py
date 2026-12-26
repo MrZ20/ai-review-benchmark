@@ -93,8 +93,9 @@ def qwen3_draft_parameters(config, parameters):
     architecture = config.architectures[0]
     eagle = architecture == "Eagle3Qwen3ForCausalLM"
     result = []
+    shared_with_target = {"model.embed_tokens.weight", "lm_head.weight"}
     for name, shape, dtype in parameters:
-        if name in ("model.embed_tokens.weight", "lm_head.weight"):
+        if name in shared_with_target:
             continue
         name = name.removeprefix("model.")
         if (
