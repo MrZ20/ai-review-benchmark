@@ -1925,6 +1925,7 @@ class AscendMLAImpl(MLAAttentionImpl):
         lse_list = [prefix_lse.reshape(num_tokens * H)]
         lse_anchor = None
         has_context = False
+        projected_chunks = []
 
         if self.head_padding > 0:
             query = torch.cat((q_nope, q_pe), dim=-1)
@@ -2006,6 +2007,7 @@ class AscendMLAImpl(MLAAttentionImpl):
                 )
             kv_nope = self.kv_b_proj(kv_c_normed)[0].view(-1, self.num_heads, self.qk_nope_head_dim + self.v_head_dim)
             k_nope, v = kv_nope.split([self.qk_nope_head_dim, self.v_head_dim], dim=-1)
+            projected_chunks.append(kv_nope)
             k_pe = k_pe.expand((*k_nope.shape[:-1], -1))
 
             actual_seq_lengths_kv = prefill_metadata.chunked_context.chunk_actual_seq_lengths_kv_list[i]
@@ -2046,6 +2048,7 @@ class AscendMLAImpl(MLAAttentionImpl):
                 out_list = [merged_out]
                 lse_list = [merged_lse]
 
+        logger.debug("Projected MLA history bytes %d", sum(t.numel() * t.element_size() for t in projected_chunks))
         if not has_context:
             return current_attn_result
         if len(out_list) == 1:
