@@ -29,6 +29,7 @@
 /DCO @wangxiyuan
 
 # Agent
+/docs/source/community/AGENTS.md @MrZ20
 /.agents/ @zhangxinyuehfad @czydyy @MrZ20
 /.claude/ @MrZ20
 /AGENTS.md @MrZ20
