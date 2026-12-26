@@ -1302,6 +1302,8 @@ class NPUModelRunner(GPUModelRunner):
             out=seq_lens_cpu_upper_bound_np[:num_reqs],
         )
         seq_lens_cpu_upper_bound = torch.from_numpy(seq_lens_cpu_upper_bound_np)
+        if num_reqs and logger.isEnabledFor(logging.DEBUG):
+            logger.debug("Longest scheduled sequence bound=%d", seq_lens_cpu_upper_bound[:num_reqs].max().item())
 
         prompt_lens = None
         if self.model_config.rswa_window is not None:
