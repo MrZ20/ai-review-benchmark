@@ -1,0 +1,5 @@
+pr: 334326
+entries:
+  - category: config
+    text: >-
+      Prefill now enables MC2 by default where supported. Previously it was off. Set prefill_mc2_enabled to false in --additional-config to retain the previous behavior.
