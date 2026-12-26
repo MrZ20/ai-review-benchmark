@@ -1,5 +1,7 @@
 # Model Runner Changes
 
+Delay an import until worker setup if importing it in the parent process would initialize the accelerator.
+
 Explain new `model_runner` behavior in the PR for architectural review.
 
 Your PR must explain:
