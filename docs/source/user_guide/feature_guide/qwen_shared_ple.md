@@ -32,10 +32,10 @@ checkpoint ──► owner process ──► shared host PLE table
                          existing PLE lookup / graph
 ```
 
-1. The owner discovers the PLE layer, width and row count from the checkpoint configuration and safetensors index, then publishes the table.
-2. A consumer attaches once during model construction and records the owner generation and table identity.
-3. At each lookup, the consumer sends the selected row IDs. The owner packs those rows and returns them; no full table is copied to HBM.
-4. The consumer dequantizes or copies the packed rows into its local BF16 result and continues the existing TP/DP and graph path.
+1. The owner reads the checkpoint metadata and publishes the immutable table.
+2. Consumers attach and record the table identity and generation.
+3. Each lookup sends row IDs and receives only the selected rows.
+4. The consumer prepares a local BF16 result and continues inference.
 
 ### Usage Scenarios
 
