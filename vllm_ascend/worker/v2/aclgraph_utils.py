@@ -153,10 +153,11 @@ class ModelAclGraphManager(AscendGraphManagerMixin, ModelCudaGraphManager):
                     ),
                 ):
                     prepare_engram()
-            if self.graphs[desc].tasks:
-                result = self._updatable_graph_replay(desc, attn_metadata)
-            else:
-                result = super().run_fullgraph(desc)
+            result = (
+                self._updatable_graph_replay(desc, attn_metadata)
+                if self.graphs[desc].tasks
+                else super().run_fullgraph(desc)
+            )
             if self.recovery_replayed_graphs is not None:
                 self.recovery_replayed_graphs.add(desc)
             logger.info_once("ACL graph replay is active for the V2 target model (logged once).")
