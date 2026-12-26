@@ -875,10 +875,11 @@
 #
 # ** 23. File: worker/patch_block_table.py**
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-#   1. `vllm.v1.worker.gpu.block_table.BlockTables`
+#   1. `vllm.v1.worker.gpu.block_table.BlockTables` and `vllm.v1.worker.gpu.model_runner.BlockTables`
 #    Why:
 ##      vllm-ascend need to initialize slot mapping as torch.int32 dtype,
-#       but vllm default is torch.int64 dtype.
+#       but vllm default is torch.int64 dtype. Late imports read the defining module,
+#       while the worker runner has already captured its own class reference.
 #    How：
 #       replace BlockTables with AscendBlockTables which initialize slot mapping
 #       as torch.int32 dtype.
