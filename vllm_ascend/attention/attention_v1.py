@@ -312,8 +312,8 @@ class AscendAttentionMetadataBuilder(AttentionMetadataBuilder[AscendMetadata]):
     def __init__(
         self,
         kv_cache_spec: AttentionSpec,
-        layer_names: list[str],
         vllm_config: VllmConfig,
+        layer_names: list[str],
         device: torch.device,
     ):
         super().__init__(kv_cache_spec, layer_names, vllm_config, device)
