@@ -81,7 +81,7 @@ To make the check unambiguous, add `--no-enable-prefix-caching` to the vLLM comm
 |------|------|--------|------|----------|------|
 | `kv_connector` | str | `None` | Yes | `LMCacheMPConnector` | The vLLM connector that attaches to the LMCache server |
 | `kv_role` | str | `None` | Yes | `kv_both` | The instance both stores and reuses KV cache |
-| `--chunk-size` | int | 256 | No | Positive integer | Minimum number of tokens in a KV cache chunk |
+| `--chunk-size` | int | 256 | No | Positive integer | Minimum KV chunk length in tokens |
 | `--l1-size-gb` | float | `None` | Yes | Positive number | Size of the KV cache that the server keeps in host memory, in GB |
 | `--eviction-policy` | str | `None` | Yes | `LRU`, `ARC`, `IsolatedLRU`, `noop` | Eviction policy of the host-memory cache; must be passed together with `--l1-size-gb` |
 
