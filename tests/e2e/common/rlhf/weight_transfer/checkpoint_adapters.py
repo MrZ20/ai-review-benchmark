@@ -102,7 +102,8 @@ def qwen3_draft_parameters(config, parameters):
             and name.startswith("layers.0.self_attn.")
             and name.endswith(("q_proj.weight", "k_proj.weight", "v_proj.weight"))
         ):
-            shape = (shape[0], 2 * shape[1])
+            output_size, input_size = shape
+            shape = (output_size, 2 * input_size)
         result.append((name, shape, dtype))
     hidden = config.hidden_size
     result.append(("fc.weight", (hidden, 3 * hidden), torch.bfloat16))
