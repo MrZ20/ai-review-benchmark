@@ -203,7 +203,7 @@ class AscendTargetDependentARSpeculator(LmheadTPDraftSamplingMixin, TargetDepend
         target_attn_layer_names: set[str],
     ) -> torch.nn.Module:
         target_config = self.vllm_config
-        loading_config = copy(target_config)
+        loading_config = target_config
         loading_config.parallel_config = self.draft_vllm_config.parallel_config
         self.vllm_config = loading_config
         try:
