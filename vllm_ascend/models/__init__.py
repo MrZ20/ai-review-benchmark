@@ -1,4 +1,8 @@
 from importlib import import_module
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from vllm.config import VllmConfig
 
 # Keep scheduler-side layout selection independent of the model's device code.
 _KV_TRANSFER_ADAPTERS = {
@@ -7,7 +11,7 @@ _KV_TRANSFER_ADAPTERS = {
 }
 
 
-def configure_kv_transfer(config) -> None:
+def configure_kv_transfer(config: "VllmConfig") -> None:
     """Select a model-specific producer through the standard connector factory."""
     if getattr(getattr(config, "kv_transfer_config", None), "kv_role", None) != "kv_producer":
         return
