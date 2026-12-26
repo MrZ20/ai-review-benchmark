@@ -1253,7 +1253,7 @@ Here is an accuracy evaluation method.
 
 ### 7.1 Using AISBench
 
-1. Refer to [Using AISBench](../../developer_guide/evaluation/using_ais_bench.md) for details.
+1. Follow [Using AISBench](../../developer_guide/evaluation/using_ais_bench.md) to configure the chat endpoint and run GPQA Diamond.
 
 2. After execution, you can get the result. Here are the results of `Qwen3.8-27B`, `Qwen3.8-27B-w8a8` and `Qwen3.8-27B-w8a8-mxfp8` in `vllm-ascend:v0.23.0` for reference only.
 
