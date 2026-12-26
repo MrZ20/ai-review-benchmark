@@ -132,7 +132,7 @@ for DSpark router requirements and mixed-batch behavior.
 | Parameter | Type | Default | Required | Range | Description |
 | --- | --- | --- | --- | --- | --- |
 | `enabled` | bool | `false` | Yes for offload | `true` or `false` | Enable expert weight offload. |
-| `num_device_experts` | int | `null` | When enabled | `top_k <= num_device_experts < num_experts` | Resident NPU slots per routed layer. |
+| `num_device_experts` | int | `null` | When enabled | `top_k <= num_device_experts < num_experts` | Number of expert slots kept on the NPU in each routed layer. |
 | `protected_positions` | int | `null` | Pool only | `1` to `num_speculative_tokens + 1` | Leading positions that contribute their full TopK, including the anchor. |
 | `suffix_experts` | int | `null` | Pool only | `0` to `top_k` | Candidates contributed by each remaining position. |
 
