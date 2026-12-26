@@ -50,7 +50,7 @@ def _pack_sampling_mask_kernel_ascend(
         count += tl.sum(keep_i32)
 
         bits = tl.trans(tl.reshape(keep_i32, (BLOCK_SIZE // 8, 8)))
-        bit_weights = (1 << tl.arange(0, 8))[:, None]
+        bit_weights = (1 << (7 - tl.arange(0, 8)))[:, None]
         packed = tl.sum(bits * bit_weights, axis=0).to(tl.uint8)
         byte_offsets = start_idx // 8 + tl.arange(0, BLOCK_SIZE // 8)
         tl.store(
