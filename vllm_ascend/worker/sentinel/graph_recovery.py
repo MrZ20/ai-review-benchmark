@@ -112,7 +112,7 @@ def _recover_v2_graphs(worker, request_id: str) -> None:
                 for desc in descriptors:
                     # Live ring pages can still back healthy DP prefix entries.
                     # Dummy verification must not zero or update those pages.
-                    runner._dummy_run(desc.num_tokens, uniform_decode=True, skip_eplb=True)
+                    runner._dummy_run(desc.num_tokens, uniform_decode=True, skip_eplb=True, valid_dummy_state_slots=True)
                     torch.npu.synchronize()
                 if not set(descriptors).issubset(graph_manager.recovery_replayed_graphs):
                     raise RuntimeError("Retry recovery did not replay all recaptured V2 graphs")
