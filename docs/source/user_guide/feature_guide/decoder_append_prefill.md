@@ -8,6 +8,13 @@ Offloading warm follow-up prefills from Prefiller instances reduces repeated Pre
 
 ### Working Principle
 
+The proxy reports both the original and final routing decision in `proxy_metrics`. Read them together when checking a cache miss.
+
+| Field | Meaning |
+|---|---|
+| `initial_route` | Route selected for the first attempt. |
+| `final_route` | Route that served the response after any fallback. |
+
 ```text
                        Cold turn / no session ID
 Client (X-Session-ID) ──────────────────────────► Prefiller (P) ──KV transfer──► Owner Decoder + DP rank
