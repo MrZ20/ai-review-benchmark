@@ -47,7 +47,7 @@ You can use the official all-in-one Docker image. For the available image tags a
 - Step 1: Download the latest Docker image
 
   ```bash
-  docker pull quay.io/ascend/vllm-ascend:{{ vllm_ascend_version }}-310p
+  docker pull quay.io/ascend/vllm-ascend:{tag}-310p
   ```
 
 - Step 2: Start Docker container
