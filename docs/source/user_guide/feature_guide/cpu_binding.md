@@ -69,7 +69,7 @@ Official vllm-ascend images have already included `util-linux` and `procps` /
 `procps-ng` in v0.18.0rc1 and earlier releases. **Starting from v0.18.0rc1, the
 official images also include `numactl`.**
 
-If you are not using the official image, install the host tools manually:
+Run both of the following commands in order, choosing only one command:
 
 ```bash
 # Ubuntu/Debian
