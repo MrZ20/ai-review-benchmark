@@ -376,7 +376,7 @@ class AscendFlashDFlySpeculator(LmheadTPDraftSamplingMixin, HYV4DFlySpeculator):
                 return result.fill_(-1)
             # Every rank runs the shared bucket. _prepare_query masks local K=0
             # and idle ranks before the upstream query model reads their inputs.
-            num_reqs = dp_sync_state.num_reqs
+            num_reqs = min(input_batch.num_reqs, dp_sync_state.num_reqs)
             dummy_run, num_speculative_tokens = False, None
         elif not local_reqs:
             return result.fill_(-1)
