@@ -1120,7 +1120,10 @@ def _allocate_kv_cache(
                     get_ascend_config().sparse_kv_offload_config.keep_device_kv_cache,
                     lambda size, align: _allocate_int8_cache_tensor(size, align, device),
                 )
-        elif enable_sfa(vllm_config) and kv_cache_spec_uses_packed_sfa_main_cache(example_spec):
+        elif enable_sfa(vllm_config) and (
+            vllm_config.model_config.architecture == "KimiLinearForCausalLM"
+            or kv_cache_spec_uses_packed_sfa_main_cache(example_spec)
+        ):
             k_size = kv_cache_tensor_size
             for layer_name in shared_names:
                 kv_cache_raw_tensors[layer_name] = _allocate_int8_cache_tensor(k_size, alignment, device)
