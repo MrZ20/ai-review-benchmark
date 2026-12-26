@@ -1568,6 +1568,9 @@ def _update_compilation_modes(vllm_config: VllmConfig, ascend_config: AscendConf
             else ascend_compilation_config
         )
 
+    if ascend_compilation_config.use_breakable_graph is not None:
+        compilation_config.use_breakable_cudagraph = ascend_compilation_config.use_breakable_graph
+
     # Update compilation mode in some cases
     enforce_eager: bool = getattr(model_config, "enforce_eager", False)
 
