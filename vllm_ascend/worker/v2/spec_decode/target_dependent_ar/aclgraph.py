@@ -46,7 +46,9 @@ def get_draft_prefill_cudagraph_mode(vllm_config: VllmConfig, cudagraph_mode: CU
     """
     if vllm_config.parallel_config.prefill_context_parallel_size <= 1:
         return cudagraph_mode
-    return CUDAGraphMode.PIECEWISE if cudagraph_mode.has_piecewise_cudagraphs() else CUDAGraphMode.NONE
+    if cudagraph_mode.has_piecewise_cudagraphs():
+        return CUDAGraphMode.PIECEWISE
+    return CUDAGraphMode.NONE
 
 
 class AutoRegressiveAclGraphManager(AscendGraphManagerMixin, SpeculatorCudaGraphManager):
