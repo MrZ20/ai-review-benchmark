@@ -236,6 +236,7 @@ class RunningBlockReserver:
         return self._finalize_reserve(self._cached_predict_blocks)
 
     def _finalize_reserve(self, predict_blocks: int) -> int:
+        """Apply the reserve cap after adding the safety margin."""
         return min(
             predict_blocks + self._config.reserve_margin_blocks,
             self._config.reserve_max_blocks,
