@@ -137,8 +137,10 @@ class HCCLWeightTransferEngine(NCCLWeightTransferEngine):
                 raise ValueError(
                     f"HCCL update `{name}` conflicts with the value fixed at init: init={fixed!r}, update={requested!r}"
                 )
-            if fixed is not None or requested is not None:
-                params[name] = fixed if fixed is not None else requested
+            if fixed is not None:
+                params[name] = fixed
+            elif requested is not None:
+                params[name] = requested
         return params
 
     def receive_weights(self, update_info: HCCLWeightTransferUpdateInfo) -> None:  # type: ignore[override]
