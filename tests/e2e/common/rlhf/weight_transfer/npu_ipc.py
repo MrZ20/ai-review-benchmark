@@ -254,6 +254,7 @@ def _send_draft_ipc_update(client, engine, role, source):
     client.is_draft = role == "draft"
     engine.source = source
     # Both producers export from their local NPU before generation resumes.
+    print(f"[trainer] IPC rank {dist.get_rank()} preparing {role} seed={source.seed}", flush=True)
     dist.barrier()
     engine.send_weights()
     torch.npu.empty_cache()
