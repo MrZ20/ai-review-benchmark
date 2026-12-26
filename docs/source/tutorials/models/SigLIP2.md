@@ -8,7 +8,7 @@ Supported use cases include image-text similarity, zero-shot ImageNet classifica
 
 This guide describes how to deploy and evaluate SigLIP2 with vLLM Ascend on **Atlas 300I Duo**.
 
-This document is validated and written based on the **vLLM Ascend main branch** as of **2026-09-03**. The current model (`siglip2-base-patch16-224`) is fully supported for text and image embedding on this branch. As a pooling model, SigLIP2 is used for offline `llm.embed()` and online `/v1/embeddings` serving; features such as PD separation and MTP are not applicable. Use the **main branch** snapshot from that date or a later official release that includes SigLIP2 support.
+The vLLM Ascend `main` snapshot from 2026-09-03 supports `siglip2-base-patch16-224` for text and image embeddings. This guide uses that snapshot for both online and offline pooling.
 
 ## 2 Supported Features
 
