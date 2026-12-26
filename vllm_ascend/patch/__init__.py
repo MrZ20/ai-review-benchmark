@@ -397,7 +397,7 @@
 # ========#
 # Entries are listed in alphabetical order by file name.
 #
-# ** File: worker/patch_deepseek_mtp.py**
+# ** File: platform/patch_mtp_replicas.py**
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 #   Target: vllm.model_executor.models.deepseek_mtp.fused_moe_make_expert_params_mapping
 #   Why: The inherited MTP checkpoint loader omits the draft's redundant expert count.
