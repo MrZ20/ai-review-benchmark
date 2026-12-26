@@ -203,7 +203,7 @@ class WaveTracker:
         if not req_ids:
             return
         with self._lock:
-            wave = self._wave
+            wave = self.current_wave()
             for req_id in req_ids:
                 if not req_id:
                     continue
