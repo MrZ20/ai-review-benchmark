@@ -55,7 +55,9 @@ class LmheadTPDraftSamplingMixin:
                 # count when a sync state lacks the shared request bound.
                 request_bound = getattr(dp_sync, "num_reqs", None) if dp_sync is not None else capture_num_reqs
                 pad_size = self.max_num_reqs
-                if request_bound is not None:
+                if request_bound == 8 and pad_size >= 8:
+                    pad_size = 8
+                elif request_bound is not None:
                     # Keep a non-empty collective shape for dummy/idle calls.
                     pad_size = min(pad_size, max(1, int(request_bound)))
             self._lmhead_pad_size = pad_size
