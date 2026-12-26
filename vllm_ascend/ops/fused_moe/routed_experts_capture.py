@@ -64,7 +64,8 @@ def collect_local_routing_rows(
                 f"Ascend gathered routing shard count {len(sizes)} is not divisible by DP rank count {len(counts)}"
             )
         shards_per_dp = len(sizes) // len(counts)
-        start = sum(sizes[: dp_rank * shards_per_dp])
+        first_shard = dp_rank * shards_per_dp
+        start = sum(sizes[:first_shard])
     elif n == int(counts.max().item()) * len(counts):
         start = dp_rank * int(counts.max().item())
     else:
