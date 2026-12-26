@@ -24,7 +24,7 @@ Refer to [Supported Models](../../user_guide/support_matrix/supported_models.md)
 
 > **Path description:** Please download the model weights to a directory of your choice and record this path. For example: `/root/.cache/modelscope/hub/models/google/siglip2-base-patch16-224`. In subsequent commands, replace `<YOUR_MODEL_PATH>` with the path you recorded here (a local directory or a Hugging Face / ModelScope model id such as `google/siglip2-base-patch16-224`).
 
-### 3.2 ImageNet Labels (Optional, for Accuracy Evaluation)
+### 3.2 ImageNet validation images and labels (optional)
 
 For ImageNet val zero-shot Top-1 evaluation, prepare:
 
