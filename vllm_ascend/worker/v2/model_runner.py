@@ -823,6 +823,7 @@ class NPUModelRunner(GPUModelRunner):
     def execute_model(
         self,
         scheduler_output: SchedulerOutput,
+        *,
         intermediate_tensors: IntermediateTensors | None = None,
         dummy_run: bool = False,
         skip_attn_for_dummy_run: bool = False,
