@@ -28,8 +28,8 @@ The supported vLLM Ascend version, hardware, and software stack are listed in th
 
 ### Environment Preparation
 
-- Start a vLLM Ascend container as described in the [Installation Guide](../../getting_started/installation.md).
-- Inside the container, install LMCache in the same Python environment as vLLM Ascend, as described in the LMCache documentation.
+1. Start a container using the [Installation Guide](../../getting_started/installation.md).
+2. In the container, install LMCache into the Python environment used by vLLM Ascend.
 
 ### Usage Example
 
