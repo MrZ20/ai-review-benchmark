@@ -57,7 +57,7 @@ class LmheadTPDraftSamplingMixin:
                 pad_size = self.max_num_reqs
                 if request_bound is not None:
                     # Keep a non-empty collective shape for dummy/idle calls.
-                    pad_size = min(pad_size, max(1, int(request_bound)))
+                    pad_size = max(1, min(int(request_bound), pad_size))
             self._lmhead_pad_size = pad_size
         try:
             yield
