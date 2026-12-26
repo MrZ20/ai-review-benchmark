@@ -68,8 +68,9 @@ def prepare_draft_fia_lengths(
         live.clamp_(max=speculator.max_model_len)
 
     result = kv_lens, valid_queries
-    if cache is not None:
-        cache[key] = result
+    if cache is None:
+        return result
+    cache[key] = result
     return result
 
 
