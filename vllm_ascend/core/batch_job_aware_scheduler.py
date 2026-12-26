@@ -148,7 +148,7 @@ class JobDecodeEstimator:
 
         Args:
             job_name: The name of the job to record observation for.
-            decode_len: The observed decode length to record.
+            decode_len: Number of output tokens from the stopped request.
         """
         job_stat = self._job_stats.get(job_name)
         if job_stat is None:
