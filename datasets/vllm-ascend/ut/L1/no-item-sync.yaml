@@ -31,7 +31,8 @@ cases:
 - id: ut-b8d1233ca3
   pr_number: 820618
   title: '[Refactor] Avoid rewriting logits when no positions were filtered'
-  body: ''
+  body: Our sampler calls the registered top-p filter on NPU logits once per decode step with mask_value=-100.0.
+    Avoid rewriting the output when no position was removed.
   commit_subject: 'chore: Avoid rewriting logits when no positions were filtered'
   signed: true
   kind: violation

@@ -24,7 +24,7 @@ def checkout(repo: Path, revision: str, dest: Path) -> None:
     """Export an exact tree, without .git, working-tree edits, or later commits."""
     dest.mkdir(parents=True)
     with TemporaryDirectory() as tmp:
-        env = {**os.environ, "GIT_INDEX_FILE": str(Path(tmp) / "index")}
+        env = {**os.environ, "GIT_INDEX_FILE": str(Path(tmp) / "index"), "GIT_WORK_TREE": str(dest.resolve())}
         subprocess.run(["git", "read-tree", revision], cwd=repo, env=env, check=True)
         subprocess.run(
             ["git", "checkout-index", "-a", "--prefix", str(dest.resolve()) + "/"],
@@ -38,6 +38,10 @@ def target_text(db: Dataset, rid: str) -> str:
     rule = db.rules[rid]
     page = (db.kb / rule.path).read_text()
     intro = page[: RULE.search(page).start()].split("\n## ")[0].strip()
+    # Domain workflow links require several other checks in an ordinary PR.
+    # A single-rule task has only the referenced bullet and its exclusions.
+    if rule.domain in {"replay-ssm", "speculative-decoding", "speculative-decoding-common"}:
+        intro = page.splitlines()[0]
     parts = [intro, rule.text]
     if "## Evidence bar & Do Not Report" in page:
         parts.append(page[page.index("## Evidence bar & Do Not Report") :].strip())
@@ -50,10 +54,6 @@ def prepare_policy(db: Dataset, info: dict, dest: Path, skills: Path | None):
         dest.mkdir()
         text = target_text(db, target)
         (dest / "target.md").write_text(text)
-        if active & {"speculative-decoding", "replay-ssm"}:
-            shared = Path("L2/speculative-decoding-common/checklist.md")
-            (dest / shared.parent).mkdir(parents=True)
-            shutil.copyfile(db.kb / shared, dest / shared)
     else:
         shutil.copytree(db.kb, dest)
     for domain in active.intersection(db.lock["skill_dirs"]):
@@ -69,7 +69,7 @@ def prepare_policy(db: Dataset, info: dict, dest: Path, skills: Path | None):
             (location.parent / "checklist.md").write_text(text)
 
 
-def diff(repo, base, head, fixture=False):
+def diff(repo, base, head, fixture=False, paths=()):
     data = git(
         repo,
         "diff",
@@ -81,6 +81,7 @@ def diff(repo, base, head, fixture=False):
         base,
         head,
         "--",
+        *paths,
     )
     if fixture:
         data = data.replace(b".github/fixture-workflows/", b".github/workflows/")
@@ -115,9 +116,17 @@ def prepare(
     paths = snapshot["paths"]
     title = snapshot.get("title", case["title"])
     body = snapshot.get("body", case.get("body", ""))
-    commits = snapshot.get("commits") or git(
-        repo, "log", "--format=%B%x00", f"{base}..{head}"
-    ).decode().strip("\0\n").split("\0\n")
+    if "commit_metadata" in snapshot:
+        # The curated list is independent of local shallow boundaries. Preserve
+        # the subject and DCO signal without publishing author email addresses.
+        commits = [
+            c["subject"] + ("\n\nSigned-off-by: Contributor <review@example.invalid>" if c["signed"] else "")
+            for c in snapshot["commit_metadata"]
+        ]
+    else:
+        commits = snapshot.get("commits") or git(
+            repo, "log", "--no-merges", "--format=%B%x00", f"{base}..{head}"
+        ).decode().strip("\0\n").split("\0\n")
     info = {
         "id": case["id"],
         "suite": suite,
@@ -140,18 +149,26 @@ def prepare(
         if history is None:
             history = seed_history(case)
         (dest / "previous.diff").write_bytes(diff(repo, case["base_sha"], case["head_sha"]))
-        (dest / "changes.diff").write_bytes(diff(repo, case["head_sha"], head))
+        touched = sorted(set(case["paths"]) | set(paths))
+        (dest / "changes.diff").write_bytes(diff(repo, case["head_sha"], head, paths=touched))
+        if case["base_sha"] != base:
+            (dest / "base.diff").write_bytes(diff(repo, case["base_sha"], base, paths=touched))
     prepare_policy(db, info, dest / "rules", sources.skills)
     (dest / "diff.patch").write_bytes(diff(repo, base, head, ut))
     for name, revision in (("base", base), ("head", head)):
         root = dest / name
         checkout(repo, revision, root)
         if ut:
+            if not any(path.startswith(".github/agent-review/") for path in paths):
+                shutil.rmtree(root / ".github/agent-review")
             # These workflows must remain inert on GitHub, including in PRs about CI.
             inert = root / ".github/fixture-workflows"
             shutil.copytree(inert, root / ".github/workflows", dirs_exist_ok=True)
             shutil.rmtree(inert)
     checkout(sources.upstream, upstream, dest / "vllm")
+    if release := snapshot.get("release_sha"):
+        info["release_sha"] = release
+        checkout(sources.upstream, release, dest / "vllm-release")
     dump(dest / "input.json", info)
     dump(dest / "history.json", history or {"findings": [], "comments": []})
     return info

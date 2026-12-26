@@ -9,8 +9,8 @@ from bench.corpus import Dataset
 from .build_ut import DATA, ROOT, host_path
 
 
-def check(fixtures: Path = ROOT) -> dict:
-    dataset = Dataset(DATA)
+def check(fixtures: Path = ROOT, *, db: Dataset | None = None, source_repo: Path | None = None) -> dict:
+    dataset = db or Dataset(DATA)
     base = dataset.config["ut"]["base_sha"]
     source = dataset.config["ut"]["source_sha"]
     summary = dataset.check_ut()
@@ -19,20 +19,20 @@ def check(fixtures: Path = ROOT) -> dict:
     if len(commits) != len(cases):
         raise ValueError("Two fixtures share a head commit")
 
-    def git(*args, stdin=None):
+    def git(*args, stdin=None, repo=fixtures):
         return subprocess.check_output(
-            ["git", "-C", str(fixtures), "-c", "core.quotepath=false", *args], input=stdin
+            ["git", "-C", str(repo), "-c", "core.quotepath=false", *args], input=stdin
         ).decode()
 
     # The only difference on the hosting branch is the location of workflow YAML.
-    def contents(rev):
+    def contents(rev, repo):
         result = {}
-        for record in git("ls-tree", "-r", "-z", rev).split("\0")[:-1]:
+        for record in git("ls-tree", "-r", "-z", rev, repo=repo).split("\0")[:-1]:
             meta, path = record.split("\t", 1)
             result[host_path(path)] = meta
         return result
 
-    if contents(source) != contents(base):
+    if contents(source, source_repo or fixtures) != contents(base, fixtures):
         raise ValueError("Fixture base drifts from production")
     stream = ("\n".join(commits) + "\n").encode()
     rows = git("diff-tree", "-r", "--stdin", "--no-renames", "--name-only", stdin=stream)

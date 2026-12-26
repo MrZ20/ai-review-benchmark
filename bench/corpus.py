@@ -141,6 +141,8 @@ class Dataset:
         return cases
 
     def fingerprint(self, suite: str) -> str:
+        if self.lock["policy_hash"] != policy_hash(self.kb):
+            raise ValueError("Policy files differ from rules/lock.json")
         return digest([self.config, self.lock, self.cases(suite)])
 
     def coverage(self) -> dict:
@@ -201,10 +203,14 @@ def policy_delta(dataset: Dataset, candidate: Path) -> dict:
     routing = (dataset.kb / "domains.yaml").read_bytes() != (candidate / "domains.yaml").read_bytes()
     e2e = []
     for c in dataset.cases("e2e").values():
-        candidates = set(domains(candidate, c["paths"])) | {"L0", "L1"}
+        snapshots = [c, c["followup"]] if "followup" in c else [c]
+        candidates = {d for snapshot in snapshots for d in domains(candidate, snapshot["paths"])}
+        candidates.update({"L0", "L1", "release-note"})
+        if candidates.intersection({"replay-ssm", "speculative-decoding"}):
+            candidates.add("speculative-decoding-common")
         if (
             routing
-            or any(g["rule"] in affected for g in c["defects"])
+            or any(g["rule"] in affected for snapshot in snapshots for g in snapshot["defects"])
             or any(new[r].domain in candidates for r in (added | affected) if r in new)
         ):
             e2e.append(c["id"])

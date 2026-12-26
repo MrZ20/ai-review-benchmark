@@ -1,3 +1,3 @@
-"""Offline benchmark suite for vLLM Ascend AI Review."""
+"""Portable checklist and historical pull request review benchmark."""
 
-__version__ = "0.3.0"
+__version__ = "1.0.0"

@@ -516,6 +516,7 @@ def _execution(add, pair):
                 "        if masked.any().item():\n            out = torch.where(masked, mask_value, out)",
             )
         ],
+        body="Our sampler calls the registered top-p filter on NPU logits once per decode step with mask_value=-100.0. Avoid rewriting the output when no position was removed.",
     )
     add(
         item,
