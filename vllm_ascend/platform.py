@@ -98,6 +98,8 @@ _ASCEND_BREAKABLE_CUDAGRAPH_ARCHITECTURES: frozenset[str] = frozenset(
         "DeepseekV4ForCausalLM",
         "DeepseekV4ForConditionalGeneration",
         "DeepSeekV4MTPModel",
+        "Mistral5ForCausalLM",
+        "Mistral5ForConditionalGeneration",
         "DeepseekV41ForCausalLM",
     }
 )
