@@ -659,7 +659,7 @@ class BatchJobAwareScheduler(Scheduler):
         """Observe the decode length for naturally stopped requests."""
         if request.status == RequestStatus.FINISHED_STOPPED:
             job_name = self._job_name_parser.parse(request.request_id)
-            self._job_decode_estimator.observe(job_name, request.num_output_tokens)
+            self._job_decode_estimator.observe(job_name, decode_len=request.num_output_tokens)
         self._job_name_parser.remove(request.request_id)
         return super()._free_request(request, delay_free_blocks)
 
