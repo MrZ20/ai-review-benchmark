@@ -2,7 +2,7 @@
 
 ## Feature Introduction
 
-KV Cache Pool (Ascend Store) is a cross-node KV Cache pooling storage feature provided by vLLM-Ascend. It writes KV Cache to external storage backends (Mooncake / Memcache / Yuanrong) via `AscendStoreConnector`, and works with the PD (Prefill/Decode) disaggregation architecture to share and reuse KV Cache across multiple vLLM instances, avoiding redundant recomputation of identical prefixes.
+KV Cache Pool uses `AscendStoreConnector` to write KV blocks to Mooncake, Memcache or Yuanrong. Other vLLM instances can then reuse matching prefixes across nodes.
 
 Key benefits include: memory decoupling between Prefill and Decode nodes in PD disaggregation deployments with independent scaling; cross-request/cross-node KV reuse reducing redundant Prefill computation; SSD Offload support for extended KV capacity; and transfer QoS priority control.
 
