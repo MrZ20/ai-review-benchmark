@@ -77,6 +77,22 @@ docker pull quay.io/ascend/vllm-ascend:{{ vllm_ascend_version }}
 
 Start the Docker image on each node.
 
+=== "Atlas A2 inference products"
+
+    ```bash
+
+    export IMAGE=quay.io/ascend/vllm-ascend:{{ vllm_ascend_version }}
+
+    docker run --rm \
+        -e ASCEND_VISIBLE_DEVICES=0-7 \
+        --name vllm-ascend-env \
+        --shm-size=1g \
+        --net=host \
+        -v /usr/local/Ascend/driver/tools/hccn_tool:/usr/local/Ascend/driver/tools/hccn_tool \
+        -v /root/.cache:/root/.cache \
+        -it $IMAGE bash
+    ```
+
 === "Atlas A3 inference products"
 
     ```bash
@@ -97,22 +113,6 @@ Start the Docker image on each node.
 
         Atlas A3 inference products have 8 NPUs with a dual-die design, so `ASCEND_VISIBLE_DEVICES=0-15` selects all 16 Die devices.
         If you are on a shared machine, select only the devices you need, for example `ASCEND_VISIBLE_DEVICES=0-7` for NPU 0-3.
-
-=== "Atlas A2 inference products"
-
-    ```bash
-
-    export IMAGE=quay.io/ascend/vllm-ascend:{{ vllm_ascend_version }}
-
-    docker run --rm \
-        -e ASCEND_VISIBLE_DEVICES=0-7 \
-        --name vllm-ascend-env \
-        --shm-size=1g \
-        --net=host \
-        -v /usr/local/Ascend/driver/tools/hccn_tool:/usr/local/Ascend/driver/tools/hccn_tool \
-        -v /root/.cache:/root/.cache \
-        -it $IMAGE bash
-    ```
 
 === "Atlas 300I Duo"
 
