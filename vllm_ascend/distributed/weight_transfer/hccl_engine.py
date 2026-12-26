@@ -331,7 +331,7 @@ class HCCLTrainerWeightTransferEngine(NCCLTrainerWeightTransferEngine):
             else:
                 stream = torch.npu.current_stream()
                 for _name, tensor in pairs:
-                    send = tensor.detach().to(self.device).contiguous()
+                    send = tensor.detach().to(self.device, memory_format=torch.contiguous_format)
                     self.model_update_group.broadcast(send, src=0, stream=stream)
                     # Keep the staging storage alive until HCCL has read it.
                     stream.synchronize()
