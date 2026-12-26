@@ -145,7 +145,6 @@ def run_draft_weight_transfer(
     # Startup provides the oracle for restoring D0; only D1 needs a cold load.
     updates: DraftUpdates = (
         ("draft", first_draft_updated.draft_source, "draft-1"),
-        ("draft", initial_source.draft_source, "initial"),
     )
     env_dict = {
         "VLLM_SERVER_DEV_MODE": "1",
