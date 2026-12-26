@@ -48,8 +48,7 @@ def _flash_attention_gate_kernel(
             mask = columns < HIDDEN
         values = tl.load(projected + projected_offsets, mask, other=0)
         gates = tl.load(gate + gate_offsets, mask, other=0).to(tl.float32)
-        # Preserve the intermediate rounding of torch.sigmoid(gate).
-        scale = tl.sigmoid(gates).to(gate.dtype.element_ty)
+        scale = tl.sigmoid(gates)
         tl.store(projected + projected_offsets, values * scale, mask)
 
 
