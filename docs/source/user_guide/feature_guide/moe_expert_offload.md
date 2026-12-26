@@ -148,14 +148,11 @@ native routing. Setting `suffix_experts` to zero still enables the pool when
 2. Budget NPU memory for non-offloaded weights, the two full-layer buffers,
    runtime workspaces, and the KV cache. Each extra slot adds one expert's
    weights and quantization scales **in every offloaded layer**.
-3. Start at low concurrency. If the model runs out of device memory during
-   loading or leaves too little room for the KV cache, reduce
-   `num_device_experts` and restart. If host RAM runs out, reducing the slot
-   count does not shrink the full host copy.
-4. With the target context length and concurrency, increase the slot count
-   in small steps. Keep the prompts and output lengths fixed and compare
-   time to first token and time per output token. Larger batches can select
-   more distinct experts, so repeat the test when concurrency changes.
+| Goal | Recommended adjustment |
+|---|---|
+| Preserve KV capacity | Lower `num_device_experts` and restart if resident experts leave too little KV memory. |
+| Reduce decode stalls | At the target concurrency, raise the slot count in small increments and compare TPOT on fixed requests. |
+| Fit the host copy | Budget RAM for every expert. Changing NPU slots does not shrink that copy. |
 
 For example, suppose a model has 48 offloaded layers and one expert with
 its scales occupies 8 MiB on the NPU. Raising the slot count from 80 to 84
