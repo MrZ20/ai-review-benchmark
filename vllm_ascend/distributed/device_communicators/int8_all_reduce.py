@@ -190,7 +190,7 @@ class QuantizedAllReduce:
             return "unsupported_group"
         if input_.dtype != torch.bfloat16:
             return "dtype"
-        if input_.ndim < 2 or input_.shape[-1] < 64:
+        if input_.ndim < 2 or input_.size(-1) < 64:
             return "degenerate_shape"
         if input_.numel() < self.min_numel:
             return "below_threshold"
