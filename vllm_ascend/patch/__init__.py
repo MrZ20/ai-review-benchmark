@@ -1219,7 +1219,7 @@
 #       scalar fill_ are unsupported on NPU. This affects dummy loading only.
 #    How:
 #       Use byte views for scalar/range fills and int8 views for finite FP8
-#       random codes on NPU. Delegate E8M0, packed INT8/UINT8/FP4, other
+#       random codes on NPU with a name-based seed. Delegate E8M0, packed INT8/UINT8/FP4, other
 #       dtypes, and non-NPU tensors to upstream. No loader method overrides.
 #    Related PR:
 #       https://github.com/vllm-project/vllm/pull/67693
