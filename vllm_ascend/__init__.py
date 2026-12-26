@@ -112,9 +112,10 @@ def register_service_profiling():
 
 
 def register_model():
-    from .models import register_model
+    # Platform discovery runs in processes that never initialize the model registry.
+    from . import models
 
-    register_model()
+    models.register_model()
 
 
 import vllm_ascend.logger  # noqa: E402, F401
