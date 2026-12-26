@@ -1,6 +1,6 @@
 # CPU Binding
 
-**Starting from vLLM Ascend v0.18.0rc1, CPU binding is enabled by default on
+**Starting from vLLM Ascend v0.18.0rc1, the default setting enables CPU binding on
 ARM-based Ascend servers.**
 
 **You usually do not need to configure it manually.** Set `enable_cpu_binding`
