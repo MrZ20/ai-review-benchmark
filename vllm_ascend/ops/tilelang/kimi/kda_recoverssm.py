@@ -10,6 +10,7 @@ from dataclasses import dataclass
 from importlib.util import find_spec
 from typing import Any
 
+import tilelang
 import torch
 from vllm.logger import logger
 from vllm.v1.attention.backends.utils import NULL_BLOCK_ID
@@ -74,8 +75,6 @@ class VerifyKernel(AscendTileLangJitKernel[VerifyCompileKey]):
     def compile(self, key: VerifyCompileKey) -> None:
         if key in self._compiled_cache:
             return
-        import tilelang
-
         layout = self.layout
         with torch.npu.device(layout.device):
             self._check_device()
