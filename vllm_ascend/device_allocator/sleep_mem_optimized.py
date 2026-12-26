@@ -59,10 +59,10 @@ class SleepWakeupManager:
         )
 
     def wakeup(self, tags: list[str] | None = None) -> None:
-        self.hccl.wakeup()
         model_runner = self._model_runner_getter()
         if model_runner.use_aclgraph:
             self.acl_graph.wakeup(tags)
+        self.hccl.wakeup()
         if tags is None or "kv_cache" in tags:
             # Keep the anchor alive until graph recapture is complete. For
             # staged level-2 wakeup, weights are restored first and recapture
