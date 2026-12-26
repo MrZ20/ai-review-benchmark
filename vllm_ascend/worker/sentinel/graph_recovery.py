@@ -132,11 +132,12 @@ def _renew_graph_pool(runner) -> None:
     # The old pool handle is retired at use_count == 0 and cannot be reused.
     current_platform.reset_global_graph_pool()
     pool = current_platform.get_global_graph_pool()
-    for wrapper in list(acl_graph._acl_graph_wrappers):
-        wrapper.graph_pool = pool
-    # Breakable wrappers use a separate registry from ACLGraphWrapper.
-    for wrapper in list(BreakableACLGraphWrapper._all_instances):
-        wrapper.graph_pool = pool
+    def update_wrappers(registry):
+        for wrapper in list(registry):
+            wrapper.graph_pool = pool
+
+    update_wrappers(acl_graph._acl_graph_wrappers)
+    update_wrappers(BreakableACLGraphWrapper._all_instances)
     graph_manager = getattr(runner, "cudagraph_manager", None)
     if graph_manager is not None:
         graph_manager.pool = pool
