@@ -267,8 +267,7 @@ class AscendDSparkSpeculator(LmheadTPDraftSamplingMixin, DSparkSpeculator):
         needs_host_lengths = not self.use_flashmla if self.attn_architecture == "MLA" else self.use_dcp
         if getattr(self, "use_a3_mla_sink", False) or not needs_host_lengths:
             return None
-        seq_lens_cpu, _ = prepare_draft_fia_lengths(self, num_reqs, num_reqs_padded)
-        return seq_lens_cpu
+        return prepare_draft_fia_lengths(self, num_reqs, num_reqs_padded)[0]
 
     def _build_attn_metadata(
         self,
