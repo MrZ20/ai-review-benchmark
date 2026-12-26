@@ -7,9 +7,7 @@ This guide uses [Qwen3-0.6B](../tutorials/models/Qwen3-Dense.md) as an example t
 - Operating system: Linux
 - Python: {{ release_python_version }}
 - Docker
-- Supported hardware:
-
-{% filter indent(4, true) %}{% include "getting_started/installation/supported_hardware.inc.md" %}{% endfilter %}
+- Supported hardware: See the compatibility matrix below.
 
 ??? note "Software stack included in the vLLM Ascend image"
 
