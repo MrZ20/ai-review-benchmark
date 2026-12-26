@@ -26,6 +26,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
+          repository: ${{ github.repository }}
           ref: ${{ github.workflow_sha }}
           persist-credentials: false
           sparse-checkout: .github/workflows/scripts/ai_review.py
