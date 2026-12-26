@@ -933,6 +933,7 @@ class AscendConfig:
     # numerical equivalence and performance are qualified on supported NPUs.
     gdn_internal_prefill_checkpoints: bool = False
     enable_shared_expert_dp: bool = False
+    shared_expert_tp_degree: int | None = None
     # Kept for compatibility after vLLM removed the sequence-parallel compilation pass.
     enable_sp_by_pass: bool = False
     enable_sparse_sfa_turboquant: bool = False
@@ -1066,10 +1067,14 @@ class AscendConfig:
         # enable_shared_expert_dp = val and ep and tp>1
         from vllm_ascend.utils import enable_sp
 
+        degree = self.shared_expert_tp_degree
+        if degree is not None and degree != vc.parallel_config.tensor_parallel_size:
+            raise ValueError("shared_expert_tp_degree must match tensor_parallel_size")
+        degree = vc.parallel_config.tensor_parallel_size if degree is None else degree
         self.enable_shared_expert_dp = (
             self.enable_shared_expert_dp
             and vc.parallel_config.enable_expert_parallel
-            and vc.parallel_config.tensor_parallel_size > 1
+            and degree > 1
         )
         # FlashComm remains the SP MoE switch on Ascend.
         effective_flashcomm = validate_additional_config_bool(
