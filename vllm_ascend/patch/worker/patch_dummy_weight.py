@@ -67,7 +67,7 @@ def ascend_initialize_single_dummy_weight(
 
         if param.dtype in _FP8_DTYPES:
             if low is None and high is None:
-                generator = torch.Generator(device=param.device).manual_seed(seed)
+                generator = torch.Generator(device=param.device).manual_seed(seed + sum(name.encode()))
                 _fill_random_fp8_codes(param, generator)
             else:
                 generator = torch.Generator(device="cpu").manual_seed(seed)
