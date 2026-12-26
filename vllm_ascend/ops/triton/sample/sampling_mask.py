@@ -84,7 +84,7 @@ def sampling_mask_from_logits_npu(
 
     vocab_size = logits.shape[1]
     num_output_rows = num_reqs * rows_per_request
-    packed_width = triton.cdiv(vocab_size, _BITS_PER_BYTE)
+    packed_width = (vocab_size + _BITS_PER_BYTE - 1) // _BITS_PER_BYTE
     packed_mask = torch.empty(
         (num_output_rows, packed_width),
         dtype=torch.uint8,
