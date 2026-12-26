@@ -509,7 +509,10 @@ class NPUWorker(GPUWorker):
         # the engine starts the update.
         from vllm.model_executor.model_loader.reload.types import WeightReloadValidator
 
-        model = self.get_draft_model() if is_draft else self.get_model()
+        if is_draft:
+            model = self.get_draft_model()
+        else:
+            model = self.get_model()
         if model is not None:
             for module in model.modules():
                 if isinstance(module, WeightReloadValidator):
