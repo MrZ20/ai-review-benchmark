@@ -1066,11 +1066,9 @@ class AscendConfig:
         # enable_shared_expert_dp = val and ep and tp>1
         from vllm_ascend.utils import enable_sp
 
-        self.enable_shared_expert_dp = (
-            self.enable_shared_expert_dp
-            and vc.parallel_config.enable_expert_parallel
-            and vc.parallel_config.tensor_parallel_size > 1
-        )
+        parallel = vc.parallel_config
+        can_shard = parallel.enable_expert_parallel and parallel.tensor_parallel_size > 1
+        self.enable_shared_expert_dp = self.enable_shared_expert_dp and can_shard
         # FlashComm remains the SP MoE switch on Ascend.
         effective_flashcomm = validate_additional_config_bool(
             (vc.additional_config or {}).get("enable_flashcomm1", False),
