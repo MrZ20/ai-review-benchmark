@@ -314,12 +314,11 @@ The accuracy of some models is already within our CI monitoring scope, including
         ```shell
         lm_eval \
             --model vllm-vlm \
-            --model_args pretrained=Qwen/Qwen3-VL-8B-Instruct,max_model_len=8192,gpu_memory_utilization=0.7 \
             --tasks mmmu_val \
             --batch_size 32 \
             --apply_chat_template \
             --trust_remote_code \
-            --output_path ./results
+            --output_path ./results/qwen3-vl-mmmu
         ```
 
     3. After execution, you can get the result, here is the result of `Qwen3-VL-8B-Instruct` in `vllm-ascend:0.11.0rc3` for reference only.
