@@ -34,7 +34,7 @@ For ImageNet val zero-shot Top-1 evaluation, prepare:
 
 ## 4 Installation
 
-> **Hardware support:** SigLIP2 in this tutorial is supported and validated on **Atlas 300I Duo** only. Use the corresponding Docker image and the installation steps below.
+> This installation covers **Atlas 300I Duo only**. Use the 310P image for this device.
 
 ### 4.1 Docker Image Installation
 
