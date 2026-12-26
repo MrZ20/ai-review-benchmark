@@ -358,9 +358,7 @@ def bmm_batch_invariant(a, b, *, out=None):
     # Batched matrix multiply: (B, M, K) x (B, K, N) -> (B, M, N)
     # Process each batch separately with our persistent kernel
     if a.ndim == 3 and b.ndim == 3:
-        results = []
-        for i in range(a.shape[0]):
-            results.append(matmul_persistent(a[i], b[i]))
+        results = [matmul_persistent(left, right) for left, right in zip(a, b, strict=True)]
         result = torch.stack(results, dim=0)
 
         if out is not None:
