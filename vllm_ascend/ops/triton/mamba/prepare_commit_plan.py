@@ -45,7 +45,7 @@ def _prepare_commit_plan_kernel(
     request_idx = spec_idx
     if HAS_REQUEST_INDICES:
         request_idx = tl.load(request_indices_ptr + spec_idx * stride_request_indices).to(tl.int64)
-    num_accepted = tl.load(num_accepted_ptr + request_idx * stride_num_accepted).to(tl.int32)
+    num_accepted = tl.load(num_accepted_ptr + spec_idx * stride_num_accepted).to(tl.int32)
     bos = tl.load(query_start_loc_ptr + spec_idx * stride_query_start_loc).to(tl.int64)
     eos = tl.load(query_start_loc_ptr + (spec_idx + 1) * stride_query_start_loc).to(tl.int64)
     query_len = (eos - bos).to(tl.int32)
