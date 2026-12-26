@@ -42,7 +42,7 @@ The following model weights are available:
 
 !!! note "Atlas 800I A2 HBM requirements"
 
-    The Atlas 800I A2 examples target 64GB HBM per NPU; on 32GB HBM devices, use the W8A8 checkpoint, increase TP, and lower `--max-model-len` (not validated in this tutorial).
+  The A2 commands below assume 64GB HBM per NPU; on 32GB HBM devices, use the W8A8 checkpoint, increase TP, and lower `--max-model-len` (not validated in this tutorial).
 
 It is recommended to download the model weight to the shared directory of multiple nodes, such as `/root/.cache/`.
 
