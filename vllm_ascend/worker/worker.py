@@ -518,7 +518,7 @@ class NPUWorker(GPUWorker):
 
     def finish_weight_update(self) -> None:
         super().finish_weight_update()
-        self._refresh_after_weight_update()
+        self._refresh_derived_tensors()
 
     def shutdown(self) -> None:
         from vllm_ascend.hisparse.urma_prefetch import has_active_resources
@@ -1663,13 +1663,13 @@ class NPUWorker(GPUWorker):
 
         refresh_recurrent_gate_biases(self.model_runner.get_model())
 
-    def _refresh_after_weight_update(self) -> None:
+    def _refresh_derived_tensors(self) -> None:
         self._refresh_recurrent_gate_biases()
         refresh_mxfp_v_scales(self._forward_context_layers(), kv_resident=not self._kv_cache_suspended)
 
     def reload_weights(self, *args, **kwargs) -> None:
         super().reload_weights(*args, **kwargs)
-        self._refresh_after_weight_update()
+        self._refresh_derived_tensors()
 
     def check_health(self) -> None:
         logger.debug("check_health starting for rank %s...", self.local_rank)
