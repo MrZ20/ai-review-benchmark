@@ -159,8 +159,9 @@ class HCCLWeightTransferEngine(NCCLWeightTransferEngine):
         with torch.npu.device(self.device):
             metadata = zip(update_info.names, update_info.shapes, update_info.dtype_names)
             if params["packed"]:
+                wire_items = ((name, (shape, getattr(torch, dtype))) for name, shape, dtype in metadata)
                 packed_broadcast_consumer(
-                    iterator=((name, (shape, getattr(torch, dtype))) for name, shape, dtype in metadata),
+                    iterator=wire_items,
                     group=self.model_update_group,
                     src=0,
                     post_unpack_func=self.model.load_weights,
