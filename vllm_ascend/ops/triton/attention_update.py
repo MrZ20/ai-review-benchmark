@@ -54,7 +54,8 @@ def _prepare_attention_update_kernel(
         score = tl.load(lses[i] + row * Strides[i], mask, other=0).to(tl.float32)
         if HAS_ANCHOR and i == 0:
             # Keep the relative mass separate from the common offset.
-            score = score + (previous - anchor)
+            anchor_shift = previous - anchor
+            score = score + anchor_shift
         else:
             score = score - anchor
         tl.store(Relative + i * ROWS + row, score, mask)
