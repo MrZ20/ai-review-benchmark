@@ -100,7 +100,7 @@ def main() -> None:
     served_model = args.served_model_name or args.model
     print("before_token_ids=", generate(url, served_model))
     patches = make_patches(model)
-    response = requests.post(f"{url}/pause", timeout=60)
+    response = requests.post(f"{url}/pause", params={"mode": "abort", "clear_cache": True}, timeout=60)
     response.raise_for_status()
     engine = None
     try:
