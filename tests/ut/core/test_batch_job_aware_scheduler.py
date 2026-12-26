@@ -262,7 +262,9 @@ class TestRequestBucket(TestBase):
         self.bucket.put(req2)
         self.assertEqual(len(self.bucket), 2)
 
+        self.assertIs(self.bucket.peek_best_fit_request(100), req)
         self.assertTrue(self.bucket.remove(req))
+        self.assertIs(self.bucket.peek_best_fit_request(100), req2)
         self.assertFalse(self.bucket.remove(None))
         self.assertFalse(self.bucket.remove(req))
         other = _MockRequest("req2", 200)
