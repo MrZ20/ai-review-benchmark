@@ -188,7 +188,7 @@ class AutoRegressiveAclGraphManager(AscendGraphManagerMixin, SpeculatorCudaGraph
                     num_reqs,
                     cg_mode == CUDAGraphMode.PIECEWISE,
                     BatchExecutionDescriptor(
-                        cg_mode=CUDAGraphMode.NONE if cg_mode == CUDAGraphMode.FULL else cg_mode,
+                        cg_mode=cg_mode,
                         num_tokens=num_tokens,
                         num_reqs=num_reqs,
                     ),
