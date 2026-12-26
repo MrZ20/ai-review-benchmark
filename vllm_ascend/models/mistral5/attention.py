@@ -24,7 +24,7 @@ from .sparse import NanoIndexer, NanoSparseAttention, NanoSparseBackend, sparse_
 @eager_break_during_capture
 def _attention_into(output, fn, *args):
     # Replay reads the current batch metadata. The next graph segment needs a stable output address.
-    output.copy_(fn(*args))
+    return fn(*args)
 
 
 class NanoGDP(MistralGDPAttention):
