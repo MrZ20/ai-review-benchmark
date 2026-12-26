@@ -75,13 +75,13 @@ class LayerwiseSessionTracker:
         self,
         req_id: str,
         current_entries: Iterable[tuple[str, int]],
-        group_id: int = 0,
+        cache_group: int = 0,
     ) -> list[tuple[str, int]]:
         """Merge current remote hits with keys committed by earlier chunks."""
         with self._lock:
             entries = self._request_load_entries.setdefault(req_id, {})
-            self._replace_block_entries(entries, [(key, (group_id, index)) for key, index in current_entries])
-            return [(key, index) for key, (group, index) in entries.items() if group == group_id]
+            self._replace_block_entries(entries, [(key, (cache_group, index)) for key, index in current_entries])
+            return [(key, index) for key, (group, index) in entries.items() if group == cache_group]
 
     def record_get_result(
         self,
