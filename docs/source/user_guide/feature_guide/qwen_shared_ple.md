@@ -96,7 +96,7 @@ vllm serve /path/to/checkpoint \
 
 Merge `shared_engram` into any existing `--additional-config`; keep the model's other fields.
 
-#### A2 HIXL
+#### A2 with HIXL RoCE
 
 ```sh
 python -m vllm_ascend.shared_engram \
@@ -118,7 +118,7 @@ vllm serve /path/to/checkpoint \
   --shutdown-timeout 120
 ```
 
-#### A5 HIXL UB
+#### A5 with HIXL UB
 
 ```sh
 python -m vllm_ascend.shared_engram \
