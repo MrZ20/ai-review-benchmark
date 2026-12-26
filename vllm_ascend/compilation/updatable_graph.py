@@ -72,8 +72,8 @@ class GraphUpdateTask:
     def apply(self, update_stream) -> None:
         torch.npu.graph_task_update_begin(update_stream, self.handle)
         self.operation(**self.kwargs)
-        torch.npu.graph_task_update_end(update_stream)
         self.event.record(update_stream)
+        torch.npu.graph_task_update_end(update_stream)
 
 
 class UpdatableGraph(torch.npu.NPUGraph):
