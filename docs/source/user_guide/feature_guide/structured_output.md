@@ -6,7 +6,7 @@
 
 LLMs can be unpredictable when you need output in specific formats. Think of asking a model to generate JSON without guidance: it might produce valid text that breaks the JSON specification. **Structured Output (also known as Guided Decoding)** enables LLMs to generate outputs that follow a desired structure while preserving the non-deterministic nature of the system.
 
-In simple terms, structured output gives LLMs a "template" to follow. Users provide a schema that "influences" the model output, ensuring compliance with the desired structure.
+Choose a schema that matches the response your client expects. For example, require a string field called `city` in a JSON object while leaving the city name up to the model.
 
 Diagram of a schema constraining model output to the desired structure.
 
