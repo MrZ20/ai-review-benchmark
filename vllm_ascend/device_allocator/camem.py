@@ -179,7 +179,7 @@ class CaMemAllocator(CuMemAllocator):
         # unmapping tensor memory. The exact root cause is unclear, but this
         # avoids rtMemcpy errors observed when releasing the mappings too early.
         torch.npu.synchronize()
-        super().sleep(offload_tags, discardable)
+        super().sleep((), discardable)
 
     @contextmanager
     def use_memory_pool(self, tag: str | None = None):
