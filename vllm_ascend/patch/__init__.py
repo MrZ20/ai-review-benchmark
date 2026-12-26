@@ -391,7 +391,8 @@
 #    Related PR (if no, explain why):
 #       Pending upstream vLLM support; requested in review of vllm-ascend #20311.
 #    Future Plan:
-#       Remove this patch after the NPU branch is available upstream.
+#       Remove this adapter when v0.35.0 leaves the support matrix or its
+#       torch_utils helper delegates NPU host views to the platform.
 #
 # * Worker Patch:
 # ========#
