@@ -95,6 +95,8 @@ If you want to deploy multi-node environment, you need to set up environment on 
 
 ## 5 Online Service Deployment {: #5-online-service-deployment }
 
+Use one Atlas 300I Duo node for the online pooling service.
+
 ### 5.1 Single-Node Online Deployment
 
 Single-node deployment runs text and image embedding on one Atlas 300I Duo node, suitable for development, testing, and online `/v1/embeddings` serving.
