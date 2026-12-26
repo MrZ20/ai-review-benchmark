@@ -101,9 +101,6 @@ class VerifyKernel(AscendTileLangJitKernel[VerifyCompileKey]):
         # This explicit PrimFunc path bypasses the base launch() method;
         # cached executors still belong to exactly one worker device.
         self._check_device()
-        # A missing specialization must never compile while ACL is capturing.
-        if key not in self._compiled_cache and torch.npu.is_current_stream_capturing():
-            return None
         return self._get_or_compile(key)
 
 
