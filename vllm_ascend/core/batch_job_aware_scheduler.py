@@ -317,7 +317,7 @@ class RequestBucket:
         if self.is_empty() or not self._bucket or not self._sorted_lengths:
             return None
 
-        idx = bisect.bisect_right(self._sorted_lengths, search_prefill_length)
+        idx = bisect.bisect_left(self._sorted_lengths, search_prefill_length + 1)
         if idx > 0:
             best_length = self._sorted_lengths[idx - 1]
             queue = self._bucket.get(best_length)
