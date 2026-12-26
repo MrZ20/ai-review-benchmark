@@ -1099,6 +1099,10 @@ class AscendGatedDeltaNetAttention(GatedDeltaNetAttention):
                 # With gated normalization, the final buffer must not alias its input.
                 if use_tilelang and not is_mixed_batch and z is None:
                     verify_out = core_attn_out[:num_actual_tokens].unsqueeze(0)
+                if not use_tilelang:
+                    query_spec = query_spec.contiguous()
+                    key_spec = key_spec.contiguous()
+                    value_spec = value_spec.contiguous()
                 core_attn_out_spec = gdn_recoverssm_verify(
                     self.A_log,
                     a_spec,
