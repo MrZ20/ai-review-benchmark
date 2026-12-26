@@ -103,8 +103,7 @@ Startup command:
 
 ```shell
 #!/bin/sh
-# Replace <YOUR_MODEL_PATH> with the path recorded in Section 3.1.
-export MODEL_PATH=<YOUR_MODEL_PATH>
+export MODEL_PATH="/models/siglip2-base-patch16-224"
 
 vllm serve $MODEL_PATH \
     --served-model-name $MODEL_PATH \
