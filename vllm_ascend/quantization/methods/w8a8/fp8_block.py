@@ -530,7 +530,7 @@ class AscendFp8BlockFusedMoEMethod(_BlockWiseFp8MoEScheme):
         resolved = torch.empty(weight.shape, dtype=self.model_dtype, device=weight.device)
         for expert in range(weight.shape[0]):
             resolved[expert] = resolve_block_scales(
-                weight[expert], scale_inv[expert], self.block_n, self.block_k, self.model_dtype
+                weight.clone()[expert], scale_inv[expert], self.block_n, self.block_k, self.model_dtype
             )
         return resolved
 
