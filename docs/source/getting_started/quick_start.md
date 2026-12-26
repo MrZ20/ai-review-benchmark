@@ -21,7 +21,7 @@ This guide uses [Qwen3-0.6B](../tutorials/models/Qwen3-Dense.md) as an example t
 
 ## Installation {: #quick-start-installation }
 
-Before using containers, make sure Docker is installed on your system. If Docker is not installed, please refer to the [Docker installation guide](https://docs.docker.com/get-started/get-docker/) for installation instructions.
+To find the first prerequisite, open the [overview](overview.md), follow its Quick Start link back to this page, then return to the overview and follow Installation Guide. If Docker is not installed, please refer to the [Docker installation guide](https://docs.docker.com/get-started/get-docker/) for installation instructions.
 
 The container commands below need [Ascend Docker Runtime](installation.md#installation-ascend-docker-runtime) on the **host**: it is the container engine's runtime, it reads `ASCEND_VISIBLE_DEVICES` and binds the selected devices into the container. Install it once on every node that runs containers, then confirm that it is active:
 
