@@ -37,9 +37,7 @@ It is recommended to place the model weight in a shared cache directory.
 
 Record the downloaded model directories for use in the deployment commands. Set `WEIGHT_PATH` (or `MODEL_PATH` in the PD templates) to the target-weight directory, for example `/models/MiniMax-M3-w8a8`, and `DSPARK_WEIGHT_PATH` to the downloaded DSpark draft directory when speculative decoding is enabled. Replace the weight-path placeholders below with these actual paths and ensure they are accessible inside the container. `LOG_PATH` is a writable log-file path; the single-node examples use files in the current directory.
 
-### 3.2 Verify Multi-node Communication (Optional)
-
-For multi-node deployment, verify the communication environment by following [Verify Multi-node Communication Environment](../../getting_started/installation.md#installation-multi-node-interconnect).
+For a multi-node deployment, check interconnect connectivity before starting the service.
 
 ## 4 Installation
 
