@@ -400,6 +400,7 @@ With `short_queue_policy="sjf"`, ShortRequestFirst disables an active `cache_awa
 | Name | Type | Default | Description |
 | ---- | ---- | ------- | ----------- |
 | `enabled` | bool | `False` | Enable the batch-job-aware scheduler. |
+| `cold_start_tokens` | int | `128` | Positive integer. With batch-job scheduling enabled, sets the decode estimate until the first sample for a job. Omit it to keep the previous fixed estimate. |
 | `max_jobs` | int | `20` | Maximum number of tracked jobs. `0` means unlimited. |
 | `reserve_margin_blocks` | int | `2` | Extra block margin added to the KV cache reserve as safety buffer. |
 | `reserve_max_blocks` | int | `8` | Maximum number of blocks that can be reserved. |
