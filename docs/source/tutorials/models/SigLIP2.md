@@ -559,12 +559,6 @@ The following optimizations are enabled in the recommended [§5.1 Single-Node On
 | Server batch tuning | Online text/image serving | Set `--max-num-seqs` and `--max-num-batched-tokens` at serve startup (see Section 9.1) | Controls how many embed requests are batched on the server | Reduce both flags if OOM occurs; image embed usually needs smaller batches than text |
 | Client concurrency tuning | HTTP benchmark or production clients | Increase parallel `/v1/embeddings` requests (see Section 8.1) | Raises offered load to the server batcher | Throughput gains plateau once client concurrency exceeds `--max-num-seqs`; watch p99 latency |
 
-#### 9.2.2 General Tuning Reference
-
-Please refer to the [Public Performance Tuning Documentation](../../developer_guide/performance_and_debug/optimization_and_tuning.md) for general tuning methods.
-
-Please refer to the [Feature Matrix](../../user_guide/support_matrix/feature_matrix.md) for detailed feature descriptions.
-
 ## 10 FAQ
 
 For common environment, installation, and general parameter issues, please refer to the [Public FAQs](../../faqs.md). This chapter covers model-specific issues and the container startup error described under [Glibc version error when starting the container](#docker-runtime-glibc-faq).
