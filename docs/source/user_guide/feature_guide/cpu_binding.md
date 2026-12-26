@@ -49,7 +49,8 @@ Default behavior:
 ```python
 from vllm import LLM
 
-llm = LLM(model="Qwen/Qwen2.5-7B-Instruct")
+model_id = "Qwen/Qwen2.5-7B-Instruct"
+llm = LLM(model=model_name)
 ```
 
 Disable CPU binding:
