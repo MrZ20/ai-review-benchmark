@@ -6,7 +6,7 @@ KV Cache Pool (Ascend Store) is a cross-node KV Cache pooling storage feature pr
 
 Key benefits include: memory decoupling between Prefill and Decode nodes in PD disaggregation deployments with independent scaling; cross-request/cross-node KV reuse reducing redundant Prefill computation; SSD Offload support for extended KV capacity; and transfer QoS priority control.
 
-Supported since vLLM-Ascend v0.23.0 (using the latest version is recommended).
+vLLM-Ascend introduced KV Cache Pool in v0.23.0. Use a recent release for the latest fixes.
 
 ### Usage Scenarios
 
