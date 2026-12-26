@@ -85,4 +85,4 @@ To make the check unambiguous, add `--no-enable-prefix-caching` to the vLLM comm
 | `--l1-size-gb` | float | `None` | Yes | Positive number | Size of the KV cache that the server keeps in host memory, in GB |
 | `--eviction-policy` | str | `None` | Yes | `LRU`, `ARC`, `IsolatedLRU`, `noop` | Eviction policy of the host-memory cache; must be passed together with `--l1-size-gb` |
 
-The remaining `lmcache server` options are listed by `lmcache server --help` and described in the LMCache documentation.
+Run `lmcache server --help` inside the container to list all server options available in your installed version of LMCache.
