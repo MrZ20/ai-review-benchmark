@@ -792,6 +792,7 @@ class AscendConfig:
                 "batch_job_sched_config": {
                     "enabled": false,
                     "max_jobs": 20,
+                    "cold_start_tokens": 96,
                     "reserve_margin_blocks": 2,
                     "reserve_max_blocks": 8,
                     "low_available_tokens_threshold": 4096,
@@ -1954,6 +1955,7 @@ class BatchJobSchedConfig:
 
     enabled: bool = False
     max_jobs: int = 20
+    cold_start_tokens: int = Field(default=96, gt=0)
     reserve_margin_blocks: int = 2
     reserve_max_blocks: int = 8
     low_available_tokens_threshold: int = 4096
