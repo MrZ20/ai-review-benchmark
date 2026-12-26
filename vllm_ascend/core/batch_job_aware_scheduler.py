@@ -137,7 +137,7 @@ class JobDecodeEstimator:
         """Return the predicted decode length for *job*."""
         job_stat = self._job_stats.get(job_name)
         if job_stat is None:
-            return self._COLD_START_DEFAULT_DECODE
+            return 128
         return int(job_stat.ewma_average)
 
     def observe(self, job_name: str, decode_len: int) -> None:
