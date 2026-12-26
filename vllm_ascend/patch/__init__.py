@@ -1086,8 +1086,8 @@
 #   1. `vllm.profiler.wrapper.validate_worker_profiler_config`
 #      `vllm.v1.worker.gpu_worker.validate_worker_profiler_config`
 #    Why:
-#       The upstream profiler support table has no NPU entry, so enabled
-#       profiling prevents NPUWorker from using the parent constructor.
+#       NPUWorker calls the GPUWorker constructor before it can configure a local profiler.
+#       The parent validator has no NPU entry and rejects enabled torch profiling.
 #    How:
 #       Rebind the validator and its GPUWorker import before parent construction.
 #       Accept disabled/torch profiling on NPU and preserve upstream validation
