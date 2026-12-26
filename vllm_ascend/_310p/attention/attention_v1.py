@@ -103,7 +103,7 @@ class AscendAttentionBackend310(AscendAttentionBackend):
         # Keep the 310P default at 128 rather than selecting 64 (the upstream
         # default since vLLM #63231), which regresses paged decode performance.
         # Explicit --block-size values bypass this hook and remain unaffected.
-        return 128
+        return cls.get_supported_kernel_block_sizes()[0]
 
 
 class AscendAttentionBackendImpl310(AscendAttentionBackendImpl):
