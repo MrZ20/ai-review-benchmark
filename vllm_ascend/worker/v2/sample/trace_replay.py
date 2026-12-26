@@ -32,7 +32,8 @@ def apply_trace_tokens(
     if num_reqs == 0:
         return
 
-    trace_replay._trace_replay_kernel[(num_reqs,)](
+    active_grid = (num_reqs,)
+    trace_replay._trace_replay_kernel[active_grid](
         sampled,
         idx_mapping,
         trace_token_ids,
