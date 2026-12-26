@@ -485,7 +485,7 @@ INFO:     Application startup complete.
 
 ### 5.2 Prefill-Decode Disaggregation {: #52-prefill-decode-disaggregation }
 
-PD disaggregation separates Prefill and Decode into different service groups. Prefill groups process large prompt chunks with a large `--max-num-batched-tokens` in eager mode; Decode groups serve token generation with a small `--max-num-batched-tokens`, `FULL_DECODE_ONLY` aclgraph, and the recompute scheduler. A Pull proxy forwards each request to Prefill first and then to Decode, and Decode pulls the KV cache from Prefill through Mooncake.
+For mixed long prompts and latency-sensitive generation, separate the eager Prefill workers from the graph-based Decode workers. The Pull proxy routes each prompt to Prefill, then Decode retrieves its KV cache through Mooncake. After checking the proxy response, compare time to first token and time per output token under the same load.
 
 The launch scripts below tune kernel parameters with `sysctl`. This requires `root` **and** write permission on `/proc/sys` — inside a container, being `root` (`id -u` returning `0`) is not sufficient by default: a non-privileged container mounts `/proc/sys` read-only. Use a privileged container (`--privileged`), or configure these kernel parameters on the host beforehand. Verify with a dry-run write before starting:
 
