@@ -117,6 +117,7 @@ class _HCCLPackedGroup:
             self.previous_broadcast_stream.synchronize()
         self.group.broadcast(tensor, src=src, stream=stream)
         if self.is_producer:
+            stream.synchronize()
             self.previous_broadcast_stream = stream
         else:
             # Native receive work must finish before torch unpacks the buffer.
