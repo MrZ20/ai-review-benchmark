@@ -58,6 +58,8 @@ Read the applicable `AGENTS.md` files in order from the repository root down to 
 | Writing a release note or managing a release | [Release notes and release management skill](release_notes/AGENTS.md) |
 
 For changes spanning multiple components, read all applicable guides, even when the affected files are outside the corresponding directories.
+
+- Every new file under `tests/e2e/pull_request/` needs one line under `estimated_times:` in [`.github/workflows/configs/estimated_times.yaml`](../.github/workflows/configs/estimated_times.yaml). The value is seconds and a rough estimate is fine: CI replaces it with the measured time. Without the entry, the `select-tests` job fails its configuration check.
 Follow linked references as needed.
 
 ---
