@@ -1395,7 +1395,7 @@ class NPUModelRunner310V2(NPUModelRunner):
         self._num_rejected_cpu = self.rejection_sampler.num_rejected_cpu[:num_reqs]
         return sampler_output, sampler_output.num_sampled, sampler_output.num_rejected
 
-    def sample_tokens(self, grammar_output: GrammarOutput | None):
+    def sample_tokens(self, grammar_output: GrammarOutput | None = None):
         state = getattr(self, "execute_model_state", None)
         batch = state.input_batch if state is not None else None
         spec = getattr(self, "speculator", None)

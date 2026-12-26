@@ -421,7 +421,7 @@ class NPUModelRunner(GPUModelRunner):
                 self.model_memory_usage += torch.npu.memory_allocated(self.device) - before_verify
 
     @runtime_guard_sample_tokens
-    def sample_tokens(self, grammar_output):
+    def sample_tokens(self, grammar_output=None):
         if (
             lmhead_tp_enable()
             and self.prompt_logprobs_worker is not None
