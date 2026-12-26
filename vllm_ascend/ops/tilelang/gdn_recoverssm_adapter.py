@@ -220,6 +220,8 @@ def gdn_recoverssm_verify(
     out: torch.Tensor | None = None,
 ) -> torch.Tensor:
     """Verify strided Q/K/V, reusing a compatible optional output buffer."""
+    if state_indices.numel():
+        spec_query_len = q.shape[1] // state_indices.numel()
     kernels = _resolve_ops(checkpoint_state, q.shape[2], spec_query_len) if use_tilelang else None
     if out is not None and (out.shape != v.shape or out.dtype != v.dtype or not out.is_contiguous()):
         out = None
