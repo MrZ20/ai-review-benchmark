@@ -50,6 +50,7 @@ def test_verify_padded_requests():
     active = offsets[-1]
     torch.testing.assert_close(output[:, :active].cpu().float(), expected[:, :active].float(), atol=8e-3, rtol=8e-3)
     assert (output[:, active:] == 13.0).all()
+    torch.testing.assert_close(replay.cpu(), expected_replay, atol=2e-4, rtol=2e-4)
     default_output = verify(
         *inputs,
         checkpoint_state=checkpoint,
