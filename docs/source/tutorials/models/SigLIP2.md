@@ -112,7 +112,7 @@ vllm serve $MODEL_PATH \
     --chat-template template_basic.jinja \
     --limit-mm-per-prompt '{"image": 1}' \
     --compilation-config '{"cudagraph_capture_sizes": [64,32]}' \
-    --additional-config '{"ascend_compilation_config": {"enable_npugraph_ex": false}}' \
+    --additional-config '{"ascend_compilation_config":{"enable_npugraph_ex":true}}' \
     --dtype float16 \
     --port 8000 \
     --max-model-len 64
