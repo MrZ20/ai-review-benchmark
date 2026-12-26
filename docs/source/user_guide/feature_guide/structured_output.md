@@ -14,6 +14,6 @@ Diagram of a schema constraining model output to the desired structure.
 
 ## Usage in vLLM Ascend
 
-Currently, the usage of structured output feature in vLLM-Ascend is totally the same as that in vLLM.
+Use the same structured output request options with a running vLLM Ascend server as with upstream vLLM.
 
 Find more examples and explanations about these usages in [vLLM official document](https://docs.vllm.ai/en/stable/features/structured_outputs/).
