@@ -44,7 +44,7 @@ For ImageNet val zero-shot Top-1 evaluation, prepare:
 
 You can use the official all-in-one Docker image. For the available image tags and published versions, refer to [Using Docker](../../getting_started/installation.md#installation-prebuilt-image).
 
-- Step 1: Download the latest Docker image
+- Step 1: Pull the 310P image for the documented release
 
   ```bash
   docker pull quay.io/ascend/vllm-ascend:{{ vllm_ascend_version }}-310p
@@ -53,7 +53,7 @@ You can use the official all-in-one Docker image. For the available image tags a
 - Step 2: Start Docker container
 
   ```bash
-  # Set the vLLM Ascend image name.
+  # Use the same release tag as in Step 1.
   export IMAGE=quay.io/ascend/vllm-ascend:{{ vllm_ascend_version }}-310p
   export NAME=siglip2-dev
 
