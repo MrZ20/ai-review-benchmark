@@ -109,7 +109,8 @@ class MXFPVScale:
         if not _is_mxfp_cache(kv_cache):
             raise ValueError("MXFP requires K/V and two scale caches")
         # Only the owner snapshots calibration and writes shared pages.
-        if not getattr(layer, "kv_sharing_target_layer_name", None):
+        shared_target = getattr(layer, "kv_sharing_target_layer_name", None)
+        if not shared_target:
             state = cls(layer)
             fill_mxfp_v_scale_cache(state.value_scale, state._pages(kv_cache))
             state._capture_page_template(kv_cache)
