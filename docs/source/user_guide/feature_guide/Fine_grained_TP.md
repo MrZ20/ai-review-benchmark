@@ -341,7 +341,7 @@ enable shared-expert sharding. No checkpoint conversion is required.
 
 ## Experimental Results
 
-To evaluate the effectiveness of fine-grained TP in large-scale serving, we deploy P/D-disaggregated decode instances of **DeepSeek-R1-W8A8** on 32 Atlas A2 inference cards (64 GB per card), with DP32+EP32 and a fine-grained TP size of 8. The performance data is as follows:
+We measured DeepSeek-R1-W8A8 on a disaggregated Decode deployment with DP32, EP32 and fine-grained TP size 8.
 
 | Module           | Memory Savings | TPOT Impact (batch=24)    |
 | ---------------- | -------------- | ------------------------- |
