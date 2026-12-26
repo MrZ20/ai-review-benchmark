@@ -18,9 +18,7 @@ def active_draft_request_count(speculator: Any) -> int:
     and non-replay paths keep reading the batch they are about to build for.
     """
     num_reqs = getattr(speculator, "_draft_metadata_num_reqs", None)
-    if num_reqs is None:
-        num_reqs = speculator.input_batch.num_reqs
-    return num_reqs
+    return speculator.input_batch.num_reqs if num_reqs is None else num_reqs
 
 
 @contextmanager
