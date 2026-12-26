@@ -128,6 +128,9 @@ class TestJobDecodeEstimator(TestBase):
         self.config = BatchJobSchedConfig()
         self.estimator = JobDecodeEstimator(self.config)
 
+    def test_sample_limit(self):
+        self.assertEqual(JobDecodeEstimator._MAX_SAMPLES_PER_JOB, 10)
+
     def test_predict_no_samples_returns_default(self):
         result = self.estimator.predict("unknown_job")
         self.assertEqual(result, JobDecodeEstimator._COLD_START_DEFAULT_DECODE)
