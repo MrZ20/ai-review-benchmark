@@ -59,6 +59,7 @@ from vllm import LLM
 
 llm = LLM(
     model="Qwen/Qwen2.5-7B-Instruct",
+    # Disable CPU binding for this offline worker.
     additional_config={"enable_cpu_binding": False},
 )
 ```
