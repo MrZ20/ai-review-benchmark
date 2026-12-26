@@ -111,7 +111,8 @@ def _persistent_mamba_transfer_spec(spec: MambaSpec, config: VllmConfig) -> Mamb
         return spec
     if len(spec.dtypes) != len(spec.shapes) or spec.dtypes[-1] != torch.float32:
         raise ValueError("RecoverSSM replay transfer descriptor must have an FP32 third state")
-    return replace(spec, shapes=spec.shapes[:-1], dtypes=spec.dtypes[:-1])
+    persistent_states = 2  # Convolution history and the accepted checkpoint.
+    return replace(spec, shapes=spec.shapes[:persistent_states], dtypes=spec.dtypes[:persistent_states])
 
 
 class MooncakeTransferAddressMixin:
