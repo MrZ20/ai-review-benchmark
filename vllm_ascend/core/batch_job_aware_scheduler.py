@@ -236,10 +236,9 @@ class RunningBlockReserver:
         return self._finalize_reserve(self._cached_predict_blocks)
 
     def _finalize_reserve(self, predict_blocks: int) -> int:
-        return min(
-            predict_blocks + self._config.reserve_margin_blocks,
-            self._config.reserve_max_blocks,
-        )
+        quantum = self._config.reserve_quantum
+        requested = predict_blocks + self._config.reserve_margin_blocks
+        return min(_cdiv(requested, quantum) * quantum, self._config.reserve_max_blocks)
 
     def _compute_one(self, request: Request) -> int:
         """Return the raw (pre-margin) number of new KV blocks *request*

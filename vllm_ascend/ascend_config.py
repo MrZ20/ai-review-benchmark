@@ -1955,6 +1955,7 @@ class BatchJobSchedConfig:
     enabled: bool = False
     max_jobs: int = 20
     reserve_margin_blocks: int = 2
+    reserve_quantum: int = 1
     reserve_max_blocks: int = 8
     low_available_tokens_threshold: int = 4096
     short_decode_token_threshold: int = 32
