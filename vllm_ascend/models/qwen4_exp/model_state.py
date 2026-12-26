@@ -137,6 +137,10 @@ class AscendQwen4ExpModelState(Qwen4ExpModelState, AscendMambaHybridModelState):
 
             layer_names = (name for group in kv_cache_config.kv_cache_groups for name in group.layer_names)
             bind_qsa_hisparse_kv_caches(self.vllm_config.compilation_config.static_forward_context, layer_names)
+        if self.recoverssm is not None:
+            from vllm_ascend.attention.recoverssm_gdn import prepare_gdn_recoverssm
+
+            prepare_gdn_recoverssm(self.vllm_config, kv_cache_config)
         super().initialize_kv_cache(kv_cache_config, block_tables)
         if self.recoverssm is not None:
             from vllm_ascend.attention.recoverssm_gdn import prepare_gdn_recoverssm
