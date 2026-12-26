@@ -481,7 +481,7 @@ def supports_chunked_verify(
     if (
         not 2 <= window <= _PROBE_CAPACITY
         or state_dtype != "bfloat16"
-        or heads_per_key > _VECTOR_THREADS // _VALUE_ROWS_PER_SID
+        or heads_per_key * _VALUE_ROWS_PER_SID > _VECTOR_THREADS
     ):
         return False
     # The kernel addresses a page in 128-element rows and packs heads densely.
