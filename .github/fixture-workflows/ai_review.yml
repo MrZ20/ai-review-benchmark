@@ -20,12 +20,15 @@ jobs:
       statuses: write # Check the new head on push and update the gate after a waiver.
     container:
       image: ${{ vars.CI_IMAGE_REGISTRY || 'swr.ap-southeast-1.myhuaweicloud.com' }}/base_image/ascend-ci/vllm-ascend/vllm-ascend-ci:lite-tools
+    env:
+      PROPOSED_SHA: ${{ github.event.pull_request.head.sha }}
     outputs:
       request: ${{ steps.authorize.outputs.request }}
       thread_ids: ${{ steps.authorize.outputs.thread_ids }}
     steps:
       - uses: actions/checkout@v7
         with:
+          # Compare the snapshot with the proposed revision.
           ref: ${{ github.workflow_sha }}
           persist-credentials: false
           sparse-checkout: .github/workflows/scripts/ai_review.py
