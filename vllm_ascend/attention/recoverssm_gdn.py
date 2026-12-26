@@ -162,14 +162,15 @@ class GDNRecoverSSMCommitPlan:
         # storage[5] boundary_recovery_lens    │           │           │           │           │
         #                                      └───────────┴───────────┴───────────┴───────────┘
         storage = torch.empty((_COMMIT_PLAN_ROWS, max_num_reqs), dtype=torch.int32, device=device)
+        total, state, boundary, final_ids, boundary_ids, recovery = storage.unbind(0)
         return cls(
             storage=storage,
-            commit_lens=storage[0],
-            state_commit_lens=storage[1],
-            boundary_commit_lens=storage[2],
-            final_state_indices=storage[3],
-            boundary_state_indices=storage[4],
-            boundary_recovery_lens=storage[5],
+            commit_lens=total,
+            state_commit_lens=state,
+            boundary_commit_lens=boundary,
+            final_state_indices=final_ids,
+            boundary_state_indices=boundary_ids,
+            boundary_recovery_lens=recovery,
         )
 
     @property
