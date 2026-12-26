@@ -1730,7 +1730,7 @@ An explicit `qos_priority` overrides a different backend value and logs a warnin
 
 For fault isolation, log sources, error codes, and performance checks across Memcache and Mooncake stacks, see [KV Cache Pool Troubleshooting](../../developer_guide/performance_and_debug/kv_cache_pool_troubleshooting.md).
 
-For common environment, installation, and general parameter issues, see the [Public FAQ](../../faqs.md). This chapter only covers issues specific to this feature.
+The questions below cover issues specific to the cache pool.
 
 Public FAQ references:
 
