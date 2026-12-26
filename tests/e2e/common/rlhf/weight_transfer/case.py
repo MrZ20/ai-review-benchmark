@@ -645,7 +645,7 @@ QWEN3_EAGLE3_CASE = DraftWeightUpdateCase(
 )
 QWEN3_DFLASH_CASE = DraftWeightUpdateCase(
     id="qwen3-dflash",
-    target=QWEN3_DRAFT_TARGET,
+    target=replace(QWEN3_DRAFT_TARGET, prompts=("How are stars formed?", "Why are leaves green?")),
     method="dflash",
     draft_architecture="DFlashQwen3ForCausalLM",
     draft=replace(
