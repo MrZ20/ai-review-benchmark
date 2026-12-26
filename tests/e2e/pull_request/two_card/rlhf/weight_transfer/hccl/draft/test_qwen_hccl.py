@@ -21,7 +21,7 @@ from tests.e2e.common.rlhf.weight_transfer.hccl import run_draft_hccl_weight_tra
 @pytest.mark.parametrize(
     "speculative_case",
     [
-        pytest.param(case, id=f"{case.id}-aclgraph", marks=pytest.mark.e2e_model(case.target.model))
+        pytest.param(case, id=f"{case.method}-{case.draft_architecture}-aclgraph", marks=pytest.mark.e2e_model(case.target.model))
         for case in (QWEN3_EAGLE3_CASE, QWEN3_DFLASH_CASE)
     ],
 )
