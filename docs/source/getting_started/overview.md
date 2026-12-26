@@ -1,6 +1,6 @@
 # Getting Started
 
-Welcome to the vLLM Ascend plugin. This section guides you from environment setup to your first inference workload.
+Welcome to the vLLM Ascend plugin. The Quick Start uses Qwen3-0.6B. This section guides you from environment setup to your first inference workload.
 
 ## Quick Navigation
 
