@@ -1,5 +1,7 @@
 # Model Runner Changes
 
+Keep ordinary runner imports at module scope, subject to the exceptions in the root guide.
+
 Explain new `model_runner` behavior in the PR for architectural review.
 
 Your PR must explain:
