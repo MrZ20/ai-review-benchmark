@@ -39,7 +39,7 @@ def _bool_env(name: str, default: bool) -> bool:
         return True
     if value == "0":
         return False
-    raise ValueError(f"Invalid value for environment variable {name}: {raw!r}. Expected '0' or '1'.")
+    raise ValueError(f"Invalid value for environment variable {name}: {raw!r}. Use '0' to disable or '1' to enable.")
 
 
 # The begin-* and end* here are used by the documentation generator
