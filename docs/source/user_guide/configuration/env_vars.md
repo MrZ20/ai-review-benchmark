@@ -14,6 +14,8 @@ caches on newer PyTorch releases. Ordinary AOT caching and ACL Graph modes
 remain available; no configuration change is required. Existing Mega AOT
 cache entries are bypassed, so the first startup after upgrading may recompile.
 
+`VERBOSE` 和 `COMPILE_CUSTOM_KERNELS` 会忽略数值两侧的空格。
+
 **Note:** Some environment variables have been migrated to `--additional-config` options and removed from the runtime. Use `--additional-config` for new deployments. See [Additional Configuration](additional_config.md) for details.
 
 {{ include_code('vllm_ascend/envs.py', start_after='begin-env-vars-definition', end_before='end-env-vars-definition') }}
