@@ -376,12 +376,13 @@ def model_uses_kpool_indexer(model_config: Any | None) -> bool:
 def model_uses_sfa_sparse(model_config: Any | None, *, include_kpool: bool = False) -> bool:
     hf_text_config = getattr(model_config, "hf_text_config", None)
     hf_config = getattr(model_config, "hf_config", None)
-    if hf_text_config is None:
-        return False
-    if not include_kpool and model_uses_kpool_indexer(model_config):
-        return False
     return (
-        hasattr(hf_text_config, "index_topk")
+        hf_text_config is not None
+        # A kpool indexer has its own cache layout unless the caller requests both.
+        and (include_kpool or not model_uses_kpool_indexer(model_config))
+        # The sparse indexer advertises its selection width on the text config.
+        and hasattr(hf_text_config, "index_topk")
+        # Compressed MLA uses a separate layout, declared on either the text or wrapper config.
         and not hasattr(hf_text_config, "compress_ratios")
         and not hasattr(hf_config, "compress_ratios")
     )
