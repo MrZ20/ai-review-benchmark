@@ -8,8 +8,9 @@ only when you want to disable it or make the default explicit.
 
 ## Benefits of CPU Binding
 
-CPU Binding improves **host-side scheduling** for multi-socket ARM servers with
-Ascend NPUs. It is designed to solve three common host-side inference performance issues:
+CPU Binding improves **host-side scheduling** in the following environments:
+
+<!-- TODO: add the target scenarios --> It is designed to solve three common host-side inference performance issues:
 
 - **Lower cross-NUMA traffic.** Worker processes stay closer to the CPU and
   memory resources selected for their active NPU, reducing remote NUMA access.
