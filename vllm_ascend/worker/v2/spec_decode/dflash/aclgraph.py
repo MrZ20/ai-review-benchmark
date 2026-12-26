@@ -13,7 +13,9 @@ from vllm.v1.worker.gpu.input_batch import InputBuffers
 from vllm.v1.worker.gpu.spec_decode.dflash.cudagraph import DFlashCudaGraphManager
 from vllm.v1.worker.utils import AttentionGroup
 
+from vllm_ascend.ascend_config import get_ascend_config
 from vllm_ascend.attention.fa_v1 import AscendFlashAttentionBackend
+from vllm_ascend.compilation.static_kernel import prepare_static_kernels
 from vllm_ascend.compilation.updatable_graph import (
     ContextSource,
     UpdatableGraph,
@@ -44,6 +46,18 @@ class DFlashAclGraphManager(AscendGraphManagerMixin, DFlashCudaGraphManager):
         # It is set by AscendDFlashSpeculator.init_cudagraph_manager after creation,
         # because upstream's init_cudagraph_manager creates the manager without it.
         self.speculator = speculator
+
+    def _warmup_for_capture(self, forward_fn: Callable[[CUDAGraphMode], None]) -> None:
+        if self.vllm_config.attention_config.hisparse_config is not None:
+            from vllm_ascend.hisparse.backend import ensure_hisparse_prefetch_streams
+
+            ensure_hisparse_prefetch_streams(self.vllm_config.compilation_config.static_forward_context)
+        config = get_ascend_config().ascend_compilation_config
+        if not config.enable_static_kernel or config.enable_npugraph_ex:
+            forward_fn(CUDAGraphMode.NONE)
+            return
+
+        prepare_static_kernels(forward_fn, config)
 
     def capture(
         self,
