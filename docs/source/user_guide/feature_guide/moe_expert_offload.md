@@ -10,7 +10,7 @@ increase latency.
 ### Working Principle
 
 - **Prefill** uses all routed experts in each layer and reuses two NPU buffers across layers.
-- **Decode** reuses experts already on the NPU and loads missing experts from CPU memory as needed.
+- **Decode** checks for each selected expert in the NPU cache and copies only missing expert weights from host memory.
 
 ### Usage Scenarios
 
