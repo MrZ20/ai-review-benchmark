@@ -48,8 +48,10 @@ class SleepWakeupManager:
     def sleep(self) -> None:
         model_runner = self._model_runner_getter()
         free_bytes_before_cleanup = torch.npu.mem_get_info()[0]
-        if model_runner.use_aclgraph:
+        release_graphs = model_runner.use_aclgraph
+        if release_graphs:
             self.acl_graph.sleep()
+        # All ranks must participate, including eager ranks.
         self.hccl.sleep()
         free_bytes_after_cleanup = torch.npu.mem_get_info()[0]
         free_mem = free_bytes_after_cleanup - free_bytes_before_cleanup
