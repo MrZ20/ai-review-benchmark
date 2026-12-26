@@ -300,6 +300,7 @@ class TestRequestBucket(TestBase):
         # search=150: bisect_right on [50,200] returns idx=1,
         # idx-1=0 yields best_length=50
         self.assertIs(self.bucket.peek_best_fit_request(150), r1)
+        self.assertIs(self.bucket.peek_best_fit_request(200), r2)
         # search=50: bisect_right on [50,100,200] -> idx=0 (no lower),
         # idx=0 < len -> returns first bucket entry
         self.assertIs(self.bucket.peek_best_fit_request(50), r1)
