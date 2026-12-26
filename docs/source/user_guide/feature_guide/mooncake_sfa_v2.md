@@ -17,7 +17,7 @@ ModelRunner V2. The integration has been validated with vLLM v0.34.0.
 
 | Category | Requirement |
 | --- | --- |
-| Hardware | Atlas A3. **950PR&950DT products are not supported**; enabling sparse KV offload on these products fails at startup. |
+| Hardware | Use an Ascend device with sparse attention support. |
 | Deployment | PD disaggregation; enable sparse KV offload only on D. Use a direct `MooncakeConnectorV2` on both nodes. |
 | Model | Sparse-attention models with `index_topk`; compressed-cache models with `compress_ratios` are not supported. Validated model: GLM-5.2 W4A8. |
 | KV format | BF16 main KV; packed main KV formats such as C8, TQ4 and HIF8 are not supported. Device-resident INT8 indexer KV is supported separately. |
