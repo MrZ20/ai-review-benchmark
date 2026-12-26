@@ -74,7 +74,7 @@ You can use the official all-in-one Docker image. For the available image tags a
   After starting the container, run the following command to verify the installation:
 
   ```bash
-  docker ps | grep $NAME
+  docker ps --filter name=siglip2-dev --format '{{.Names}} {{.Status}}'
   ```
 
   Expected Result: The container is listed with status `Up`. You can also verify the vllm-ascend version inside the container:
