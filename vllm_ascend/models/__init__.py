@@ -197,7 +197,7 @@ def register_model():
         "vllm_ascend.models.glm5next.mtp:Glm5NextMTP",
     )
     ModelRegistry.register_model(
-        "LlamaForCausalLMEagle3", "vllm_ascend.models.llama_eagle3:AscendEagle3LlamaForCausalLM"
+        "LlamaForCausalLMEagle3", "vllm.model_executor.models.llama_eagle3:Eagle3LlamaForCausalLM"
     )
     ModelRegistry.register_model(
         "MistralLarge4ForCausalLM",
