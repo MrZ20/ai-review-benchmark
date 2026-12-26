@@ -78,7 +78,7 @@
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 #   1. `vllm.v1.core.sched.scheduler.Scheduler`
 #   2. `vllm.v1.engine.core.DPEngineCoreProc` (class provided only; the swap
-#      is performed by patch_engine_core.py when balance scheduling is enabled)
+#      is performed by patch_engine_core.py when DyntraLB is disabled)
 #    Why:
 #       vLLM v1 scheduling currently enables chunkedprefill by default, which processes prefill and decode
 #       requests simultaneously in a single scheduling session. This can impact the overall system throughput
