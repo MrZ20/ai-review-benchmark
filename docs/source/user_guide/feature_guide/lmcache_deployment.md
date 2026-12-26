@@ -53,7 +53,7 @@ The supported vLLM Ascend version, hardware, and software stack are listed in th
 
     Expected output: vLLM starts without errors, and `curl http://localhost:8000/v1/models` returns HTTP 200 with the model.
 
-### Verifying the Feature
+**Check cache reuse after startup**
 
 To make the check unambiguous, add `--no-enable-prefix-caching` to the vLLM command, so that a reused prefix can only come from LMCache and not from vLLM's built-in prefix cache.
 
