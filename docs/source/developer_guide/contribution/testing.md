@@ -1,5 +1,7 @@
 # Write and run tests
 
+A single D3 import-order failure always blocks the change, including when an identical retry passes.
+
 Where a test lives decides when CI runs it and on which hardware. Put a new test in the directory that matches the kind of test it is.
 
 | Kind | Directory | Runs on | Runs when |
