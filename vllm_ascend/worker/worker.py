@@ -1034,7 +1034,7 @@ class NPUWorker(GPUWorker):
         if (profiler := self.profiler) is not None:  # type: ignore[has-type]
             profiler.step()
 
-        output = self.model_runner.execute_model(scheduler_output, intermediate_tensors)
+        output = self.model_runner.execute_model(scheduler_output, intermediate_tensors=intermediate_tensors)
         if self.model_runner.is_pooling_model and output is None:
             output = self.model_runner.pool()  # type: ignore
         if isinstance(output, (ModelRunnerOutput, AsyncModelRunnerOutput, NoneType)):
