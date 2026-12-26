@@ -284,7 +284,8 @@ def _uses_qwen_fa3(config: VllmConfig) -> bool:
 
 def _validate_fa3_backend(key, _attn_selector_config):
     rl_config = get_ascend_config().rl_config
-    if not (rl_config.enabled and rl_config.enable_training_consistency):
+    training_consistency = rl_config.enabled and rl_config.enable_training_consistency
+    if not training_consistency:
         logger.info(
             "FA3 will not be enabled when rl_config.enable_training_consistency is false. "
             "Note that Ascend NPU will use its registered plugin backend instead."
