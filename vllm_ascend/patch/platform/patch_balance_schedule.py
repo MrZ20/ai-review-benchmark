@@ -88,7 +88,8 @@ def _balance_scheduling_enabled(vllm_config) -> bool:
     try:
         from vllm_ascend.ascend_config import get_ascend_config
 
-        return bool(get_ascend_config().scheduler_config.enable_balance_scheduling)
+        scheduler = get_ascend_config().scheduler_config
+        return bool(scheduler.enable_balance_scheduling)
     except Exception:
         pass
     additional_config = getattr(vllm_config, "additional_config", None) or {}
