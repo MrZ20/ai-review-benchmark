@@ -894,7 +894,7 @@ class AscendAttentionBackendImpl(AttentionImpl):
         output: torch.Tensor | None = None,
     ):
         workspace = get_capture_resource(
-            _PA_WORKSPACE_KEY,
+            (_PA_WORKSPACE_KEY, self.num_heads, self.num_kv_heads, self.head_size),
             lambda: torch_npu._npu_paged_attention_get_workspace(
                 query=query,
                 key_cache=self.key_cache,
