@@ -455,22 +455,7 @@ Run the following from a prepared client environment with access to the complete
 ```bash
 MODEL_PATH=/path/to/Hy4-FP8
 SERVER_IP="<API_OR_PROXY_IP>"
-vllm bench serve \
-    --backend openai \
-    --base-url "http://${SERVER_IP}:8000" \
-    --endpoint /v1/completions \
-    --model "$MODEL_PATH" \
-    --served-model-name Hy4 \
-    --dataset-name random \
-    --random-input-len 1024 \
-    --random-output-len 128 \
-    --random-range-ratio 1.0 \
-    --num-prompts 16 \
-    --max-concurrency 1 \
-    --request-rate inf \
-    --ignore-eos \
-    --save-result \
-    --result-dir /path/to/hy4-benchmark-results
+# Benchmark 32 random prompts with the Hy4 server.
 ```
 
 For additional evaluation methods, refer to [AISBench performance evaluation](../../developer_guide/evaluation/using_ais_bench.md#execute-performance-evaluation). No measured throughput, latency, or MTP acceptance results are provided in this guide.
