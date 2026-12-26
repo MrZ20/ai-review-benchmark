@@ -56,7 +56,8 @@ def get_candidate_compact_lens_tl(topk_blocks: int, block_size: int) -> Any:
                         for vector in T.serial(T.ceildiv(topk_blocks, 64)):
                             col = vector * 64
                             ids = T.simd.vld(candidates_ub[r, col])
-                            in_bounds = T.simd.vcmps(T.simd.vci(col, T.int32), topk_blocks, full, "lt")
+                            lanes = T.simd.vci(col, T.int32)
+                            in_bounds = T.simd.vcmps(lanes, topk_blocks, full, "lt")
                             valid = T.simd.vcmp(T.reinterpret("uint32x64", ids), last_block, in_bounds, "le")
                             remaining = T.simd.vsub(length, T.simd.vmuls(ids, block_size, valid), valid)
                             tokens = T.simd.vmins(remaining, block_size, valid)
