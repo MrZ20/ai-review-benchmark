@@ -1395,7 +1395,7 @@ class NPUModelRunner(GPUModelRunner):
         if not lmhead_tp_enable():
             return super().sample(hidden_states, input_batch, grammar_output)
 
-        num_logits = input_batch.logits_indices.shape[0]
+        live_rows = input_batch.logits_indices.shape[0]
         capacity = getattr(self, "_lmhead_pad_size", None) or self._lmhead_tp_max_num_logits()
         # V1-style index pad: pad a private copy of the indices (input_batch keeps
         # the real ones; the V2 sampler gathers penalties by them) so one gather
@@ -1406,7 +1406,7 @@ class NPUModelRunner(GPUModelRunner):
             "max_num_reqs * decode_query_len",
         )
         logits = self.model.compute_logits(hidden_states[sample_indices])
-        logits = logits[:num_logits]
+        logits = logits[:live_rows]
         if self.masked_token_ids is not None:
             logits.index_fill_(-1, self.masked_token_ids, float("-inf"))
 
