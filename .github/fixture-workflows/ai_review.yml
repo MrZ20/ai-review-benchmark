@@ -60,8 +60,8 @@ jobs:
       - uses: actions/checkout@v7
         with:
           ref: ${{ github.workflow_sha }}
-          fetch-depth: 0
           persist-credentials: false
+          fetch-depth: 0
 
       - name: Review the PR and publish findings
         id: review
