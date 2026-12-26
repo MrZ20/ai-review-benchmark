@@ -25,8 +25,6 @@ def _apply_top_k_top_p_npu(  # type: ignore[misc]
     #
     # torch_npu.npu_top_k_top_p calls aclnnApplyTopKTopP.
     # When provided, ``p`` must have the same dtype as ``logits``.
-    if k is None and p is None:
-        return logits
     return torch_npu.npu_top_k_top_p(logits, k=k, p=p)
 
 
@@ -86,5 +84,7 @@ def apply_top_k_top_p(
         out = torch.where(masked, mask_value, out)
         return torch.where(input_neginf & ~masked, float("-inf"), out)
     if _USE_NPU_TOP_K_TOP_P:
+        if k is None and p is None:
+            return logits
         return _apply_top_k_top_p_npu(logits, k, p, has_topp_only_rows=has_topp_only_rows)
     return _apply_top_k_top_p_pytorch(logits, k, p, has_topp_only_rows=has_topp_only_rows)
