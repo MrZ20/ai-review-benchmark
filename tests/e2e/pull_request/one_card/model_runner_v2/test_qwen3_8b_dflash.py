@@ -55,6 +55,8 @@ def test_dflash_spec_decoding(
         "The future of AI is",
     ]
 
+    if compilation_config.get("cudagraph_mode") == "FULL_DECODE_ONLY":
+        pytest.skip("Use the default compilation policy for DFlash")
     num_speculative_tokens = 7
     sampling_params = SamplingParams(max_tokens=max_tokens, temperature=0.0)
     with VllmRunner(
