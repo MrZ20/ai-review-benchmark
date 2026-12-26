@@ -65,9 +65,8 @@ class JobNameParser:
 
     def parse(self, request_id: str) -> str:
         """Extract the job name from a request ID with caching."""
-        job_name = self._cache.get(request_id)
-        if job_name is not None:
-            return job_name
+        if request_id in self._cache:
+            return self._cache[request_id]
         m = self._pattern.search(request_id)
         job_name = m.group(1) if m else "__default__"
         self._cache[request_id] = job_name
