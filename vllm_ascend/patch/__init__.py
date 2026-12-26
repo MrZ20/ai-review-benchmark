@@ -1088,6 +1088,8 @@
 #    Why:
 #       The upstream profiler support table has no NPU entry, so enabled
 #       profiling prevents NPUWorker from using the parent constructor.
+#       GPUWorker caches its validator at import, while later imports read
+#       profiler.wrapper directly. Both names must resolve to the same check.
 #    How:
 #       Rebind the validator and its GPUWorker import before parent construction.
 #       Accept disabled/torch profiling on NPU and preserve upstream validation
