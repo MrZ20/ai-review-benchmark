@@ -78,11 +78,10 @@ class AscendGraphManagerMixin:
 
             ensure_hisparse_prefetch_streams(self.vllm_config.compilation_config.static_forward_context)
         config = get_ascend_config().ascend_compilation_config
-        if not config.enable_static_kernel or config.enable_npugraph_ex:
+        if config.enable_static_kernel and not config.enable_npugraph_ex:
+            prepare_static_kernels(forward_fn, config)
+        else:
             forward_fn(CUDAGraphMode.NONE)
-            return
-
-        prepare_static_kernels(forward_fn, config)
 
     def init_breakable_cg_runner(self, model: nn.Module, key_fn: Callable[..., Hashable] | None = None) -> None:
         if self.breakable_cg_runner is None:
