@@ -114,8 +114,8 @@ vllm serve $MODEL_PATH \
     --compilation-config '{"cudagraph_capture_sizes": [64,32]}' \
     --additional-config '{"ascend_compilation_config": {"enable_npugraph_ex": false}}' \
     --dtype float16 \
-    --port 8000 \
-    --max-model-len 64
+    --max-model-length 64 \
+    --port 8000
 ```
 
 Expected Result:
