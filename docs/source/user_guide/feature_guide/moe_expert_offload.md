@@ -22,6 +22,8 @@ memory on a single Ascend 950PR or 950DT.
 
 ### Constraints and Limitations
 
+Check the target model and deployment topology before loading the weights.
+
 - Keep tensor, data, pipeline, and context parallel sizes at 1. Disable
   expert parallelism and expert parallel load balancing (EPLB).
 - Expert offload currently supports only W4A8-MXFP and W8A8-MXFP routed experts.
