@@ -1067,8 +1067,8 @@ class AscendGatedDeltaNetAttention(GatedDeltaNetAttention):
                 b_spec = b.index_select(0, spec_token_indx)
                 g_non_spec, beta_non_spec = DeviceOperator.fused_gdn_gating(
                     self.A_log,
-                    a.index_select(0, non_spec_token_indx),
-                    b.index_select(0, non_spec_token_indx),
+                    a_non_spec,
+                    b_non_spec,
                     self.dt_bias,
                 )
         elif has_spec_decode or attn_metadata.num_decodes > 0:
