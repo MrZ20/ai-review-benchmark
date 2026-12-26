@@ -110,7 +110,7 @@ def test_deepseek_v4_mtp_full_decode_only():
             False,
             id="full_decode_only",
         ),
-        pytest.param({}, False, id="default_full_and_piecewise"),
+        pytest.param({}, False, id="mixed_graph"),
         pytest.param(
             {"cudagraph_mode": "FULL_DECODE_ONLY", "cudagraph_capture_sizes": [6, 12]},
             True,
