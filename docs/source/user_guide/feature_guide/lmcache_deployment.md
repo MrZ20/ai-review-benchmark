@@ -8,13 +8,6 @@ This document describes how to deploy LMCache, a KV cache management engine for 
 
 The supported vLLM Ascend version, hardware, and software stack are listed in the prerequisites of the [Ascend NPU](https://docs.lmcache.ai/platform/devices/npu/index.html) page in the LMCache documentation. The same page covers the installation and links to the deployment guides.
 
-### Usage Scenarios
-
-| Scenario | Applicable Conditions |
-|---|---|
-| Requests that share a prefix | Multi-turn conversations, a common system prompt, or RAG context that is reused across requests |
-| Prefixes evicted from the vLLM prefix cache | The LMCache server keeps KV caches in host memory, which usually provides more capacity than the NPU memory behind vLLM's own prefix cache |
-
 ### Constraints and Limitations
 
 | Category | Description |
@@ -25,6 +18,13 @@ The supported vLLM Ascend version, hardware, and software stack are listed in th
 | Software Dependencies | LMCache installed in the same Python environment as vLLM Ascend, because the connector imports the `lmcache` package. |
 
 ## Feature Usage
+
+### Usage Scenarios
+
+| Scenario | Applicable Conditions |
+|---|---|
+| Requests that share a prefix | Multi-turn conversations, a common system prompt, or RAG context that is reused across requests |
+| Prefixes evicted from the vLLM prefix cache | The LMCache server keeps KV caches in host memory, which usually provides more capacity than the NPU memory behind vLLM's own prefix cache |
 
 ### Environment Preparation
 
