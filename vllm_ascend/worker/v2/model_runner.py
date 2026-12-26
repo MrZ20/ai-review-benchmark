@@ -1121,7 +1121,7 @@ class NPUModelRunner(GPUModelRunner):
         num_scheduled_tokens_np = batch_req_state.num_scheduled_tokens
         idx_mapping_np = batch_req_state.idx_mapping_np
         idx_mapping = async_copy_to_gpu(idx_mapping_np, device=self.device)
-        num_reqs = len(req_ids)
+        num_reqs = idx_mapping_np.shape[0]
 
         # The batch state already assembled the per-request draft counts in
         # batch order; reuse them for both build_attn_state and the logits path.
