@@ -140,8 +140,6 @@ def _renew_graph_pool(runner) -> None:
     graph_manager = getattr(runner, "cudagraph_manager", None)
     if graph_manager is not None:
         graph_manager.pool = pool
-    for spec_gm in _iter_speculator_graph_managers(runner):
-        spec_gm.pool = pool
 
 
 def _iter_speculator_graph_managers(runner):
