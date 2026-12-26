@@ -31,10 +31,9 @@ def _bool_env(name: str, default: bool) -> bool:
     ``export VAR=`` from crashing. Any other value raises ValueError naming the
     variable, instead of failing inside ``int()`` with an opaque message.
     """
-    raw = os.getenv(name)
-    if raw is None or not raw.strip():
+    value = os.getenv(name, "").strip()
+    if not value:
         return default
-    value = raw.strip()
     if value == "1":
         return True
     if value == "0":
