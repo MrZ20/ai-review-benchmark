@@ -97,7 +97,8 @@
 #    Why:
 #       tensor alignment for 310p
 #    How：
-#       rewrite all_reduce and broadcast in torch.distributed
+#       Rewrite all_reduce and broadcast in torch.distributed. Select the gathered
+#       broadcast row by group_src when callers pass a group-relative root.
 #    Related PR (if no, explain why):
 #       No, not ready yet.
 #    Future Plan:
