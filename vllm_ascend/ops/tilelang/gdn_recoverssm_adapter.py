@@ -305,7 +305,6 @@ def gdn_recoverssm_commit(
             block_size=mamba_block_size,
             commit_conv=commit_conv,
         )
-        return
     plan = context.commit_plan
     align_mode = block_table is not None
     # 1. Resolve accepted lengths and both destinations once per request.
