@@ -313,7 +313,7 @@ class RequestBucket:
         self._num_requests += 1
 
     def peek_best_fit_request(self, search_prefill_length: int) -> Request | None:
-        """Find best-fit request from bucket based on available token count."""
+        """Return None when every queued prompt exceeds the token budget."""
         if self.is_empty() or not self._bucket or not self._sorted_lengths:
             return None
 
