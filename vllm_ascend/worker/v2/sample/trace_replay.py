@@ -32,11 +32,12 @@ def apply_trace_tokens(
     if num_reqs == 0:
         return
 
+    trace_row_stride = trace_token_ids.stride(0)
     trace_replay._trace_replay_kernel[(num_reqs,)](
         sampled,
         idx_mapping,
         trace_token_ids,
-        trace_token_ids.stride(0),
+        trace_row_stride,
         trace_len,
         total_len,
         prompt_len,
