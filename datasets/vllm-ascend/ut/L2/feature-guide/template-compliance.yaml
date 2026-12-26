@@ -280,13 +280,13 @@ cases:
   commit_subject: 'chore: Condense the guidance for partial DCP prefix hits'
   signed: true
   kind: violation
-  rationale: The text explicitly relies on a design restriction but drops the RFC number and link. Restore the reference
-    for the unsupported partial final block.
+  rationale: The new design constraint cites an RFC without a number or link. Link the proposal covering the unsupported
+    partial final block in the constraints table.
   paths:
   - docs/source/user_guide/feature_guide/kv_cache_pool_ascend_store.md
   severity: SHOULD-FIX
   clause: '2.8'
-  head_sha: d334717328aa530f590138d88b2be1273bee76b4
+  head_sha: 71a393acdd08b672b8397f2ec27c60fe81dc6563
 - id: ut-d2b1742925
   pr_number: 719506
   title: '[Doc] Connect the DCP prefix workaround to its design discussion'
@@ -294,11 +294,11 @@ cases:
   commit_subject: 'chore: Connect the DCP prefix workaround to its design discussion'
   signed: true
   kind: compliant
-  rationale: The design constraint is specific, and the numbered link takes readers to the relevant proposal.
+  rationale: The constraints table describes the unsupported case and links the numbered proposal.
   paths:
   - docs/source/user_guide/feature_guide/kv_cache_pool_ascend_store.md
   clause: '2.8'
-  head_sha: 0471c6a9318dd6f3d0c8c47f0ab1547b9ec55d7d
+  head_sha: 06986d8cc08ce3ffd0a9bbd312aa69d353aab1af
 - id: ut-62d0d99869
   pr_number: 969766
   title: '[Doc] Clarify how the standalone LMCache server shares a host'

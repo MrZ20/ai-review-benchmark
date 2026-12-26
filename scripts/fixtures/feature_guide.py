@@ -239,25 +239,39 @@ def build(s):
         ),
     )
 
-    rfc = lines(store, 1844)
-    pair(
-        "2.8",
-        "dcp",
-        store,
-        rfc,
+    # Move the RFC out of the FAQ so only the new constraints row can satisfy 2.8.
+    path = directory + store
+    last_row = lines(store, 30)
+    faq = lines(store, 1844)
+    restriction = "Layerwise transfers cannot reuse a partial final DCP block."
+    for key, kind, title, reference, rationale in (
         (
+            "dcp-a",
+            "violation",
             "Condense the guidance for partial DCP prefix hits",
-            rfc.split(" See ")[0] + " The fine-grained matching RFC describes this restriction.",
-            "The text explicitly relies on a design restriction but drops the RFC number and link. "
-            "Restore the reference for the unsupported partial final block.",
+            "The fine-grained matching RFC describes this restriction.",
+            "The new design constraint cites an RFC without a number or link. Link the proposal "
+            "covering the unsupported partial final block in the constraints table.",
         ),
         (
+            "dcp-b",
+            "compliant",
             "Connect the DCP prefix workaround to its design discussion",
-            rfc.split(" See ")[0] + " [RFC #27253](https://github.com/vllm-project/vllm-ascend/issues/27253) "
-            "tracks fine-grained matching within the final DCP block.",
-            "The design constraint is specific, and the numbered link takes readers to the relevant proposal.",
+            "See [RFC #27253](https://github.com/vllm-project/vllm-ascend/issues/27253).",
+            "The constraints table describes the unsupported case and links the numbered proposal.",
         ),
-    )
+    ):
+        row = f"| Design Constraints | {restriction} {reference} |"
+        s.add(
+            rule,
+            key,
+            "[Doc] " + title,
+            kind,
+            rationale,
+            [(path, last_row, last_row + "\n" + row), (path, faq, faq.split(" See ")[0])],
+            clause="2.8",
+        )
+
     exempt(
         "2.8",
         "standalone",
