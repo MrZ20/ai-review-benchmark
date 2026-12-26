@@ -168,9 +168,9 @@ pip show vllm-ascend
 
 Expected result: The version information is displayed, confirming a successful installation.
 
-!!! note
-
-    If deploying a multi-node environment, set up the environment on each node.
+:::{note}
+Repeat the installation on each node before starting a multi-node service.
+:::
 
 ## 5 Online Service Deployment {: #5-online-service-deployment }
 
