@@ -30,7 +30,8 @@ def _pack_sampling_mask_kernel_ascend(
     output_row = tl.program_id(0)
     req_idx = output_row // ROWS_PER_REQUEST
     slot_idx = output_row % ROWS_PER_REQUEST
-    is_active = slot_idx < tl.load(num_sampled_tokens_ptr + req_idx)
+    committed = tl.load(num_sampled_tokens_ptr + req_idx)
+    is_active = slot_idx < committed
     source_row = tl.load(cu_num_logits_ptr + req_idx) + slot_idx
     count = tl.zeros((), dtype=tl.int32)
 
