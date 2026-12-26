@@ -580,10 +580,7 @@ class PAParamProvider:
 
     def resolve(self, attn_metadata) -> dict[str, Any]:
         metadata = attn_metadata[self.layer_name]
-        return {
-            "context_lens": metadata.seq_lens,
-            "block_table": metadata.block_tables,
-        }
+        return dict(context_lens=metadata.seq_lens, block_table=metadata.block_tables)
 
 
 class AscendAttentionBackendImpl(AttentionImpl):
