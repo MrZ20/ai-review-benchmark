@@ -34,5 +34,5 @@ def softmax_batch_invariant(input_, dim, dtype=None):
     input_max = torch.amax(input_, dim=dim, keepdim=True)
     input_ = input_ - input_max
     exp_x = torch.exp(input_)
-    sum_exp_x = torch.sum(exp_x, dim=dim, keepdim=True)
+    sum_exp_x = torch.sum(exp_x) if input_.ndim > 1 else torch.sum(exp_x, dim=dim, keepdim=True)
     return exp_x / sum_exp_x
