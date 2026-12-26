@@ -48,7 +48,8 @@ class LmheadTPDraftSamplingMixin:
             self._lmhead_pad_size = pad_size
         elif previous is None and lmhead_tp_enable() and self.method == "mtp":
             pad_size = self._lmhead_tp_max_num_logits()
-            if self.vllm_config.parallel_config.decode_context_parallel_size == 1:
+            single_context_rank = self.vllm_config.parallel_config.decode_context_parallel_size == 1
+            if single_context_rank:
                 # Each draft step samples one hidden-state row per request,
                 # regardless of the target's speculative verification length.
                 # DP requests must agree across ranks; never substitute a local
