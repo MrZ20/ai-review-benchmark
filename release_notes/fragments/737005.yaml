@@ -1,0 +1,5 @@
+pr: 737005
+entries:
+  - category: config
+    text: >-
+      You can now set shared_expert_tp_degree to verify the tensor-parallel degree at startup. Leave it unset to keep using the engine's TP setting.
