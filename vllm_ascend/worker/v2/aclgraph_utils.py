@@ -223,7 +223,7 @@ class ModelAclGraphManager(AscendGraphManagerMixin, ModelCudaGraphManager):
                 # TODO(vLLM 0.37): Revisit this wait once target and draft use separate dummy buffers.
                 if pcp_manager is not None and self._draft_prefill_reuses_pcp_inputs():
                     assert self.capture_stream is not None
-                    torch.npu.current_stream().wait_stream(self.capture_stream)
+                    self.capture_stream.wait_stream(torch.npu.current_stream())
         finally:
             # Input preparation can fail before ModelWithContext.forward runs.
             if metadata is not None:
