@@ -183,7 +183,7 @@ def get_dsv4_spec_layer_idx_from_weight_name(config: Any, weight_name: str) -> i
 def get_dsv4_compress_ratio(config: Any, layer_idx: int) -> int:
     """Return DSV4 compress ratio, treating unspecified MTP layers as dense."""
     compress_ratios = getattr(config, "compress_ratios", None)
-    if compress_ratios is None or layer_idx >= len(compress_ratios):
+    if not compress_ratios or layer_idx >= len(compress_ratios):
         return 0
     return compress_ratios[layer_idx]
 
