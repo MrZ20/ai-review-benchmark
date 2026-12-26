@@ -136,9 +136,7 @@ for DSpark router requirements and mixed-batch behavior.
 | `protected_positions` | int | `null` | Pool only | `1` to `num_speculative_tokens + 1` | Leading positions that contribute their full TopK, including the anchor. |
 | `suffix_experts` | int | `null` | Pool only | `0` to `top_k` | Candidates contributed by each remaining position. |
 
-Set both pool parameters together. Omit both or set both to `null` to preserve
-native routing. Setting `suffix_experts` to zero still enables the pool when
-`protected_positions` is set.
+Provide `protected_positions` and `suffix_experts` together to enable the pool. Setting `suffix_experts=0` still selects pooled routing. Omit both fields or set both to `null` for native routing.
 
 ## Tuning Suggestions
 
