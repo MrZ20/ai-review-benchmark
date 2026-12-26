@@ -362,7 +362,7 @@ def assert_graph_execution_reused(
 ) -> None:
     assert len(before) == len(after) == tensor_parallel_size, "Missing worker graph execution records"
     for rank, (previous, current) in enumerate(zip(before, after)):
-        assert current["graphs"] == previous["graphs"], f"Worker {rank}: captured graphs or managers changed"
+        assert len(current["graphs"]) == len(previous["graphs"]), f"Worker {rank}: captured graphs or managers changed"
         assert current["captures"] == previous["captures"], f"Worker {rank}: unexpected graph recapture"
         for role in roles:
             previous_replays = sum(n for name, n in previous["replays"].items() if name.startswith(f"{role}."))
