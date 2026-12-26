@@ -291,7 +291,7 @@ def gdn_recoverssm_commit(
     """Commit one scheduled group using the same sampler and alignment metadata."""
     reference = context.layer_caches[0]
     if context.commit_layout is not None:
-        kernels = _resolve_ops(reference.checkpoint, reference.num_key_heads, context.spec_query_len)
+        kernels = context.commit_kernels
         if kernels is None:
             raise RuntimeError("GDN backend changed after cache preparation")
         kernels.commit(
