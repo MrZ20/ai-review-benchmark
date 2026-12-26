@@ -9,9 +9,7 @@ permissions: {}
 
 jobs:
   authorize:
-    if: >-
-      github.event_name == 'repository_dispatch' ||
-      contains(github.event.pull_request.labels.*.name, 'ai-review-passed')
+    if: github.event_name != 'schedule'
     runs-on: linux-cpu-1
     permissions:
       contents: read
