@@ -60,7 +60,7 @@ def get_candidate_compact_lens_tl(topk_blocks: int, block_size: int) -> Any:
                             valid = T.simd.vcmp(T.reinterpret("uint32x64", ids), last_block, in_bounds, "le")
                             remaining = T.simd.vsub(length, T.simd.vmuls(ids, block_size, valid), valid)
                             tokens = T.simd.vmins(remaining, block_size, valid)
-                            accumulator = T.simd.vadd(accumulator, tokens, full)
+                            accumulator = tokens
                         total = T.simd.vcadd(accumulator, full)
                         T.simd.vsts(sums_ub[r], total, one, dist="ONEPT_B32")
                 T.copy(sums_ub[:rows], compact_lens[row : row + rows])
