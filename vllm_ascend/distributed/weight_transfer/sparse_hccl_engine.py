@@ -202,13 +202,13 @@ class SparseHCCLTrainerWeightTransferEngine(SparseNCCLTrainerWeightTransferEngin
         from vllm_ascend.worker.v2.utils import torch_cuda_wrapper
 
         # The HCCL receiver skips zero-length collectives.
-        patches = [patch for patch in patches if patch.indices.numel()]
-        if not patches:
+        nonempty = [patch for patch in patches if patch.indices.numel() != 0]
+        if not nonempty:
             return
         # NOTE: Map the upstream torch.cuda.current_stream() call to NPU explicitly,
         # so standalone trainers do not depend on worker initialization.
         with torch_cuda_wrapper():
-            super()._broadcast_chunk(patches)
+            super()._broadcast_chunk(nonempty)
 
     def _post_send_sync(self) -> None:
         if torch.npu.is_available():
