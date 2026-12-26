@@ -154,7 +154,8 @@ class MXFPVScale:
 
     def restore_cache(self) -> None:
         pages = self.value_scale_cache
-        fill_mxfp_v_scale_cache(self.value_scale_cpu.to(device=pages.device), pages)
+        calibration = self.value_scale_cpu.to(device=pages.device)
+        fill_mxfp_v_scale_cache(calibration, pages)
         self._capture_page_template(self.layer.kv_cache)
 
     def refill_pages(self, indices: torch.Tensor) -> None:
