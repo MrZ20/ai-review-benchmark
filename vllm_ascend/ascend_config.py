@@ -442,7 +442,7 @@ class RlConfig:
     enable_batch_invariant: bool = False
 
     def apply(self, ascend_config: AscendConfig) -> None:
-        if not self.enabled:
+        if self.enabled is None:
             return
 
         if ascend_config.weight_nz_mode != 0:
