@@ -85,7 +85,7 @@ You can use the official all-in-one Docker image. For the available image tags a
 
   Expected Result: The version information is displayed, matching the pulled image version.
 
-### 4.2 Source Code Installation
+**Alternative: Build from source**
 
 If you don't want to use the Docker image as above, you can also build all from source:
 
