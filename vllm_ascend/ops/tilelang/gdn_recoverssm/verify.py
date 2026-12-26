@@ -520,7 +520,6 @@ def can_use_chunked_verify(q: torch.Tensor, k: torch.Tensor, checkpoint: torch.T
             checkpoint.storage_offset() % _BF16_ALIGNMENT,
         )
         and _aligned_qk(q)
-        and _aligned_qk(k)
     )
 
 
