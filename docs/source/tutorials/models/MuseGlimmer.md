@@ -1,4 +1,4 @@
-# Muse Glimmer 1.5 30B (Experimental)
+# Muse Glimmer 1.5 30B {: #muse-glimmer }
 
 ## 1 Introduction
 
