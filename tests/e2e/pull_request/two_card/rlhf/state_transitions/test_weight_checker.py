@@ -190,10 +190,9 @@ def test_reset_and_reload_restores(checker_server):
             json={"method": "reload_weights"},
             timeout=RELOAD_TIMEOUT,
         )
-    assert weight_checker(checker_server, "compare", baseline).json() == {
-        "match": True,
-        "mismatches": [],
-    }
+    restored = weight_checker(checker_server, "compare", baseline).json()
+    assert restored["match"] is True, restored["mismatches"]
+    assert restored["mismatches"] == []
 
 
 @requires_one_npu
