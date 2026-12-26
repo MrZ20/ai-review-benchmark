@@ -185,7 +185,9 @@ class JobDecodeEstimator:
 
 def _cdiv(a: int, b: int) -> int:
     """Ceiling division: smallest integer >= a/b."""
-    return -(a // -b)
+    from vllm.utils.math_utils import cdiv
+
+    return cdiv(a, b)
 
 
 class RunningBlockReserver:
