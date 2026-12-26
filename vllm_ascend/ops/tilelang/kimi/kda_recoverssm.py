@@ -493,7 +493,7 @@ def kda_recoverssm_verify(
                 owner=owner,
             )
             if result is not None:
-                return result
+                return out
     return _fallback_verify(
         *arguments,
         out=out,
