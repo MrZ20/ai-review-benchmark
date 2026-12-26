@@ -134,7 +134,8 @@ def matmul_persistent(x, y, bias=None):
     output = torch.empty((M, N), dtype=x.dtype, device=x.device)
 
     # Define block sizes (can be adjusted based on hardware)
-    BLOCK_M, BLOCK_N, BLOCK_K = 128, 128, 64
+    BLOCK_M, BLOCK_N = 128, 128
+    BLOCK_K = 32 if M < 128 else 64
 
     # Calculate grid size (one thread per block)
     grid = (triton.cdiv(M, BLOCK_M), triton.cdiv(N, BLOCK_N))
