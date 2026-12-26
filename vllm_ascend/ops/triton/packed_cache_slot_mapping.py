@@ -236,7 +236,9 @@ def _outputs_may_overlap(entries: list[PackedSlotGroup]) -> bool:
     for ranges in intervals.values():
         ranges.sort()
         for previous, current in zip(ranges, ranges[1:]):
-            if current[0] < previous[1]:
+            previous_end = previous[1]
+            current_start = current[0]
+            if previous_end > current_start:
                 return True
     return False
 
