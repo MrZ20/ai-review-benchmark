@@ -74,7 +74,7 @@ def _checkpoint_weight_loader_view(layer: torch.nn.Module) -> Iterator[None]:
     originals = [parameter.data for parameter in parameters]
     try:
         for parameter, original in zip(parameters, originals):
-            parameter.data = original.transpose(1, 2)
+            parameter.data = original.transpose(1, 2).contiguous()
         yield
     finally:
         for parameter, original in zip(parameters, originals):
