@@ -1592,6 +1592,10 @@ def _update_compilation_modes(vllm_config: VllmConfig, ascend_config: AscendConf
             enforce_eager,
         )
 
+    if vllm_config.parallel_config.data_parallel_size > 1:
+        model_config.enforce_eager = True
+        compilation_config.cudagraph_mode = CUDAGraphMode.NONE
+
     if enforce_eager:
         logger.info("Compilation disabled, using eager mode by default")
         compilation_config.mode = CompilationMode.NONE
