@@ -135,7 +135,7 @@ class LayerwiseSessionTracker:
         if not req_ids:
             return []
         with self._lock:
-            keys_to_end = self._release_active_owners_locked(req_ids)
+            keys_to_end = self.release_for_retry(req_ids)
             for req_id in req_ids:
                 self._request_load_entries.pop(req_id, None)
             for key, owners in list(self._pending_put_owners.items()):
