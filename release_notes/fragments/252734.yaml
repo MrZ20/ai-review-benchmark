@@ -1,0 +1,5 @@
+pr: 252734
+entries:
+  - category: config
+    text: >-
+      You can now set quantized_all_reduce_config.min_payload_mib instead of min_numel. Choose one threshold or omit the new key to retain the existing element-based setting.

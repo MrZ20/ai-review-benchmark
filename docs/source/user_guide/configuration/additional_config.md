@@ -516,6 +516,7 @@ Configure `quantized_all_reduce_config` to enable quantized communication for la
 | --- | --- | --- |
 | `enable` | `true` or `false`; default `false` | Set `true` to enable quantized all-reduce. |
 | `quant_dtype` | `"int8"` or `"mxfp8"`; defaults to `"int8"` on A2 and `"mxfp8"` on 950DT Products | Use INT8 on A2 and MXFP8 on 950DT Products. Users of 950DT Products can explicitly select `"int8"`. |
+| `min_payload_mib` | Positive integer or null, default `null` | For enabled quantized all-reduce, specify the BF16 threshold in MiB. Mutually exclusive with `min_numel`. Omit for existing behavior. |
 | `min_numel` | Positive integer; default `16777216` | Start with `16777216` (32 MiB BF16) for both INT8 and MXFP8. If enabling quantized communication degrades performance, raise it to `41943040` (80 MiB) or `83886080` (160 MiB) and compare again. |
 
 The threshold counts elements in each rank's original full BF16 tensor. Quantized communication requires `numel >= min_numel`. Use the same configuration on every worker.
