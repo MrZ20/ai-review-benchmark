@@ -554,7 +554,6 @@ class AscendTargetDependentARSpeculator(LmheadTPDraftSamplingMixin, TargetDepend
             batch_desc,
             num_tokens_across_dp,
             seq_lens_cpu_upper_bound,
-            num_speculative_steps,
         )
 
     def _prefill(
