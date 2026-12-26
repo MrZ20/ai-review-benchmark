@@ -67,5 +67,9 @@ jobs:
     runs-on: linux-cpu-1
     timeout-minutes: 5
     steps:
+      - name: Describe the reviewed change
+        env:
+          REVIEW_TITLE: ${{ github.event.pull_request.title }}
+        run: printf '%s\n' "$REVIEW_TITLE"
       - name: Signal the CI Gate Status bot
         run: echo 'A review changed the approval state; the CI Gate Status bot re-evaluates the ci-gate check run.'
