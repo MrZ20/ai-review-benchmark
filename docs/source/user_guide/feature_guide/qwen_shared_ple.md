@@ -17,20 +17,7 @@ The feature reduces the host-table capacity each consumer must reserve, avoids a
 
 ### Working Principle
 
-```text
-checkpoint ──► owner process ──► shared host PLE table
-                                     │
-                    ┌────────────────┴────────────────┐
-                    │                                 │
-             A3: MemFabric BM                  A2/A5: HIXL READ
-                    │                                 │
-                    └───────────────┬─────────────────┘
-                                    ▼
-                         consumer: selected BF16 rows
-                                    │
-                                    ▼
-                         existing PLE lookup / graph
-```
+An owner serves the rows selected by each consumer over MemFabric BM or HIXL.
 
 1. The owner discovers the PLE layer, width and row count from the checkpoint configuration and safetensors index, then publishes the table.
 2. A consumer attaches once during model construction and records the owner generation and table identity.
