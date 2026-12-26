@@ -308,15 +308,7 @@ print("Generated tokens:", result["total_output_tokens"])
 PY
 ```
 
-Expected summary for a successful run with fixed output length:
-
-```text
-Completed requests: 32
-Generated tokens: 4096
-```
-
-Compare output tokens per second, time to first token and time per output token in the
-benchmark report. Keep prompt lengths, concurrency and sampling settings fixed across runs. For multimodal performance measurements, also keep media resolution, duration and frame sampling fixed.
+Keep prompt lengths, sampling settings and concurrency fixed across runs.
 
 ## 9 Performance Tuning
 
