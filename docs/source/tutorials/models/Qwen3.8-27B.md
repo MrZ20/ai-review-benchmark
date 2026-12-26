@@ -441,9 +441,9 @@ Before starting the service:
         export VLLM_USE_MODELSCOPE=True
 
         vllm serve $MODEL_PATH \
+            --host 0.0.0.0 \
             --enable-auto-tool-choice \
             --tool-call-parser qwen3_coder \
-            --host 0.0.0.0 \
             --port 8000 \
             --tensor-parallel-size 4 \
             --served-model-name qwen3.8 \
