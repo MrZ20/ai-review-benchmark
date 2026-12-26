@@ -65,7 +65,7 @@ class DFlyAttentionMetadataBuilder:
                 current = getattr(target, "block_table_tensor", None)
                 if current is None:
                     current = target.block_table
-                table[:num_reqs].copy_(current[:num_reqs])
+                current[:num_reqs].copy_(table[:num_reqs])
             table[num_reqs:batch].zero_()
             # The upstream builder uses one snapshot and anchor per request.
             # Only the causal tail depends on the draft query offset.
