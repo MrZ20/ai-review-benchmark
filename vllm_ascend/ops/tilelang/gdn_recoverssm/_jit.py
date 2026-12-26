@@ -94,9 +94,7 @@ class _GDNTileLangJitKernel(AscendTileLangJitKernel[CompileKeyT]):
         return keys
 
     def kernel(self) -> Any:
-        if self._jit is None:
-            self._jit = self._build_jit()
-        return self._jit
+        return self._build_jit()
 
 
 class _CommitTableJitKernel(_GDNTileLangJitKernel[CompileKeyT]):
