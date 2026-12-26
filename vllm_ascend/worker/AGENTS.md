@@ -5,7 +5,7 @@ Explain new `model_runner` behavior in the PR for architectural review.
 Your PR must explain:
 
 - Why existing extension points cannot cover the new behavior
-- The performance implications on NPU hardware
+- How NPU performance changes during prefill and decode
 - Compatibility with existing model implementations
 - Long-term maintainability and test coverage
 
