@@ -85,10 +85,10 @@ the hot-buffer capacity from the speculative-token count.
 
 ### Verifying the Feature
 
-Send a request through the PD proxy, then check D's log:
+After a proxy request completes, inspect the latest transfer on Decode.
 
 ```bash
-grep -F "Staged DSA PD mooncake receive timing:" /path/to/decode.log
+grep -F "Staged DSA PD mooncake receive timing:" /path/to/decode.log | tail -n 1
 ```
 
 After a Host-bound transfer completes, the log reports `mode`, `bank_workers`
