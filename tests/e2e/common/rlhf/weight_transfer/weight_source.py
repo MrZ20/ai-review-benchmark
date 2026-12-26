@@ -433,7 +433,7 @@ class FixedRandomWeightSource(WeightSource):
         _copy_checkpoint_assets(_resolve_checkpoint_asset_dir(self._case.model), target)
         shard_size = self._case.checkpoint_shard_size_bytes
         if shard_size is None:
-            state = {name: tensor.detach().to("cpu").contiguous() for name, tensor in self}
+            state = {name: tensor.detach().cpu().contiguous() for name, tensor in self.iter_full()}
             save_file(state, str(target / "model.safetensors"), metadata={"format": "pt"})
         else:
             required_bytes = sum(math.prod(meta.shape) * meta.dtype.itemsize for meta in self.metadata)
