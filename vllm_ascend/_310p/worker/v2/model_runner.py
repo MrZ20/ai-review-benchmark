@@ -1357,7 +1357,8 @@ class NPUModelRunner310V2(NPUModelRunner):
         # #45133 lands.
         logits = self.model.compute_logits(hidden_states[input_batch.logits_indices])
         if self.masked_token_ids is not None:
-            logits.index_fill_(-1, self.masked_token_ids, float("-inf"))
+            with torch.profiler.record_function("ascend.mask_logits"):
+                logits.index_fill_(-1, self.masked_token_ids, float("-inf"))
         if grammar_output is not None:
             apply_grammar_bitmask(logits, input_batch, grammar_output)
         if input_batch.num_draft_tokens == 0 or self.rejection_sampler is None:

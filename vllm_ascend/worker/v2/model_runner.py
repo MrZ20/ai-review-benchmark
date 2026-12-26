@@ -1408,7 +1408,8 @@ class NPUModelRunner(GPUModelRunner):
         logits = self.model.compute_logits(hidden_states[sample_indices])
         logits = logits[:num_logits]
         if self.masked_token_ids is not None:
-            logits.index_fill_(-1, self.masked_token_ids, float("-inf"))
+            with torch.profiler.record_function("ascend.mask_logits"):
+                logits.index_fill_(-1, self.masked_token_ids, float("-inf"))
 
         # A diffusion prefill has no logit rows even when a bitmask row arrived.
         if grammar_output is not None and logits.shape[0] > 0:
