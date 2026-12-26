@@ -174,7 +174,8 @@ class AscendTargetDependentARSpeculator(LmheadTPDraftSamplingMixin, TargetDepend
     @property
     def attn_vllm_config(self) -> VllmConfig:
         # Preserve upstream attention settings without mutating shared config.
-        attn_config = copy(super().attn_vllm_config)
+        source = super().attn_vllm_config
+        attn_config = copy(source)
         attn_config.parallel_config = self.draft_vllm_config.parallel_config
         return attn_config
 
