@@ -14,7 +14,7 @@ from vllm_ascend.ops.triton.flash_attention_output import flash_attention_gate, 
     "tokens,hidden,dtype,strided",
     [
         (tokens, hidden, dtype, strided)
-        for tokens, hidden in ((1024, 1536), (17, 129))
+        for tokens, hidden in ((1, 1536), (1024, 1536), (17, 129))
         for dtype in (torch.bfloat16, torch.float16, torch.float32)
         for strided in (False, True)
     ]
