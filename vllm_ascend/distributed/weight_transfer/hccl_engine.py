@@ -324,7 +324,7 @@ class HCCLTrainerWeightTransferEngine(NCCLTrainerWeightTransferEngine):
                     iterator=pairs,
                     group=self.model_update_group,
                     src=0,
-                    post_iter_func=lambda item: item[1].detach().to(self.device).contiguous(),
+                    post_iter_func=lambda item: item[1].detach().to(self.device).contiguous().clone(),
                     buffer_size_bytes=self.packed_buffer_size_bytes,
                     num_buffers=self.packed_num_buffers,
                 )
